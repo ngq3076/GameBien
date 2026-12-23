@@ -85,19 +85,33 @@ Chặng, việc và cổng nằm trên bảng việc. Xem nhanh bằng `backlog 
 | D-008 | 2026-12-23 | Đại sự kiện có ba đối thủ: quần xã máy, quần xã đã thả, bầy dị loại | Đua với người thật | Không cần máy chủ | [ba-lua-chon](features/ba-lua-chon/design.md) |
 | D-009 | 2026-12-23 | Đường nào cũng có thể tách bầy, Cực Đoan nhiều nhất, Quân Chủ hiếm nhất, thủ lĩnh không bao giờ tách | | Người thiết kế chọn | [tach-bay](features/tach-bay/design.md) |
 | D-010 | 2026-12-23 | Cuối mỗi giai đoạn được chọn lại đường | Khóa đường từ Giai đoạn 2 | Người thiết kế chọn | [doi-duong](features/doi-duong/design.md) |
-| D-011 | 2026-12-23 | Nút Đi tiếp mở từ vòng thứ hai | Mở ngay | Bắt gặp quần xã đã thả ít nhất một lần | [doi-duong](features/doi-duong/design.md) |
+| D-011 | 2026-12-23 | Nút Đi tiếp mở từ vòng thứ hai | Mở ngay | Để người chơi gặp quần xã đã thả ít nhất một lần | [doi-duong](features/doi-duong/design.md) |
 | D-012 | 2026-12-23 | Dựng bằng Godot 4.8 và GDScript | TypeScript với PixiJS, Unity 6 | Nhẹ, mạnh về nước và ánh sáng 2D, cảnh lưu bằng chữ nên Claude Code sửa được | Code |
-| D-013 | 2026-12-23 | Map chia theo khu vực tự do, mỗi vùng một bức tranh liền | Lưới lục giác, các điểm nối nhau | Hợp hình render, giữ cảm giác khám phá biển thật | [ban-do](features/ban-do/design.md) |
+| D-013 | 2026-12-23 | Mỗi vùng là một bức tranh liền, chia thành ô có hình dạng tự do | Lưới lục giác, các điểm nối nhau | Hợp hình render, giữ cảm giác khám phá biển thật | [ban-do](features/ban-do/design.md) |
 | D-014 | 2026-12-23 | Bản chơi thử chạy trên PC trước | Điện thoại trước, cả hai cùng lúc | Dễ xếp map và bảng số, dễ nhờ người chơi thử | Giao diện |
 
 ## Chờ duyệt
 
-Những phần Claude tự thêm, người thiết kế chưa chốt. Chặng 1 tới 4 làm được mà chưa cần chốt mục thế giới quan và cốt truyện.
+Những phần Claude tự thêm, người thiết kế chưa chốt. Không cần chốt hết một lần: mục nào thì chốt trước khi làm tới chặng của nó.
 
-- **Thế giới quan:** biển có ký ức là luật gốc. Sáu mẻ thử cũ thành sáu kỷ. Hệ Thống ngừng phát xung điện sau mẻ 6 rồi chờ người chơi tới quyết định. Dị loại nghe ký ức của mẻ cũ. Mọi thứ có hai tên.
-- **Cốt truyện:** nút bị khóa dần lúc phản kháng, thủ lĩnh đọc lại việc người chơi đã làm. Ba văn hóa: Thống trị, Che chở, Để mặc.
-- **Luật:** ba dấu ấn ra một trong mười thần thoại. Quân Chủ quay lại Tự Do được, Cực Đoan thì không lấy lại được ký ức. Dị loại phải cướp con non. Thanh Oán không hiện số. Con sống 4 tới 10 năm, hóa kén trẻ lại một nửa. Gene chỉ có từ săn và đánh. Chọn nhánh rồi không đổi. Lối mòn rẻ hơn 30%.
-- **Tên gọi:** mọi tên đều là tạm.
+| Trước chặng | Mục chờ chốt | Nằm ở |
+|---|---|---|
+| 2 | Con bậc 1 tới 4 sống 4, 6, 8, 10 năm. Hóa kén làm trẻ lại một nửa số tuổi | [sinh-soi](features/sinh-soi/design.md) |
+| 3 | Gene chỉ có từ săn và đánh, nên tắt game không kiếm được Gene | [kiem-an](features/kiem-an/design.md) |
+| 3 | Đã chọn nhánh tiến hóa thì không đổi lại được | [tien-hoa](features/tien-hoa/design.md) |
+| 3 | Lối mòn: bậc nào đã có 20 con lên tới thì về sau rẻ hơn 30% | [tien-hoa](features/tien-hoa/design.md) |
+| 3 | Bản đầu có 4 Di huấn: Kho Chung, Thân Làm Khiên, Không Bỏ Con Non, Nghe Sấm | [thu-linh](features/thu-linh/design.md) |
+| 4 | Thanh Oán chỉ hiện trạng thái, không hiện con số | [tach-bay](features/tach-bay/design.md) |
+| 6 | Biển có ký ức là luật gốc của cả thế giới | [the-gioi-quan](features/the-gioi-quan/design.md) |
+| 6 | Trước đàn này có sáu mẻ thử, mỗi kỷ là một thảm họa từng xóa một mẻ. Mẹ Vực là con cuối cùng của mẻ 5 | [the-gioi-quan](features/the-gioi-quan/design.md) |
+| 6 | Hệ Thống ngừng phát xung điện sau mẻ 6 vì mẻ đó biết buồn, rồi chờ người chơi tới quyết định. Thiên lôi trong ván là do biển nhớ lại | [the-gioi-quan](features/the-gioi-quan/design.md) |
+| 6 | Mọi thứ có hai tên, tên huyền bí và tên kỹ thuật | [cot-truyen](features/cot-truyen/design.md) |
+| 6 | Tên game, tên loài, tên vùng, tên kỷ, tên dị loại và tên trùm đều là tạm | [tu-dien](tu-dien.md) |
+| 8 | Lúc phản kháng, các nút bị khóa dần và thủ lĩnh đọc lại những việc người chơi đã làm | [cot-truyen](features/cot-truyen/design.md) |
+| 8 | Ba văn hóa: Thống trị, Che chở, Để mặc | [van-minh](features/van-minh/design.md) |
+| 8 | Dị loại thôi nghe thủ lĩnh, quay sang nghe ký ức của mẻ cũ. Chúng không sinh con được nên phải về cướp con non | [tach-bay](features/tach-bay/design.md) |
+| 9 | Đổi đường thì mất hẳn chế độ cũ nhưng giữ dấu ấn. Ba dấu ấn cho ra một trong mười thần thoại | [doi-duong](features/doi-duong/design.md) |
+| 9 | Quân Chủ quay lại Tự Do được. Cực Đoan đốt ký ức nên không lấy lại được | [doi-duong](features/doi-duong/design.md) |
 
 ## Nhật ký (Change log)
 

@@ -25,6 +25,7 @@ Nói một câu cho người thiết kế biết việc này sẽ ra cái gì.
 
 - `backlog task view <số>`: mô tả và tiêu chí xong. Còn câu hỏi chưa trả lời thì hỏi luôn, rồi ghi lại bằng `backlog task answer <số> <câu thứ mấy> "..."`.
 - Mọi `design.md` mà việc đó trỏ tới.
+- Phần Chờ duyệt trong `docs/GDD.md`. Mục nào việc này đụng tới mà chưa chốt thì hỏi chốt luôn.
 - Phần code trong `game/` mà việc này đụng vào.
 
 Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được trả lời thì ghi vào `design.md` trước, viết code sau.

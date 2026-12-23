@@ -2,6 +2,6 @@
 	"_source": "docs/features/thoi-gian/design.md",
 	"order": ["bloom", "warm", "flow", "cold"],
 	"food": { "bloom": 1.0, "warm": 1.3, "flow": 1.0, "cold": 0.6 },
-	"breeding": { "bloom": 1.6, "warm": 1.0, "flow": 0.8, "cold": 0.4 },
+	"fertility": { "bloom": 1.6, "warm": 1.0, "flow": 0.8, "cold": 0.4 },
 	"army_extra_steps": { "flow": 1 }
 }

@@ -100,7 +100,7 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 |---|---|
 | Nhịp | `beat` |
 | Hàng trước, giữa, sau | `front, middle, back` |
-| Nước thuận, đứng, ngược | `with, still, against` |
+| Nước thuận, đứng, ngược | `favorable, still, adverse` |
 | Dồn, Giữ, Vòng sườn, Rút | `press, hold, flank, retreat` |
 
 ## Vòng lặp

@@ -14,6 +14,6 @@ func test_seasons_match_the_design() -> bool:
 	equal(seasons.order, ["bloom", "warm", "flow", "cold"], "Thứ tự mùa")
 	near(seasons.food.warm, 1.3, 0.001, "Thức ăn mùa Ấm")
 	near(seasons.food.cold, 0.6, 0.001, "Thức ăn mùa Lạnh")
-	near(seasons.breeding.bloom, 1.6, 0.001, "Sinh sản mùa Nở")
-	near(seasons.breeding.cold, 0.4, 0.001, "Sinh sản mùa Lạnh")
+	near(seasons.fertility.bloom, 1.6, 0.001, "Sinh sản mùa Nở")
+	near(seasons.fertility.cold, 0.4, 0.001, "Sinh sản mùa Lạnh")
 	return true

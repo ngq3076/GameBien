@@ -77,6 +77,8 @@ def check_board():
 def check_skills():
     """Skill nào cũng phải được ghi trong docs/skill.md, và ngược lại."""
     folders = {p.parent.name for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")}
+    if not folders:
+        return "chưa có", ["Thiếu thư mục .claude. Mở GameBien.zip, kéo thư mục .claude trong đó vào đây"]
     page = text(DOCS / "skill.md").split("## Để dành")[0]
     listed = set(re.findall(r"^\| `([a-z0-9-]+)`", page, flags=re.M))
     bad = [f"Skill {s} có trong thư mục nhưng chưa ghi vào docs/skill.md" for s in sorted(folders - listed)]
