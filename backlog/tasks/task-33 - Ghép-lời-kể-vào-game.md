@@ -4,11 +4,14 @@ title: Ghép lời kể vào game
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+field_updated_at:
+  content: '2026-12-23T20:18:28.672Z'
 labels:
   - truyện
 milestone: m-6
 dependencies:
   - TASK-32
+  - TASK-47
 documentation:
   - docs/features/cot-truyen/design.md
 ordinal: 33000

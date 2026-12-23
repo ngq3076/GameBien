@@ -53,7 +53,7 @@ Mỗi phái có đúng một bản năng, có sẵn từ bậc 2, không phải 
 | Phái | Bản năng | Luật |
 | --- | --- | --- |
 | Hàm Cát | Chộp | Nhịp 1 lôi thẳng hàng giữa của địch xuống, không có hàng giữa thì chộp hàng trước, sát thương × 1,6. Không lôi được thân Vòm. Từ nhịp 4 thì hụt hơi, sát thương −20% |
-| Rễ Xương | Hút xác | Con nào ngã, của mình hay của địch, cũng hồi cho hàng này 25% Máu của xác. Mỗi nhịp tối đa 10% |
+| Rễ Xương | Hút xác | Con nào ngã, của mình hay của địch, cũng hồi cho hàng này 25% Máu của xác. Mỗi nhịp hồi tối đa 10% Máu của hàng |
 | Thợ Hang | Đào hào | Nhịp 1 cả đội nhận ít hơn 30% |
 | Hoa Nọc | Nọc ngấm | Hàng nó đánh mất thêm 4% Máu còn lại mỗi nhịp, cộng dồn 3 tầng. Đứng hàng sau vẫn đánh đủ |
 | San Hô | Liền thân | Mỗi nhịp tự hồi 5% Máu |
@@ -66,7 +66,7 @@ Nọc ngấm và phần Khí thế của Dỗ nước mạnh dần theo số con
 
 ## Ai khắc ai
 
-Có hai vòng khắc, cộng được với nhau:
+Có hai vòng khắc. Khắc cả hai vòng thì nhân cả hai số:
 
 - **Cách sống:** Càng khắc Nanh, Nanh khắc Rêu, Rêu khắc Càng. Khắc thì sát thương +15%.
 - **Thân:** Trườn khắc Lướt, Lướt khắc Vòm, Vòm khắc Trườn. Khắc thì sát thương +10%.
@@ -233,7 +233,7 @@ Hệ Cự đánh khỏe nhất nhưng ăn gấp đôi. Hệ Kim đánh yếu nh�
 | Kẻ chờ | Thợ Hang | Hàm Cát | Anh Vũ | Dòng lụa 71% | Tường và lao |
 | Dòng lụa | Vây Lụa | Mũi Lao | Vây Lụa | Tường và lao 74% | Kẻ chờ |
 
-Đội chỉ có một phái thắng trung bình 45% khi gặp đội ngẫu nhiên, đội trộn thắng 50%. Đội mạnh nhất tìm được cũng chỉ thắng 79%, và luôn có một đội khác thắng nó từ 67% trở lên.
+Đội chỉ có một phái thắng trung bình 45% khi gặp đội ngẫu nhiên, đội trộn thắng 50%. Đội mạnh nhất tìm được cũng chỉ thắng khoảng 80%, và đội mạnh nào cũng có một đội khác thắng nó khoảng hai trận trong ba trận trở lên.
 
 ## Kẻ địch cũng có phái
 

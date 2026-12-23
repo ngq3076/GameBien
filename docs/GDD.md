@@ -202,6 +202,24 @@ Những phần Claude tự thêm, người thiết kế chưa chốt. Không c�
 | 9 | Quân Chủ quay lại Tự Do được. Cực Đoan đốt ký ức nên không lấy lại được | [doi-duong](features/doi-duong/design.md) |
 | 9 | Phái đông nhất để lại một thần lực. Ngoài Bức Màn mùa không còn đều | [phai-he](features/phai-he/design.md), [giai-doan-2-4](features/giai-doan-2-4/design.md) |
 
+## Tham khảo
+
+Học ý tưởng, không chép tên, hình hay lời của game nào.
+
+| Game | Học được gì | Dùng ở |
+|---|---|---|
+| [Niche](https://store.steampowered.com/app/440650) | Muốn điểm mạnh thì phải nhận điểm yếu, bệnh lây trong bầy | Cơ quan, Nước và bệnh |
+| [Hollow Knight](https://saschb2b.github.io/game-mechanics/games/hollow-knight/lessons) | Bùa tốn ô, ít ô nên phải chọn, được lắp lố với một cái giá | Cơ quan |
+| [Portal 2](https://gamedeveloper.com/design/portal-2-game-design-review-part-2) | Mỗi phòng dạy một ý rồi mới ghép | Câu đố, Nhiệm vụ |
+| [Chants of Sennaar](https://gmtk.substack.com/p/a-puzzle-game-where-you-decipher) | Chữ học từ ngữ cảnh, chốt theo trang | Câu đố |
+| [Rain World](https://unity.com/blog/exploring-procedural-design-rain-world) | Mỗi loài có cách riêng để dò ra mồi và mối đe dọa | Vết trong nước, Lưới thức ăn |
+| [Empires of the Undergrowth](https://hoodedhorse.com/wiki/Empires_of_the_Undergrowth/Basic_Mechanics) | Đàn dắt bằng mùi, tổ chia ngăn | Vết trong nước, Ngăn tổ |
+| [King of Dragon Pass](https://en.wikipedia.org/wiki/King_of_Dragon_Pass) và [Six Ages](https://blog.sixages.com/index.php/category/design/) | Vòng cố vấn vừa góp ý vừa là quân cờ, chuyện rút từ kho | Vòng có tên, Chuyện trong đàn |
+| [Frostpunk](https://www.pcgamer.com/frostpunk-developers-on-hope-misery-and-the-ultimately-terrifying-book-of-laws) | Luật nào cũng có người đau vì nó | Luật và tục, Lựa chọn tàn nhẫn |
+| [Against the Storm](https://adrianhon.substack.com/p/against-the-storm) | Mở vùng mù vừa được của vừa rước họa | Bản đồ |
+| RimWorld, Dwarf Fortress, Crusader Kings 3 | Người kể chuyện giữ nhịp, ký ức đổi tính, làm trái tính thì mang vết | Vòng có tên, Chuyện trong đàn |
+| Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
+
 ## Nhật ký (Change log)
 
 **0.2 (2026-12-24):** thêm 14 trang: phái hệ, nhiệm vụ, cơ quan, vết trong nước, lưới thức ăn, nước và bệnh, vòng có tên, luật và tục, lựa chọn tàn nhẫn, chuyện trong đàn, giọng kể, câu đố, ngăn tổ, ngoại giao. Chốt D-015 tới D-027. Cân lại trận đánh theo chín phái, mọi con số trong Chiến đấu đã chạy lại.

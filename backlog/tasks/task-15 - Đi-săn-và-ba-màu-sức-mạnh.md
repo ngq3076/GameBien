@@ -4,14 +4,18 @@ title: Đi săn và ba màu sức mạnh
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+field_updated_at:
+  content: '2026-12-23T20:18:24.889Z'
 labels:
   - luật
 milestone: m-3
 dependencies:
   - TASK-14
+  - TASK-38
 documentation:
   - docs/features/kiem-an/design.md
   - docs/features/thu-linh/design.md
+  - docs/features/vet-nuoc/design.md
 ordinal: 15000
 workflow_history:
   - at: '2026-12-23T13:50:00Z'
@@ -29,4 +33,5 @@ Gene chỉ có từ săn và đánh, nên không đi săn thì không tiến hó
 - [ ] #1 Mọi sinh vật trên map hiện màu: xanh từ 1,5 lần, vàng từ 0,9 tới 1,5, đỏ dưới 0,9
 - [ ] #2 Săn thường tự giải, mỗi con mang về 0,2 Gene cộng 0,17 cho mỗi bậc
 - [ ] #3 Test: Sức tính đúng công thức trong design.md
+- [ ] #4 Mỗi lần săn để lại 1 vết Máu ở ô đó, trước khi săn thấy được máu sẽ trôi về đâu
 <!-- AC:END -->

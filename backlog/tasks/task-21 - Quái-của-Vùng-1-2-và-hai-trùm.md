@@ -4,15 +4,19 @@ title: Quái của Vùng 1, 2 và hai trùm
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+field_updated_at:
+  content: '2026-12-23T20:18:26.377Z'
 labels:
   - luật
 milestone: m-3
 dependencies:
   - TASK-17
   - TASK-20
+  - TASK-40
 documentation:
   - docs/features/quai-va-doi-thu/design.md
   - docs/features/ban-do/design.md
+  - docs/features/vet-nuoc/design.md
 ordinal: 21000
 workflow_history:
   - at: '2026-12-23T13:50:00Z'
@@ -31,4 +35,6 @@ Mỗi con dạy một điều. Kẻ Nuốt dạy xếp ai đứng trước, Lư�
 - [ ] #2 Kẻ Nuốt cứ 2 nhịp nuốt 2 con hàng trước, hạ được thì chúng thoát ra
 - [ ] #3 Lưỡi Hái lao vào hàng sau ngay nhịp đầu
 - [ ] #4 Hạ Kẻ Nuốt thì cửa sang Vùng 2 mở thật, bỏ nút thử
+- [ ] #5 Loài nào theo vết gì, tránh vết gì đúng bảng trong design.md
+- [ ] #6 Kẻ Nuốt và Lưỡi Hái đều có cách qua mà không cần đánh
 <!-- AC:END -->

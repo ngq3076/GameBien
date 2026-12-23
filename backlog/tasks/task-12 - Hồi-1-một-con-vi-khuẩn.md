@@ -4,16 +4,21 @@ title: 'Hồi 1: một con vi khuẩn'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+field_updated_at:
+  content: '2026-12-23T20:18:24.658Z'
 labels:
   - luật
 milestone: m-2
 dependencies:
   - TASK-11
+  - TASK-38
+  - TASK-39
 documentation:
   - docs/features/cot-truyen/design.md
   - docs/features/sinh-soi/design.md
   - docs/features/kiem-an/design.md
   - docs/features/tien-hoa/design.md
+  - docs/features/nhiem-vu/design.md
 ordinal: 12000
 workflow_history:
   - at: '2026-12-23T13:50:00Z'
@@ -32,4 +37,5 @@ Phần mở đầu của cả game: ăn kẻ nhỏ hơn, né kẻ lớn hơn, đ
 - [ ] #2 Ăn đủ 2 Dưỡng thì tách làm hai, tối đa 12 con khi chưa có nơi cư trú
 - [ ] #3 Sống 3 mùa ở đáy cát, rạn hoặc nước mở thì mở thân Trườn, Vòm hoặc Lướt
 - [ ] #4 Linh trí chạm 20 thì sang Hồi 2
+- [ ] #5 Sáu việc Trục của Hồi 1 chạy bằng bộ nhiệm vụ, cộng lại đúng 20 linh trí
 <!-- AC:END -->
