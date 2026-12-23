@@ -1,0 +1,57 @@
+---
+name: lam-tiep
+description: Làm việc kế tiếp trên bảng việc của dự án game này. Dùng khi người dùng nói "làm tiếp", "tiếp tục", "làm việc tiếp theo", "giờ làm gì", hoặc mở phiên mới mà không nêu việc cụ thể.
+---
+
+# Làm tiếp
+
+Mỗi lần gọi làm đúng một việc, từ lúc nhận tới lúc chạy được.
+
+## 1. Chọn việc
+
+```bash
+backlog task list -s "In Progress"
+backlog task list --ready
+```
+
+- Có việc đang dở thì làm nốt việc đó.
+- Không có thì lấy việc sẵn sàng có số nhỏ nhất.
+- Việc mang nhãn `cổng` có phần chỉ người thiết kế làm được. Làm hết phần của mình, nói họ cần thử gì, mở bằng lệnh nào, để ý điều gì, rồi dừng.
+- Máy chưa có lệnh `backlog` thì việc đầu tiên là file `task-1` trong `backlog/tasks/`. Đọc thẳng file đó.
+
+Nói một câu cho người thiết kế biết việc này sẽ ra cái gì.
+
+## 2. Đọc trước khi viết
+
+- `backlog task view <số>`: mô tả và tiêu chí xong. Còn câu hỏi chưa trả lời thì hỏi luôn, rồi ghi lại bằng `backlog task answer <số> <câu thứ mấy> "..."`.
+- Mọi `design.md` mà việc đó trỏ tới.
+- Phần code trong `game/` mà việc này đụng vào.
+
+Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được trả lời thì ghi vào `design.md` trước, viết code sau.
+
+## 3. Nhận việc
+
+```bash
+backlog task edit <số> -s "In Progress" --plan "3 tới 5 bước ngắn"
+```
+
+## 4. Làm
+
+- Luật chơi vào `game/systems/`, số vào `game/data/`, test vào `game/tests/`.
+- Viết test cho luật trước, dựng màn hình sau.
+- Nảy ra ý ngoài phạm vi thì `backlog draft create "..."` rồi làm tiếp.
+
+## 5. Kiểm
+
+```bash
+python tools/kiem_tra.py
+godot --path game --script res://tests/screenshot.gd -- res://main.tscn ten-anh
+```
+
+- Lệnh thứ hai chụp một cảnh vào `game/.screenshots/`. Việc có phần nhìn thấy được thì mở ảnh ra xem thật.
+- Tích từng tiêu chí đã thấy đúng: `backlog task edit <số> --check-ac 1`.
+- Tiêu chí cần người thiết kế thử thì để trống, nói rõ họ cần làm gì.
+
+## 6. Khép việc
+
+Dùng skill `ket-phien`.

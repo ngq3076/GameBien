@@ -1,0 +1,161 @@
+"""Kiểm tra cả dự án bằng một lệnh.
+
+Chạy:  python tools/kiem_tra.py
+Thoát 0 khi mọi phần đều ổn, thoát 1 khi có chỗ hỏng hoặc có phần chưa kiểm được.
+Chỉ đọc file, không sửa gì. Chỉ cần Python và Godot 4.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+STATUSES = {"idea", "designed", "in progress", "implemented", "changed — code pending", "cut"}
+text = lambda p: p.read_text(encoding="utf-8")
+
+
+def broken_links(page):
+    """Link và ảnh tương đối trỏ tới file không có."""
+    bad = []
+    for target in re.findall(r"\]\(([^)\s]+)\)", text(page)):
+        if re.match(r"[a-z]+:|#", target):
+            continue
+        if not (page.parent / target.split("#")[0]).exists():
+            bad.append(f"{page.relative_to(ROOT).as_posix()}: link hỏng {target}")
+    return bad
+
+
+def check_docs():
+    """Mỗi tính năng có một dòng trong GDD.md và một design.md, hai nơi ghi cùng trạng thái."""
+    bad, listed = [], {}
+    for line in text(DOCS / "GDD.md").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) >= 4 and cells[1] in STATUSES:
+            link = re.search(r"features/([a-z0-9-]+)/design\.md", line)
+            if link:
+                listed[link.group(1)] = cells[1]
+            elif cells[1] != "idea":
+                bad.append(f"GDD.md: {cells[0]} đã {cells[1]} mà chưa có design.md")
+    folders = {p.name for p in (DOCS / "features").iterdir() if p.is_dir()}
+    bad += [f"docs/features/{s}: chưa có dòng trong GDD.md" for s in sorted(folders - set(listed))]
+    bad += [f"GDD.md nhắc tới {s} nhưng không có thư mục" for s in sorted(set(listed) - folders)]
+    for slug in sorted(folders & set(listed)):
+        page = DOCS / "features" / slug / "design.md"
+        found = re.search(r"\*\*Status:\*\* ([^·\n]+)", text(page)) if page.exists() else None
+        if not found:
+            bad.append(f"docs/features/{slug}: design.md thiếu dòng Status")
+        elif found.group(1).strip() != listed[slug]:
+            bad.append(f"docs/features/{slug}: design.md ghi {found.group(1).strip()}, GDD.md ghi {listed[slug]}")
+    for page in [ROOT / "README.md", ROOT / "CLAUDE.md", *sorted(DOCS.rglob("*.md"))]:
+        bad += broken_links(page)
+    return f"{len(listed)} tính năng", bad
+
+
+def check_board():
+    """Việc nào cũng có tiêu chí xong, thuộc một chặng và trỏ tới tài liệu có thật."""
+    bad, tasks = [], sorted((ROOT / "backlog" / "tasks").glob("*.md"))
+    for page in tasks:
+        body, name = text(page), page.name.split(" - ")[0]
+        head = body.split("---")[1]
+        if "- [ ]" not in body and "- [x]" not in body:
+            bad.append(f"{name}: chưa có tiêu chí xong")
+        if "\nmilestone:" not in head:
+            bad.append(f"{name}: chưa thuộc chặng nào")
+        block = re.search(r"\ndocumentation:\n((?:  - .+\n)+)", head)
+        for doc in re.findall(r"- '?([^'\n]+)", block.group(1)) if block else []:
+            if not (ROOT / doc).exists():
+                bad.append(f"{name}: không có tài liệu {doc}")
+    if not tasks:
+        bad.append("Bảng việc trống")
+    return f"{len(tasks)} việc", bad
+
+
+def check_skills():
+    """Skill nào cũng phải được ghi trong docs/skill.md, và ngược lại."""
+    folders = {p.parent.name for p in (ROOT / ".claude" / "skills").glob("*/SKILL.md")}
+    page = text(DOCS / "skill.md").split("## Để dành")[0]
+    listed = set(re.findall(r"^\| `([a-z0-9-]+)`", page, flags=re.M))
+    bad = [f"Skill {s} có trong thư mục nhưng chưa ghi vào docs/skill.md" for s in sorted(folders - listed)]
+    bad += [f"docs/skill.md ghi {s} nhưng thư mục không có" for s in sorted(listed - folders)]
+    return f"{len(folders)} skill", bad
+
+
+def check_data():
+    """File dữ liệu nào cũng ghi _source là design.md mà số được chép từ đó."""
+    bad, files = [], sorted((ROOT / "game" / "data").glob("*.json"))
+    for file in files:
+        try:
+            source = json.loads(text(file)).get("_source", "")
+        except (ValueError, AttributeError) as error:
+            bad.append(f"game/data/{file.name}: đọc không được, {error}")
+            continue
+        if not source or not (ROOT / source).exists():
+            bad.append(f"game/data/{file.name}: _source trỏ tới chỗ không có: {source or 'trống'}")
+    return f"{len(files)} file", bad
+
+
+def find_godot():
+    """Bản _console của Windows in được chữ ra cửa sổ lệnh nên thử trước."""
+    for name in (os.environ.get("GODOT_BIN"), "godot_console", "godot", "godot4"):
+        found = shutil.which(name) if name else None
+        if found:
+            return found
+    # winget không tạo được lệnh tắt thì file vẫn nằm trong thư mục gói của nó.
+    packages = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" / "Packages"
+    for pattern in ("GodotEngine.GodotEngine_*/Godot_v4*_console.exe", "GodotEngine.GodotEngine_*/Godot_v4*.exe"):
+        found = sorted(packages.glob(pattern)) if packages.is_dir() else []
+        if found:
+            return str(found[-1])
+    return None
+
+
+def run_godot(godot, *args):
+    done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=300)
+    return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace")
+
+
+def check_godot():
+    godot = find_godot()
+    if not godot:
+        return "chưa cài", ["Không thấy Godot. Cài bằng: winget install GodotEngine.GodotEngine, rồi mở lại cửa sổ lệnh"]
+    try:
+        _, log = run_godot(godot, "--import")
+        code, out = run_godot(godot, "--script", "res://tests/test_runner.gd")
+        _, play = run_godot(godot, "--quit-after", "120")
+    except subprocess.TimeoutExpired:
+        return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
+    bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
+    result = re.search(r"Results: (\d+) passed, (\d+) failed", out)
+    if not result:
+        bad.append("Test không chạy tới cuối")
+    elif code and not bad:
+        bad.append("Test báo hỏng mà không nói chỗ nào")
+    for name, chunk in (("nạp hình", log), ("mở game", play)):
+        errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
+        bad += [f"Lúc {name}: {e}" for e in errors[:5]]
+    return f"{result.group(1) if result else 0} phép thử đạt", bad
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    total = 0
+    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Godot", check_godot)):
+        try:
+            size, bad = check()
+        except (OSError, IndexError) as error:
+            size, bad = "không đọc được", [str(error)]
+        total += len(bad)
+        print(f"{name:12} {size:22} {'ổn' if not bad else str(len(bad)) + ' hỏng'}")
+        for line in bad:
+            print(f"             - {line}")
+    print(f"Tổng cộng: {total} hỏng")
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

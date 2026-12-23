@@ -1,0 +1,8 @@
+---
+id: m-7
+title: "Chặng 7 · Bản demo"
+---
+
+## Description
+
+Hồi 1 và 2 có đủ hình, tiếng, truyện và hướng dẫn. Cổng 4: người ngoài chơi thử lần hai.

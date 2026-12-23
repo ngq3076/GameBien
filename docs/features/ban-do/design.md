@@ -1,0 +1,49 @@
+# Bản đồ
+
+**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+
+Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọc đại dương. Người chơi đi từ vùng nước ấm gần mặt biển xuống tới đáy rãnh.
+
+![Sáu vùng của Giai đoạn 1 theo độ sâu](ban-do.png)
+
+Đọc bằng chữ:
+
+- **Độ sâu:** Vùng 1 và Vùng 2 từ 0 tới 50 m, Vùng 3 tới 200 m, Vùng 4 tới 800 m, Vùng 5 tới 2.000 m, Vùng 6 tới 6.000 m.
+- **Ba vùng cực đoan** mở dần trên đường Cực Đoan. Lò Dung Nham nối Vùng 1, mở sau lần diệt thứ 1. Vực Băng nối Vùng 5, sau lần thứ 2. Hố Áp nối Vùng 6, sau lần thứ 3.
+- **Bức Màn** bao quanh cả vùng thí nghiệm. Ra khỏi nó là sang Giai đoạn 2.
+
+| Vùng | Hồi | Địa hình chính | Cảm giác | Cửa sang vùng sau |
+| --- | --- | --- | --- | --- |
+| 1. Lòng Chảo Ấm | 1–2 | Rạn, nước mở, đồng cát, một miệng phun | Sáng, yên, nhỏ | Hạ Kẻ Nuốt |
+| 2. Rừng Tảo Trôi | 2 | Rừng tảo, dòng chảy | Xanh, rậm, luôn có kẻ rình | Hạ Lưỡi Hái |
+| 3. Rạn Nghìn Màu | 3 | Rạn, hang | Rực rỡ, đông đúc, tranh chấp | Hạ Bão Mù Rạn |
+| 4. Đồng Xác | 3–4 | Đồng cát, nước mở, vùng nhiệt | Rộng, vắng, xương khổng lồ | Giải di tích thứ nhất |
+| 5. Thành Phố Câm | 4 | Hang, vùng chết, đường ống cũ | Thẳng hàng, lạnh, không giống tự nhiên | Hạ Linh Canh |
+| 6. Rãnh Tối | 4–5 | Vùng tối, hang | Đen đặc, chỉ còn ánh sáng của đàn | Hạ Mẹ Vực, giải di tích cuối |
+
+## Ô và tầm nhìn
+
+- Mỗi vùng là một bức tranh liền, chia thành khoảng 16 ô có hình dạng tự do. Viền ô chỉ hiện khi trỏ vào.
+- Cả Giai đoạn 1 có gần 100 ô. Mỗi ô có địa hình, trữ lượng thức ăn, sinh vật đang ở và có thể có một bí mật.
+- Mỗi lần thám hiểm mở khoảng 3 ô. Năm lần là thấy hết lối đi chính của một vùng.
+- Ô chưa tới thì mù. Ô đã tới thì nhớ địa hình nhưng không thấy ai đang ở đó. Ô có quân gác thì thấy thật.
+
+## Mỗi vòng một khác
+
+- Vị trí sáu vùng, mười nơi cư trú và bốn di tích giữ nguyên để người chơi thấy mình giỏi lên.
+- Bãi thức ăn, đàn quái nhỏ, lối tắt và biến cố được xáo lại.
+- Bản đồ nhớ chuyện cũ: chỗ sét từng đánh thành Ổ Sét, chỗ quần xã cũ chết còn lại xương.
+
+## Công thức để thêm một vùng
+
+Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn, không phải sửa luật. Mỗi vùng cần đúng chừng này:
+
+- 1 bảng màu và bộ nền riêng
+- 16 ô, dùng 2–4 địa hình trong chín loại
+- 2–3 nơi cư trú hoặc di tích
+- 3 loài quái nhỏ, 1 trùm, 1 quần xã đối thủ
+- 1 đoạn truyện và 1 bí mật
+
+## History
+
+- 2026-12-23: chép từ bản thiết kế, chưa có code.

@@ -1,0 +1,13 @@
+# Godot tự dựng lại những thứ này
+game/.godot/
+game/.screenshots/
+/build/
+
+# Máy và công cụ
+__pycache__/
+*.blend1
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+.claude/settings.local.json

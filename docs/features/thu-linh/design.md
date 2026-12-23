@@ -1,0 +1,92 @@
+# Chỉ số và thủ lĩnh
+
+**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+
+Mỗi loài và mỗi thủ lĩnh có 8 chỉ số. Bốn chỉ số thân thể quyết định đánh khỏe tới đâu, bốn chỉ số tinh thần quyết định đánh trúng và biến hóa tới đâu.
+
+| Chỉ số | Tác dụng |
+| --- | --- |
+| Máu | Lượng đòn chịu được |
+| Công | Sát thương mỗi nhịp |
+| Giáp | Giảm sát thương nhận, Giáp 20 giảm một nửa |
+| Tốc | Số ô đi mỗi mùa, vòng sườn, rút lui an toàn |
+| Lý trí | Đánh trúng, giữ khí thế khi đồng đội chết |
+| Biến ảo | Né đòn, dễ sinh biến dị |
+| Cơ duyên | Chí mạng, Vận trong trận, dấu cơ duyên đậm hơn |
+| Sinh sản | Số con non mỗi mùa |
+
+## Công thức
+
+- **Đánh trúng** = 75% + Lý trí của mình − Biến ảo của địch, luôn nằm trong 35–97%.
+- **Chí mạng** = 5% + 0,3% × Cơ duyên, tối đa 35%, sát thương × 1,75.
+- **Sát thương mỗi con** = Công × đánh trúng × 20 ÷ (20 + Giáp địch).
+- **Vận** đổi mỗi nhịp, nhân sát thương từ 0,62 tới 1,38. Cơ duyên càng cao thì Vận càng hay ra mức tốt.
+- **Sức** = số con × √(Công × Máu), đã tính đánh trúng, chí mạng và Giáp. Đây là con số hiện trên bản đồ để so hai bên.
+
+Lý trí ảnh hưởng rất mạnh: hai đàn bằng nhau, một bên kém 8 Lý trí thì chỉ còn thắng 32% thay vì 50%. Vì vậy đường Cực Đoan lớn nhanh nhưng đánh trận tốn quân hơn.
+
+## Thủ lĩnh
+
+Thủ lĩnh là kẻ duy nhất mang trọn ký ức của đàn, nên không bao giờ tách bầy.
+
+- Có tên riêng, mạnh gấp 5 lần một con cùng loài.
+- Hào quang tăng Máu, Công, Giáp cho cả đàn: 4% + 1,2% mỗi cấp, tối đa 25%. Hào quang 10% đưa trận ngang sức từ 50% lên 68% thắng.
+- Mỗi thủ lĩnh có một Tính:
+
+| Tính | Hào quang riêng |
+| --- | --- |
+| Hung | Công +10% |
+| Vững | Giáp +15% |
+| Lanh | Tốc +1, Biến ảo +6 |
+| Sáng | Lý trí +6, linh trí tăng nhanh hơn 10% |
+| Lành | Sinh sản +15%, dễ thu phục kẻ khác hơn |
+
+## Truyền ngôi
+
+1. Khi thủ lĩnh bước vào tuổi già, người chơi chọn người nối ngôi trong 3 ứng viên nổi trội nhất đàn.
+2. Thủ lĩnh chết già thì người nối ngôi nhận toàn bộ linh trí và một phần cấp.
+3. Thủ lĩnh cũ để lại một Di huấn, chọn 1 trong 3. Dòng dõi giữ tối đa 5 Di huấn cùng lúc.
+4. Thủ lĩnh chết khi chưa có người nối ngôi thì xảy ra Loạn ngôi: 10% đàn bỏ đi, mọi loài +30 Oán, người thay là ngẫu nhiên và không có Di huấn.
+
+| Ứng viên | Được | Đổi lại |
+| --- | --- | --- |
+| Con trẻ | Trị vì lâu nhất | Chỉ giữ 40% cấp |
+| Con sung sức | Giữ 60% cấp | Trị vì ngắn hơn |
+| Con của loài đang oán | Loài đó −25 Oán | Giữ 50% cấp, lên ngôi ở tuổi nào là do may rủi |
+
+Loài có ứng viên bị bỏ qua thì +10 Oán. Kẻ bị bỏ qua có thể thành kẻ cầm đầu khi tách bầy.
+
+| Di huấn | Tác dụng |
+| --- | --- |
+| Kho Chung | Dưỡng +5% |
+| Thân Làm Khiên | Giáp +4% |
+| Nhớ Mùi Kẻ Thù | Sức +5% trước loài từng đánh |
+| Lệ Săn Đêm | Không bị phạt trong vùng tối |
+| Không Bỏ Con Non | Con non sống sót qua biến cố |
+| Đường Nước Cũ | Đi trong lãnh thổ nhanh gấp đôi |
+| Lời Thề Hang Đá | Giữ nơi cư trú, giảm thêm 5% sát thương nhận |
+| Nghe Sấm | Đọc điềm rõ hơn 1 bậc |
+
+## Linh trí
+
+Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, không mất khi truyền ngôi. Nó khác với chỉ số Lý trí của từng loài.
+
+| Nguồn | Điểm |
+| --- | --- |
+| Các việc đầu đời ở Hồi 1 | 20 tổng cộng |
+| Chiếm nơi cư trú, hạ trùm, giải di tích | 2–8 mỗi lần |
+| Có loài mới | 1 mỗi loài, tối đa 10 |
+| Truyền ngôi, sống sót qua một kỷ hoặc biến cố | 1 mỗi lần |
+
+| Linh trí | Mở ra |
+| --- | --- |
+| 20 | Thủ lĩnh, thu phục, tiến hóa bậc 2, nuôi 2 loài từ bậc 2 trở lên |
+| 40 | Tiến hóa bậc 3 |
+| 50 | Điểm lệnh thứ 3, công trình, nuôi 4 loài |
+| 75 | Tiến hóa bậc 4 |
+| 80 | Điểm lệnh thứ 4, đọc trọn chữ cổ, nuôi 6 loài |
+| 100 | Phản kháng. Linh trí dừng ở 99 cho tới khi giải xong di tích cuối |
+
+## History
+
+- 2026-12-23: chép từ bản thiết kế, chưa có code.

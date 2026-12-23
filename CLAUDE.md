@@ -1,0 +1,52 @@
+# Luật làm việc
+
+Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godot 4.8, GDScript, chạy trên PC trước. Người dùng là người thiết kế game: nói chuyện bằng tiếng Việt, ngắn, trả lời trước rồi mới giải thích.
+
+## Mỗi thứ một nhà
+
+| Cần tìm hoặc sửa | Nhà của nó |
+|---|---|
+| Luật chơi và con số | `docs/features/<tên>/design.md`, bản chép cho máy đọc ở `game/data/*.json` |
+| Game là gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
+| Việc phải làm, thứ tự, tiến độ | `backlog/`, chỉ sửa bằng lệnh `backlog` |
+| Tên dùng trong code | `docs/tu-dien.md` |
+| Skill nào đang có, lấy từ đâu | `docs/skill.md` |
+| Code | `game/` |
+| File hình và âm thanh gốc | `art/` |
+
+Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt link. Backlog.md cũng có mục Docs và Decisions, nhưng dự án này không dùng: hai thứ đó đã có nhà trong `docs/`.
+
+## Cách làm một việc
+
+1. Mỗi phiên một việc. Bắt đầu bằng skill `lam-tiep`, khép bằng `ket-phien`.
+2. Đọc `design.md` của tính năng trước khi viết code. Thiếu số hay thiếu luật thì đề xuất rồi hỏi, không tự điền.
+3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`.
+4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
+5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm.
+
+## Hỏi trước khi
+
+- Làm trái một dòng trong bảng Quyết định của `docs/GDD.md`.
+- Thêm skill, addon, thư viện hay công cụ mới.
+- Xóa thứ không phải mình vừa tạo trong phiên này.
+- Đưa code hay hình lên mạng.
+
+## Code
+
+- `game/systems/` là luật chơi thuần, không gọi Node, không biết màn hình. Nhờ vậy máy tự chơi được hàng nghìn ván.
+- `game/state/` là trạng thái một ván, cũng là thứ sẽ được lưu.
+- `game/ui/` chỉ hiện trạng thái và gửi lệnh, không tự tính luật.
+- Số của luật chơi đọc qua `DataFiles.read()`, không viết thẳng vào code.
+- Ngẫu nhiên luôn lấy từ một `RandomNumberGenerator` có seed nằm trong trạng thái ván, để cùng seed thì ra cùng kết quả.
+- Khai báo kiểu cho mọi biến và hàm. Tên trong code là tiếng Anh theo `docs/tu-dien.md`, chữ hiện ra là tiếng Việt.
+- Bộ vẽ là Compatibility, vì sau này có bản chạy trên web.
+
+<!-- BACKLOG.MD GUIDELINES START -->
+<!-- backlog.md-instructions-version: 2.0.0 -->
+## Backlog.md
+
+This project uses Backlog.md for tasks (plans, acceptance criteria, Q&A), drafts, milestones, docs and project decisions.
+
+- `backlog agent-instructions` — Start here for Backlog work.
+- `backlog <command> --help` — Commands and options (record changes via CLI only).
+<!-- BACKLOG.MD GUIDELINES END -->
