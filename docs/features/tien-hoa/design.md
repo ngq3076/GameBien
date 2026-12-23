@@ -1,12 +1,12 @@
 # Tiến hóa
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Tiến hóa tính theo nhóm con, không phải cả đàn cùng đổi. Người chơi chọn loài, chọn nhánh, rồi kéo thanh để quyết định bao nhiêu con.
 
 ![Cây tiến hóa bốn bậc](cay-tien-hoa.png)
 
-Nhánh nào mở ra tùy vào việc quần xã đã làm. Ở Hồi 1 tới 3, nhiệm vụ mở nhánh hiện ra như bản năng thôi thúc. Tới Hồi 4, người chơi mới đọc được rằng nhiệm vụ nào cũng có mã do Hệ Thống phát.
+Nhánh nào mở ra tùy vào việc quần xã đã làm. Trang này giữ điều kiện chung của từng bậc. Việc riêng của từng phái nằm ở [Nhiệm vụ](../nhiem-vu/design.md), ưu nhược và chỉ số của từng phái nằm ở [Phái hệ](../phai-he/design.md).
 
 ## Bậc 1: nơi sống tạo ra thân
 
@@ -23,17 +23,19 @@ Nhánh nào mở ra tùy vào việc quần xã đã làm. Ở Hồi 1 tới 3, 
 | Sinh sản | 14 | 8 | 10 | 12 |
 | Mở khi | Có sẵn | Kiếm ăn sát đáy 3 mùa | Bám rạn đá 3 mùa | Trôi ngoài nước mở 3 mùa |
 
-Đánh ở nhà mình thì Máu và Công +10%, đánh ở nhà của thân khác thì −10%. Thử 40 con mỗi bên: Lướt thắng Vòm 69% ngoài nước mở nhờ vòng sườn, nhưng chỉ 8% khi đánh trong rạn.
+Đánh ở nhà mình thì hợp, đánh ở nhà của thân khác thì kỵ, theo luật Hợp và kỵ ở [Phái hệ](../phai-he/design.md). Thử 40 con mỗi bên ở bậc 2: Mũi Lao thắng Hoa Nọc 97% ngoài nước mở, nhưng chỉ 46% khi đánh trong rạn.
 
-## Bậc 2: cách sống tạo ra vai trò
+## Bậc 2: cách sống tạo ra phái
 
-| Nhánh | Thay đổi | Hợp việc | Mở khi |
+Thân gặp cách sống thì thành một trong chín phái. Chỉ số, bản năng và ngón riêng của từng phái nằm ở [Phái hệ](../phai-he/design.md).
+
+| Nhánh | Điểm chung | Hợp việc | Điều kiện chung để mở |
 | --- | --- | --- | --- |
-| **Nanh**, săn mồi | Công +45%, Máu +10%, Sinh sản −2 | Đi săn, đứng giữa | Thắng 3 trận với mồi vàng |
-| **Rêu**, cộng sinh | Máu +30%, Sinh sản +3, đứng sau thì mỗi nhịp hồi cho hàng trước bằng 6% Máu của mình | Ấp, đứng sau | Sống cạnh một loài khác 4 mùa mà không đánh |
-| **Càng**, xây và giữ | Giáp +60% rồi cộng 3, Máu +20%, Tốc −1 | Đào, xây, đứng trước | Đào 40 Khoáng và giữ nơi cư trú qua một lần bị tấn công |
+| **Nanh**, săn mồi | Công cao, ít Giáp, sinh ít | Đi săn, đứng giữa | Thắng 3 trận với mồi vàng |
+| **Rêu**, cộng sinh | Nhiều Máu, sinh nhiều, đứng sau thì mỗi nhịp hồi cho hàng trước bằng 6% Máu của mình | Ấp, đứng sau | Sống cạnh một loài khác 4 mùa mà không đánh |
+| **Càng**, xây và giữ | Nhiều Giáp, chậm | Đào, xây, đứng trước | Đào 40 Khoáng và giữ nơi cư trú qua một lần bị tấn công |
 
-Ba nhánh khắc nhau vòng tròn. Khi quân số bằng nhau, Càng thắng Nanh 64%, Nanh thắng Rêu 75%, Rêu thắng Càng 61%.
+Ba nhánh khắc nhau vòng tròn. Trung bình ở bậc 3 khi quân số bằng nhau: Càng thắng Nanh 60%, Nanh thắng Rêu 68%, Rêu thắng Càng 65%. Ba thân cũng khắc nhau: Trườn thắng Lướt 59%, Lướt thắng Vòm 62%, Vòm thắng Trườn 54%.
 
 ## Bậc 3: giác quan
 
@@ -48,15 +50,15 @@ Ba nhánh khắc nhau vòng tròn. Khi quân số bằng nhau, Càng thắng Nan
 | Đỉnh | Dành cho | Khả năng | Mở khi |
 | --- | --- | --- | --- |
 | Đồ Tể | Nanh | Con địch còn dưới 10% Máu chết ngay | Hạ 3 trùm |
-| Rình Rập | Nanh | Nhịp đầu chỉ chịu nửa sát thương | Thắng 4 trận phục kích |
+| Rình Rập | Nanh | Nhịp đầu nhận ít hơn 30% | Thắng 4 trận phục kích |
 | Y Sư | Rêu | Hồi 10% Máu mỗi nhịp thay vì 6% | Hai lần nuôi đàn từ dưới 60% lên đầy |
 | Ký Chủ | Rêu | Thu phục 40% số con thua thay vì 22% | Thu phục tổng cộng 60 con |
 | Thành Lũy | Càng | Cả đội nhận ít hơn 12% sát thương | Giữ được đất trước địch mạnh gấp rưỡi |
 | Thợ Cả | Càng | Xây và nâng cấp rẻ hơn 30%, sửa được máy cổ | Xây 3 công trình |
 
-Bốn Đỉnh thiên về đánh đều đưa một trận ngang sức từ 50% lên 63–67%, nên không Đỉnh nào trội hẳn.
+Các Đỉnh thiên về đánh đều đưa một trận ngang sức từ 50% lên khoảng 60–65%, nên không Đỉnh nào trội hẳn.
 
-Khi lên bậc 2, 3 và 4, Máu, Công, Giáp lần lượt nhân thêm 1,45, 1,4 và 1,35. Đàn hơn một bậc gần như chắc thắng đàn cùng số con.
+Bậc 2 lấy chỉ số của phái. Lên bậc 3 và 4 thì Máu, Công, Giáp nhân thêm 1,4 và 1,35. Đàn hơn một bậc gần như chắc thắng đàn cùng số con.
 
 ## Giá và số lượng
 
@@ -103,7 +105,7 @@ Luật này cần có vì con già chết thì con non phải đi lại từ b�
 
 | Lần chọn | Tự Do mở | Cực Đoan mở |
 | --- | --- | --- |
-| 1 | Loài lai hai thân, có hai nhà | Lò Dung Nham và thú dung nham |
+| 1 | Loài lai hai thân, có hai nhà, mang bản năng của hai phái, mỗi cái mạnh bằng 60% | Lò Dung Nham và thú dung nham |
 | 2 | Con mang hai cách sống | Vực Băng và thú băng |
 | 3 | Con mang hai giác quan | Hố Áp và thú áp vực |
 | 4 | Con mang hai dấu cơ duyên | Danh hiệu, không còn môi trường mới |
@@ -113,4 +115,5 @@ Quân Chủ không mở loài lẻ mà mở binh chủng đánh theo đội hìn
 
 ## History
 
+- 2026-12-24: con số của ba nhánh bậc 2 chuyển sang Phái hệ. Rình Rập từ một nửa còn 30% vì trận chỉ dài khoảng 3 nhịp. Loài lai mang bản năng của hai phái.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

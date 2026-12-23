@@ -1,6 +1,6 @@
 # Giai đoạn 2 tới 4
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Chuyện thí nghiệm khép lại ở Giai đoạn 1. Từ đây, cốt truyện nói về việc lớn mạnh tới mức thành huyền thoại, mỗi con đường một kiểu. Cuối giai đoạn nào cũng được chọn lại đường, theo luật ở phần Đổi đường giữa các giai đoạn.
 
@@ -26,11 +26,13 @@ Chuyện thí nghiệm khép lại ở Giai đoạn 1. Từ đây, cốt truyệ
 | Tuổi thọ | 48–56 mùa | 64–72 mùa | Không già nữa |
 | Tách bầy | Một cự thể mang cả đàn trên lưng bỏ đi | Một vùng biển ly khai | Không còn, cả đàn đã thành một thân |
 
-**Cự thể ra đời khi 50 con cùng loài gắn vào nhau thành một cơ thể**, giống cách những tế bào đầu tiên từng làm. Đàn nhỏ sống trên lưng nó, nên nơi cư trú bây giờ đi theo quân.
+**Cự thể ra đời khi 50 con cùng loài gắn vào nhau thành một cơ thể**, giống cách những tế bào đầu tiên từng làm. Đàn nhỏ sống trên lưng nó, nên nơi cư trú bây giờ đi theo quân. Thân nào thành cự thể nào, và mỗi phái giữ vai gì, xem [Phái hệ](../phai-he/design.md).
+
+**Ngoài Bức Màn, mùa không còn đều.** Trong vùng thí nghiệm, trạm giữ bốn mùa đúng nhịp. Ra ngoài thì một mùa có thể dài từ 1 tới 3 lượt và không báo trước. Phái nào mạnh theo mùa phải học lại cách chờ.
 
 ## Mười thần thoại
 
-Thần thoại do ba dấu ấn quyết định, vì biển nhớ con đường đã đi chứ không nhớ loài. Loài đông nhất lúc hóa thần để lại cho nó một năng lực, nên cùng là Rồng mà mỗi ván một khác.
+Thần thoại do ba dấu ấn quyết định, vì biển nhớ con đường đã đi chứ không nhớ loài. Phái đông nhất lúc hóa thần để lại cho nó một thần lực, nên cùng là Rồng mà mỗi ván một khác. Chín thần lực nằm ở [Phái hệ](../phai-he/design.md).
 
 | Thần thoại | Ba dấu ấn | Lấy cảm hứng từ |
 | --- | --- | --- |
@@ -49,4 +51,5 @@ Thần thoại dân gian thì dùng được. Với phim và tiểu thuyết hi�
 
 ## History
 
+- 2026-12-24: nối với phái, thêm mùa thất thường ngoài Bức Màn.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

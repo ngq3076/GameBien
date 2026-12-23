@@ -1,6 +1,6 @@
 # Tách bầy và dị loại
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Đàn không trung thành mãi. Mỗi loài có một thanh **Oán** riêng. Đầy thanh thì một phần loài đó bỏ đi, hóa dị loại và quay lại đánh quần xã cũ. Chỉ thủ lĩnh là không bao giờ tách, vì nó giữ ký ức của cả đàn.
 
@@ -29,6 +29,9 @@ Oán bắt đầu tính từ Hồi 2. Vi khuẩn ở Hồi 1 chưa đủ khôn �
 | Bị chọn ở lại đón kỷ | +20 |
 | Quá chật chỗ | +1 mỗi mùa |
 | Ứng viên của loài mình bị bỏ qua khi nối ngôi | +10 |
+| Phái có từ 8 con mà không có ghế trong [vòng có tên](../vong-co-ten/design.md) | +1 mỗi mùa |
+| Luật chống tục | +2 mỗi mùa, xem [Luật và tục](../luat-va-tuc/design.md) |
+| Lắp lố cơ quan | +2 mỗi mùa, xem [Cơ quan](../co-quan/design.md) |
 
 ## Điều làm Oán giảm
 
@@ -62,7 +65,7 @@ Oán bắt đầu tính từ Hồi 2. Vi khuẩn ở Hồi 1 chưa đủ khôn �
 | 70–99 | Chia phe | Một con nổi lên cầm đầu, có tên riêng. Đây là cơ hội cuối |
 | 100 | Tách bầy | 25–45% số con của loài đó biến mất trong một đêm |
 
-Màn hình chỉ hiện trạng thái, không hiện con số. Kẻ cầm đầu thường là ứng viên từng bị bỏ qua khi nối ngôi.
+Màn hình chỉ hiện trạng thái, không hiện con số. Kẻ cầm đầu thường là ứng viên từng bị bỏ qua khi nối ngôi, hoặc một con có tên đang mang vết lòng nặng.
 
 ## Cơ hội cuối khi chia phe
 
@@ -82,6 +85,8 @@ Màn hình chỉ hiện trạng thái, không hiện con số. Kẻ cầm đầu
 Có Sức gấp 1,3 lần chúng thì nên chủ động tìm tổ mà đánh. Ngồi chờ thì chỉ có quân đang ở nơi bị đánh kịp chống đỡ.
 
 ## Sáu dạng dị loại
+
+Tên của dị loại theo hệ mà nó mang. Dị loại không còn thuộc phái nào, nên không có bản năng của phái và cũng không kỵ mùa nào.
 
 | Dị loại | Tách trong kỷ | Đáng sợ | Điểm yếu |
 | --- | --- | --- | --- |
@@ -120,4 +125,5 @@ Quân Chủ chỉ có từ Giai đoạn 2, nên dòng cuối là ván đầu ch�
 
 ## History
 
+- 2026-12-24: thêm ba nguồn Oán mới từ vòng có tên, luật và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

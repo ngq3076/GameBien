@@ -1,6 +1,6 @@
 # Bản đồ
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọc đại dương. Người chơi đi từ vùng nước ấm gần mặt biển xuống tới đáy rãnh.
 
@@ -25,6 +25,8 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 - Mỗi vùng là một bức tranh liền, chia thành khoảng 16 ô có hình dạng tự do. Viền ô chỉ hiện khi trỏ vào.
 - Cả Giai đoạn 1 có gần 100 ô. Mỗi ô có địa hình, trữ lượng thức ăn, sinh vật đang ở và có thể có một bí mật.
+- Mỗi ô có một **hướng nước chảy**, chỉ sang đúng một ô kề hoặc chảy ra ngoài vùng. Vết trôi theo hướng đó, xem [Vết trong nước](../vet-nuoc/design.md). Khi vẽ map, hướng nước quan trọng ngang với lối đi: tổ nằm cuối dòng thì kín, nằm giữa dòng thì dễ bị lộ.
+- Từ Vùng 3, mỗi ô có thêm mức sáng, nấc sâu và khí, xem [Nước và bệnh](../nuoc-va-benh/design.md).
 - Mỗi lần thám hiểm mở khoảng 3 ô. Năm lần là thấy hết lối đi chính của một vùng.
 - Ô chưa tới thì mù. Ô đã tới thì nhớ địa hình nhưng không thấy ai đang ở đó. Ô có quân gác thì thấy thật.
 
@@ -32,18 +34,20 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 - Vị trí sáu vùng, mười nơi cư trú và bốn di tích giữ nguyên để người chơi thấy mình giỏi lên.
 - Bãi thức ăn, đàn quái nhỏ, lối tắt và biến cố được xáo lại.
-- Bản đồ nhớ chuyện cũ: chỗ sét từng đánh thành Ổ Sét, chỗ quần xã cũ chết còn lại xương.
+- Bản đồ nhớ chuyện cũ: chỗ sét từng đánh thành Ổ Sét, chỗ quần xã cũ chết còn lại xương, và mọi vết hằn của vòng trước vẫn ở đó.
 
 ## Công thức để thêm một vùng
 
 Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn, không phải sửa luật. Mỗi vùng cần đúng chừng này:
 
 - 1 bảng màu và bộ nền riêng
-- 16 ô, dùng 2–4 địa hình trong chín loại
+- 16 ô, dùng 2–4 địa hình trong chín loại, mỗi ô một hướng nước
 - 2–3 nơi cư trú hoặc di tích
 - 3 loài quái nhỏ, 1 trùm, 1 quần xã đối thủ
-- 1 đoạn truyện và 1 bí mật
+- 1 đoạn truyện và 1 hiện trường cũ
+- 4 bài "hiểu luật thì qua", dạy một luật mới, xem [Câu đố](../cau-do/design.md)
 
 ## History
 
+- 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

@@ -16,6 +16,7 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Di tích | `ruin` |
 | Bức Màn | `veil` |
 | Trữ lượng | `reserve` |
+| Hướng nước chảy, ô cuối dòng | `flows_to, downstream` |
 
 ## Thời gian
 
@@ -44,6 +45,93 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Hóa kén | `cocoon` |
 | Lối mòn | `worn_path` |
 | Linh trí | `sentience` |
+
+## Phái hệ
+
+| Trong game | Trong code |
+|---|---|
+| Phái | `lineage` |
+| Hàm Cát, Rễ Xương, Thợ Hang | `sand_maw, bone_root, cave_wright` |
+| Hoa Nọc, San Hô, Mai Đá | `venom_bloom, coral, stone_shell` |
+| Mũi Lao, Vây Lụa, Anh Vũ | `lance_fin, silk_fin, nautilus` |
+| Bản năng (trong trận) | `instinct` |
+| Ngón riêng (ngoài trận) | `signature` |
+| Hệ | `aspect` |
+| Lôi, Kim, Nham | `storm, metal, magma` |
+| Dạ, Thanh, Cự | `night, echo, titan` |
+| Khắc | `edge` |
+| Hợp, kỵ | `fit: favored, disfavored` |
+| Khuôn | `mold` |
+| Thần lực | `divine_gift` |
+
+## Cơ quan
+
+| Trong game | Trong code |
+|---|---|
+| Cơ quan, ô thân | `organ, organ_slot` |
+| Mẫu thân | `body_plan` |
+| Nhồi thêm | `overload` |
+| Nhóm: Vây, Vỏ, Miệng, Cảm, Tuyến, Khoang | `group: fin, shell, mouth, sense, gland, cavity` |
+| Cơ quan gốc | `root_organ` |
+| Vây Rộng, Vỏ Dày, Răng Cưa, Túi Nọc | `wide_fin, thick_shell, saw_teeth, venom_sac` |
+| Mắt Lớn, Râu Nếm, Tuyến Dụ, Túi Khí | `big_eye, taste_barbel, lure_gland, air_sac` |
+
+## Vết
+
+| Trong game | Trong code |
+|---|---|
+| Vết | `trace` |
+| Máu, Mùi, Độc | `blood, scent, toxin` |
+| Tiếng, Sáng, Sợ | `noise, glow, fear` |
+| Trôi, lan, đọng, phai | `drift, spread, settle, fade` |
+| Vết hằn, vết cũ | `scar, old_trace` |
+| Việc nhỏ | `small_act` |
+| Dắt, đánh dấu, dọa, gõ | `lure, mark_scent, scare, knock` |
+
+## Biển sống
+
+| Trong game | Trong code |
+|---|---|
+| Lưới thức ăn | `food_web` |
+| Mồi, bầy, kẻ săn đơn độc | `prey, pack, loner` |
+| No, đói, đói lả | `fed, hungry, starving` |
+| Nhiệt, Sáng (của nước), Sâu, Khí | `heat, light, depth, oxygen` |
+| Bệnh, kẻ bám | `disease, parasite` |
+
+## Nhiệm vụ và chuyện
+
+| Trong game | Trong code |
+|---|---|
+| Nhiệm vụ | `quest` |
+| Trục, Thôi thúc, Khao khát | `spine, urge, longing` |
+| Lời nước, Mệnh lệnh | `whisper, directive` |
+| Khai, Luyện, Ngộ, Bí truyền | `awaken, practice, insight, secret` |
+| Chuyện | `tale` |
+| Món nợ | `debt` |
+
+## Vòng có tên
+
+| Trong game | Trong code |
+|---|---|
+| Vòng có tên, con có tên | `circle, named_one` |
+| Nét | `trait` |
+| Tài: Săn, Giữ, Nuôi, Dò, Nói | `skill: hunt, hold, nurse, scout, speak` |
+| Vết lòng | `heartwound` |
+| Tật, sụp đổ | `quirk, breakdown` |
+| Luật, tục | `law, custom` |
+| Lựa chọn tàn nhẫn | `grim_choice` |
+| Xin nước nhớ lại | `rewind` |
+
+## Câu đố và giọng kể
+
+| Trong game | Trong code |
+|---|---|
+| Chữ Đáy, sổ chữ | `glyph, glyph_book` |
+| Hiện trường | `scene_of_loss` |
+| Cổng nước, đèn quét, cửa nhận thân | `sluice, sweep_light, body_door` |
+| Dòng máy | `system_log` |
+| Biên niên sử | `chronicle` |
+| Ngăn tổ | `chamber` |
 
 ## Tài nguyên và việc
 
@@ -78,6 +166,8 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Trong game | Trong code |
 |---|---|
 | Kỷ | `era` |
+| Kỷ Lôi, Đêm Dài, Dung Nham | `era: storm, long_night, eruption` |
+| Kỷ Nước Chết, Tiếng Gọi, Xác Khổng Lồ | `era: dead_water, calling, giant_corpse` |
 | Điềm xa, điềm gần | `far_omen, near_omen` |
 | Nhẹ, Vừa, Nặng | `light, medium, heavy` |
 | Dời đi, Che chở, Đón nhận, Mặc kệ | `leave, shelter, embrace, ignore` |
@@ -113,6 +203,11 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 
 ## Dễ nhầm
 
+- **Vết** nằm trong nước (`trace`), **vết lòng** nằm trong một con có tên (`heartwound`), **vết hằn** nằm trên bản đồ (`scar`).
+- **Sáng** là một loại vết (`glow`), một mức của nước (`light`) và một Tính của thủ lĩnh. **Sợ** chỉ là vết.
+- **Bản năng** là khả năng của phái trong trận (`instinct`). Nhiệm vụ mở tiến hóa gọi là **Thôi thúc** (`urge`).
+- **Biến cố** là thảm họa có điềm (`event`), **chuyện** là tình huống trong đàn (`tale`).
+- **Luật** trong game là điều người chơi ban cho đàn (`law`), khác với luật chơi viết trong sổ này.
 - **Cơ duyên** có hai nghĩa: chỉ số của một loài (`luck`), và thứ con sống sót nhận được sau một kỷ (`mark`). Viết rõ là nghĩa nào.
 - **Dòng** là tên một mùa (`flow`), **Dòng chảy** là địa hình (`stream`), **dòng nước** là chuyện trong trận đánh.
 - **Dấu** là dấu cơ duyên hoặc dấu môi trường trên một loài, **dấu ấn** là vết của lần chọn đường cuối giai đoạn.

@@ -1,21 +1,24 @@
 # Chiến đấu
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
-Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài 3–4 nhịp, nên mỗi lệnh đều nặng.
+Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài khoảng 3 nhịp, nên mỗi lệnh đều nặng. Phái nào đánh kiểu gì, khắc ai, hợp lúc nào thì xem [Phái hệ](../phai-he/design.md).
 
 ## Trước trận: đội hình ba hàng
 
 - **Hàng trước** nhận hết đòn cho tới khi vỡ.
 - **Hàng giữa** đánh đủ sát thương.
-- **Hàng sau** chỉ đánh được 60%, trừ loài có giác quan Âm. Rêu đứng đây để hồi Máu.
+- **Hàng sau** chỉ đánh được 60%, trừ loài có giác quan Âm và phái Hoa Nọc. Rêu đứng đây để hồi Máu.
 
-| Đội hình 40 con, đấu 40 Nanh cùng bậc | Tỉ lệ thắng |
-| --- | --- |
-| Càng trước, Nanh sau | 78% |
-| Càng trước, Nanh giữa, Rêu sau | 74% |
-| Toàn Nanh | 50% |
-| Rêu trước, Càng sau | 30% |
+Cùng ba phái đó, xếp đúng hay sai chỗ là hai trận khác hẳn nhau. Mỗi dòng là 40 con bậc 3 gặp 250 đội ngẫu nhiên:
+
+| Trước | Giữa | Sau | Tỉ lệ thắng |
+| --- | --- | --- | --- |
+| Mai Đá | Mũi Lao | Vây Lụa | 80% |
+| Mũi Lao | Mai Đá | Vây Lụa | 36% |
+| Mũi Lao | Vây Lụa | Mai Đá | 31% |
+| San Hô | Mũi Lao | Hoa Nọc | 66% |
+| Hoa Nọc | Mũi Lao | San Hô | 39% |
 
 Thủ lĩnh theo quân thì cả đội được hào quang, nhưng nếu thua trận có 10% khả năng thủ lĩnh chết tại chỗ.
 
@@ -28,7 +31,7 @@ Thủ lĩnh theo quân thì cả đội được hào quang, nhưng nếu thua t
 | Dồn | Gây +25% | Gây +12%, nhận +12% | Nhận +30% |
 | Giữ | Gây −30%, nhận −10% | Gây −20%, nhận −20% | Gây −15%, nhận −40% |
 
-- **Vòng sườn:** đánh thẳng hàng cuối của địch, sát thương +30%. Cần Tốc cao hơn địch, dùng xong nghỉ 2 nhịp.
+- **Vòng sườn:** đánh thẳng hàng cuối của địch, sát thương +30%. Cần Tốc cao hơn địch, dùng xong nghỉ 2 nhịp. Đội có Anh Vũ thì không bị vòng sườn.
 - **Kỹ năng thủ lĩnh:** một lần mỗi trận, nhịp đó sát thương +50%.
 - **Rút:** bỏ trận để giữ quân. Chậm hơn địch thì bị truy đuổi, mất thêm 12%.
 
@@ -43,20 +46,32 @@ Chỉ huy giỏi bù được khoảng 10% quân số: 36 con đọc đúng dòn
 
 ## Khí thế
 
-Mỗi bên có 100 Khí thế. Mất quân thì Khí thế tụt, tụt chậm hơn nếu Lý trí cao hoặc đang giữ đất nhà. Về 0 là tháo chạy, nên bên thua trung bình vẫn còn khoảng 40% quân.
+Mỗi bên có 100 Khí thế. Mất quân thì Khí thế tụt, tụt chậm hơn nếu Lý trí cao hoặc đang giữ đất nhà. Về 0 là tháo chạy, nên bên thua trung bình vẫn còn hơn 40% quân.
 
 ## Quân số quyết định tới đâu
 
-| Quân mình so với địch cùng loài | Thắng | Mình mất | Địch mất |
+| Quân mình so với địch cùng phái | Thắng | Mình mất | Địch mất |
 | --- | --- | --- | --- |
-| 50% | 0% | 72% | 13% |
-| 80% | 11% | 58% | 30% |
-| 100% | 48% | 48% | 48% |
-| 125% | 89% | 32% | 60% |
-| 150% | 99% | 22% | 65% |
-| 200% | 100% | 14% | 71% |
+| 50% | 0% | 68% | 12% |
+| 80% | 12% | 55% | 29% |
+| 100% | 50% | 44% | 44% |
+| 125% | 88% | 29% | 56% |
+| 150% | 98% | 20% | 61% |
+| 200% | 100% | 15% | 63% |
 
-Mỗi dòng là 1.500 trận máy tự đánh, không ra lệnh.
+Mỗi dòng là trung bình của chín phái ở bậc 2, máy tự đánh, không ra lệnh.
+
+## Thứ tự tính trong một nhịp
+
+1. Tung dòng nước, nhận lệnh của hai bên.
+2. Chọn hàng bị đánh: hàng trước, hoặc hàng cuối nếu vòng sườn.
+3. Tính sát thương của cả hai bên cùng lúc. Hàm Cát ở nhịp 1 thì tính riêng vào hàng giữa.
+4. Cộng nọc, phản đòn, bào Giáp.
+5. Trừ Máu. Hàng vỡ thì phần dư dồn sang hàng kế.
+6. Rêu đứng sau hồi cho hàng trước. Rễ Xương hút xác, San Hô liền thân, Tim Phụ dựng quân dậy.
+7. Trừ Khí thế. Về 0 thì hết trận.
+
+Bản viết thành code nằm ở `tools/tran_dau.py`. Game phải ra kết quả như nó.
 
 ## Sau trận
 
@@ -71,4 +86,5 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
+- 2026-12-24: chạy lại mọi con số với chín phái, thêm thứ tự tính trong một nhịp.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

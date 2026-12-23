@@ -1,6 +1,6 @@
 # Mùa và điểm lệnh
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần xã vẫn kiếm ăn chậm ở nhà.
 
@@ -15,14 +15,21 @@ Bốn mùa là một năm. Khoảng 22 mùa là một kỷ, xấp xỉ một đ�
 
 ## Một lượt chơi là một mùa
 
-1. **Đầu mùa:** xem báo cáo, điềm báo và nhiệm vụ.
-2. **Phân việc:** kéo thanh số lượng cho từng việc: kiếm ăn, đào khoáng, ấp, gác, theo quân.
-3. **Ra lệnh:** dùng điểm lệnh để đi săn, chiếm đất, tiến hóa, xây, thương lượng hoặc thám hiểm.
-4. **Qua mùa:** đàn ăn, sinh và lớn lên. Trận nào nổ ra thì người chơi vào chỉ huy.
+Mỗi mùa nhắm khoảng 5 phút chơi. Con số này là mục tiêu, sẽ đo thật ở Cổng 2.
+
+| Bước | Người chơi làm gì | Chừng |
+| --- | --- | --- |
+| 1. Đọc nước | Xem báo cáo, [vết](../vet-nuoc/design.md) đang trôi về đâu, điềm, nhiệm vụ, vùng nào đang đói | 1 phút |
+| 2. Nghe chuyện | Mùa nào có [chuyện](../chuyen-trong-dan/design.md) thì nghe vài con góp ý rồi chọn. Giao việc cho con có tên | 1 phút |
+| 3. Phân việc | Kéo thanh số lượng: kiếm ăn, đào khoáng, ấp, gác, theo quân | 1 phút |
+| 4. Ra lệnh | Dùng điểm lệnh và một việc nhỏ với vết | 1 phút |
+| 5. Qua mùa | Nhìn vết trôi và kẻ săn đi. Đàn ăn, sinh, lớn lên. Có trận thì vào chỉ huy, có câu đố thì giải | 1–2 phút |
 
 ## Điểm lệnh
 
-Mỗi mùa có 2 điểm lệnh, lên 3 khi linh trí đạt 50 và 4 khi đạt 80. Mỗi việc lớn tốn 1 điểm: đi săn, tiến hóa một nhóm, đánh chiếm, thám hiểm, xây, thương lượng, quy tụ đàn, đổi nếp sinh sản. Phân việc và chỉ định người kế vị không tốn điểm.
+Mỗi mùa có 2 điểm lệnh, lên 3 khi linh trí đạt 50 và 4 khi đạt 80. Mỗi việc lớn tốn 1 điểm: đi săn, tiến hóa một nhóm, đánh chiếm, thám hiểm, xây, thương lượng, quy tụ đàn, đổi nếp sinh sản, dùng ngón riêng của phái, đổi mẫu thân, ban luật. Phân việc, giao việc cho con có tên và chỉ định người kế vị không tốn điểm.
+
+Mỗi mùa còn có **1 việc nhỏ** dành cho vết: dắt, đánh dấu, dọa, gõ, hoặc đổ sang nhà khác. Từ việc thứ hai trong mùa thì tốn 1 điểm lệnh.
 
 ## Khi tắt game
 
@@ -34,8 +41,12 @@ Mỗi mùa có 2 điểm lệnh, lên 3 khi linh trí đạt 50 và 4 khi đạt
 ## Độ dài
 
 - Một đời thủ lĩnh: khoảng 12 mùa ở bậc 1, hơn 25 mùa ở bậc 4.
-- Giai đoạn 1 lần đầu: khoảng 100 mùa, 5 đời thủ lĩnh, chừng 2,5 giờ chơi nếu mỗi mùa mất 1,5 phút.
-- Mỗi lần làm lại: 60–75 mùa, từ 1,5 tới 2 giờ.
+- Giai đoạn 1 lần đầu: khoảng 100 mùa, 5 đời thủ lĩnh, từ 8 giờ trở lên với 5 phút mỗi mùa.
+- Mỗi lần làm lại: 60–75 mùa. Từ vòng thứ hai, người chơi giao tổ cho con có tên coi và gộp được các mùa yên, nên nhắm 3 phút mỗi mùa, chừng 3 tới 4 giờ.
+- Bản chơi thử: trọn Hồi 1 và 2 khoảng 50 mùa, hơn 4 giờ. Nhờ người khác chơi thì chỉ cần 20 mùa đầu, chừng 1 giờ 40 phút.
+- Một lần ngồi chơi 30 phút là 6 mùa. Game tự lưu cuối mỗi mùa nên dừng lúc nào cũng được.
+
+**Mùa yên** là mùa không có chuyện, không có điềm, không ai đánh ai. Từ vòng thứ hai có nút Để nước trôi, gộp tối đa 3 mùa yên liền nhau và dừng ngay khi có chuyện.
 
 ## Nhịp của một ván
 
@@ -45,6 +56,9 @@ Mỗi mùa có 2 điểm lệnh, lên 3 khi linh trí đạt 50 và 4 khi đạt
 
 Hai dải dưới cùng là các hồi và năm đời thủ lĩnh.
 
+Mùa nào hợp phái nào thì xem [Phái hệ](../phai-he/design.md).
+
 ## History
 
+- 2026-12-24: mỗi mùa từ 1,5 phút thành khoảng 5 phút, thêm việc nhỏ dành cho vết và mùa yên.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

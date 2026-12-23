@@ -1,6 +1,6 @@
 # Sinh sôi và tuổi thọ
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Con nào cũng sinh ra, lớn lên, già rồi chết. Đàn chỉ đứng vững khi lứa mới kịp thay lứa cũ.
 
@@ -64,7 +64,7 @@ Tính với loài bậc 2, Sinh sản 10, nếp cân bằng.
 
 ## Con non giống ai
 
-- Con non sinh ra ở bậc 1, đúng dáng thân của cha mẹ, rồi tiến hóa lại. Vì vậy mất một con bậc cao đau hơn mất nhiều con bậc thấp.
+- Con non sinh ra ở bậc 1, đúng dáng thân của cha mẹ, mang [mẫu thân](../co-quan/design.md) đang dùng của loài, rồi tiến hóa lại. Vì vậy mất một con bậc cao đau hơn mất nhiều con bậc thấp.
 - 2% con non là **cá thể trội**: chỉ số +20%, có thể thành ứng viên nối ngôi. Nếp ấp kỹ nâng lên 5%.
 - Dấu cơ duyên và dấu môi trường truyền cho mọi con non cùng dòng. Người chơi chọn được dòng nào đi ấp, nên dấu quý lan nhanh hay chậm là do mình.
 
@@ -78,4 +78,5 @@ Khởi đầu có 12 chỗ. Mỗi nơi cư trú cộng 10–64 chỗ, cả Giai 
 
 ## History
 
+- 2026-12-24: con non mang mẫu thân cơ quan hiện tại.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

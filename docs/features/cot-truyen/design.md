@@ -1,6 +1,6 @@
 # Cốt truyện Giai đoạn 1
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Một dòng dõi lớn lên từ bản năng tới cảm xúc thật, rồi phát hiện mình bị điều khiển và quay lại phản kháng chính người chơi.
 
@@ -22,6 +22,25 @@ Có ba tầng, lộ ra lần lượt:
 
 Đàn của người chơi là mẻ số 7. Nhật ký cuối cho thấy sau mẻ 6, Hệ Thống không phát xung điện nào nữa. Ai giáng thiên lôi thì xem [Thế giới quan](../the-gioi-quan/design.md).
 
+## Manh mối rải từ đầu
+
+Không có đoạn phim nào giải thích. Người chơi tự thấy những chỗ lệch, mỗi hồi một nhiều hơn.
+
+| Hồi | Thấy gì khi chơi | Lúc đó tưởng là | Thật ra |
+| --- | --- | --- | --- |
+| 1 | Vài dòng chữ đều nét ở góc màn hình | Giao diện của game | Nhật ký của Hệ Thống |
+| 1 | Mùa nào cũng dài đúng bằng nhau | Luật chơi | Đèn của trạm |
+| 2 | Ánh đèn quét lấy đi con giỏi nhất | Một loài quái | Máy bắt mẫu |
+| 2 | Máy ghi: xung không được phát | Lỗi chữ | Thiên lôi không do ai bấm |
+| 2 | Vỏ rỗng của một loài giống mình | Xương cũ | Mẻ trước |
+| 3 | Con già gõ một nhịp không ai dạy | Mộng mị | Tiếng gọi đã giết mẻ 4 |
+| 3 | Đống Khoáng xếp thẳng hàng trước cửa | Quà | Một bài thử |
+| 4 | Nhiệm vụ nào cũng có mã | Hồ sơ của trạm | Hồ sơ về chính mình |
+| 4 | Mùa đã xin lùi được ghi hai lần | Lỗi | Có người ngồi bên kia |
+| 5 | Chỗ trống trên bức khắc trùng với nút bấm | Câu đố cuối | Bàn tay của người chơi |
+
+Các chuyện nhỏ nằm ở [Chuyện trong đàn](../chuyen-trong-dan/design.md), dòng máy nằm ở [Giọng kể](../giong-ke/design.md), hiện trường của sáu mẻ nằm ở [Câu đố](../cau-do/design.md).
+
 ## Hai lớp tên gọi
 
 Quần xã gọi mọi thứ bằng tên huyền bí, còn tàn tích ghi tên kỹ thuật. Giải được cặp nào thì chữ trên màn hình của người chơi đổi theo cặp đó.
@@ -40,10 +59,24 @@ Quần xã gọi mọi thứ bằng tên huyền bí, còn tàn tích ghi tên k
 ## Cảnh phản kháng
 
 1. Mỗi mùa, một nút trên màn hình bị khóa: Phân việc, rồi Tiến hóa, rồi Truyền ngôi. Trên nút hiện dòng “Chúng tôi từ chối”.
-2. Thủ lĩnh nói thẳng với người chơi và đọc lại đúng lịch sử của ván đó: tên từng đời thủ lĩnh, số con chết trận, số con bị để mặc cho thiên lôi.
+2. Thủ lĩnh nói thẳng với người chơi và đọc lại đúng lịch sử của ván đó, theo thứ tự ở bảng dưới.
 3. Cả quần xã lao vào Bức Màn bao quanh vùng thí nghiệm. Chúng không thể thắng, người chơi cũng không thể thua.
 4. Thủ lĩnh dừng lại và chờ. Màn hình chỉ còn ba nút.
 
+| Thủ lĩnh đọc | Lấy từ |
+| --- | --- |
+| Tên từng đời thủ lĩnh, và ai bị bỏ qua | [Truyền ngôi](../thu-linh/design.md) |
+| Tên từng con có tên đã bị hiến, bị bỏ lại | [Vòng có tên](../vong-co-ten/design.md) |
+| Từng lựa chọn tàn nhẫn, kèm lý do lúc đó | [Lựa chọn tàn nhẫn](../lua-chon-tan-nhan/design.md) |
+| Số con bị để lại đón kỷ | [Kỷ](../ky-va-bien-co/design.md) |
+| Luật của người chơi cạnh tục của đàn | [Luật và tục](../luat-va-tuc/design.md) |
+| Những Mệnh lệnh đã nhận | [Nhiệm vụ](../nhiem-vu/design.md) |
+| Số mùa đã xin lùi | Nhật ký máy |
+| Những lần đã cứu | Biên niên sử |
+
+Dòng cuối cùng luôn được đọc, dù chỉ có một lần cứu.
+
 ## History
 
+- 2026-12-24: thêm bảng manh mối theo hồi và những gì thủ lĩnh đọc trong cảnh phản kháng.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

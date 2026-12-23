@@ -1,6 +1,6 @@
 # Kỷ, cơ duyên và biến cố
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Cứ khoảng 22 mùa, biển nhớ lại cái chết của một mẻ thử cũ. Quãng đó gọi là một **kỷ**. Thiên lôi mở kỷ đầu tiên, mỗi kỷ sau có luật riêng và độ nặng riêng.
 
@@ -58,14 +58,16 @@ Mỗi thứ sau cho 1 bậc: con già từng sống qua một kỷ, giác quan X
 
 ## Sáu kỷ
 
-| Kỷ | Điềm | Luật trong kỷ | Dấu để lại | Mở ra trong cốt truyện |
+| Kỷ | Điềm | Luật trong kỷ | Con sống sót thành hệ | Mở ra trong cốt truyện |
 | --- | --- | --- | --- | --- |
-| **Lôi** | Nước lóe sáng từng vệt, đàn nổi gai | Mọi đòn đánh +10%, cả của địch | Mang điện: Công +30%, 25% sát thương lan sang hàng sau | Khởi động được máy cổ |
-| **Đêm Dài** | Ánh sáng từ mặt nước tắt dần | Thức ăn −15%, nhìn ngắn đi 1 ô, kẻ săn đêm lên vùng nông | Phát sáng: Lý trí +10, cả đội nhìn được trong vùng tối | Thấy chữ khắc ẩn |
-| **Dung Nham** | Nước ấm lên, đá rung | Khoáng +25%, thức ăn −5%, lối đi cũ bị lấp và lối mới mở ra | Vỏ khoáng: Giáp +8, chịu nóng | Đi qua cửa nung |
-| **Nước Chết** | Cá nhỏ trôi ngửa | Thức ăn −20%, bãi ăn cạn nhanh gấp đôi | Ăn kim loại: chịu độc, đổi phế liệu lấy Khoáng | Phá được cửa sắt |
-| **Tiếng Gọi** | Cả đàn ngừng ăn, quay về một hướng | Oán mọi loài +4 mỗi mùa trong 3 mùa đầu | Nghe tín hiệu: Biến ảo +10, biết trước 1 mùa quần xã khác định làm gì | Nghe được Hệ Thống |
-| **Xác Khổng Lồ** | Một bóng đen lớn trôi qua phía trên | Thức ăn +25%, kẻ ăn xác kéo tới | Khổng lồ hóa: Máu +60%, Tốc −1, ăn gấp đôi | Hé lộ Giai đoạn 2 |
+| **Lôi** | Nước lóe sáng từng vệt, đàn nổi gai | Mọi đòn đánh +10%, cả của địch | Lôi, mang điện | Khởi động được máy cổ |
+| **Đêm Dài** | Ánh sáng từ mặt nước tắt dần | Thức ăn −15%, nhìn ngắn đi 1 ô, kẻ săn đêm lên vùng nông | Dạ, phát sáng | Thấy chữ khắc ẩn |
+| **Dung Nham** | Nước ấm lên, đá rung | Khoáng +25%, thức ăn −5%, lối đi cũ bị lấp và lối mới mở ra | Nham, vỏ khoáng | Đi qua cửa nung |
+| **Nước Chết** | Cá nhỏ trôi ngửa | Thức ăn −20%, bãi ăn cạn nhanh gấp đôi | Kim, ăn kim loại | Phá được cửa sắt |
+| **Tiếng Gọi** | Cả đàn ngừng ăn, quay về một hướng | Oán mọi loài +4 mỗi mùa trong 3 mùa đầu | Thanh, nghe tín hiệu | Nghe được Hệ Thống |
+| **Xác Khổng Lồ** | Một bóng đen lớn trôi qua phía trên | Thức ăn +25%, kẻ ăn xác kéo tới | Cự, khổng lồ hóa | Hé lộ Giai đoạn 2 |
+
+Hệ được gì, mất gì, khắc hệ nào thì xem [Phái hệ](../phai-he/design.md). Trang đó cũng ghi kỷ nào hợp ba phái nào và kỵ ba phái nào.
 
 Cột luật ghi mức Vừa. Nhẹ thì còn một nửa, Nặng thì gấp rưỡi.
 
@@ -87,7 +89,7 @@ Xen giữa các kỷ, cứ 9–16 mùa có một biến cố nhỏ hơn, cũng c
 
 | Biến cố | Điềm báo | Nếu mặc kệ | Cách chống |
 | --- | --- | --- | --- |
-| Dịch | Con non bỏ ăn | Mất 4–16% đàn | Tách đàn ra hai nơi, tăng số Rêu đi ấp |
+| Dịch | Con non bỏ ăn | Mất 4–16% đàn | Tách đàn ra hai nơi, tăng số Rêu đi ấp. Năm loại bệnh ở [Nước và bệnh](../nuoc-va-benh/design.md) |
 | Đói lớn | Bãi thức ăn bạc màu | Thức ăn giảm một nửa trong 2 mùa | Tích kho, đổi bãi, dấu Chịu đói |
 | Thú di cư | Nước đục từ xa | Một nơi cư trú bị tấn công | Đặt gác, rút vào hang, phục kích |
 | Rò độc | Nước có vị kim loại | Mất 4–12% đàn và một bãi ăn | Dời đi, dấu Chịu độc |
@@ -104,4 +106,5 @@ Kẻ bắt mẫu là manh mối sớm nhất của cốt truyện: không loài 
 
 ## History
 
+- 2026-12-24: dấu gọi thẳng là hệ, con số của hệ chuyển sang Phái hệ. Hệ Thanh từ Biến ảo +10 lên +14, hệ Kim thêm bào Giáp, mỗi hệ có một cái giá.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

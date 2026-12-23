@@ -1,6 +1,6 @@
 # Quái và quần xã đối thủ
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Quái dạy người chơi cách đánh, còn các quần xã khác buộc người chơi chọn mình là kẻ nào.
 
@@ -14,6 +14,22 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 | 4 | Giun Xương | Bầy Rỉa | Cua Mộ |
 | 5 | Cặn Sáng | Mắt Quét, máy tuần | Kẻ Bắt Mẫu |
 | 6 | Đốm Nhử, thực ra là bẫy | Sợi Câm, làm loài Âm không nghe được | Hàm Không Đáy |
+
+Mồi là thức ăn của bầy, bầy là thức ăn của kẻ đi một mình. Số con của từng loài nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md). Ăn đủ 12 con của một loài thì học được [cơ quan](../co-quan/design.md) của nó.
+
+## Loài nào theo vết gì
+
+Cách vết sinh ra và trôi đi nằm ở [Vết trong nước](../vet-nuoc/design.md).
+
+| Loài | Theo vết | Tầm | Tránh vết |
+| --- | --- | --- | --- |
+| Hạt Trôi, Cá Lá |  |  | Sợ, Độc, Mùi của kẻ săn |
+| Bầy Mút | Máu | 2 ô | Sợ từ 3 |
+| Kẻ Rình Cát | Tiếng | Ô kề, nằm yên đợi | Không sợ gì |
+| Gai Tảo | Mùi con non | 2 ô | Sợ từ 3 |
+| Dây Thắt | Tiếng | Ô kề, nằm yên đợi | Sáng |
+| Kẻ Nuốt | Máu | 3 ô | Độc từ 3 |
+| Lưỡi Hái | Mùi tổ | 4 ô | Sợ từ 4 |
 
 ## Năm trùm
 
@@ -39,7 +55,7 @@ Mẹ Vực là cá thể cuối cùng còn sống của mẻ thử số 5. Nó g
 | Quần xã đã thả | Cỡ 80 con bậc 3 | Nhớ cách từng bị đối xử | Nói chuyện nếu từng che chở chúng |
 | Bầy Dị Loại | Mỗi con bằng 4 con cũ | Căm đàn cũ, không nói chuyện | Hạ được thì 2 con quay về |
 
-Các quần xã dùng đúng luật của người chơi: ăn, sinh, tiến hóa và chiếm đất. Mỗi mùa mỗi quần xã làm một việc lớn.
+Các quần xã dùng đúng luật của người chơi: ăn, sinh, tiến hóa và chiếm đất. Mỗi mùa mỗi quần xã làm một việc lớn. Mỗi tộc cũng thuộc một hai phái, nên cũng có mùa yếu và kẻ khắc, xem [Phái hệ](../phai-he/design.md).
 
 ## Quan hệ
 
@@ -60,4 +76,5 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
+- 2026-12-24: thêm loài nào theo vết gì, nối với phái, lưới thức ăn và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

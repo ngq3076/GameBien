@@ -1,6 +1,6 @@
 # Chỉ số và thủ lĩnh
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Mỗi loài và mỗi thủ lĩnh có 8 chỉ số. Bốn chỉ số thân thể quyết định đánh khỏe tới đâu, bốn chỉ số tinh thần quyết định đánh trúng và biến hóa tới đâu.
 
@@ -30,7 +30,7 @@ Lý trí ảnh hưởng rất mạnh: hai đàn bằng nhau, một bên kém 8 L
 Thủ lĩnh là kẻ duy nhất mang trọn ký ức của đàn, nên không bao giờ tách bầy.
 
 - Có tên riêng, mạnh gấp 5 lần một con cùng loài.
-- Hào quang tăng Máu, Công, Giáp cho cả đàn: 4% + 1,2% mỗi cấp, tối đa 25%. Hào quang 10% đưa trận ngang sức từ 50% lên 68% thắng.
+- Hào quang tăng Máu, Công, Giáp cho cả đàn: 4% + 1,2% mỗi cấp, tối đa 25%. Hào quang 10% đưa trận ngang sức từ 50% lên 69% thắng.
 - Mỗi thủ lĩnh có một Tính:
 
 | Tính | Hào quang riêng |
@@ -43,7 +43,7 @@ Thủ lĩnh là kẻ duy nhất mang trọn ký ức của đàn, nên không ba
 
 ## Truyền ngôi
 
-1. Khi thủ lĩnh bước vào tuổi già, người chơi chọn người nối ngôi trong 3 ứng viên nổi trội nhất đàn.
+1. Khi thủ lĩnh bước vào tuổi già, người chơi chọn người nối ngôi trong 3 ứng viên nổi trội nhất đàn. Khi đã có [vòng có tên](../vong-co-ten/design.md) thì ứng viên lấy từ đó.
 2. Thủ lĩnh chết già thì người nối ngôi nhận toàn bộ linh trí và một phần cấp.
 3. Thủ lĩnh cũ để lại một Di huấn, chọn 1 trong 3. Dòng dõi giữ tối đa 5 Di huấn cùng lúc.
 4. Thủ lĩnh chết khi chưa có người nối ngôi thì xảy ra Loạn ngôi: 10% đàn bỏ đi, mọi loài +30 Oán, người thay là ngẫu nhiên và không có Di huấn.
@@ -89,4 +89,5 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 
 ## History
 
+- 2026-12-24: nối với vòng có tên.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

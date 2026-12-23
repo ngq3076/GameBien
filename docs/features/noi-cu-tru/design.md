@@ -1,8 +1,8 @@
 # Địa hình và nơi cư trú
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
-Địa hình quyết định đánh kiểu nào, nơi cư trú quyết định nuôi được bao nhiêu và mạnh ở điểm nào.
+Địa hình quyết định đánh kiểu nào, nơi cư trú quyết định nuôi được bao nhiêu và mạnh ở điểm nào. Nóng, tối, sâu và thiếu khí nằm ở [Nước và bệnh](../nuoc-va-benh/design.md). Đề xuất chia ngăn bên trong tổ nằm ở [Ngăn tổ](../ngan-to/design.md).
 
 ## Chín địa hình
 
@@ -51,9 +51,9 @@ Di tích đánh chiếm được cũng là nơi cư trú đặc biệt: không t
 | Cấp | Giá | Chỗ ở | Sát thương nhận khi giữ đất | 40 con giữ hang trước 80 con |
 | --- | --- | --- | --- | --- |
 | 0 |  | Ban đầu | Như thường | Thắng 2% |
-| 1 | 90 Khoáng | +25% | −10% | Thắng 5% |
-| 2 | 180 Khoáng | +50% | −20% | Thắng 17% |
-| 3 | 360 Khoáng | +75% | −35% | Thắng 59% |
+| 1 | 90 Khoáng | +25% | −10% | Thắng 7% |
+| 2 | 180 Khoáng | +50% | −20% | Thắng 23% |
+| 3 | 360 Khoáng | +75% | −35% | Thắng 66% |
 
 Lần đầu chơi chỉ đủ Khoáng cho chưa tới một nửa số lần nâng cấp, nên người chơi phải chọn nơi nào đáng giữ tới cùng.
 
@@ -65,4 +65,5 @@ Lần đầu chơi chỉ đủ Khoáng cho chưa tới một nửa số lần n�
 
 ## History
 
+- 2026-12-24: chạy lại cột giữ hang theo chỉ số của chín phái.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

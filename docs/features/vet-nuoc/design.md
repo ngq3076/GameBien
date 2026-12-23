@@ -1,0 +1,129 @@
+# Vết trong nước
+
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+
+"Biển có ký ức" bắt đầu từ cơ chế nhỏ nhất này. Việc gì đàn làm cũng để lại vết trong nước. Vết trôi theo dòng, kẻ khác đọc được, và vết nào lặp đi lặp lại đủ lâu thì biển không quên nữa.
+
+![Săn ở thượng nguồn thì máu trôi về tổ, săn ở hạ nguồn thì không](vet-troi.png)
+
+## Sáu loại vết
+
+Mỗi ô giữ vết theo mức từ 0 tới 6. Màn hình chỉ hiện ba nấc: nhạt (1–2), rõ (3–4), đậm (5–6).
+
+| Vết | Kiểu | Ai để lại | Ai đọc |
+| --- | --- | --- | --- |
+| **Máu** | Trôi | Trận đánh: 1 cho mỗi 4 con chết. Săn thường: 1 | Kẻ săn đói, Rễ Xương |
+| **Mùi** | Trôi | Đàn ở yên: 1 cho mỗi 15 con. Đánh dấu: 3 | Tộc khác, dị loại, mồi để tránh |
+| **Độc** | Trôi | Nọc, xác thối, biến cố Rò độc | Ai cũng dính. Từ 3 mất 5% quân mỗi mùa, từ 5 mất 10% |
+| **Tiếng** | Lan | Đào: 1 cho mỗi 10 con. Xây: 3. Trận đánh: 4 | Kẻ săn mù, loài Âm |
+| **Sáng** | Lan | Hệ Lôi, Đốm Sáng, đèn của máy | Kẻ săn đêm, loài Quang |
+| **Sợ** | Đọng | Đồng loại chết: 1 cho mỗi 5 con. Trùm đi qua: 3 | Đàn và mồi không chịu vào |
+
+## Ba kiểu đi của vết
+
+- **Trôi:** cuối mùa, một nửa số vết chảy sang ô cuối dòng, rồi ở đâu cũng phai 1.
+- **Lan:** ô kề nhận ít hơn 2, ô kế nữa ít hơn 4. Hết mùa là tắt.
+- **Đọng:** nằm yên, mỗi mùa phai 1.
+
+Mỗi ô có một mũi tên cho biết nước chảy về ô nào. Hướng nước giữ nguyên cả ván, trừ khi gặp Kỷ Dung Nham hoặc biến cố Lở vực.
+
+| Mùa | Nước làm gì với vết |
+| --- | --- |
+| Nở | Tổ có con non thêm 1 vết Mùi |
+| Ấm | Phai 2 thay vì 1 |
+| Dòng | Trôi hai lần |
+| Lạnh | Không phai |
+
+Ví dụ một trận 24 con chết ở đầu dòng: 6 vết Máu. Sau một mùa, ô đó còn 2 và ô dưới có 2. Sau hai mùa chỉ còn 1 ở ô dưới. Sau ba mùa thì sạch.
+
+## Săn ở đâu mới là câu hỏi
+
+Máy chạy 3.000 bản đồ 16 ô, ba kẻ săn trong vùng, cứ hai mùa có một trận 12 con chết. Bảng là số lần kẻ săn tìm vào tổ trong 40 mùa.
+
+| Nơi săn | Kẻ săn vào tổ |
+| --- | --- |
+| Ngay tại tổ | 20 lần |
+| Ô kề, phía thượng nguồn | 17 lần |
+| Không săn gì cả | 2,2 lần |
+| Ô kề, phía hạ nguồn | 1,8 lần |
+| Hạ nguồn, cách 2 ô | 1,1 lần |
+| Xa từ 3 ô | 0,2 lần |
+
+Hai điều người chơi sẽ tự nhận ra: máu ở đầu dòng thì trôi về nhà mình, và một vệt máu ở xa lại giữ kẻ săn tránh khỏi tổ.
+
+## Kẻ săn đi theo vết
+
+Mỗi mùa, kẻ săn nào đói thì tìm vết mà loài nó theo, trong tầm 3 ô, từ mức 1 trở lên. Nó chọn chỗ đậm nhất rồi đi tối đa 2 ô về đó. Gặp đàn thì đánh. Ăn no thì nghỉ 3 mùa. Loài nào theo vết gì nằm ở [Quái và quần xã đối thủ](../quai-va-doi-thu/design.md), khi nào đói nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md).
+
+## Đàn dùng vết thế nào
+
+Mỗi mùa có một **việc nhỏ** miễn phí cho năm việc đầu, làm thêm thì tốn điểm lệnh, theo [Mùa và điểm lệnh](../thoi-gian/design.md).
+
+| Việc | Cách làm |
+| --- | --- |
+| Dắt | Thả 3 con mồi bị thương ở ô mình muốn kẻ săn tới: 3 vết Máu |
+| Đánh dấu | Để 3 vết Mùi. Tộc lạ biết đất có chủ, bước vào là họ mất 5 quan hệ với mình |
+| Dọa | Treo xác kẻ thù ở cửa: 3 vết Sợ, mồi và kẻ săn tránh cho tới khi phai |
+| Gõ | Đập đá gây 4 vết Tiếng để kéo kẻ mù đi chỗ khác |
+| Đổ sang nhà khác | Để máu ở thượng nguồn tổ địch rồi chờ |
+| Rửa | 8 con nhánh Rêu ở một ô thì ô đó bớt 2 vết Máu hoặc Độc mỗi mùa. Đây là phân việc, không tính là việc nhỏ |
+
+**Sợ** cản cả quân mình. Ô có Sợ từ 3 thì đoàn quân không chịu vào nếu không có thủ lĩnh hoặc một con có tên gan dạ dẫn đầu. Từ 5 thì không ai vào.
+
+## Ai thấy được gì
+
+Lớp phủ Vết bật tắt bằng một phím. Nó chỉ hiện những gì đàn thật sự cảm được.
+
+| Đàn có | Thấy |
+| --- | --- |
+| Chưa có giác quan | Loại vết ở ô mình đang đứng và ô kề |
+| Quang | Thêm vết Sáng từ 4 ô, và thấy kẻ săn đang di chuyển |
+| Âm | Thêm vết Tiếng từ 3 ô, và biết có kẻ nấp |
+| Xúc | Thêm vết Máu, Mùi, Độc từ 3 ô, biết là của ai |
+| Cơ quan Râu Nếm, Mắt Lớn, Bóng Nghe | Như một phần của giác quan tương ứng, có từ bậc 1 |
+
+Ô nào đã biết hướng nước thì game luôn vẽ trước mùa sau vết sẽ ở đâu. Đọc được không khó, dùng được mới khó.
+
+## Vết hằn: khi biển không quên nữa
+
+Mùa nào một ô có cùng một loại vết từ mức 3 thì ô đó thêm 1 điểm hằn, mùa nào sạch loại vết đó thì bớt 1. Đủ 8 điểm thì thành **vết hằn**, ở lại hết ván và theo sang vòng sau.
+
+| Vết hằn | Tên | Tác dụng |
+| --- | --- | --- |
+| Máu | Bãi Đỏ | Luôn có kẻ săn. Săn lớn ở đây được thêm 20% Gene |
+| Mùi | Đất Nhà | Loài đã để mùi đó coi ô này là nhà |
+| Độc | Nước Đắng | Thành một vùng chết nhỏ |
+| Tiếng | Khe Vọng | Đứng đây nghe được mọi vết Tiếng trong 4 ô |
+| Sáng | Mắt Nước | Lúc nào cũng sáng, kể cả trong Kỷ Đêm Dài |
+| Sợ | Chỗ Câm | Không loài hoang nào vào. Đàn ở đó thì +1 Oán mỗi mùa |
+
+Vòng thứ ba, người chơi sẽ nhìn bản đồ và thấy chính mình đã làm nó thành ra như vậy.
+
+## Vết cũ
+
+Sáu mẻ trước cũng để lại vết. Chúng không phai, không trôi, và chỉ hiện ra với đúng giác quan hoặc đúng hệ. Ghép chúng lại là một kiểu [câu đố](../cau-do/design.md). Ô Sét, nơi một kỷ đánh trúng, là vết cũ mới nhất.
+
+## Bốn lớp ký ức
+
+| Lớp | Nhớ bằng | Nhớ bao lâu | Nằm ở |
+| --- | --- | --- | --- |
+| Nước nhớ | Vết | Vài mùa | Trang này |
+| Thân nhớ | Cơ quan, hệ, sẹo | Cả dòng | [Cơ quan](../co-quan/design.md), [Phái hệ](../phai-he/design.md) |
+| Bầy nhớ | Tục, Di huấn, biên niên sử | Cả quần xã | [Luật và tục](../luat-va-tuc/design.md), [Thủ lĩnh](../thu-linh/design.md) |
+| Biển nhớ | Vết hằn, vết cũ, kỷ | Mãi mãi | Trang này, [Kỷ](../ky-va-bien-co/design.md) |
+
+Kỷ chính là một vết hằn lớn cỡ cả đại dương. Người chơi hiểu vết từ mùa thứ năm, và hiểu ra kỷ là gì ở Hồi 4.
+
+## Làm trước trong bản chơi thử
+
+Năm vết: Máu, Mùi, Tiếng, Sợ, Độc. Vết Sáng để tới Vùng 3 vì hai vùng đầu còn sáng. Vết hằn có đủ sáu loại, vì chỉ là đếm.
+
+## Lấy ý từ đâu
+
+- Rain World: mỗi loài có cách riêng để dò ra con mồi và mối đe dọa.
+- Empires of the Undergrowth: đàn được dắt bằng mùi.
+- Portal 2: một luật đơn giản, rồi người chơi tự tìm ra cách dùng không ngờ.
+
+## History
+
+- 2026-12-24: trang mới, chưa có code. "Biển có ký ức" thành luật gốc theo quyết định D-015.

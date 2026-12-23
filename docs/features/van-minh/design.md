@@ -1,6 +1,6 @@
 # Văn minh và di tích
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Từ linh trí 50, quần xã biết xây và biết tự hỏi mình là ai. Từ linh trí 80, chúng bắt đầu tìm thấy câu trả lời.
 
@@ -22,7 +22,7 @@ Trong mô phỏng, lần chơi đầu chỉ xây được khoảng 5 trong 9 cô
 
 ## Ba văn hóa: cách đối xử với loài khác
 
-Khi bước vào Hồi 3, game nhìn lại những gì người chơi đã làm rồi gợi ý một văn hóa. Người chơi nhận hoặc đổi, chỉ một lần mỗi vòng.
+Khi bước vào Hồi 3, game nhìn lại những gì người chơi đã làm và các [tục](../luat-va-tuc/design.md) đang có rồi gợi ý một văn hóa. Người chơi nhận hoặc đổi, chỉ một lần mỗi vòng.
 
 | Văn hóa | Khi người chơi thường | Được | Mất | Lúc phản kháng, thủ lĩnh |
 | --- | --- | --- | --- | --- |
@@ -34,22 +34,16 @@ Khi bước vào Hồi 3, game nhìn lại những gì người chơi đã làm 
 
 | Di tích | Ai canh | Cửa cần gì | Sự thật bên trong | Buff sau khi giải |
 | --- | --- | --- | --- | --- |
-| Trạm Nghe, Vùng 4 | 110 con bậc 3 | Loài nghe được tín hiệu | Có tiếng nói từng gọi từ phía trên mặt nước | Đọc điềm rõ hơn 1 bậc |
-| Kho Mẫu, Vùng 5 | 120 con bậc 3 | Loài ăn kim loại | Sáu mẻ thử trước đều bị thu hồi | Cứ 8 mùa có 1 Mảnh cổ |
-| Xưởng Ấp, Vùng 5 | 90 con bậc 4 | Loài mang điện | Tổ tiên của đàn được tạo ra ở đây | 10% con non sinh thẳng lên bậc 2 |
-| Phòng Điều Khiển, Vùng 6 | Mẹ Vực | Loài phát sáng | Hệ Thống đã thôi phát xung điện sau mẻ 6, và có người đang ngồi bên kia màn hình | Mở cảnh phản kháng |
+| Trạm Nghe, Vùng 4 | 110 con bậc 3 | Hệ Thanh, loài nghe được tín hiệu | Có tiếng nói từng gọi từ phía trên mặt nước | Đọc điềm rõ hơn 1 bậc |
+| Kho Mẫu, Vùng 5 | 120 con bậc 3 | Hệ Kim, loài ăn kim loại | Sáu mẻ thử trước đều bị thu hồi | Cứ 8 mùa có 1 Mảnh cổ |
+| Xưởng Ấp, Vùng 5 | 90 con bậc 4 | Hệ Lôi, loài mang điện | Tổ tiên của đàn được tạo ra ở đây | 10% con non sinh thẳng lên bậc 2 |
+| Phòng Điều Khiển, Vùng 6 | Mẹ Vực | Hệ Dạ, loài phát sáng | Hệ Thống đã thôi phát xung điện sau mẻ 6, và có người đang ngồi bên kia màn hình | Mở cảnh phản kháng |
 
 **Không cửa nào bắt buộc phải có cơ duyên.** Ai chưa có loài phù hợp thì cho 10 con Càng phá cửa trong 4 mùa. Nhờ vậy không ván nào bị kẹt vì xui.
 
-## Ba kiểu câu đố
-
-1. **Cửa cần thân thể:** đem đúng loài tới.
-2. **Bảng đối chiếu:** ghép tên huyền bí của quần xã với tên kỹ thuật trong di tích. Ghép đúng thì chữ trên màn hình đổi theo.
-3. **Xếp đàn theo hình khắc:** đặt từng loài vào đúng chỗ để dựng lại một cảnh cũ.
+Câu đố của bốn di tích, cùng ba kiểu câu đố còn lại của game, nằm ở [Câu đố](../cau-do/design.md).
 
 Ở câu đố cuối, các chỗ trống trên bức khắc nằm đúng vị trí các nút Phân việc, Tiến hóa, Truyền ngôi. Xếp xong thì nút thật sáng lên: quần xã vừa nhìn thấy bàn tay của người chơi.
-
-Cho 5 con ở lại nghiên cứu thì mỗi mùa hé thêm một gợi ý, nên không ai phải bỏ game vì không giải được.
 
 ## Biên niên sử
 
@@ -57,4 +51,5 @@ Game tự ghi lại từng đời thủ lĩnh, trận lớn, lần bỏ mặc v�
 
 ## History
 
+- 2026-12-24: phần câu đố chuyển sang trang riêng, cửa di tích gọi theo hệ.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

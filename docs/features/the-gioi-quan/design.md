@@ -1,10 +1,12 @@
 # Thế giới quan
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Cả thế giới dựa trên một luật gốc: **biển có ký ức**. Chuyện gì đủ lớn thì nước ghi lại, rồi một ngày lặp lại.
 
-Luật này nối cơ duyên, dị loại, truyền ngôi, ba lựa chọn và thần thoại vào cùng một lý do. Nó cũng giải thích vì sao một câu chuyện thí nghiệm có thể kết thúc bằng rồng và Côn.
+Luật này nối cơ duyên, dị loại, truyền ngôi, ba lựa chọn và thần thoại vào cùng một lý do. Nó cũng giải thích vì sao một câu chuyện thí nghiệm có thể kết thúc bằng rồng và Côn. Người chơi không nghe kể luật này. Họ dùng nó từ mùa thứ năm, khi học đọc [vết trong nước](../vet-nuoc/design.md), rồi mới hiểu nó lớn tới đâu.
+
+Con người chọn hành tinh này vì nước ở đây giữ vết lâu hơn mọi nơi khác. Họ tưởng đó là một tính chất vật lý. Sáu mẻ thử sau, nó đã là ký ức.
 
 ## Sáu mẻ thử, sáu ký ức
 
@@ -49,6 +51,27 @@ Cuối mỗi giai đoạn, người chơi chọn một trong ba đường: thả
 | Quân Chủ | Dồn hết về thủ lĩnh | Giữ đủ, chỉ quân đi cùng thủ lĩnh được hưởng |
 | Cực Đoan | Đốt bỏ | Mất hết |
 
+## Cơ chế nào cũng có lý do trong truyện
+
+Mỗi luật chơi đều có thật trong thế giới này. Cột giữa là điều đàn tin, cột phải là sự thật, và khoảng cách giữa hai cột chính là cốt truyện.
+
+| Cơ chế | Quần xã tin | Thật ra | Hiểu ra ở |
+| --- | --- | --- | --- |
+| Vết trong nước | Nước kể chuyện | Nước giữ vết, và giữ quá lâu | Hồi 1 |
+| Bốn mùa đều đặn | Biển thở | Trạm bật tắt đèn và nguồn nhiệt theo chu kỳ. Ra khỏi Bức Màn thì mùa không còn đều | Hồi 4 |
+| Thôi thúc tiến hóa | Thân thể gọi | Hệ Thống dắt đàn vào khuôn | Hồi 4 |
+| Chín phái | Chín dòng tổ tiên | Chín khuôn lấy từ những gì sáu mẻ trước để lại | Xưởng Ấp |
+| Ăn gì nhớ nấy | Nuốt được hồn của mồi | Mẻ 7 được làm ra để chép lại thứ nó ăn | Xưởng Ấp |
+| Điểm lệnh có hạn | Sức của thủ lĩnh | Số lệnh mà kênh điều khiển gửi được trong một chu kỳ. Đàn càng khôn thì kênh càng rộng | Phòng Điều Khiển |
+| Tắt game thì đàn ngủ | Biển nhắm mắt | Không có người điều khiển, Hệ Thống chuyển sang chế độ chờ | Phòng Điều Khiển |
+| Xin nước nhớ lại | Thủ lĩnh cầu được biển | Người chơi bấm lùi, và nước làm theo | Trạm Nghe |
+| Quà không ai gửi | Tổ tiên cho | Hệ Thống thử xem đàn có biết nghi ngờ | Hồi 4 |
+| Chữ Đáy | Dấu của tổ tiên | Thư con người để lại cho kẻ chưa ra đời | Trạm Nghe |
+| Vết lòng | Nước mặn trong người | Đúng thứ mà thí nghiệm đi tìm | Hồi 5 |
+| Đói, bệnh, kẻ săn | Trời thử lòng | Không ai thử cả. Đó chỉ là biển | Không bao giờ nói ra |
+
+Dòng cuối quan trọng nhất: không phải nỗi đau nào cũng có người gây ra. Nếu cái gì cũng do Hệ Thống thì cái kết sẽ nhẹ đi.
+
 ## Cách đưa thế giới quan vào game
 
 Làm một mình thì nên kể bằng thứ đã có sẵn. Bảng xếp từ ít công tới nhiều công.
@@ -64,4 +87,5 @@ Làm một mình thì nên kể bằng thứ đã có sẵn. Bảng xếp từ �
 
 ## History
 
+- 2026-12-24: "Biển có ký ức" đã chốt thành luật gốc (D-015). Thêm bảng lý do trong truyện của từng cơ chế.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.
