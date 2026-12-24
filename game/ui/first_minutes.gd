@@ -194,7 +194,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _waiting:
 			begin()
 		else:
-			_clicked(get_global_mouse_position(), event.device == InputEvent.DEVICE_ID_EMULATION)
+			_clicked(get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position, event.device == InputEvent.DEVICE_ID_EMULATION)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
 		follow_mouse = not scripted
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:

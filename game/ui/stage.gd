@@ -352,8 +352,9 @@ func ending() -> void:
 	hud.machine(Words.of("machine", "nest") % state.season, 3.0)
 	await _wait(3.0)
 	sound.layer("sky", 0.10)
-	sea.look = Vector2(2560.0, 1260.0)
-	sea.zoom = 0.50
+	# Vừa đủ rộng để thấy cả tổ lẫn Cửa Vực mà đàn không bị dồn vào góc tối
+	sea.look = Vector2(2450.0, 1215.0)
+	sea.zoom = 0.46
 	blood.stream(Water.route(turn.board, ["second_gap", "blind_hollow", "abyss_door"]), 130, 6.5)
 	await _wait(4.4)
 	hud.machine(Words.of("machine", "abyss"), 4.0)
@@ -432,11 +433,12 @@ func _near(stops: Array) -> bool:
 
 
 func _light_up() -> void:
-	sea.lamp("me", cells.center, 470.0 + 18.0 * cells.cells.size(), 0.50, Water.GOLD)
+	# Tổ sáng lên thì đèn riêng của đàn nhường chỗ, không thì vàng nằm trên vàng, không thấy đàn đâu
+	sea.lamp("me", cells.center, 470.0 + 18.0 * cells.cells.size(), lerpf(0.50, 0.10, nest.bloom), Water.GOLD)
 	for id in packs:
 		var pack := packs[id]
 		sea.lamp(id, pack.middle(), 350.0, 0.26 + 0.42 * pack.alert, Water.RED)
-	sea.lamp("nest", nest.position, lerpf(270.0, 760.0, nest.bloom), lerpf(0.34, 0.62, nest.bloom), Water.GOLD)
+	sea.lamp("nest", nest.position, lerpf(270.0, 760.0, nest.bloom), lerpf(0.34, 0.40, nest.bloom), Water.GOLD)
 	# Đèn của vòng đá quanh vực: thứ duy nhất ở đây sáng đều như máy, nên mang màu lạnh riêng
 	var blink := pow(maxf(0.0, sin(_clock * 1.3)), 12.0)
 	sea.lamp("ring_a", Vector2(3545.0, 1493.0), 210.0, 0.30 + 0.9 * blink, Water.COLD)

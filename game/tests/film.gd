@@ -6,11 +6,12 @@ extends SceneTree
 ##   until   dừng sau mấy giây      steps   danh sách ô, cách nhau bằng dấu phẩy
 ##   skip    bỏ qua mấy giây đầu, không vẽ, cho nhanh
 ##   steps=random:60:7  bấm bừa 60 mùa với seed 7, để tìm lỗi trong phần diễn. Thêm --headless cho nhanh
+##   touch=yes  đi bằng cách chạm như trên màn cảm ứng: chạm lần đầu chỉ xem trước, chạm lại mới đi
 ## Thêm --write-movie ten.avi thì có luôn phim kèm tiếng.
 
 const STEPS := "warm_pool,warm_pool,gravel_flat,before_gap,narrow_gap,open_sky,slant,moss_shelf,slant,stone_door,second_gap,rock_cleft"
 
-var _args: Dictionary = {"out": "", "every": "1.0", "until": "400", "steps": STEPS, "think": "1.3", "skip": "0", "title": "1.6"}
+var _args: Dictionary = {"out": "", "every": "1.0", "until": "400", "steps": STEPS, "think": "1.3", "skip": "0", "title": "1.6", "touch": ""}
 var _game: FirstMinutes
 var _time: float = 0.0
 var _next: float = 0.0
@@ -30,11 +31,40 @@ func _initialize() -> void:
 	_play()
 
 
+## Chạm vào giữa ô, đi đúng đường mà ngón tay thật đi: qua Input, không gọi thẳng hàm của game.
+func _tap(area: String) -> void:
+	var at := _game.turn.board.position(area) if area != _game.state.group_at else _game.stage.cells.center
+	for down: bool in [true, false]:
+		var touch := InputEventScreenTouch.new()
+		touch.position = root.get_final_transform() * (_game.get_canvas_transform() * at)
+		touch.pressed = down
+		Input.parse_input_event(touch)
+	await process_frame
+	await process_frame
+
+
+func _play_by_touch(steps: PackedStringArray) -> void:
+	for step in steps:
+		await _game.ready_for_input
+		var season := _game.state.season
+		await _tap(step)
+		_same("chạm lần đầu vào %s mà đã đi" % step, _game.state.season, season)
+		_same("chạm lần đầu vào %s mà không xem trước" % step, int(_game._hover == step), 1)
+		await _tap(step)
+		_same("chạm lại %s mà chưa đi" % step, _game.state.season, season + 1)
+	await create_timer(1.0).timeout
+	print("chạm: tới Khe Đá" if _game.state.reached_nest else "chạm: dừng ở " + _game.state.group_at)
+	quit()
+
+
 func _play() -> void:
 	await create_timer(float(_args.title)).timeout
 	_game.begin()
 	if (_args.steps as String).begins_with("random"):
 		await _play_blindly((_args.steps as String).split(":"))
+		return
+	if _args.touch != "":
+		await _play_by_touch((_args.steps as String).split(",", false))
 		return
 	for step: String in (_args.steps as String).split(",", false):
 		await _game.ready_for_input
@@ -97,7 +127,9 @@ func _same(what: String, shown: int, real: int) -> void:
 
 func _process(delta: float) -> bool:
 	_time += delta
-	RenderingServer.render_loop_enabled = _time >= float(_args.skip)
+	# Không quay phim thì chỉ vẽ vài hình ngay trước mỗi tấm ảnh: nhanh hơn nhiều mà ảnh vẫn y như cũ.
+	var idle := float(_args.every) > 0.0 and not OS.has_feature("movie") and _time + 3.0 * delta < _next
+	RenderingServer.render_loop_enabled = _time >= float(_args.skip) and not idle
 	if float(_args.every) > 0.0 and _time >= float(_args.skip) and _args.out != "" and _time >= _next:
 		_next = maxf(_next, float(_args.skip)) + float(_args.every)
 		_shoot()

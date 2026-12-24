@@ -7,9 +7,9 @@ description: Làm việc kế tiếp trên bảng việc của dự án game nà
 
 Mỗi lần gọi làm đúng một việc, từ lúc nhận tới lúc chạy được.
 
-## 0. Đọc bàn giao
+## 0. Đọc lộ trình và bàn giao
 
-Mở `docs/ban-giao.md`. Mục Còn lại còn gì thì làm tiếp từ đó, theo đúng thứ tự, không quét lại cả dự án. Mục đó trống thì sang bước 1.
+Mở `docs/lo-trinh.md` để biết đang ở mốc nào, rồi `docs/ban-giao.md`. Mục Còn lại còn gì thì làm tiếp từ đó, theo đúng thứ tự, không quét lại cả dự án. Mục đó trống thì sang bước 1.
 
 ## 1. Chọn việc
 

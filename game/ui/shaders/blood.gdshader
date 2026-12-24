@@ -23,6 +23,6 @@ void fragment() {
 	float lip = smoothstep(0.02, 0.20, body) * (1.0 - smoothstep(0.20, 0.62, body)) * near.g;
 	// Đỏ thuần thì người mù đỏ nhìn thành đen, nên mép và sợi máu phải sáng hơn hẳn nền
 	vec3 thin = vec3(0.80, 0.135, 0.130), thick = vec3(0.230, 0.012, 0.024);
-	vec3 col = mix(thin, thick, smoothstep(0.22, 1.05, body)) + vec3(0.95, 0.42, 0.34) * lip * 0.80;
+	vec3 col = mix(thin, thick, smoothstep(0.22, 1.05, body)) + vec3(1.0, 0.50, 0.42) * lip * 1.10;
 	COLOR = vec4(col, clamp(cover * 0.95, 0.0, 0.90));
 }

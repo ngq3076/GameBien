@@ -26,7 +26,9 @@ Có đổi gì người chơi thấy được thì chạy `python tools/dong_goi
 
 Một việc một commit, ví dụ `git commit -m "Việc 51: ba nhóm trên một bàn cờ"`. Nếu người thiết kế đã nối GitHub ở việc 2 thì push để sao lưu.
 
-## 5. Viết bàn giao
+## 5. Viết lộ trình và bàn giao
+
+Xong một mốc thì đổi dấu mốc đó trong `docs/lo-trinh.md`, dời ▶, và gắn tag.
 
 Cập nhật `docs/ban-giao.md`: đang ở đâu, còn lại gì theo thứ tự, vừa chọn gì thay vì gì và vì sao, chỗ nào dễ vấp. Xóa thứ đã cũ. Trang này luôn dưới 1.000 chữ.
 

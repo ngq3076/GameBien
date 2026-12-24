@@ -46,6 +46,7 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 | --- | --- |
 | Luật, hai bài đố, xem trước đúng như thật | `game/tests/test_first_minutes.gd` |
 | Màn hình có đúng bằng luật không, kể cả khi bấm bừa 60 mùa | `film.gd` với `steps=random:60:7`, có sẵn trong `tools/kiem_tra.py` |
+| Chơi được trên màn cảm ứng | `film.gd` với `touch=yes`, có sẵn trong `tools/kiem_tra.py` |
 | Nhìn cả bản từ đầu tới cuối | `game/tests/film.gd` tự chơi và chụp lại |
 | Thứ cần thấy có nổi khỏi nền, kể cả với người mù màu | `python tools/soi_hinh.py <thư mục ảnh>` |
 | Mở lên có chơi được không | `python tools/dong_goi.py` rồi bấm đúp `build/NamPhutDau.html` |
@@ -56,4 +57,5 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 
 ## History
 
+- 2026-12-24: đoạn kết nhìn rõ đàn hơn, mép máu sáng hơn, thử xong màn cảm ứng. Luật không đổi.
 - 2026-12-24: dựng xong bản đầu tiên. Máy đi thẳng một mạch thì hết 12 mùa, gần hai phút kể cả đoạn kết. Người chơi lần đầu mất bao lâu thì chưa đo.

@@ -6,7 +6,8 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 
 | Cần tìm hoặc sửa | Nhà của nó |
 |---|---|
-| **Đang làm dở tới đâu, bước kế, vì sao chọn vậy. Đọc đầu tiên** | `docs/ban-giao.md` |
+| **Đang ở mốc nào, mốc kế là gì, nhánh phụ nào đang mở. Đọc đầu tiên** | `docs/lo-trinh.md` |
+| **Việc đang dở tới đâu, vì sao chọn vậy, chỗ dễ vấp. Đọc thứ hai** | `docs/ban-giao.md` |
 | Luật chơi và con số | `docs/features/<tên>/design.md`, bản chép cho máy đọc ở `game/data/*.json` |
 | Game là gì, bản đầu gồm gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
 | Thứ để dành cho chương sau | `docs/kho.md` |
@@ -26,7 +27,8 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
    Việc có phần nhìn hay nghe thì mở thêm `docs/tai-nguyen.md`, nói cho người thiết kế biết kho có món nào hợp, rồi mới làm.
 3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`.
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
-5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm.
+5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm. Chốt làm thì mở nhánh phụ theo `docs/lo-trinh.md`.
+6. Xong một mốc là commit và gắn tag ngay, theo mục Mỗi khi xong một mốc của `docs/lo-trinh.md`.
 
 ## Giữ cho game không to hơn sức
 
