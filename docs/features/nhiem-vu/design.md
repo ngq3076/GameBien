@@ -156,9 +156,9 @@ Ví dụ:
 | Lúc chơi | "Hàm mỏi. Cát ấm. Nằm xuống, rồi đợi." Khai phái Hàm Cát, 1/3 trận thắng |
 | Từ Hồi 4 | M7-21. Dẫn dụ cá thể thân Trườn vào khuôn săn mồi. Hoàn thành |
 
-## Làm trước trong bản chơi thử
+## Bản đầu lấy gì
 
-Trục Hồi 1 và 2, nấc Khai của chín phái, nấc Luyện của năm phái: Hàm Cát, Rễ Xương, Hoa Nọc, Mai Đá, Mũi Lao. Bốn ngón còn lại cần vùng sâu hơn hoặc cần ngoại giao nên để Chặng 8.
+Nấc Khai và nấc Luyện của năm phái: Mũi Lao và Rễ Xương ở Bản 2, Hàm Cát, Mai Đá, Hoa Nọc ở Bản 5. Trục truyện rút gọn theo năm hồi, viết ở Bản 4 và Bản 6. Bốn phái còn lại, Ngộ, Bí truyền và Mệnh lệnh nằm trong [Kho](../../kho.md).
 
 ## Lấy ý từ đâu
 

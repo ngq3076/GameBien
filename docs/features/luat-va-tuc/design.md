@@ -73,7 +73,7 @@ Thủ lĩnh đọc hai danh sách cạnh nhau: "Đây là luật của ngươi. 
 
 ## Làm lúc nào
 
-Chặng 8. Bản chơi thử không có luật và tục, nhưng nhật ký mùa đã đếm sẵn các việc ở cột "Sinh ra khi", để sau này bật lên là chạy.
+Nằm trong [Kho](../../kho.md). Bản đầu chỉ có 3 tới 5 nhóm nên chưa đủ đông để sinh tục.
 
 ## Lấy ý từ đâu
 

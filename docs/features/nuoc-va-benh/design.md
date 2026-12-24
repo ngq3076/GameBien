@@ -68,7 +68,7 @@ Có ba kẻ bám vào đàn mà không giết ai. Gỡ thì mất 1 điểm lệ
 
 ## Làm lúc nào
 
-Bản chơi thử chỉ có Nóng ở miệng phun. Sâu và Khí chờ tới Vùng 3 ở Chặng 8, vì hai vùng đầu đều ở nấc 0 và đủ khí. Năm loại bệnh cũng để Chặng 8, lúc đàn đã chia ra nhiều tổ.
+Cả trang này nằm trong [Kho](../../kho.md). Hai vùng đầu đều ở nấc 0 và đủ khí nên không cần Sâu và Khí. Bệnh chỉ đáng làm khi đàn đã chia ra nhiều tổ.
 
 ## Lấy ý từ đâu
 

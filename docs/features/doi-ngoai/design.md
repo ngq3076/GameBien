@@ -48,7 +48,7 @@ Trận nào có con đầu đàn của địch sống sót thì nó nhớ **mộ
 
 ## Làm lúc nào
 
-Chặng 8, sau khi có Vùng 3. Trong bản demo, Bầy Vỏ Vàng chỉ dùng thanh quan hệ như cũ.
+Nằm trong [Kho](../../kho.md), cần có Vùng 3 trước.
 
 ## History
 

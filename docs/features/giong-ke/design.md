@@ -1,6 +1,6 @@
 # Giọng kể và nhật ký máy
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Game có ba giọng, và người chơi phân biệt được ngay ai đang nói:
 
@@ -96,7 +96,7 @@ Cộng lại khoảng 12.000 tới 15.000 chữ cho cả Giai đoạn 1. Six Age
 
 ## Làm lúc nào
 
-Bản chơi thử có giọng "chưa có giác quan" và 9 dòng máy đầu. Chặng 6 viết đủ lời cho Hồi 1 và 2 bằng giọng đó. Ba giọng theo giác quan để Chặng 8, vì tới bậc 3 đàn mới có giác quan.
+Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết đủ lời cho cả năm hồi bằng một giọng, và cho máy nói dài dần. Ba giọng theo giác quan chờ chương sau.
 
 ## Lấy ý từ đâu
 
@@ -105,4 +105,5 @@ Bản chơi thử có giọng "chưa có giác quan" và 9 dòng máy đầu. Ch
 
 ## History
 
-- 2026-12-24: trang mới, chưa có code.
+- 2026-12-24: mười một câu của đàn và năm dòng máy chạy trong Năm phút đầu, nằm ở `game/data/text_vi.json`.
+- 2026-12-24: trang mới.

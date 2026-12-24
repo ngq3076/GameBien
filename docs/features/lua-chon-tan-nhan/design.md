@@ -94,7 +94,7 @@ Game tự lưu cuối mỗi mùa vào một chỗ duy nhất. Có cách lùi mà
 
 ## Làm lúc nào
 
-Ngưỡng tách bầy vì bỏ con già, con non đã nằm trong luật [Tách bầy](../tach-bay/design.md). Xin nước nhớ lại vào ở Chặng 4 cùng lúc với lưu game, vì cả hai đều dựa vào bản lưu của mùa trước. Lúc đó chưa có vòng có tên, nên chỉ đổi được bằng Di huấn. Ba việc còn lại vào cùng vòng có tên và bệnh.
+Ngưỡng tách bầy vì bỏ con già, con non đã nằm trong luật [Tách bầy](../tach-bay/design.md). Bản 6 lấy hai việc: hiến một con có tên, và xin nước nhớ lại. Hai việc còn lại nằm trong [Kho](../../kho.md).
 
 ## Lấy ý từ đâu
 

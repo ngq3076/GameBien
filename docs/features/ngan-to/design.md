@@ -42,7 +42,7 @@ Người thiết kế thích Minecraft vì được xây và được tự do. C
 
 ## Làm lúc nào
 
-Chặng 8, cùng công trình. Nếu duyệt sớm thì ba ngăn đầu (Ổ ấp, Kho, Chòi gác) có thể vào bản demo.
+Nằm trong [Kho](../../kho.md), đi cùng công trình.
 
 ## Lấy ý từ đâu
 

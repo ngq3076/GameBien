@@ -4,9 +4,12 @@ title: Sao lưu lên GitHub riêng tư
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-24T03:28:17Z'
+field_updated_at:
+  content: '2026-12-24T03:28:17.100Z'
 labels:
   - khung
-milestone: m-0
+milestone: m-11
 dependencies:
   - TASK-1
 priority: low

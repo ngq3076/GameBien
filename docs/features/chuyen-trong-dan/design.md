@@ -141,7 +141,7 @@ Mùa 14 người chơi để con già ở lại hang cũ. Mùa 26, đoàn thám 
 
 ## Làm lúc nào
 
-Chặng 6 viết trọn 24 chuyện này cùng kịch bản. Trước đó, bản chơi thử có 6 chuyện không cần vòng có tên: số 1, 7, 12, 14, 16 và 21.
+Bản 6 lấy 6 chuyện: số 1, 7, 12, 14, 16 và 21. Mười tám chuyện còn lại nằm trong [Kho](../../kho.md).
 
 ## Lấy ý từ đâu
 

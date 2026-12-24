@@ -8,6 +8,20 @@ Một con = phái (9) + giác quan (3) + Đỉnh (2) + hệ (6) + cơ quan (24).
 
 ![Chín phái, vai của từng phái và hai vòng khắc](chin-phai.png)
 
+## Bản đầu: năm phái, năm chiêu
+
+Mỗi phái có một chiêu mà phái khác không làm thay được. Chiêu nào cũng được xem trước như mọi nước đi, dùng xong nghỉ 2 mùa.
+
+| Phái | Chiêu trên bàn cờ | Bản |
+| --- | --- | --- |
+| Mũi Lao | **Đột kích:** đi hai ô trong một mùa | 2 |
+| Rễ Xương | **Rút xương:** ô đang đứng sạch vết | 2 |
+| Hàm Cát | **Giăng bẫy:** nằm im một mùa, kẻ săn nào vào ô đó thì bị giữ 1 mùa | 5 |
+| Mai Đá | **Khép tổ:** bịt ô đang đứng 1 mùa, nước và kẻ săn không qua được | 5 |
+| Hoa Nọc | **Gieo nọc:** thả vết Độc ở ô kề, kẻ săn phải tránh | 5 |
+
+Con số trên là đề xuất, chốt trước Bản 2. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Bốn phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
+
 ## Chín phái
 
 |  | Nanh, săn mồi | Rêu, cộng sinh | Càng, xây và giữ |

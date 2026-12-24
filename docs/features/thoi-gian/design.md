@@ -4,6 +4,17 @@
 
 Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần xã vẫn kiếm ăn chậm ở nhà.
 
+## Bản đầu
+
+- Một vòng khoảng 30 mùa, 60 tới 90 phút. Mỗi mùa 2 tới 3 phút, tính cả lúc ngồi nghĩ.
+- Mỗi mùa mỗi nhóm đi **một nước**, rồi biển đi một nước. Không có bảng phân việc, không có điểm lệnh: số nhóm chính là số nước đi.
+- Game luôn cho thấy trước mùa sau: máu trôi tới đâu, kẻ săn đi tới đâu, ai bị cắn.
+- Trong Bản 1 mỗi cú bấm là một mùa, vì mới có một nhóm.
+
+Phần dưới là nhịp của bản lớn, nằm trong [Kho](../../kho.md) trừ bảng bốn mùa.
+
+## Bốn mùa
+
 | Mùa | Thức ăn | Sinh sản | Điểm riêng |
 | --- | --- | --- | --- |
 | Nở | 100% | 160% | Nhiều con non, quái hay rình ổ |
@@ -15,7 +26,7 @@ Bốn mùa là một năm. Khoảng 22 mùa là một kỷ, xấp xỉ một đ�
 
 ## Một lượt chơi là một mùa
 
-Mỗi mùa nhắm khoảng 5 phút chơi. Con số này là mục tiêu, sẽ đo thật ở Cổng 2.
+Mỗi mùa nhắm khoảng 5 phút chơi. Con số này là mục tiêu của bản lớn, chưa đo.
 
 | Bước | Người chơi làm gì | Chừng |
 | --- | --- | --- |
@@ -38,12 +49,11 @@ Mỗi mùa còn có **1 việc nhỏ** dành cho vết: dắt, đánh dấu, d�
 - Không có Gene, vì Gene chỉ kiếm được khi tự tay đi săn. Nhờ vậy treo máy không thay được việc chơi.
 - Không ai tấn công lúc ngủ, không con nào già đi, điềm báo chờ người chơi quay lại.
 
-## Độ dài
+## Độ dài của bản lớn
 
 - Một đời thủ lĩnh: khoảng 12 mùa ở bậc 1, hơn 25 mùa ở bậc 4.
 - Giai đoạn 1 lần đầu: khoảng 100 mùa, 5 đời thủ lĩnh, từ 8 giờ trở lên với 5 phút mỗi mùa.
 - Mỗi lần làm lại: 60–75 mùa. Từ vòng thứ hai, người chơi giao tổ cho con có tên coi và gộp được các mùa yên, nên nhắm 3 phút mỗi mùa, chừng 3 tới 4 giờ.
-- Bản chơi thử: trọn Hồi 1 và 2 khoảng 50 mùa, hơn 4 giờ. Nhờ người khác chơi thì chỉ cần 25 mùa đầu, chừng 2 giờ. Theo mô phỏng, chừng đó vừa đủ để có phái đầu tiên (mùa 18) và gặp Kẻ Nuốt (mùa 24).
 - Một lần ngồi chơi 30 phút là 6 mùa. Game tự lưu cuối mỗi mùa nên dừng lúc nào cũng được.
 
 **Mùa yên** là mùa không có chuyện, không có điềm, không ai đánh ai. Từ vòng thứ hai có nút Để nước trôi, gộp tối đa 3 mùa yên liền nhau và dừng ngay khi có chuyện.
@@ -60,5 +70,6 @@ Mùa nào hợp phái nào thì xem [Phái hệ](../phai-he/design.md).
 
 ## History
 
+- 2026-12-24: bản đầu rút còn 60 tới 90 phút một vòng, mỗi nhóm một nước mỗi mùa (D-029, D-030).
 - 2026-12-24: mỗi mùa từ 1,5 phút thành khoảng 5 phút, thêm việc nhỏ dành cho vết và mùa yên.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

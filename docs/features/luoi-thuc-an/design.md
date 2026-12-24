@@ -70,7 +70,7 @@ Không loài nào biến mất hẳn, vì luôn có vài con lạc sang từ vù
 
 ## Làm lúc nào
 
-Bản chơi thử chưa có lưới: số loài hoang đứng yên, mỗi kẻ săn cứ ba mùa đói một mùa. Lưới thật vào ở Chặng 8. Lúc đó chỉ thay con số "đói hay no", không phải viết lại phần kẻ săn đi theo vết.
+Nằm trong [Kho](../../kho.md). Bản đầu có số loài hoang đứng yên. Khi lấy lưới ra thì chỉ thay con số "đói hay no", không phải viết lại phần kẻ săn đi theo vết.
 
 ## Vì sao không để loài hoang tự tiến hóa
 

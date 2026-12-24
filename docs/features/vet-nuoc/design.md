@@ -1,10 +1,25 @@
 # Vết trong nước
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 "Biển có ký ức" bắt đầu từ cơ chế nhỏ nhất này. Việc gì đàn làm cũng để lại vết trong nước. Vết trôi theo dòng, kẻ khác đọc được, và vết nào lặp đi lặp lại đủ lâu thì biển không quên nữa.
 
 ![Săn ở thượng nguồn thì máu trôi về tổ, săn ở hạ nguồn thì không](vet-troi.png)
+
+## Bản đang chơi
+
+Bảng này là tất cả những gì đang chạy trong game. Phần còn lại của trang nằm trong kho, tới bản nào cần thì mới lấy ra.
+
+| Luật | Bản đang chơi | Trong kho |
+| --- | --- | --- |
+| Loại vết | Chỉ có Máu | Đủ sáu loại |
+| Ăn một con mồi | Để lại 3 vết Máu | 1 |
+| Cuối mùa | Cả vết xuôi một ô rồi phai 1 | Một nửa xuôi dòng, một nửa ở lại, rồi phai 1 |
+| Ô nước đứng | Vết tan luôn trong mùa đó | Vết ở lại rồi phai dần |
+| Bốn mùa | Mùa nào cũng như nhau | Ấm phai nhanh, Dòng trôi hai lần, Lạnh không phai |
+| Vết hằn | Chưa có | Đủ 8 điểm thì biển không quên |
+
+Vì sao không chia đôi vết: người chơi phải nhìn một đám máu là biết mùa sau nó ở đâu. Chia đôi thì một đám thành hai, rồi thành bốn, không ai nhẩm kịp. Bảng "Săn ở đâu" bên dưới tính theo luật chia đôi, chưa chạy lại theo luật mới.
 
 ## Sáu loại vết
 
@@ -126,9 +141,9 @@ Sáu mẻ trước cũng để lại vết. Chúng không phai, không trôi, v�
 
 Kỷ chính là một vết hằn lớn cỡ cả đại dương. Người chơi hiểu vết từ mùa thứ năm, và hiểu ra kỷ là gì ở Hồi 4.
 
-## Làm trước trong bản chơi thử
+## Bản đầu lấy gì
 
-Năm vết: Máu, Mùi, Tiếng, Sợ, Độc. Vết Sáng để tới Vùng 3 vì hai vùng đầu còn sáng. Vết hằn có đủ sáu loại, vì chỉ là đếm.
+Hai vết: Máu từ Bản 1, Độc từ Bản 5 cho chiêu của Hoa Nọc. Vết hằn vào ở Bản 6, vì đó là thứ biển nhớ giữa các vòng. Bốn vết còn lại nằm trong [Kho](../../kho.md).
 
 ## Lấy ý từ đâu
 
@@ -138,4 +153,5 @@ Năm vết: Máu, Mùi, Tiếng, Sợ, Độc. Vết Sáng để tới Vùng 3 v
 
 ## History
 
+- 2026-12-24: vết Máu chạy trong game. Bản đang chơi cho cả vết xuôi một ô thay vì chia đôi, để đoán được bằng mắt.
 - 2026-12-24: trang mới, chưa có code. "Biển có ký ức" thành luật gốc theo quyết định D-015.

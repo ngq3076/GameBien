@@ -88,7 +88,7 @@ Cột Trận là số điểm phần trăm thắng tăng thêm khi hai bên ngan
 | Túi Ấp | 2 | Con non đi theo quân, ấp được ở mọi ô, sống sót thêm 10 điểm phần trăm | Công −10% | −10 | Con non sống qua một lần tổ bị đánh |
 | Tim Phụ | 1 | Lần đầu mất quá nửa quân thì 25% đứng dậy | Ăn thêm 15% | +8 | Cá Dao |
 
-Tám cơ quan in đậm có trong bản chơi thử: sáu cái học từ sáu quái của Vùng 1 và 2, hai cái học bằng việc làm.
+Tám cơ quan in đậm có trong Bản 5, lắp cho từng đầu đàn thay vì cho cả loài: sáu cái học từ sáu quái của Vùng 1 và 2, hai cái học bằng việc làm.
 
 Mỗi phái còn có một **cơ quan gốc** không tốn ô, mở bằng Bí truyền trong [Nhiệm vụ](../nhiem-vu/design.md).
 
@@ -110,7 +110,7 @@ Lắp nọc cho Mũi Lao chỉ được +6 điểm, vì nó đã giết xong tr�
 
 ## Cơ quan gặp vết
 
-Hai hệ này ghép vào nhau, nên đáng làm cùng lúc trong bản chơi thử:
+Hai hệ này ghép vào nhau, nên cơ quan nào chọn vào bản đầu cũng phải bẻ được bàn cờ:
 
 - Răng Cưa đánh khỏe hơn nhưng thêm Máu trong nước. Ai săn gần tổ bằng Răng Cưa thì phải biết dòng chảy về đâu.
 - Tuyến Dụ biến vết thành vũ khí: đặt mồi giả để dắt kẻ săn sang tổ người khác.
@@ -129,7 +129,7 @@ Giữa là hình bóng của loài với sáu điểm gắn. Bên trái là cơ 
 4. Lợi cho ít nhất hai phái, và gần như vô ích với ít nhất một phái.
 5. Chạy `tools/tran_dau.py` với chỉ số mới trước khi ghi vào đây.
 
-Về hình, mỗi cơ quan là một lớp rời cho ba dáng thân. Đủ 24 cái là 72 lớp nhỏ, làm dần theo vùng. Bản chơi thử chỉ dùng biểu tượng.
+Về hình, mỗi cơ quan là một lớp rời cho ba dáng thân. Đủ 24 cái là 72 lớp nhỏ, làm dần theo vùng. Bản đầu chỉ vẽ tám cái cho năm đầu đàn.
 
 ## Lấy ý từ đâu
 

@@ -4,6 +4,7 @@ title: Ba giọng kể theo giác quan
 status: Draft
 assignee: []
 created_date: '2026-12-23T20:18:29Z'
+updated_date: '2026-12-24T03:32:24Z'
 labels:
   - truyện
 dependencies: []
@@ -12,5 +13,5 @@ dependencies: []
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Chặng 8, khi có bậc 3. Trang: docs/features/giong-ke/design.md
+Trong kho, khi có bậc 3. Trang: docs/features/giong-ke/design.md
 <!-- SECTION:DESCRIPTION:END -->

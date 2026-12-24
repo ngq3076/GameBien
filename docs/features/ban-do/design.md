@@ -1,6 +1,6 @@
 # Bản đồ
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọc đại dương. Người chơi đi từ vùng nước ấm gần mặt biển xuống tới đáy rãnh.
 
@@ -21,7 +21,32 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 | 5. Thành Phố Câm | 4 | Hang, vùng chết, đường ống cũ | Thẳng hàng, lạnh, không giống tự nhiên | Qua Linh Canh |
 | 6. Rãnh Tối | 4–5 | Vùng tối, hang | Đen đặc, chỉ còn ánh sáng của đàn | Qua Mẹ Vực, giải di tích cuối |
 
-**Qua** một trùm là hạ nó, hoặc làm nó rời cửa bằng cách khác. Hai cách khác của Kẻ Nuốt và Lưỡi Hái nằm ở [Câu đố](../cau-do/design.md), ba trùm sau viết ở Chặng 8.
+**Qua** một trùm là hạ nó, hoặc làm nó rời cửa bằng cách khác. Hai cách khác của Kẻ Nuốt và Lưỡi Hái nằm ở [Câu đố](../cau-do/design.md), ba trùm sau nằm trong [Kho](../../kho.md).
+
+## Mười sáu ô của Vùng 1
+
+![Vùng 1 nhìn từ trên, mũi tên là hướng nước chảy](vung-1.jpg)
+
+| Ô | Trong code | Địa hình | Nước chảy tới | Hạt Trôi | Có gì |
+| --- | --- | --- | --- | --- | --- |
+| Vũng Ấm | `warm_pool` | Đồng cát | Nước đứng | 2 | Chỗ bắt đầu |
+| Bãi Sạn | `gravel_flat` | Đồng cát | Trước Khe |  |  |
+| Trước Khe | `before_gap` | Rạn | Máng Dưới |  |  |
+| Khe Hẹp | `narrow_gap` | Hang | Máng Dưới |  | Bầy Mút 4 con canh |
+| Máng Dưới | `lower_run` | Dòng chảy | Hố Xoáy |  |  |
+| Hố Xoáy | `whirl_pit` | Nước mở | Nước đứng |  | Con cá bị thương trôi tới đây |
+| Khoảng Trời | `open_sky` | Nước mở | Khe Hẹp | 2 | Nắng rọi, đàn cá nhỏ |
+| Bậc Nắng | `sun_step` | Rạn | Cửa Đá | 1 | Bẫy: ăn ở đây thì bầy tìm tới |
+| Cửa Đá | `stone_door` | Rạn | Khe Thứ Hai |  |  |
+| Khe Thứ Hai | `second_gap` | Hang | Hốc Cụt |  | Bầy Mút 6 con canh |
+| Hốc Cụt | `blind_hollow` | Hang | Cửa Vực |  | Nơi máu từ Thềm Rêu đọng về |
+| Khe Đá | `rock_cleft` | Rạn | Khe Thứ Hai |  | Đích của Năm phút đầu |
+| Sườn Nghiêng | `slant` | Rạn | Cửa Đá |  |  |
+| Thềm Rêu | `moss_shelf` | Rừng tảo | Máng Sâu | 2 | Ăn ở đây thì máu trôi tới bầy ở Khe Thứ Hai |
+| Máng Sâu | `deep_run` | Dòng chảy | Hốc Cụt |  |  |
+| Cửa Vực | `abyss_door` | Vùng tối | Nước đứng |  | Khóa. Chỗ ở của Kẻ Nuốt |
+
+Vị trí, bán kính và lối đi giữa các ô nằm trong `game/data/zone_1.json`. Đáy biển được dựng từ chính file đó, nên dời một ô thì chạy lại `art/zone_1/build_sea_floor.py` là hình khớp theo.
 
 ## Ô và tầm nhìn
 
@@ -57,5 +82,6 @@ Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn,
 
 ## History
 
+- 2026-12-24: Vùng 1 có đủ 16 ô, có hình thật và chơi được.
 - 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố, thêm luật đi lại.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

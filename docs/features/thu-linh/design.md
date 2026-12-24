@@ -2,6 +2,14 @@
 
 **Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
+## Bản đầu: mỗi nhóm một đầu đàn có tên
+
+- Đàn có 3 tới 5 nhóm. Mỗi nhóm một phái, một đầu đàn có tên và dáng riêng.
+- Đầu đàn chết thì nhóm còn đó nhưng **mất chiêu**. Ba mùa sau con kế thừa lên thay, mang tên mới.
+- Con đứng đầu nhóm của người chơi là thủ lĩnh. Di huấn, hào quang và linh trí tính theo điểm nằm trong [Kho](../../kho.md).
+
+## Tám chỉ số
+
 Mỗi loài và mỗi thủ lĩnh có 8 chỉ số. Bốn chỉ số thân thể quyết định đánh khỏe tới đâu, bốn chỉ số tinh thần quyết định đánh trúng và biến hóa tới đâu.
 
 | Chỉ số | Tác dụng |

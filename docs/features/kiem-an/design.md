@@ -47,7 +47,7 @@ Con đi kiếm ăn làm ở ô có tổ và các ô kề. Máy tự chia chúng 
 
 Máy thử 4.000 bản đồ: đàn 90 con ở đủ bốn tổ đầu tiên dùng khoảng 62% phần bãi tự hồi được. Tới mùa Lạnh thì vừa khít, nên phải tích kho. Nâng tổ lên hai cấp thì hết dư, nên đàn đông phải mở rộng hoặc luân phiên bãi. Săn quá tay thì cả vùng đói theo, xem [Lưới thức ăn](../luoi-thuc-an/design.md).
 
-Bảng này dùng cho Vùng 1 và 2. Vùng sau đông hơn nên bãi cũng dày hơn, hệ số từng vùng chốt ở Chặng 8.
+Bảng này dùng cho Vùng 1 và 2. Vùng sau đông hơn nên bãi cũng dày hơn, hệ số từng vùng chốt khi làm tới.
 
 ## Xác
 

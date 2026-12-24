@@ -125,11 +125,11 @@ Lối vòng của cả bốn cửa giống nhau: 10 con nhánh Càng phá trong 
 | 5 | 4 | 1 | 3 | 3 |
 | 6 | 4 | 0 | 2 | 2 |
 
-Bản demo cần hai dòng đầu: 13 câu đố nhỏ. Mười hai trang chữ, mỗi trang 3 chữ mới, vừa đủ 36.
+Mười hai trang chữ, mỗi trang 3 chữ mới, vừa đủ 36.
 
 ## Làm lúc nào
 
-Bản chơi thử có bốn bài của Vùng 1, vì chúng cũng là phần dạy vết. Bốn bài của Vùng 2, hai hiện trường, hai trang chữ đầu và một cổng nước vào bản demo. Phần chữ còn lại và máy lớn làm ở Chặng 8.
+Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, ba thế cờ ở Bản 2, bốn bài của Vùng 2 ở Bản 5. Chữ Đáy, hiện trường và máy cổ nằm trong [Kho](../../kho.md).
 
 ## Lấy ý từ đâu
 

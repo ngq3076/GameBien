@@ -4,6 +4,17 @@
 
 Một dòng dõi lớn lên từ bản năng tới cảm xúc thật, rồi phát hiện mình bị điều khiển và quay lại phản kháng chính người chơi.
 
+## Bản đầu: đàn hỏi lại
+
+Đàn không nổi loạn trong một cảnh duy nhất. Hai thứ lớn dần cùng nhau, từ giữa vòng tới cuối:
+
+- **Mất dần quyền.** Đầu tiên chúng cãi, rồi làm chậm một mùa, rồi có lệnh chúng không nghe nữa.
+- **Hỏi lại.** Đầu đàn đọc tên những con đã chết vì lệnh của người chơi, và hỏi vì sao. Câu hỏi lấy từ chuyện đã thật sự xảy ra trong vòng đó.
+
+Tới cuối chỉ còn một lệnh mà chúng vẫn nghe: ba lựa chọn. Năm hồi bên dưới giữ nguyên, mỗi hồi rút còn khoảng sáu mùa.
+
+## Năm hồi
+
 | Hồi | Linh trí | Chuyện xảy ra | Cơ chế mở ra |
 | --- | --- | --- | --- |
 | 1. Bản năng | 0–19 | Một con vi khuẩn ăn kẻ nhỏ hơn, né kẻ lớn hơn, rồi phân đôi | Săn, né, sinh sản |

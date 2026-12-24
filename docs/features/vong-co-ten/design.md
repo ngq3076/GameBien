@@ -84,7 +84,7 @@ Mỗi mùa có [chuyện](../chuyen-trong-dan/design.md) thì hai hoặc ba con 
 > **Nanh Mẻ** (Gan, Thù dai, Săn ba sao): "Một con lớn, đang què. Đi bây giờ là được."
 > **Ấm** (Thương đàn, Thủ thế, Nuôi bốn sao): "Mùa này nhiều con non. Đừng để tổ trống."
 
-Người chơi học dần ai hay đúng chuyện gì. Mỗi câu ghép từ nét và loại chuyện: 16 nét × 10 loại chuyện là 160 câu ngắn, viết được trong một chặng.
+Người chơi học dần ai hay đúng chuyện gì. Mỗi câu ghép từ nét và loại chuyện: 16 nét × 10 loại chuyện là 160 câu ngắn, viết được trong một bản.
 
 ## Quan hệ trong vòng
 
@@ -157,7 +157,7 @@ Ba ứng viên nối ngôi trong [Chỉ số và thủ lĩnh](../thu-linh/design
 
 ## Làm lúc nào
 
-Bản chơi thử chỉ có thủ lĩnh và ba ứng viên có tên. Vòng đầy đủ vào ở Chặng 6, cùng lúc viết kịch bản, vì phần lớn công việc là viết lời.
+Bản 2 có đầu đàn mang tên cho từng nhóm. Bản 6 cho chúng góp ý, cãi lại và chậm nghe. Vòng năm tới bảy con với mười sáu nét thì chờ chương sau.
 
 ## Lấy ý từ đâu
 

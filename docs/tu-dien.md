@@ -18,6 +18,20 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Trữ lượng | `reserve` |
 | Hướng nước chảy, ô cuối dòng | `flows_to, downstream` |
 
+## Bàn cờ nước
+
+| Trong game | Trong code |
+|---|---|
+| Nhóm, đầu đàn của nhóm | `group, group_leader` |
+| Nước đi, một mùa chơi | `move, play` |
+| Xem trước mùa sau | `forecast` |
+| Bầy săn, kẻ săn | `hunter` |
+| Canh, theo vết, tìm, quay về, no | `guard, follow, search, return, fed` |
+| Con cá bị thương | `wounded_fish` |
+| Ô khóa | `locked` |
+
+Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md).
+
 ## Thời gian
 
 | Trong game | Trong code |
@@ -55,7 +69,7 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Hoa Nọc, San Hô, Mai Đá | `venom_bloom, coral, stone_shell` |
 | Mũi Lao, Vây Lụa, Anh Vũ | `lance_fin, silk_fin, nautilus` |
 | Bản năng (trong trận) | `instinct` |
-| Ngón riêng (ngoài trận) | `signature` |
+| Chiêu, ngón riêng (ngoài trận) | `signature` |
 | Hệ | `aspect` |
 | Lôi, Kim, Nham | `storm, metal, magma` |
 | Dạ, Thanh, Cự | `night, echo, titan` |

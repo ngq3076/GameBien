@@ -2,6 +2,12 @@
 
 **Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
+## Bản đầu: ba kết cục và một vùng biển nhớ
+
+Cả ba kết cục đều khép lại vòng đang chơi. Vòng sau mở ra trên chính vùng biển đó, với ba thứ còn lại từ vòng trước: vết hằn, xương của đầu đàn đã chết, và tên của chúng. Bảng được mất bên dưới dành cho bản lớn, bản đầu lấy hai dòng đầu.
+
+## Ba lựa chọn
+
 Cả ba lựa chọn đều mở nhánh tiến hóa mạnh hơn, nhưng dẫn tới ba lối chơi khác hẳn nhau.
 
 |  | 1. Tự Do, thả chúng đi | 2. Quân Chủ, xóa trí tuệ | 3. Cực Đoan, diệt sạch |

@@ -4,6 +4,12 @@
 
 Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài khoảng 3 nhịp, nên mỗi lệnh đều nặng. Phái nào đánh kiểu gì, khắc ai, hợp lúc nào thì xem [Phái hệ](../phai-he/design.md).
 
+## Bản đầu
+
+- Trận ở màn riêng, xếp ba hàng như bên dưới. Trong Bản 3 chỉ có một trận: Kẻ Nuốt.
+- Kẻ địch **báo đòn trước một nhịp** bằng dáng, bằng tiếng và bằng hàng sắp trúng. Đổi lệnh đúng nhịp thì đòn trượt hoặc nhẹ hẳn.
+- Thắng nhờ hai thứ: đọc đòn rồi đổi lệnh đúng lúc, và mang đúng phái, xếp đúng hàng. Đông hơn chỉ giúp được một phần.
+
 ## Trước trận: đội hình ba hàng
 
 - **Hàng trước** nhận hết đòn cho tới khi vỡ.

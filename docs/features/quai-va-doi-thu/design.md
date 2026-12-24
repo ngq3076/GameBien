@@ -1,8 +1,19 @@
 # Quái và quần xã đối thủ
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Quái dạy người chơi cách đánh, còn các quần xã khác buộc người chơi chọn mình là kẻ nào.
+
+## Bản đang chơi
+
+| Loài | Trong game |
+| --- | --- |
+| Hạt Trôi | Ăn được 1, để lại 3 vết Máu, 4 mùa sau mọc lại một con |
+| Bầy Mút | Mù, chỉ ngửi thấy Máu trong 2 ô, đi 2 ô mỗi mùa. Mất dấu thì tìm thêm 2 mùa rồi về chỗ cũ. Ăn no thì nằm yên 3 mùa |
+| Con cá bị thương | Trôi qua và để lại 3 vết Máu mỗi ô. Bầy nào đuổi kịp thì no tới hết đoạn này |
+| Kẻ Nuốt | Chỉ mới lướt qua ở cuối, chưa đánh được |
+
+Bầy Mút chạm vào đàn thì đàn mất một nửa, làm tròn lên. Khi có [trận đánh](../chien-dau/design.md) thì luật này được thay bằng trận thật.
 
 ## Quái nhỏ
 
@@ -112,5 +123,6 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
+- 2026-12-24: Hạt Trôi và Bầy Mút chạy trong game.
 - 2026-12-24: thêm loài nào theo vết gì, con số của quái hai vùng đầu, nối với phái, lưới thức ăn và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.
