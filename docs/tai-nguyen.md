@@ -10,8 +10,9 @@ Gọi nhanh: người thiết kế nói "mở kho tài nguyên" là mở trang n
 2. Gói nén nằm ở thư mục chung của project trên Claude: `/mnt/project-files/kho-tai-nguyen/goi/<tên gói>.zip`. Máy không có thư mục đó thì lấy từ repo, đúng commit ghi trong bảng Gói đã cất.
 3. Chỉ lấy đúng file cần, không kéo cả repo hay cả addon vào `game/`. Muốn cài addon, thư viện, công cụ thì hỏi trước, theo `CLAUDE.md`.
 4. Giữ luật màu của [Năm phút đầu](features/nam-phut-dau/design.md): vàng ấm, bạc hà, đỏ, xanh nhạt đã có nghĩa. Đồ lấy về phải đổi màu, không giữ màu gốc.
-5. Đồ chụp từ bên cạnh phải dựng lại góc máy, vì game nhìn từ trên. Lấy file dựng hình thì hợp hơn lấy ảnh có sẵn.
-6. Qua `soi-game` như mọi hình khác, rồi ghi một dòng vào bảng Đã lấy ra dùng. MIT và BSD bắt buộc giữ tên tác giả và giấy phép kèm bản phát hành. CC0 thì không bắt buộc.
+5. Font chữ phải thử đủ dấu tiếng Việt ở đúng cỡ sẽ dùng. VT323 nét gọn nhất ở cỡ 16, 32, 48, nhưng dấu ngã nằm sát chữ nên "gõ" dễ đọc lầm thành "gỗ". Câu quan trọng thì dùng IBM Plex Mono.
+6. Đồ chụp từ bên cạnh phải dựng lại góc máy, vì game nhìn từ trên. Lấy file dựng hình thì hợp hơn lấy ảnh có sẵn.
+7. Qua `soi-game` như mọi hình khác, rồi ghi một dòng vào bảng Đã lấy ra dùng. MIT và BSD bắt buộc giữ tên tác giả và giấy phép kèm bản phát hành. CC BY bắt buộc ghi tên ở phần cảm ơn. CC0 thì không bắt buộc.
 
 Repo three.js là để học công thức rồi viết lại bằng shader Godot. Không phải để đổi công cụ: xem D-032.
 
@@ -43,6 +44,9 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | Cá Lá và Lưỡi Hái nấp, đổi màu da | `da-muc-chromatophore`, [Almost Invisible Character](https://godotshaders.com/shader/almost-invisible-character/) | Tế bào màu của mực nang nở ra co lại. Lộ mặt thì dừng đổi màu |
 | Dáng thủ lĩnh, tâm trạng của đàn | `sinh-vat-symbiont` | Năm tâm trạng nối nhau không giật: trôi, tò mò, mừng, giật mình, nghỉ |
 | Giọng Âm: "Chúng tôi gõ. Không ai gõ trả" | [Tiếng gõ dưới nước ở Glacier Bay](https://home.nps.gov/glba/learn/nature/impulsive-knocks-recorded-underwater-in-glacier-bay.htm) | Tiếng gõ thật, có cả đoạn một con gõ và một con đáp. Đoạn đáp để dành cho lúc đàn được trả lời |
+| Tiếng nước, tiếng gõ khi chưa được dùng tiếng của ai (Bản 1) | `tieng-nuoc-nereid` | Cách sinh tiếng gõ, cá voi, giọt nước, tim đập ngay bằng GDScript, và bộ lọc nghe như ở dưới nước. Hợp luật Bản 1 vì không dùng file tiếng nào |
+| Phái Mai Đá, con sam | `mau-bien-smithsonian` (sam) | Con sam thật quét 3D, nhìn từ trên rất rõ mai và đuôi. Dùng để chép dáng hoặc render nền |
+| Máu, mực, độc tan trong nước | `khoi-loang-unity-labs` | Khói từng khung hình, tô đỏ hoặc xanh rồi phát chậm |
 | Đầu đàn chết, cây dòng họ | `cay-gia-pha-d3` | Cách xếp cây nhiều đời không đè nhau |
 
 ### Sáu mẻ thử, sáu kỷ
@@ -55,21 +59,28 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | 4. Loài nghe giỏi nhất, Kỷ Tiếng Gọi | `mang-song-gpu-io` (wave2d), [Distortion/Shockwave](https://godotshaders.com/shader/distortion/), MBARI | Vòng sóng đi qua bản đồ, dội vào vật cản. Tiếng thì lấy hydrophone thật rồi kéo chậm |
 | 5. Loài lớn nhất, Kỷ Xác Khổng Lồ, Mẹ Vực | Bộ xương cá voi hóa thạch của Smithsonian, `bien-dao-atoll` (humpback.js) | Bộ xương thật nằm trên đất, nhìn từ trên. Dựng Thành Xương và nền Đồng Xác bằng Blender |
 | 6. Loài biết buồn, Kỷ Lôi | `set-almios` (chỉ lightning_lite) | Tia sét có nhánh. Đã chạy thật trong Godot 4.8, tô trắng tím được ngay |
+| Chuyển kỷ, mỗi kỷ một kiểu | `chuyen-canh-gl-transitions` | Physarum cho Kỷ Dung Nham và thảm sống. DarkAdapt hoặc Nightfall cho Kỷ Đêm Dài. InkBleed hoặc ViscousFingers cho Kỷ Nước Chết. Cymatics cho Kỷ Tiếng Gọi. LichtenbergBurn cho Kỷ Lôi. Neurons cho lúc đàn học được chữ "buồn". Đều phải đổi màu theo luật màu |
+| 5. Nền Đồng Xác, Thành Xương | `mau-bien-smithsonian` (cá voi), `nen-san-ho-polyhaven` | Bộ xương thật đặt lên nền san hô vụn trong Blender, render từ trên |
 
 ### Trạm và Hệ Thống
 
 | Cảnh | Mở gì | Lấy phần nào |
 |---|---|---|
 | Nhật ký máy, giọng Hệ Thống | `man-hinh-may-crt` | Hạt màn hình cũ và quầng mờ, chỉ phủ ô chữ của máy, không phủ cả game |
+| Chữ của Hệ Thống | `font-nhat-ky-may` | VT323 cho không khí máy cũ, IBM Plex Mono cho câu phải đọc rõ như "Chúng tôi gõ". Đủ dấu tiếng Việt |
+| Trạm Nghe, máy nghe biển | `tieng-nuoc-nereid`, `tieng-that-glacier-bay` | listener_ai và silence_director: máy nghe thấy tiếng thì phản ứng, và biết lúc nào nên im. Tiếng tàu, chân vịt, mưa nghe từ dưới nước |
+| Biểu tượng loài, chất, phái | `icon-bien-game-icons` | 220 hình một màu, tô màu nào cũng được. CC BY, phải ghi tên tác giả |
 | Kho Mẫu, sáu cái lồng, hồ sơ loài | `tranh-mau-vat-fishdraw` | Tự vẽ tranh tiêu bản kiểu sách cổ, mỗi con một tên Latin giả. Đây là cách máy nhìn đàn: một mẫu vật có tên, không có tiếng nói |
 | Thành Phố Câm, Linh Canh | `may-moc-tu-sinh` | Cách đùn khối thành tháp, ống, ăng ten, có đèn cửa sổ. Mô hình sinh ra theo CC BY 3.0, phải ghi tên |
-| Quần xã lao vào Bức Màn | [Shield with impact waves](https://godotshaders.com/shader/shield-with-impact-waves/) | Màng gần như không thấy, chỉ gợn lên đúng chỗ bị đâm vào |
+| Quần xã lao vào Bức Màn | `chuyen-canh-gl-transitions` (ForceField), [Shield with impact waves](https://godotshaders.com/shader/shield-with-impact-waves/) | Màng gần như không thấy, chỉ gợn lên đúng chỗ bị đâm vào |
 | Rãnh Tối | `bong-toi-godot` | Đen đặc, chỉ còn ánh sáng của đàn |
 
 ### Nhạc, thần thoại, Giai đoạn 2 tới 4
 
 | Cảnh | Mở gì | Lấy phần nào |
 |---|---|---|
+| Tiếng va, tiếng trầm, tiếng máy | `tieng-sfx-kit`, `tieng-bien-opengameart` | Trầm sâu, rung, lấp lánh, tiếng máy và nút bấm. Từ Bản 4 trở đi mới được dùng |
+| Mở truyện thần thoại | `chuyen-canh-gl-transitions` (Woodcut) | Cảnh hiện ra như tranh khắc gỗ |
 | Nhạc nền đổi theo tình thế, tiếng riêng từng phái | `nhac-hush-engine` | 8 nhạc cụ CC0 đã chỉnh cao độ (ly thủy tinh, chuông tay, kalimba, đàn hạc…) và cách chuyển nhạc không gãy |
 | Rồng, Giao Long, Cửu Anh | `than-uon-dong-vat`, `ran-uon-godot` | Thân dài uốn theo đầu. Chín đầu là chín chuỗi khớp chung một thân |
 | Vượt Vũ Môn, bơi ngược thác | `set-almios` (waterfall_lite) | Thác nước không cần ảnh. Mới thử biên dịch |
@@ -112,14 +123,28 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | `may-moc-tu-sinh` | Script Blender: khối máy tự sinh | MIT cho code, mô hình sinh ra là CC BY 3.0 | [a1studmuffin/SpaceshipGenerator](https://github.com/a1studmuffin/SpaceshipGenerator) `0fe0149` |
 | `nhac-hush-engine` | JavaScript: nhạc nền tự soạn, 8 nhạc cụ | MIT cho code, CC0 cho tiếng | [charlfourie/hush-engine](https://github.com/charlfourie/hush-engine) `a2603a6` |
 | `cay-gia-pha-d3` | JavaScript: xếp cây nhiều đời | ISC | [d3/d3-hierarchy](https://github.com/d3/d3-hierarchy) `41f11f8` |
+| `chuyen-canh-gl-transitions` | 499 hiệu ứng chuyển cảnh, kèm 480 bản đã đổi sang shader Godot và công cụ đổi | MIT, 2 file BSD, tên tác giả ở đầu từng file | [gl-transitions](https://github.com/gl-transitions/gl-transitions) `938f483` |
+| `tieng-nuoc-nereid` | GDScript và shader Godot 4.7: tiếng nước sâu sinh bằng code, máy nghe, màn CRT. Không lấy hình và tiếng của họ | MIT | [geekAmis/NEREID](https://github.com/geekAmis/NEREID) `4c6a471` |
+| `mau-bien-smithsonian` | Ba mẫu quét 3D: xương cá voi hóa thạch, con sam, ghẹ xanh | CC0 | [Smithsonian 3D](https://3d.si.edu) |
+| `nen-san-ho-polyhaven` | Nền san hô vụn và bùn san hô, bản 2K, đủ màu, normal, độ cao, độ nhám | CC0 | [coral_ground_02](https://polyhaven.com/a/coral_ground_02), [coral_mud_01](https://polyhaven.com/a/coral_mud_01) |
+| `khoi-loang-unity-labs` | Khói tan từng khung hình: 2 bộ 64 hình, 1 bộ 16x4 | CC0 | [Unity Labs](https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks) |
+| `tieng-that-glacier-bay` | 32 đoạn ghi thật dưới nước: gõ, cá voi, hải cẩu, tàu, mưa, gió | Tài liệu cơ quan Mỹ, nhìn chung là phạm vi công cộng. Ghi NPS / C. Gabriele | [Glacier Bay](https://home.nps.gov/glba/learn/nature/soundclips.htm) |
+| `tieng-bien-opengameart` | Sonar, rung trầm, nền biển sâu, bong bóng, ảnh nắng đáy | CC0, tên tác giả trong NGUON.txt | [OpenGameArt](https://opengameart.org) |
+| `tieng-sfx-kit` | 9 nhóm tiếng: trầm, dâng, lấp lánh, máy, nút bấm, bong bóng | CC0 | [wyzowl/sfx-kit](https://github.com/wyzowl/sfx-kit) `92780e7` |
+| `tieng-bang-code-plinkfx` | JavaScript: 303 tiếng ngắn viết bằng công thức. Đọc công thức rồi viết lại bằng GDScript | MIT cho code, CC0 cho tiếng | [maximilianfeix/plinkfx](https://github.com/maximilianfeix/plinkfx) `0ddad9d` |
+| `font-nhat-ky-may` | VT323, IBM Plex Mono, Space Mono, Chakra Petch | OFL 1.1 | [google/fonts](https://github.com/google/fonts) |
+| `icon-bien-game-icons` | 220 biểu tượng SVG về biển, xương, độc, sét | CC BY 3.0, vài tác giả CC0 | [game-icons/icons](https://github.com/game-icons/icons) `82d9488` |
+| `hieu-ung-2d-isf` | Hơn 200 hiệu ứng hình 2D viết bằng GLSL, chưa đổi sang Godot | MIT | [Vidvox/ISF-Files](https://github.com/Vidvox/ISF-Files) `395072d` |
 
 **Đã thử tới đâu:** 53 shader 2D của `shader-gdquest`, `vfx-godot`, `chuyen-canh-cc0` được nạp trong Godot 4.8 với bộ vẽ Compatibility: 50 cái biên dịch được. Ba cái hỏng vì viết theo Godot cũ là `mirror_y`, `water_sidescroll_2D_full`, `water_sidescroll_2D_simple`. Mới thử biên dịch, chưa ngắm từng cái. Shader 3D và các file cảnh hạt chưa thử. Các script Blender chưa chạy thử. Infinigen ghi Windows ở mức thử nghiệm và cần Python 3.11 với Blender 4.2, nên tính chạy trên Linux hoặc WSL.
 
 Đợt hai thử thêm 12 shader 2D của `set-almios`, `man-hinh-may-crt`, `xuc-tu-godot`, `bong-toi-godot`: cả 12 biên dịch được. Chỉ sét của `set-almios` đã vẽ ra và ngắm tận mắt. Script GDScript, web và Blender của đợt hai chưa chạy.
 
+Đợt ba, ngoài three.js và Blender: 482 trên 501 hiệu ứng của gl-transitions tự đổi được sang Godot 4.8 Compatibility và biên dịch được. Trong gói giữ 480 vì bỏ thêm hai cái mượn mã Shadertoy. Đã vẽ ra và ngắm 12 cái hợp truyện. Bản đổi tự động chỉ mới kiểm là chạy được, tốc độ trên máy yếu chưa đo. Ba mẫu của Smithsonian đã render từ trên bằng Blender 5.3. Bốn shader của NEREID nạp được trong Godot 4.8, phần tiếng chưa chạy. Script hải quỳ và cỏ biển của `ran-blender-reef-tank` đã chạy và ra hình, còn mảng rạn lớn render hơn 8 phút trên máy 4 nhân mà lúc ghi trang này chưa xong. Chưa ai nghe thử file tiếng nào.
+
 ## Nguồn mở bằng link
 
-Chưa tải về vì nặng hoặc phải tự chọn từng món.
+Chưa tải về vì nặng hoặc phải tự chọn từng món. Từ 24/12/2026 môi trường Claude của dự án đã được mở mạng tới Poly Haven, ambientCG, OpenGameArt, Kenney, godotshaders, Smithsonian, Met, Wikimedia, archive.org, NPS, NOAA, Hugging Face, nên cần món nào thì tải thẳng được. Freesound và itch.io vẫn cần tài khoản.
 
 | Nguồn | Lấy gì | Giấy phép |
 |---|---|---|
@@ -143,6 +168,15 @@ Chưa tải về vì nặng hoặc phải tự chọn từng món.
 | [naming-language](https://github.com/mewo2/naming-language) | Cách sinh tên cùng một giọng, cho [vòng có tên](features/vong-co-ten/design.md) | MIT |
 | [AsemicIllustrationI](https://github.com/jaredstarbell/AsemicIllustrationI) | Bản vẽ kỹ thuật không đọc được, thử cho Phòng Điều Khiển. Chưa xem hình chạy ra | MIT |
 | [awesome-threejs](https://github.com/AxiomeCG/awesome-threejs), [awesome-blender](https://github.com/agmmnn/awesome-blender), [awesome-cc0](https://github.com/madjin/awesome-cc0) | Danh sách để tìm tiếp khi kho này thiếu | Xem từng món |
+| [Thrive](https://github.com/Revolutionary-Games/Thrive) | Game Godot về tế bào tiến hóa, gần game này nhất. Đọc cách làm màng tế bào, nuốt mồi và cách loài tự tiến hóa (`doc/auto_evo.md`) | Code GPL-3.0, hình CC BY-SA 3.0. **Chỉ đọc, không chép** |
+| [Die Cephalopoden, Carl Chun](https://archive.org/details/diecephalopoden181chun) | Tranh mực biển sâu của chuyến Valdivia, in năm 1910. Hợp nghĩ dáng Bầy Mút, Kẻ Nuốt | Trang không ghi, sách in 1910 |
+| [Meta-open-sound](https://github.com/facebookincubator/Meta-open-sound) | Nhạc cụ và tiếng giao diện, 158 MB | Nhạc cụ CC0, bộ Oculus CC BY 4.0 |
+| [GPU-GEMS-2D-Fluid](https://github.com/Scrawk/GPU-GEMS-2D-Fluid-Simulation), [URP-WaterShaders](https://github.com/aniruddhahar/URP-WaterShaders), [OpenFlowMap](https://github.com/omid3098/OpenFlowMap) | Unity: chất lỏng 2D, nắng đáy, bản đồ dòng chảy. Đọc công thức | MIT |
+| [differential-line](https://github.com/inconvergent/differential-line), [dlaf](https://github.com/fogleman/dlaf), [cymatics](https://github.com/evoluteur/cymatics) | Đường mọc như san hô, nhánh kết tụ, hoa văn do tiếng rung | MIT |
+| [FluidSound](https://github.com/kangruix/FluidSound), [godot-procedural-synth](https://github.com/YuriiBishchuk/godot-procedural-synth) | Tiếng bong bóng theo vật lý, máy sinh tiếng trong Godot | MIT |
+| [Phù du ISIIS](https://huggingface.co/datasets/dronefreak/ISIIS-Plankton-Luo2018) | 42.564 ảnh phù du chụp trong biển, 108 nhóm. Để chép dáng loài nhỏ | CC BY 4.0, bản chép không chính thức |
+| [Tiếng rạn san hô MARRS](https://huggingface.co/datasets/bens-bots/marrs-global-coral-reef-soundscapes) | Tiếng rạn thật khắp thế giới, cho Rìa Rạn Nghìn Màu | CC BY 4.0 |
+| [GEBCO](https://www.gebco.net) | Độ sâu đáy biển thật, để lấy hình khe và vực làm map | Phạm vi công cộng, ghi nguồn |
 
 ## Đã xem và không lấy
 
@@ -163,12 +197,17 @@ Chưa tải về vì nặng hoặc phải tự chọn từng món.
 | [Godot-2D-Super-Lightning](https://github.com/DeanNevan/Godot-2D-Super-Lightning), [flow map shader](https://github.com/JaccomoLorenz/godot-flow-map-shader) | Viết cho Godot 3 trở về trước, đã có gói mới hơn làm cùng việc |
 | Gói trả tiền ở CGTrader, Superhive, Motion Array | Chưa cần, đồ miễn phí đã đủ |
 | Mặt biển nhìn từ trên trời (FFT ocean) | Game nằm hẳn dưới nước |
+| [Departure Mono bản Việt](https://github.com/tinhtute/vietfont) | Nhiều chữ có dấu như ẻ, ệ, ể hiện thành ô đặc |
+| Share Tech Mono, Sometype Mono | Thiếu dấu tiếng Việt |
+| [slime-sim-webgpu](https://github.com/SuboptimalEng/slime-sim-webgpu) | CC BY-NC-SA. Dùng Physarum của gl-transitions |
+| [CyberBiology/Genesis](https://github.com/CyberBiology/Genesis) | GPL, không chép code được |
 
 ## Đáng cân nhắc, cần hỏi trước khi cài
 
 | Công cụ | Được gì |
 |---|---|
 | [Juicee](https://github.com/Kelpekk/Juicee), MIT | 117 hiệu ứng "đã tay" cho Godot 4. Xét ở Bản 3 |
+| [brusverk](https://github.com/joakimeriksson/brusverk), Apache-2.0 | Addon sinh tiếng cho Godot viết bằng Rust. Xét ở Bản 4 |
 | [Sozai Search](https://github.com/kanaworksai-hue/sozai-search-mcp), MIT | Cho Claude tự tìm mô hình và vật liệu miễn phí. Xét ở Bản 5 |
 
 ## Đã lấy ra dùng
