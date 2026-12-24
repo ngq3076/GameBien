@@ -1,0 +1,225 @@
+class_name FirstMinutes
+extends Node2D
+## Năm phút đầu: nhận cú bấm, gọi luật chơi, rồi giao cho sân khấu diễn lại.
+##
+## File này không quyết định chuyện gì xảy ra trong một mùa. Muốn đổi luật thì sửa game/systems.
+## Muốn đổi cách diễn thì sửa stage.gd.
+
+signal ready_for_input
+
+const IDLE_SECONDS := 8.0
+const FAST := 2.6
+
+var turn := Turn.new()
+var state: RunState
+var stage := Stage.new()
+var follow_mouse: bool = true
+## Đang được máy điều khiển (quay phim, chạy thử) thì chuột thật không xen vào.
+var scripted: bool = false
+
+var _hud := Hud.new()
+var _menu := PauseMenu.new()
+var _waiting: bool = true
+var _busy: bool = true
+var _hover: String = ""
+var _touched: String = ""
+var _idle: float = 0.0
+## Đã mấy mùa không tới được chỗ nào mới. Càng lâu thì lời nhắc càng rõ.
+var _stalled: int = 0
+var _been: Dictionary[String, bool] = {}
+
+
+func _ready() -> void:
+	state = turn.start()
+	add_child(stage)
+	add_child(_hud)
+	stage.setup(turn, state, _hud)
+	stage.warm_up()
+	_hud.replay.connect(_restart)
+	_menu.changed.connect(_apply_choices)
+	_menu.replay.connect(_restart)
+	add_child(_menu)
+	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "start"), Words.of("screen", "keys"))
+
+
+func _restart() -> void:
+	get_tree().reload_current_scene()
+
+
+func _apply_choices() -> void:
+	stage.sound.muted = not _menu.sound
+	stage.motion = _menu.motion
+	stage.preview.big_text = _menu.big_text
+	_hud.big_text = _menu.big_text
+
+
+func begin() -> void:
+	if not _waiting:
+		return
+	_waiting = false
+	_hud.close_opening()
+	stage.sound.wake()
+	stage.sound.play("page")
+	stage.sound.layer("deep", 0.55)
+	await _wait(0.7)
+	stage.open_eyes()
+	await _wait(1.8)
+	_hud.say(Words.of("voice", "open"))
+	await _wait(2.4)
+	_settle()
+
+
+## Bấm vào một ô. Đang diễn dở một mùa thì cú bấm chỉ làm nó nhanh lên.
+func press(area: String) -> void:
+	if stage.over:
+		return
+	if _busy:
+		Engine.time_scale = FAST
+		return
+	if area == "":
+		return
+	var why := turn.refusal(state, area)
+	if why != "":
+		_refuse(area, why)
+		return
+	_busy = true
+	_idle = 0.0
+	_look_away()
+	stage.playing = true
+	stage.preview.clear()
+	stage.preview.tap(turn.board.position(area) if area != state.group_at else stage.cells.center)
+	stage.cells.answer()
+	_hud.hint("")
+	var size := state.group_size
+	var report := turn.play(state, area)
+	_hud.season = state.season
+	_stalled = _stalled + 1 if _been.has(state.group_at) else 0
+	_been[state.group_at] = true
+	await stage.perform(report)
+	stage.aim = Vector2.INF
+	Engine.time_scale = 1.0
+	_hud.cells = state.group_size
+	_hud.food = state.food
+	if state.group_size < size:
+		_stalled += 2
+	if state.reached_nest:
+		stage.ending()
+	else:
+		_settle()
+
+
+func _refuse(area: String, why: String) -> void:
+	stage.sound.play("refuse")
+	if why != "far":
+		_hud.say(Words.of("voice", "refused"), 1.0)
+		_hud.hint(Words.of("hint", why))
+		stage.preview.show_forecast(area, {}, why)
+		_stalled += 1
+
+
+func _settle() -> void:
+	var choices: Array[String] = []
+	for id: String in turn.board.links(state.group_at):
+		if turn.refusal(state, id) == "" and stage.eaten >= 2:
+			choices.append(id)
+	stage.rest(choices)
+	_busy = false
+	ready_for_input.emit()
+
+
+## Rê chuột vào một ô. Rỗng là không vào ô nào.
+func point_at(area: String) -> void:
+	if area == _hover:
+		return
+	if area == "":
+		_look_away()
+		stage.preview.show_forecast("", {}, "")
+		_hud.hint("")
+		return
+	_hover = area
+	stage.hover = area
+	_idle = 0.0
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+	stage.sound.play("hover", 0.5, 1.0 if area != state.group_at else 0.84)
+	var why := turn.refusal(state, area)
+	stage.preview.show_forecast(area, turn.forecast(state, area) if why == "" else {}, why)
+	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked"] else "")
+
+
+func _look_away() -> void:
+	_hover = ""
+	stage.hover = ""
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+func _process(delta: float) -> void:
+	if follow_mouse:
+		stage.glance = get_global_mouse_position()
+	else:
+		stage.glance = Vector2.INF if _hover == "" else turn.board.position(_hover)
+	if _busy:
+		return
+	if follow_mouse:
+		point_at(_area_under(get_global_mouse_position()))
+	_idle += delta
+	if _idle > IDLE_SECONDS and _hover == "":
+		_hud.hint(Words.of("hint", _next_hint()))
+
+
+func _next_hint() -> String:
+	if stage.eaten < 2:
+		return "eat"
+	if state.group_at == turn.board.data.start:
+		return "move"
+	if _been.has("open_sky") and _stalled >= 5:
+		return "upstream"
+	if _been.has("open_sky") and _stalled >= 2:
+		return "lure"
+	return "look"
+
+
+func _area_under(at: Vector2) -> String:
+	var best := ""
+	var nearest := 34.0
+	for id: String in [state.group_at] + turn.board.links(state.group_at):
+		var off := at.distance_to(turn.board.position(id)) - float(turn.board.areas[id].radius)
+		if off < nearest and (stage.eaten >= 2 or id == state.group_at):
+			nearest = off
+			best = id
+	return best
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if _waiting:
+			begin()
+		else:
+			_clicked(get_global_mouse_position(), event.device == InputEvent.DEVICE_ID_EMULATION)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
+		follow_mouse = not scripted
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+		if _waiting:
+			begin()
+		else:
+			press(state.group_at)
+
+
+## Màn cảm ứng không rê được: chạm lần đầu là xem trước, chạm lại mới đi.
+func _clicked(at: Vector2, by_touch: bool) -> void:
+	var area := _area_under(at)
+	if by_touch and not _busy and area != "" and area != _touched:
+		_touched = area
+		follow_mouse = false
+		point_at(area)
+		return
+	_touched = ""
+	stage.aim = at
+	press(area)
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0

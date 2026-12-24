@@ -1,0 +1,202 @@
+{
+ "_source": "docs/features/ban-do/design.md",
+ "name": "Lòng Chảo Ấm",
+ "size": [3840, 2160],
+ "start": "warm_pool",
+ "nest": "rock_cleft",
+ "locked": ["abyss_door"],
+ "areas": [
+  {
+   "id": "warm_pool",
+   "name": "Vũng Ấm",
+   "at": [420, 1650],
+   "radius": 265,
+   "terrain": "sand",
+   "flows_to": "",
+   "prey": 2,
+   "links": ["gravel_flat"]
+  },
+  {
+   "id": "gravel_flat",
+   "name": "Bãi Sạn",
+   "at": [955, 1790],
+   "radius": 210,
+   "terrain": "sand",
+   "flows_to": "before_gap",
+   "prey": 0,
+   "links": ["warm_pool", "before_gap"]
+  },
+  {
+   "id": "before_gap",
+   "name": "Trước Khe",
+   "at": [1330, 1400],
+   "radius": 215,
+   "terrain": "reef",
+   "flows_to": "lower_run",
+   "prey": 0,
+   "links": ["gravel_flat", "narrow_gap", "lower_run"]
+  },
+  {
+   "id": "narrow_gap",
+   "name": "Khe Hẹp",
+   "at": [1560, 965],
+   "radius": 125,
+   "terrain": "cave",
+   "flows_to": "lower_run",
+   "prey": 0,
+   "links": ["before_gap", "lower_run", "open_sky"]
+  },
+  {
+   "id": "lower_run",
+   "name": "Máng Dưới",
+   "at": [1840, 1570],
+   "radius": 175,
+   "terrain": "stream",
+   "flows_to": "whirl_pit",
+   "prey": 0,
+   "links": ["before_gap", "narrow_gap", "whirl_pit"]
+  },
+  {
+   "id": "whirl_pit",
+   "name": "Hố Xoáy",
+   "at": [2260, 1850],
+   "radius": 225,
+   "terrain": "open_water",
+   "flows_to": "",
+   "prey": 0,
+   "links": ["lower_run"]
+  },
+  {
+   "id": "open_sky",
+   "name": "Khoảng Trời",
+   "at": [1690, 470],
+   "radius": 300,
+   "terrain": "open_water",
+   "flows_to": "narrow_gap",
+   "prey": 2,
+   "links": ["narrow_gap", "sun_step", "slant"]
+  },
+  {
+   "id": "sun_step",
+   "name": "Bậc Nắng",
+   "at": [2250, 285],
+   "radius": 190,
+   "terrain": "reef",
+   "flows_to": "stone_door",
+   "prey": 1,
+   "links": ["open_sky", "stone_door"]
+  },
+  {
+   "id": "stone_door",
+   "name": "Cửa Đá",
+   "at": [2705, 560],
+   "radius": 210,
+   "terrain": "reef",
+   "flows_to": "second_gap",
+   "prey": 0,
+   "links": ["sun_step", "slant", "second_gap"]
+  },
+  {
+   "id": "second_gap",
+   "name": "Khe Thứ Hai",
+   "at": [3060, 935],
+   "radius": 125,
+   "terrain": "cave",
+   "flows_to": "blind_hollow",
+   "prey": 0,
+   "links": ["blind_hollow", "stone_door", "rock_cleft"]
+  },
+  {
+   "id": "blind_hollow",
+   "name": "Hốc Cụt",
+   "at": [2960, 1440],
+   "radius": 200,
+   "terrain": "cave",
+   "flows_to": "abyss_door",
+   "prey": 0,
+   "links": ["deep_run", "second_gap", "abyss_door"]
+  },
+  {
+   "id": "rock_cleft",
+   "name": "Khe Đá",
+   "at": [3470, 690],
+   "radius": 240,
+   "terrain": "reef",
+   "flows_to": "second_gap",
+   "prey": 0,
+   "links": ["second_gap"]
+  },
+  {
+   "id": "slant",
+   "name": "Sườn Nghiêng",
+   "at": [2210, 800],
+   "radius": 200,
+   "terrain": "reef",
+   "flows_to": "stone_door",
+   "prey": 0,
+   "links": ["open_sky", "stone_door", "moss_shelf"]
+  },
+  {
+   "id": "moss_shelf",
+   "name": "Thềm Rêu",
+   "at": [2110, 1210],
+   "radius": 185,
+   "terrain": "kelp",
+   "flows_to": "deep_run",
+   "prey": 2,
+   "links": ["slant", "deep_run"]
+  },
+  {
+   "id": "deep_run",
+   "name": "Máng Sâu",
+   "at": [2560, 1330],
+   "radius": 165,
+   "terrain": "stream",
+   "flows_to": "blind_hollow",
+   "prey": 0,
+   "links": ["moss_shelf", "blind_hollow"]
+  },
+  {
+   "id": "abyss_door",
+   "name": "Cửa Vực",
+   "at": [3470, 1830],
+   "radius": 300,
+   "terrain": "dark",
+   "flows_to": "",
+   "prey": 0,
+   "links": ["blind_hollow"]
+  }
+ ],
+ "hunters": [
+  {
+   "id": "pack_a",
+   "kind": "leech_pack",
+   "home": "narrow_gap",
+   "size": 4
+  },
+  {
+   "id": "pack_b",
+   "kind": "leech_pack",
+   "home": "second_gap",
+   "size": 6
+  }
+ ],
+ "wounded_fish": [
+  {
+   "id": "first_fish",
+   "enter": "before_gap",
+   "path": ["lower_run", "whirl_pit"],
+   "blood": 3,
+   "last_blood": 4
+  },
+  {
+   "id": "mercy_fish",
+   "after": "open_sky",
+   "seasons": 16,
+   "every": 9,
+   "path": ["deep_run", "blind_hollow"],
+   "blood": 3,
+   "last_blood": 3
+  }
+ ]
+}

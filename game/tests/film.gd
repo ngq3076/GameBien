@@ -1,0 +1,142 @@
+extends SceneTree
+## Tự chơi Năm phút đầu từ đầu tới cuối và chụp lại, để xem tận mắt thay vì đoán.
+##
+## godot --path game --fixed-fps 24 --script res://tests/film.gd -- out=/tmp/phim every=1.0
+##   out     thư mục lưu ảnh        every   cách mấy giây chụp một tấm (0 là không chụp)
+##   until   dừng sau mấy giây      steps   danh sách ô, cách nhau bằng dấu phẩy
+##   skip    bỏ qua mấy giây đầu, không vẽ, cho nhanh
+##   steps=random:60:7  bấm bừa 60 mùa với seed 7, để tìm lỗi trong phần diễn. Thêm --headless cho nhanh
+## Thêm --write-movie ten.avi thì có luôn phim kèm tiếng.
+
+const STEPS := "warm_pool,warm_pool,gravel_flat,before_gap,narrow_gap,open_sky,slant,moss_shelf,slant,stone_door,second_gap,rock_cleft"
+
+var _args: Dictionary = {"out": "", "every": "1.0", "until": "400", "steps": STEPS, "think": "1.3", "skip": "0", "title": "1.6"}
+var _game: FirstMinutes
+var _time: float = 0.0
+var _next: float = 0.0
+var _count: int = 0
+
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if "=" in arg:
+			_args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
+	if _args.out != "":
+		DirAccess.make_dir_recursive_absolute(_args.out)
+	_game = (load("res://main.tscn") as PackedScene).instantiate()
+	_game.follow_mouse = false
+	_game.scripted = true
+	root.add_child(_game)
+	_play()
+
+
+func _play() -> void:
+	await create_timer(float(_args.title)).timeout
+	_game.begin()
+	if (_args.steps as String).begins_with("random"):
+		await _play_blindly((_args.steps as String).split(":"))
+		return
+	for step: String in (_args.steps as String).split(",", false):
+		await _game.ready_for_input
+		await create_timer(float(_args.think) * 0.5).timeout
+		_game.point_at(step)
+		await create_timer(float(_args.think)).timeout
+		print("%6.1f giây  mùa %d  %s -> %s" % [_time, _game.state.season + 1, _game.state.group_at, step])
+		_game.press(step)
+
+
+## Bấm bừa, kể cả bấm vào chỗ không đi được và bấm lúc đang diễn.
+func _play_blindly(how: PackedStringArray) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(how[2])
+	var bites := 0
+	while _game.state.season < int(how[1]) and not _game.state.reached_nest:
+		await _game.ready_for_input
+		_compare()
+		var choices: Array = _game.turn.board.links(_game.state.group_at).duplicate()
+		choices.append(_game.state.group_at)
+		for i in 6:
+			var pick: String = choices[rng.randi() % choices.size()]
+			_game.point_at(pick)
+			await create_timer(0.05).timeout
+			_game.press(pick)
+			if _game._busy:
+				if rng.randf() < 0.3:
+					_game.press(pick)
+				break
+		if not _game._busy:
+			_game.press(_game.state.group_at)
+		bites += int(_game.state.group_size == 1 and _game.state.season > 3)
+	await create_timer(26.0 if _game.state.reached_nest else 1.0).timeout
+	print("bấm bừa seed %s: %d mùa, còn %d con, %s, %d mùa chỉ còn một con" % [how[2], _game.state.season, _game.state.group_size,
+		"tới Khe Đá" if _game.state.reached_nest else "ở " + _game.state.group_at, bites])
+	quit()
+
+
+## Trên màn hình có đúng bằng trong luật không: mấy con, đứng ở đâu, bầy săn ở đâu, còn bao nhiêu mồi, máu ở ô nào.
+func _compare() -> void:
+	var state := _game.state
+	var stage := _game.stage
+	var board := _game.turn.board
+	_same("số con", stage.cells.cells.size(), state.group_size)
+	_same("đàn lệch chỗ", int(stage.cells.center.distance_to(board.position(state.group_at)) > 190.0), 0)
+	for hunter in state.hunters:
+		var pack := stage.packs[hunter.id]
+		_same("bầy %s lệch chỗ" % hunter.id, int(pack._progress >= 1.0 and pack.center.distance_to(board.position(hunter.at)) > 5.0), 0)
+	for id in state.prey:
+		_same("mồi ở " + id, stage.drifters.count(id), state.prey[id])
+	for id in board.areas:
+		var puffs := stage.blood._puffs.filter(func(puff: BloodView.Puff) -> bool: return puff.area == id and puff.target > 0.0).size()
+		_same("máu ở " + id, roundi(puffs / float(BloodView.PER_LEVEL)), int(state.blood.get(id, 0)))
+
+
+func _same(what: String, shown: int, real: int) -> void:
+	if shown != real:
+		print("LỆCH mùa %d: %s, trên màn hình %d, trong luật %d" % [_game.state.season, what, shown, real])
+
+
+func _process(delta: float) -> bool:
+	_time += delta
+	RenderingServer.render_loop_enabled = _time >= float(_args.skip)
+	if float(_args.every) > 0.0 and _time >= float(_args.skip) and _args.out != "" and _time >= _next:
+		_next = maxf(_next, float(_args.skip)) + float(_args.every)
+		_shoot()
+	return _time > float(_args.until)
+
+
+## Lưu ảnh, kèm một file ghi mỗi con đang ở đâu trên màn hình để tools/soi_hinh.py đo độ rõ.
+func _shoot() -> void:
+	var at := _time
+	await RenderingServer.frame_post_draw
+	var name_ := "%s/%06.1f" % [_args.out, at]
+	root.get_texture().get_image().save_jpg(name_ + ".jpg", 0.92)
+	FileAccess.open(name_ + ".json", FileAccess.WRITE).store_string(JSON.stringify(_who_is_where()))
+	_count += 1
+
+
+func _who_is_where() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for cell: Dictionary in _game.stage.cells.cells:
+		_note(found, "me", cell.at, 46.0 * cell.grown)
+	for spot in _game.stage.drifters.spots(_game.stage.cells.center, 20):
+		_note(found, "prey", spot, 34.0)
+	for pack: LeechPackView in _game.stage.packs.values():
+		_note(found, "hunter", pack.middle(), 95.0)
+	var clouds: Dictionary[String, Vector3] = {}
+	for puff in _game.stage.blood._puffs:
+		if puff.target > 0.0 and puff.area != "trail":
+			var sum: Vector3 = clouds.get(puff.area, Vector3.ZERO)
+			clouds[puff.area] = sum + Vector3(puff.at.x, puff.at.y, 1.0)
+	for area in clouds:
+		if clouds[area].z >= 17.0:
+			_note(found, "blood", Vector2(clouds[area].x, clouds[area].y) / clouds[area].z, 85.0)
+	return found
+
+
+func _note(found: Array[Dictionary], kind: String, at: Vector2, radius: float) -> void:
+	var camera := _game.stage.sea.camera
+	var view := Vector2(root.get_visible_rect().size)
+	var screen := (at - camera.get_screen_center_position()) * camera.zoom.x + view * 0.5
+	var size := radius * camera.zoom.x
+	if Rect2(Vector2.ZERO, view).grow(-size).has_point(screen):
+		found.append({"kind": kind, "x": screen.x, "y": screen.y, "r": size})

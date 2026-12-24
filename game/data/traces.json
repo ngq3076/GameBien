@@ -1,0 +1,8 @@
+{
+ "_source": "docs/features/vet-nuoc/design.md",
+ "cap": 6,
+ "blood": {
+  "steps": 1,
+  "fade": 1
+ }
+}

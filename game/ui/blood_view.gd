@@ -1,0 +1,189 @@
+class_name BloodView
+extends Node2D
+## Vết Máu. Mỗi ô có máu là một đám khói mực gồm nhiều cụm nhỏ, trôi đúng theo luật vết.
+##
+## Các cụm được cộng dồn vào một khung hình phụ, rồi shader xé mép và tô màu.
+
+const PUFF := preload("res://art/water/puff.png")
+const SHADER := preload("res://ui/shaders/blood.gdshader")
+const PER_LEVEL := 17
+const MAX_PUFFS := 420
+
+class Puff:
+	var at: Vector2
+	var anchor: Vector2
+	var offset: Vector2
+	var path: PackedVector2Array
+	var t: float = 1.0
+	var pace: float = 1.0
+	var lag: float = 0.0
+	var strength: float = 0.0
+	var target: float = 0.0
+	var size: float = 1.0
+	var seed: float = 0.0
+	var area: String = ""
+
+var _board: Board
+var _puffs: Array[Puff] = []
+var _mesh: MultiMesh
+var _viewport: SubViewport
+var _cover: ColorRect
+var _skin: ShaderMaterial
+var _clock: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func setup(board: Board, noise: Texture2D) -> void:
+	_board = board
+	_rng.seed = 5
+	_viewport = SubViewport.new()
+	_viewport.disable_3d = true
+	_viewport.transparent_bg = true
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_viewport.size = Vector2i(640, 360)
+	add_child(_viewport)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(128.0, 128.0)
+	_mesh = MultiMesh.new()
+	_mesh.transform_format = MultiMesh.TRANSFORM_2D
+	_mesh.use_colors = true
+	_mesh.mesh = quad
+	_mesh.instance_count = MAX_PUFFS
+	_mesh.visible_instance_count = 0
+	var cloud := MultiMeshInstance2D.new()
+	cloud.multimesh = _mesh
+	cloud.texture = PUFF
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	cloud.material = add
+	_viewport.add_child(cloud)
+	_cover = ColorRect.new()
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skin = ShaderMaterial.new()
+	_skin.shader = SHADER
+	_skin.set_shader_parameter("noise_tex", noise)
+	_skin.set_shader_parameter("smoke_tex", preload("res://art/water/smoke.png"))
+	_skin.set_shader_parameter("density_tex", _viewport.get_texture())
+	_cover.material = _skin
+	add_child(_cover)
+
+
+## Máu loang ra từ một chỗ cho tới khi ô đó đậm đúng bằng số luật báo về.
+func raise(area: String, from: Vector2, level: int) -> void:
+	var have := _puffs.filter(func(puff: Puff) -> bool: return puff.area == area and puff.target > 0.0).size()
+	for i in maxi(level * PER_LEVEL - have, 0):
+		var puff := _new_puff(area)
+		puff.at = from
+		puff.anchor = from.lerp(_board.position(area), 0.45)
+
+
+## Cả đám trôi theo dòng tới ô kế. after là số vết luật tính cho mùa sau, trên màn hình phải đúng bằng vậy.
+func drift(moves: Array[Dictionary], seconds: float, after: Dictionary[String, int]) -> void:
+	# Chia đám trước rồi mới dời. Vừa chia vừa dời thì đám ở trên trôi xuống lại bị đám dưới cuốn đi tiếp
+	var clouds: Array = moves.map(func(move: Dictionary) -> Array:
+		return _puffs.filter(func(puff: Puff) -> bool: return puff.area == move.from and puff.target > 0.0))
+	for k in moves.size():
+		var move := moves[k]
+		var path := PackedVector2Array()
+		if move.to != "":
+			path = Water.path(_board, move.from, move.to)
+		for puff: Puff in clouds[k]:
+			puff.area = move.to if move.to != "" else "gone"
+			if path.size() > 1:
+				puff.path = path
+				puff.t = 0.0
+				puff.pace = 1.0 / seconds
+				puff.lag = _rng.randf() * 0.30
+			else:
+				puff.anchor += Vector2(_rng.randf_range(-70.0, 70.0), _rng.randf_range(-20.0, 90.0))
+	_trim(after)
+
+
+## Bớt cho đúng số luật báo. Hai đám gặp nhau thì luật lấy đám đậm hơn chứ không cộng lại.
+func _trim(after: Dictionary[String, int]) -> void:
+	var left: Dictionary[String, int] = {}
+	for id in after:
+		left[id] = after[id] * PER_LEVEL
+	for puff in _puffs:
+		if puff.target > 0.0 and puff.area != "stream":
+			var room: int = left.get(puff.area, 0)
+			if room > 0:
+				left[puff.area] = room - 1
+			else:
+				puff.target = 0.0
+	for id in left:
+		for i in left[id]:
+			var puff := _new_puff(id)
+			puff.at = _board.position(id)
+			puff.anchor = puff.at
+
+
+## Vệt máu mỏng rỉ ra sau con cá, chỉ để nhìn, không tính vào luật.
+func bleed(at: Vector2) -> void:
+	var puff := _new_puff("trail")
+	puff.at = at
+	puff.anchor = at
+	puff.offset *= 0.16
+	puff.size *= 0.55
+	puff.strength = 0.13
+	puff.target = 0.0
+
+
+func _new_puff(area: String) -> Puff:
+	if _puffs.size() >= MAX_PUFFS:
+		_puffs.pop_front()
+	var puff := Puff.new()
+	puff.area = area
+	puff.seed = _rng.randf() * TAU
+	puff.offset = Vector2.from_angle(_rng.randf() * TAU) * 104.0 * sqrt(_rng.randf()) * Vector2(1.0, 0.82)
+	puff.size = _rng.randf_range(0.75, 1.65)
+	puff.target = _rng.randf_range(0.10, 0.19)
+	_puffs.append(puff)
+	return puff
+
+
+func frame(camera_at: Vector2, view: Vector2) -> void:
+	_cover.position = camera_at - view * 0.5
+	_cover.size = view
+	_skin.set_shader_parameter("camera_at", camera_at)
+	_skin.set_shader_parameter("view_size", view)
+	var k := 640.0 / view.x
+	_viewport.canvas_transform = Transform2D(0.0, Vector2(k, k), 0.0, Vector2(320.0, 180.0) - camera_at * k)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_skin.set_shader_parameter("clock", _clock)
+	var alive: Array[Puff] = []
+	for puff in _puffs:
+		if puff.t < 1.0:
+			puff.t = minf(puff.t + delta * puff.pace, 1.0)
+			var t := smoothstep(0.0, 1.0, clampf((puff.t - puff.lag) / (1.0 - puff.lag), 0.0, 1.0))
+			puff.anchor = Water.along(puff.path, t)
+		var wander := Vector2(sin(_clock * 0.43 + puff.seed * 3.0), cos(_clock * 0.37 + puff.seed * 5.0)) * 17.0
+		var goal := puff.anchor + puff.offset * (1.0 - 0.45 * sin(PI * puff.t) * float(puff.t < 1.0)) + wander
+		puff.at = puff.at.lerp(goal, 1.0 - exp(-(5.0 if puff.t < 1.0 else 1.5) * delta))
+		puff.strength = lerpf(puff.strength, puff.target, 1.0 - exp(-(1.0 if puff.target == 0.0 else 1.7) * delta))
+		if puff.target > 0.0 or puff.strength > 0.004:
+			alive.append(puff)
+	_puffs = alive
+	_mesh.visible_instance_count = _puffs.size()
+	for i in _puffs.size():
+		var puff := _puffs[i]
+		var grow := puff.size * (1.0 + 0.10 * sin(_clock * 0.6 + puff.seed))
+		_mesh.set_instance_transform_2d(i, Transform2D(puff.seed + _clock * 0.05, Vector2(grow, grow), 0.0, puff.at))
+		_mesh.set_instance_color(i, Color(1.0, 0.0, 0.0, puff.strength))
+
+
+## Chỉ để nhìn: một dải máu mỏng chạy dọc một đường, không tính vào luật. Dùng ở đoạn kết.
+func stream(path: PackedVector2Array, count: int, seconds: float) -> void:
+	for i in count:
+		var puff := _new_puff("stream")
+		puff.path = path
+		puff.t = 0.0
+		puff.lag = _rng.randf() * 0.55
+		puff.pace = 1.0 / seconds
+		puff.at = path[0]
+		puff.anchor = path[0]
+		puff.offset *= 0.55
+		puff.target = _rng.randf_range(0.07, 0.14)

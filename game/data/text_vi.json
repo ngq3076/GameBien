@@ -1,0 +1,50 @@
+{
+ "_source": "docs/features/giong-ke/design.md",
+ "voice": {
+  "open": "Ấm.",
+  "hungry": "Đói.",
+  "split": "Nhiều. Nhỏ.",
+  "gravel_flat": "Nước khác.",
+  "near_hunter": "Co lại.",
+  "gap_open": "Nước yên lại.",
+  "open_sky": "Ấm từ trên xuống.",
+  "refused": "Không.",
+  "bitten": "Thiếu.",
+  "nest": "Ở đây.",
+  "giant": "Lạ."
+ },
+ "machine": {
+  "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
+  "split": "M7. Số cá thể: %d. Tiếp tục.",
+  "reborn": "M7. Suýt kết thúc sớm. Không can thiệp.",
+  "nest": "M7. Đã tới Khe Đá. Số mùa: %d.",
+  "abyss": "M7. Có vết ở Cửa Vực. Nguồn: đối tượng."
+ },
+ "hint": {
+  "eat": "Bấm vào đốm xanh để ăn",
+  "move": "Bấm vào chỗ có ba đốm sáng để bơi tới",
+  "look": "Rê chuột vào một chỗ để thấy trước mùa sau",
+  "wait": "Bấm vào chỗ mình đang đứng để chờ một mùa",
+  "lure": "Bầy Mút không thấy bạn. Chúng chỉ đi theo máu",
+  "upstream": "Máu trôi theo dòng. Ăn ở chỗ nào nước chảy về phía chúng",
+  "hunter": "Bầy Mút đang chắn khe này",
+  "locked": "Sâu quá. Chưa xuống được"
+ },
+ "screen": {
+  "season": "Mùa %d",
+  "end_title": "Năm phút đầu",
+  "end_line": "Tới Khe Đá sau %d mùa. Đàn còn %d con.",
+  "end_next": "Bản sau: đầu đàn có tên, và hai phái đầu tiên.",
+  "again": "Chơi lại",
+  "menu": "Tạm dừng",
+  "sound": "Tiếng",
+  "motion": "Rung và chớp",
+  "big_text": "Chữ to",
+  "on": "bật",
+  "off": "tắt",
+  "resume": "Chơi tiếp",
+  "keys": "Chuột trái: đi, ăn, chờ    ·    Dấu cách: chờ một mùa    ·    Esc: tạm dừng",
+  "start_title": "Năm phút đầu",
+  "start": "Bấm để bắt đầu"
+ }
+}

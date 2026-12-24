@@ -1,0 +1,464 @@
+class_name Stage
+extends Node2D
+## Sân khấu: giữ mọi lớp hình, đèn, máy quay và tiếng, rồi diễn lại những gì luật báo về.
+##
+## Sân khấu chỉ đọc bản đồ và trạng thái, không bao giờ đổi chúng.
+
+const NOISE := preload("res://art/water/noise.png")
+const GRADE := preload("res://ui/shaders/grade.gdshader")
+const SWIM_SECONDS := 1.35
+const NORMAL_ZOOM := 0.78
+const CLOSE_ZOOM := 1.5
+
+var turn: Turn
+var state: RunState
+var hud: Hud
+
+var sea := SeaView.new()
+var preview := PreviewView.new()
+var drifters := DrifterView.new()
+var blood := BloodView.new()
+var cells := CellGroupView.new()
+var school := SchoolView.new()
+var nest := NestView.new()
+var sound := SoundBoard.new()
+var packs: Dictionary[String, LeechPackView] = {}
+var fish: FishView
+var giant: GiantView
+
+## 1 là màn hình đen hẳn.
+var dark: float = 1.0
+## Người chơi tắt được rung và chớp.
+var motion: bool = true
+var eaten: int = 0
+## Đang diễn dở một mùa thì không vẽ viền các ô đi được.
+var playing: bool = true
+var over: bool = false
+var hover: String = ""
+## Chỗ vừa bấm. Trong ô có hai con mồi thì ăn con được bấm, không phải con gần nhất.
+var aim: Vector2 = Vector2.INF
+## Máy quay nghiêng về phía này một chút. INF là không nghiêng.
+var glance: Vector2 = Vector2.INF
+var hold_camera: bool = false
+
+var _said: Dictionary[String, bool] = {}
+var _clock: float = 0.0
+var _hurt: float = 0.0
+var _grade := ShaderMaterial.new()
+
+
+func setup(rules: Turn, start: RunState, screen: Hud) -> void:
+	turn = rules
+	state = start
+	hud = screen
+	var board := turn.board
+	_layer(sea, 0)
+	sea.setup(board)
+	_layer(nest, 1)
+	nest.position = board.position(board.data.nest)
+	var light := Node2D.new()
+	_layer(light, 2)
+	sea.add_shafts(light, board.position("open_sky"), 1250.0, 1.0)
+	sea.add_shafts(light, board.position("sun_step"), 700.0, 0.7)
+	sea.add_shafts(light, board.position("warm_pool") + Vector2(-60.0, -80.0), 900.0, 0.35)
+	_layer(preview, 3)
+	preview.setup(board)
+	_layer(drifters, 4)
+	drifters.setup(board, state.prey)
+	_layer(blood, 5)
+	blood.setup(board, NOISE)
+	for hunter in state.hunters:
+		var pack := LeechPackView.new()
+		_layer(pack, 6)
+		pack.setup(hunter, board.position(hunter.at), NOISE)
+		packs[hunter.id] = pack
+	_layer(cells, 7)
+	cells.setup(board.position(state.group_at), NOISE)
+	_layer(school, 8)
+	school.setup(board.position("open_sky"))
+	var near := Node2D.new()
+	_layer(near, 12)
+	sea.add_snow(near)
+	add_child(sound)
+	_add_grade()
+
+
+func _layer(node: Node2D, height: int) -> void:
+	node.z_index = height
+	add_child(node)
+
+
+func _add_grade() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.layer = 50
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grade.shader = GRADE
+	rect.material = _grade
+	canvas.add_child(rect)
+	add_child(canvas)
+
+
+## Dưới lớp đen của màn chờ, lùi máy ra hết cỡ một lần để mọi thứ được vẽ sẵn, vào chơi khỏi khựng.
+func warm_up() -> void:
+	hold_camera = true
+	sea.look = Vector2(1920.0, 1080.0)
+	sea.zoom = 0.34
+	sea.snap_camera()
+
+
+func open_eyes() -> void:
+	hold_camera = false
+	sea.look = cells.center
+	sea.zoom = CLOSE_ZOOM
+	sea.snap_camera()
+	create_tween().tween_property(self, "dark", 0.0, 4.0).set_trans(Tween.TRANS_SINE)
+
+
+## Diễn xong, trả màn hình lại cho người chơi.
+func rest(choices: Array[String]) -> void:
+	drifters.sync(state.prey)
+	preview.offer(state.group_at, choices)
+	hold_camera = false
+	sea.zoom = NORMAL_ZOOM if eaten >= 2 else CLOSE_ZOOM
+	playing = false
+
+
+## Mỗi chuyện mới một câu, chỉ nói một lần, nói ngay lúc vừa tới nơi.
+func _words_on_arrival(here: String) -> void:
+	if here in ["gravel_flat", "open_sky"] and once("at_" + here):
+		hud.say(Words.of("voice", here), 2.6)
+	elif packs.values().any(func(pack: LeechPackView) -> bool: return pack.mood != "fed" and pack.middle().distance_to(cells.center) < 620.0) and once("near_hunter"):
+		hud.say(Words.of("voice", "near_hunter"), 1.6)
+
+
+func once(key: String) -> bool:
+	if _said.has(key):
+		return false
+	_said[key] = true
+	return true
+
+
+
+## 1 là có bầy còn đói ngay ô kề bên, nửa là cách hai ô.
+func threat() -> float:
+	var worst := 0.0
+	for hunter in state.hunters:
+		if hunter.mood != "fed":
+			worst = maxf(worst, {0: 1.0, 1: 1.0, 2: 0.45}.get(turn.board.distance(state.group_at, hunter.at), 0.0))
+	return worst
+
+
+# --- Diễn lại một mùa ---------------------------------------------------------
+
+func perform(report: Array[Dictionary]) -> void:
+	var drifts: Array[Dictionary] = []
+	for one in report:
+		match one.type:
+			"move":
+				await _show_move(one)
+			"eat":
+				await _show_eat(one)
+			"split":
+				await _show_split(one)
+			"fish":
+				await _show_fish(one)
+			"hunter":
+				await _show_hunter(one)
+			"feast":
+				await _show_feast(one)
+			"attack":
+				await _show_attack(one)
+			"reborn":
+				await _show_reborn(one)
+			"drift":
+				drifts.append(one)
+	if not drifts.is_empty():
+		await _show_drift(drifts)
+
+
+func _show_move(one: Dictionary) -> void:
+	if one.from == one.to:
+		sound.play("wait")
+		await _wait(0.35)
+		return
+	sound.play("move", 0.9, randf_range(0.94, 1.06))
+	var sky: bool = one.to == "open_sky" and once("sky")
+	if sky:
+		sound.layer("sky", 0.62)
+		hold_camera = true
+		sea.look = turn.board.position("open_sky") + Vector2(0.0, 60.0)
+		sea.zoom = 0.66
+	await cells.travel(Water.path(turn.board, one.from, one.to), SWIM_SECONDS)
+	_words_on_arrival(one.to)
+	if sky:
+		# Chỗ duy nhất trong năm phút không có gì phải lo. Để người chơi ngắm.
+		await _wait(2.6)
+
+
+func _show_eat(one: Dictionary) -> void:
+	var prey := drifters.take(one.at, aim if aim != Vector2.INF else cells.center)
+	if prey.is_empty():
+		return
+	var spot := drifters.place(one.at, prey)
+	var back := cells.center
+	drifters.swallow(prey, spot)
+	await cells.travel(PackedVector2Array([back, back.lerp(spot, 0.86)]), 0.55)
+	eaten += 1
+	cells.gulp()
+	sound.play("eat_%d" % (1 + (eaten - 1) % 3))
+	sound.play("blood", 0.5)
+	blood.raise(one.at, spot, one.blood)
+	hud.food = mini(state.food if eaten % 2 == 1 else 2, 2)
+	create_tween().tween_property(hud, "shown", 1.0, 1.2)
+	if eaten == 1:
+		hud.machine(Words.of("machine", "first_eat"))
+	await _wait(0.45)
+
+
+func _show_split(one: Dictionary) -> void:
+	sound.play("split")
+	await cells.split()
+	hud.cells = one.size
+	hud.food = state.food
+	if once("split"):
+		hud.say(Words.of("voice", "split"))
+		hud.machine(Words.of("machine", "split") % int(one.size))
+		await _wait(0.9)
+
+
+func _show_fish(one: Dictionary) -> void:
+	var to := turn.board.position(one.at)
+	var path: PackedVector2Array
+	if one.from == "":
+		var from := to + Vector2(620.0, -120.0) if one.at == "lower_run" else to + Vector2(-420.0, 300.0)
+		fish = FishView.new()
+		fish.setup(from, (to - from).angle(), NOISE)
+		_layer(fish, 6)
+		path = PackedVector2Array([from, from.lerp(to, 0.5) + Vector2(0.0, 40.0), to])
+		# Trôi quá tâm ô một đoạn, để bầy săn tới nơi thì cá vẫn còn ở phía trước
+		var after := Water.path(turn.board, one.at, turn.board.flows_to(one.at))
+		path.append_array(after.slice(1, 11))
+		_look_at([cells.center, to, turn.board.position("narrow_gap") if one.at == "lower_run" else to])
+	else:
+		path = PackedVector2Array([fish.body.head]) + Water.path(turn.board, one.from, one.at).slice(12)
+		_look_at([cells.center, to])
+	var trail := create_tween().set_loops(14)
+	trail.tween_callback(func() -> void:
+		if is_instance_valid(fish):
+			blood.bleed(fish.body.head)).set_delay(0.12)
+	await fish.travel(path, 1.7)
+	sound.play("blood", 0.8)
+	blood.raise(one.at, to, one.blood)
+	await _wait(0.5)
+
+
+func _show_hunter(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	var seen: bool = _sees(pack.middle())
+	pack.set_mood(one.mood)
+	if one.mood == "follow":
+		pack.sniff()
+		sound.play("scent", 1.0 if seen else 0.35)
+		await _wait(0.55 if seen else 0.15)
+	if (one.path as Array).is_empty():
+		return
+	var stops: Array = [one.from]
+	stops.append_array(one.path)
+	if _near(stops):
+		_look_at([cells.center, turn.board.position(stops[stops.size() - 1])])
+	var seconds := 0.95 + 0.55 * (one.path as Array).size()
+	if _near(stops):
+		await pack.travel(Water.route(turn.board, stops), seconds)
+	else:
+		pack.travel(Water.route(turn.board, stops), seconds)
+		await _wait(0.25)
+	if one.from == "narrow_gap" and once("gap_open"):
+		hud.say(Words.of("voice", "gap_open"), 1.8)
+
+
+func _show_feast(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	if is_instance_valid(fish):
+		pack.lunge(fish.body.head)
+		await _wait(0.35)
+		sound.play("bite", 0.55, 0.85)
+		fish.vanish()
+	pack.set_mood("fed")
+	await _wait(0.4)
+
+
+func _show_attack(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	pack.set_mood("follow")
+	pack.lunge(cells.center)
+	await _wait(0.28)
+	sound.play("bite")
+	sea.shake = 0.72
+	_hurt = 1.0
+	for spot in cells.lose(one.lost):
+		for i in 9:
+			blood.bleed(spot + Vector2(randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)))
+	hud.cells = one.left
+	await _wait(0.55)
+	pack.set_mood("fed")
+	if int(one.left) > 0:
+		hud.say(Words.of("voice", "bitten"), 1.4)
+		sound.play("move", 0.8, 1.2)
+		var way := Water.route(turn.board, [one.at] + turn.board.path(one.at, one.refuge))
+		way[0] = cells.center
+		await cells.travel(way, 1.1)
+	else:
+		await _wait(0.7)
+
+
+func _show_reborn(one: Dictionary) -> void:
+	await create_tween().tween_property(self, "dark", 0.93, 0.8).finished
+	hud.machine(Words.of("machine", "reborn"), 5.0)
+	await _wait(0.6)
+	cells.reborn(turn.board.position(one.at))
+	sea.look = cells.center
+	sea.snap_camera()
+	sound.play("reborn")
+	hud.cells = 1
+	await create_tween().tween_property(self, "dark", 0.0, 1.6).finished
+
+
+func _show_drift(moves: Array[Dictionary]) -> void:
+	var close := moves.any(func(one: Dictionary) -> bool: return _sees(turn.board.position(one.from)))
+	if close:
+		sound.play("current", 0.8)
+	blood.drift(moves, 1.5, state.blood)
+	var tween := create_tween()
+	tween.tween_property(sea, "rush", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(sea, "rush", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
+	await _wait(1.05 if close else 0.15)
+
+
+# --- Đoạn kết ----------------------------------------------------------------
+
+func ending() -> void:
+	over = true
+	preview.clear()
+	sound.layer("danger", 0.0)
+	sound.play("nest")
+	hold_camera = true
+	sea.look = nest.position
+	sea.zoom = 1.12
+	create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE)
+	hud.say(Words.of("voice", "nest"), 2.6)
+	await _wait(3.4)
+	hud.machine(Words.of("machine", "nest") % state.season, 3.0)
+	await _wait(3.0)
+	sound.layer("sky", 0.10)
+	sea.look = Vector2(2560.0, 1260.0)
+	sea.zoom = 0.50
+	blood.stream(Water.route(turn.board, ["second_gap", "blind_hollow", "abyss_door"]), 130, 6.5)
+	await _wait(4.4)
+	hud.machine(Words.of("machine", "abyss"), 4.0)
+	await _wait(1.8)
+	sound.play("giant")
+	var mouth := turn.board.position("abyss_door")
+	giant = GiantView.new()
+	_layer(giant, 11)
+	giant.setup(mouth, -1.9, NOISE)
+	create_tween().tween_property(sea, "ambient", 0.62, 7.0)
+	sea.shake = 1.0
+	giant.swim(_curve([mouth, Vector2(3330.0, 1500.0), Vector2(2960.0, 1200.0), Vector2(2420.0, 1050.0), Vector2(1800.0, 1080.0),
+		Vector2(1150.0, 1380.0), Vector2(300.0, 2100.0), Vector2(-900.0, 3300.0), Vector2(-2200.0, 4300.0)]), 24.0)
+	await _wait(3.0)
+	hud.say(Words.of("voice", "giant"), 2.4)
+	await _wait(10.0)
+	hud.quiet()
+	sound.layer("deep", 0.35)
+	await create_tween().tween_property(self, "dark", 0.88, 3.4).finished
+	hud.title([Words.of("screen", "end_title"), Words.of("screen", "end_line") % [state.season, state.group_size], Words.of("screen", "end_next")])
+
+
+func _curve(points: Array[Vector2]) -> PackedVector2Array:
+	var curve := Curve2D.new()
+	for i in points.size():
+		var pull := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) * 0.17
+		curve.add_point(points[i], -pull, pull)
+	return curve.get_baked_points()
+
+
+# --- Mỗi khung hình ------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_hurt = move_toward(_hurt, 0.0, delta * 1.1)
+	_grade.set_shader_parameter("clock", _clock)
+	_grade.set_shader_parameter("dark", dark)
+	_grade.set_shader_parameter("hurt", Vector3(0.42, 0.01, 0.02) * _hurt * _hurt * (1.0 if motion else 0.25))
+	sea.motion = motion
+	_aim_camera()
+	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
+	preview.zoom = sea.camera.zoom.x
+	_light_up()
+	school.scare.assign([cells.center])
+	var danger := 0.0 if over else threat()
+	cells.fear = lerpf(cells.fear, danger, 1.0 - exp(-2.0 * delta))
+	sound.layer("danger", 0.75 * danger if eaten >= 2 else 0.0)
+
+
+func _aim_camera() -> void:
+	if hold_camera:
+		return
+	var lean := Vector2.ZERO if glance == Vector2.INF or playing else ((glance - cells.center) * 0.16).limit_length(150.0)
+	sea.look = cells.center + lean
+
+
+## Lùi máy ra cho thấy đủ mọi chỗ cần thấy.
+func _look_at(points: Array) -> void:
+	var box := Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		box = box.expand(point)
+	box = box.grow(230.0)
+	var view := get_viewport_rect().size
+	hold_camera = true
+	sea.look = box.get_center()
+	sea.zoom = clampf(minf(view.x / box.size.x, view.y / box.size.y), 0.60, NORMAL_ZOOM)
+
+
+func _sees(at: Vector2) -> bool:
+	var view := sea.view_size()
+	return Rect2(sea.camera.get_screen_center_position() - view * 0.5, view).grow(90.0).has_point(at)
+
+
+func _near(stops: Array) -> bool:
+	return stops.any(func(id: String) -> bool: return turn.board.distance(state.group_at, id) <= 2)
+
+
+func _light_up() -> void:
+	sea.lamp("me", cells.center, 470.0 + 18.0 * cells.cells.size(), 0.50, Water.GOLD)
+	for id in packs:
+		var pack := packs[id]
+		sea.lamp(id, pack.middle(), 350.0, 0.26 + 0.42 * pack.alert, Water.RED)
+	sea.lamp("nest", nest.position, lerpf(270.0, 760.0, nest.bloom), lerpf(0.34, 0.62, nest.bloom), Water.GOLD)
+	# Đèn của vòng đá quanh vực: thứ duy nhất ở đây sáng đều như máy, nên mang màu lạnh riêng
+	var blink := pow(maxf(0.0, sin(_clock * 1.3)), 12.0)
+	sea.lamp("ring_a", Vector2(3545.0, 1493.0), 210.0, 0.30 + 0.9 * blink, Water.COLD)
+	sea.lamp("ring_b", Vector2(3254.0, 2100.0), 210.0, 0.30 + 0.9 * blink, Water.COLD)
+	if is_instance_valid(fish):
+		sea.lamp("fish", fish.body.head, 240.0, 0.55, Water.PALE)
+	else:
+		sea.drop_lamp("fish")
+	var spots := drifters.spots(sea.camera.get_screen_center_position(), 6)
+	for i in 6:
+		if i < spots.size():
+			sea.lamp("prey_%d" % i, spots[i], 210.0, 0.30, Water.MINT)
+		else:
+			sea.drop_lamp("prey_%d" % i)
+	if playing or eaten < 2:
+		return
+	for id: String in turn.board.links(state.group_at):
+		var why := turn.refusal(state, id)
+		var tint := Water.PALE if why == "" else Water.RED
+		sea.outline(id, tint, 1.0 if id == hover else 0.45)
+	if hover == state.group_at:
+		sea.outline(hover, Water.GOLD, 0.9)
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout

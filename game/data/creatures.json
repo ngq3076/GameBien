@@ -1,0 +1,22 @@
+{
+ "_source": "docs/features/quai-va-doi-thu/design.md",
+ "drifter": {
+  "name": "Hạt Trôi",
+  "food": 1,
+  "blood": 3,
+  "regrow": 4
+ },
+ "leech_pack": {
+  "name": "Bầy Mút",
+  "follows": "blood",
+  "range": 2,
+  "speed": 2,
+  "search": 2,
+  "fed_rest": 3
+ },
+ "first_cell": {
+  "name": "Vi khuẩn",
+  "split_food": 2,
+  "max": 12
+ }
+}
