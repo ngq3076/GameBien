@@ -99,9 +99,25 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Trận chỉ lưu hạt giống và các lệnh, mở lại thì đánh lại từng lệnh. Vì vậy đổi số trong `boss.json` sẽ làm trận đang dở ra khác đi.
 - Thử: `film_save.gd at=second:5`, `at=battle:3`, `at=battle:99`, `at=first:6`.
 
+## Mốc 4.3: mạch nuôi đàn và đội hình
+
+Nguyên văn: "cần tiến hóa nhiều dạng hơn để đánh và phải đáp ứng đủ số lượng. Phải đảm bảo logic từ đầu đến cuối", và "xếp quân có thể xếp đội hình với nhiều hình dạng đội hình tùy đối thủ nữa chứ k hẳn chỉ là 3 hàng".
+
+- Mốc này thay nhiều chỗ của 2.x tới 4.1 ghi ở trên. Khác nhau thì theo mục này và [Nuôi đàn](features/nuoi-dan/design.md).
+- Chặng hai nhận ra bằng `board.is_growing()`. `kins.watch()` đếm trong mùa, `kins.settle()` cho mọc thân và lên phái ở cuối mùa. `turn.fit(group)` là đủ sức vào tổ chưa.
+- Khép tổ là lệnh `Turn.SEAL`. Lệnh tại chỗ nào cũng phải nằm trong `Turn.SKILLS`.
+- `Journey` giữ `flock` (số con của chặng một), `crew` (ai ra trận) và `base` (đàn lúc vừa về tổ). Thua thì `turn.regroup(base, số con còn)` dựng lại chặng hai.
+- `Progress.risen` đã bỏ. Không có gì mang từ ván này sang ván khác, trừ thế cờ đã giải và tên những con đã mất.
+- Đội hình: `formations.gd` và `formations.json`. Đòn của trùm chỉ ghi `kind` là bite, sweep hay charge, `best_for()` tự tính hình nào hợp.
+- Trận thật: `battle_screen._left` đếm giây, hết thì `give(Battle.NONE)`. Buổi tập là `BattleScreen.drill`, luật nằm ở `battle.practice`.
+- `planner.gd` lúc nuôi đàn chỉ nhìn trước 6 mùa rồi chấm điểm bằng `_unripe()`. Không ra đường yên thì tìm lại lần hai, rộng hơn và chịu bị cắn.
+- File lưu lên `VERSION` 2. Ván cũ ở chặng hai trở đi báo là của bản khác.
+- Hai con cá bị thương phải có chu kỳ khác nhau, xem chuyện 9 và 10 mùa ở trang Nuôi đàn.
+- Chạy một phần phép thử: thêm `-- only=test_boss`, hoặc `-- part=2/4`.
+
 ## Còn lại
 
-Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài 12 tới 18 phút, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.3, việc 63: nhạc từng phái.
+Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài bao lâu, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.4, việc 63: nhạc từng phái.
 
 ## Đã định trước đây, nay đổi
 

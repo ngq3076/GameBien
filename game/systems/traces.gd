@@ -23,6 +23,9 @@ func drift(state: RunState, board: Board) -> Array[Dictionary]:
 		for i in int(rules.blood.steps):
 			if to != "":
 				to = board.flows_to(to)
+		# Khe đang bị bịt thì nước không ra không vào được, máu dồn lại chỗ cũ
+		if from in state.sealed or to in state.sealed:
+			to = from
 		var left := level - int(rules.blood.fade)
 		moves.append({"from": from, "to": to, "level": level, "left": maxi(left, 0)})
 		if to != "" and left > 0:

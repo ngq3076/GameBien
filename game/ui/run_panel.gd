@@ -6,7 +6,7 @@ signal picked(index: int)
 signal next
 signal recalled
 signal looked_wide
-signal cleaned
+signal skilled
 signal asked
 
 var _rows: Array[Button] = []
@@ -17,8 +17,8 @@ var _next: Button
 var _recall: Button
 var _wide: Button
 var _ask: Button
-## Nút của Rễ Xương, chỉ hiện khi nhóm đang chọn thuộc phái đó.
-var clean: Button
+## Nút của chiêu tại chỗ, chỉ hiện khi nhóm đang chọn có chiêu đó.
+var skill: Button
 
 
 func setup(count: int) -> void:
@@ -52,7 +52,7 @@ func setup(count: int) -> void:
 	add_child(_side)
 	_wide = _add(Words.of("run", "wide"), Vector2(190.0, 40.0), func() -> void: looked_wide.emit())
 	_recall = _add("", Vector2(190.0, 40.0), func() -> void: recalled.emit())
-	clean = _add("", Vector2(190.0, 40.0), func() -> void: cleaned.emit())
+	skill = _add("", Vector2(190.0, 40.0), func() -> void: skilled.emit())
 	_ask = _add(Words.of("tip", "button"), Vector2(190.0, 40.0), func() -> void: asked.emit())
 	_next = _add(Words.of("run", "next"), Vector2(190.0, 58.0), func() -> void: next.emit())
 	_next.add_theme_font_size_override("font_size", 22)
@@ -76,8 +76,8 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 		elif group.size <= 0:
 			doing = Words.of("run", "gone")
 		elif orders.has(i):
-			if orders[i] == Turn.CLEAN:
-				doing = Words.of("run", "clean")
+			if Turn.SKILLS.has(orders[i]):
+				doing = Words.of("run", orders[i])
 			elif orders[i] == group.at:
 				doing = Words.of("run", "stay")
 			else:
@@ -96,19 +96,44 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 		_note.text += "     " + Words.of("run", "armor") % state.armor
 	for i in state.groups.size():
 		var group := state.groups[i]
-		if state.active(i) and group.kin != "":
+		if state.active(i) and group.kin == "" and turn.board.is_growing():
+			_note.text += "\n" + _next_form(turn, group, i)
+		elif state.active(i) and group.kin != "":
 			var how := "kin_ready" if turn.kins.ready(group, group.kin) else ("kin_lost" if group.leader == "" else "kin_tired")
 			var line := Words.of("run", how).replace("{n}", str(i + 1)).replace("{kin}", turn.kins.rules[group.kin].name)
 			_note.text += "\n" + line.replace("{rest}", str(int(group.tired))).replace("{skill}", Words.of("run", "skill_" + str(group.kin)))
-	clean.visible = state.groups[lead].kin == Kins.ROOT
-	clean.disabled = not turn.kins.ready(state.groups[lead], Kins.ROOT)
-	clean.text = Words.of("run", "clean_button")
+	var own := Turn.skill_of(state.groups[lead].kin)
+	skill.visible = own != ""
+	if own != "":
+		skill.disabled = not turn.kins.ready(state.groups[lead], state.groups[lead].kin)
+		skill.text = Words.of("run", own + "_button")
 	_recall.visible = state.recall > 0
 	_recall.disabled = not can_recall
 	_recall.text = Words.of("puzzle", "back") if turn.board.is_puzzle() else Words.of("run", "recall") % state.recall
 	_wide.text = Words.of("run", "near" if wide else "wide")
 	var ready := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
 	_next.add_theme_color_override("font_color", Water.GOLD if ready else Color(0.86, 0.95, 0.96))
+
+
+## Nhóm này còn thiếu gì thì lên dạng kế tiếp.
+func _next_form(turn: Turn, group: Dictionary, index: int) -> String:
+	var kins := turn.kins
+	var line := ""
+	if group.body == "":
+		var best := ""
+		for body: String in group.lived:
+			if best == "" or group.lived[body] > group.lived[best]:
+				best = body
+		if best == "":
+			return Words.of("run", "form_none").replace("{n}", str(index + 1))
+		line = Words.of("run", "form_body").replace("{form}", kins.rules.bodies[best].name).replace("{have}", str(mini(group.lived[best], int(kins.rules.bodies[best].seasons)))).replace("{all}", str(int(kins.rules.bodies[best].seasons)))
+	else:
+		var kin := kins.next_kin(group)
+		var all := int(kins.rules[kin][Kins.DEEDS[kin]])
+		line = Words.of("run", "form_" + kin).replace("{have}", str(all - kins.deed_left(group))).replace("{all}", str(all))
+		if group.size < int(kins.rules.kin_size):
+			line += Words.of("run", "form_few") % int(kins.rules.kin_size)
+	return line.replace("{n}", str(index + 1))
 
 
 func thinking(on: bool) -> void:

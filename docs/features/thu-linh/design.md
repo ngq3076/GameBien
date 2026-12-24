@@ -9,7 +9,7 @@
 - Tên đến từ chuyện vừa xảy ra với nó: bị sóng đánh dạt, là con cuối cùng còn lại, lớn lên giữa đám máu, hay chỉ là lớn nhanh. Một vòng không lặp tên. Bảng tên ở `game/data/names.json`, theo cách của [Vòng có tên](../vong-co-ten/design.md).
 - Nhóm từ **4 con** trở lên che được đầu đàn: bị cắn thì mất con khác. Ít hơn thì đầu đàn chết trước. Game nói trước tên con sẽ chết, trước khi bấm Qua mùa.
 - Ba dáng, tô đen vẫn nhận ra: nhóm 1 là con thoi có hai đuôi và nhân dài, nhóm 2 là ba thùy với ba nhân, nhóm 3 là sao gai với nhân hình vòng. Con kế thừa giữ dáng của nhóm.
-- Đầu đàn chết được ghi lại tên, ô và mùa. Hết ván thì hiện ở màn kết và cất vào file tiến độ, để dành cho lúc biển nhớ ở Bản 4.
+- Đầu đàn chết được ghi lại tên, ô và mùa. Hết chặng thì hiện ở màn kết và cất vào file tiến độ, để dành cho lúc biển nhớ ở Bản 6.
 - Con đứng đầu nhóm của người chơi là thủ lĩnh. Di huấn, hào quang và linh trí tính theo điểm nằm trong [Kho](../../kho.md).
 
 ## Tám chỉ số
@@ -116,6 +116,7 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 
 ## History
 
+- 2026-12-24: nhóm mất trắng được nhóm đông nhất gây lại, xem [Nuôi đàn](../nuoi-dan/design.md).
 - 2026-12-24: đầu đàn có tên, có dáng, chết và có kế thừa đã chạy trong lượt hai. Chiêu nằm ở mốc 2.3. Con số 4 là do Claude đặt, chưa chơi thử với người.
 - 2026-12-24: nối với vòng có tên, thêm cách cộng dồn.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

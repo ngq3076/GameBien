@@ -17,23 +17,25 @@ Mỗi phái có một chiêu mà phái khác không làm thay được. Chiêu n
 | Mũi Lao | **Đột kích:** đi hai ô trong một mùa | 2 |
 | Rễ Xương | **Rút xương:** ô đang đứng sạch vết | 2 |
 | Hàm Cát | **Giăng bẫy:** nằm im một mùa, kẻ săn nào vào ô đó thì bị giữ 1 mùa | 5 |
-| Mai Đá | **Khép tổ:** bịt ô đang đứng 1 mùa, nước và kẻ săn không qua được | 5 |
+| Mai Đá | **Khép tổ:** bịt ô đang đứng 1 mùa, nước và kẻ săn không qua được | 4 |
 | Hoa Nọc | **Gieo nọc:** thả vết Độc ở ô kề, kẻ săn phải tránh | 5 |
 
 ### Vào phái bằng việc đã làm
 
-Không có bảng chọn. Nhóm làm đủ việc trước thì vào phái đó, và ở lại phái đó tới hết vòng:
+Không có bảng chọn. Nhóm phải mọc [thân](../nuoi-dan/design.md) trước, có từ 3 con, rồi làm đủ việc của thân mình thì lên phái, và ở lại phái đó tới hết vòng:
 
 | Phái | Việc | Vì sao |
 | --- | --- | --- |
-| Mũi Lao | Bơi liền 3 mùa, không dừng | Ai hay chạy thì chạy giỏi hơn |
-| Rễ Xương | 2 mùa đứng giữa máu, kể cả máu do mình ăn | Ai hay ăn tại chỗ thì học cách giấu mùi |
+| Mũi Lao, từ Lướt | Bơi liền 3 mùa, không dừng | Ai hay chạy thì chạy giỏi hơn |
+| Rễ Xương, từ Trườn | 2 mùa đứng giữa máu, kể cả máu do mình ăn | Ai hay ăn tại chỗ thì học cách giấu mùi |
+| Mai Đá, từ Vòm | Nằm yên 3 mùa liền | Ai không chịu đi thì phải đủ cứng để ở lại |
 
 - **Đột kích:** bấm thẳng vào ô cách hai ô. Không lao xuyên qua bầy săn còn đói.
 - **Rút xương:** nút riêng hoặc phím Q. Nhóm ở lại, ăn xong thì rút sạch, nên bầy săn không ngửi thấy gì trong mùa đó.
+- **Khép tổ:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Mùa đó máu không trôi ra khỏi ô, máu ngoài không trôi vào, Bầy Mút không vào được mà cũng không đi ngang qua được.
 - Phải còn đầu đàn mới dùng được chiêu. Số ở `game/data/kins.json`, luật ở `game/systems/kins.gd`.
 
-Hai chiêu đầu đã được người thiết kế chốt (D-044). Việc để vào phái và số mùa nghỉ là Claude đặt, chưa chơi thử với người. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Bốn phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
+Hai chiêu đầu đã được người thiết kế chốt (D-044). Việc để vào phái và số mùa nghỉ là Claude đặt, chưa chơi thử với người. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Các phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
 
 ## Chín phái
 
@@ -313,4 +315,5 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
+- 2026-12-24: Mai Đá vào game sớm, từ Bản 5 lên Bản 4. Lên phái phải qua thân trước.
 - 2026-12-24: trang mới. Chỉ số của ba nhánh bậc 2 chuyển từ [Tiến hóa](../tien-hoa/design.md) về đây và cân lại, chưa có code.

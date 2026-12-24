@@ -177,9 +177,7 @@ func _strike(state: BattleState, blow: Blow, rows: Array) -> void:
 		var row: BattleState.Row = rows[i]
 		var many := mini(row.alive(), room)
 		room -= many
-		var share := 1.0
-		if i >= 2 and row.stats.sense != "hearing" and row.stats.lineage != "venom_bloom":
-			share = float(rules.back_row)
+		var share := _share(state, row, i)
 		if row.stats.lineage == "sand_maw":
 			if state.beat == 1 and blow.middle:
 				blow.grabbed += _damage(row.stats, blow.middle.stats, many, state.beat) * share * float(maw.grab)
@@ -189,6 +187,12 @@ func _strike(state: BattleState, blow: Blow, rows: Array) -> void:
 			elif state.beat >= int(maw.fade_beat):
 				share *= float(maw.fade)
 		blow.hurt += _damage(row.stats, blow.target.stats, many, state.beat) * share
+
+
+## Đứng ở hàng thứ mấy thì đánh được bao nhiêu phần sức.
+func _share(_state: BattleState, row: BattleState.Row, at: int) -> float:
+	var far: bool = at >= 2 and row.stats.sense != "hearing" and row.stats.lineage != "venom_bloom"
+	return float(rules.back_row) if far else 1.0
 
 
 func _damage(from: Dictionary, to: Dictionary, many: int, beat: int) -> float:
@@ -270,10 +274,14 @@ func _swallow(state: BattleState, live: Array[Array], _order: String) -> int:
 
 func _gulp(state: BattleState, many: int) -> int:
 	var rows := state.standing(0)
-	if many == 0 or rows.is_empty():
+	if many <= 0 or rows.is_empty():
 		return 0
-	many = mini(many, rows[0].alive())
-	rows[0].pool = maxf(0.0, rows[0].pool - many * rows[0].stats.health)
+	return _eat_from(state, rows[0], many)
+
+
+func _eat_from(state: BattleState, row: BattleState.Row, many: int) -> int:
+	many = mini(many, row.alive())
+	row.pool = maxf(0.0, row.pool - many * row.stats.health)
 	state.swallowed += many
 	return many
 

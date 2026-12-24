@@ -8,10 +8,10 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 
 | Loài | Trong game |
 | --- | --- |
-| Hạt Trôi | Ăn được 1, để lại 3 vết Máu, 4 mùa sau mọc lại một con |
+| Hạt Trôi | Ăn được 1, để lại 3 vết Máu, 4 mùa sau mọc lại một con, lúc nuôi đàn thì 2 mùa |
 | Bầy Mút | Mù, chỉ ngửi thấy Máu trong 2 ô, đi 2 ô mỗi mùa. Mất dấu thì tìm thêm 2 mùa rồi về chỗ cũ. Ăn no thì nằm yên 3 mùa |
 | Con cá bị thương | Trôi qua và để lại 3 vết Máu mỗi ô. Bầy nào đuổi kịp thì no tới hết đoạn này |
-| Kẻ Nuốt | Chỉ mới lướt qua ở cuối, chưa đánh được |
+| Kẻ Nuốt | Lướt qua ba lần trong lúc đàn lớn, rồi đánh ở [màn riêng](../chien-dau/design.md) |
 
 Bầy Mút chạm vào đàn thì đàn mất một nửa, làm tròn lên. Khi có [trận đánh](../chien-dau/design.md) thì luật này được thay bằng trận thật.
 

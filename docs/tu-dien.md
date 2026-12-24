@@ -60,6 +60,10 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Lối mòn | `worn_path` |
 | Linh trí | `sentience` |
 | Thế cờ | `puzzle` |
+| Nuôi đàn | `growing, second_run` |
+| Việc để lên phái | `deed` |
+| Gây lại một nhóm | `founded` |
+| Về nuôi tiếp | `regroup` |
 
 ## Phái hệ
 
@@ -242,7 +246,12 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Điểm thuộc tính đã chia | `gifts` |
 | Đầu đàn, con kế thừa, đầu đàn đã chết | `leader, heir, fallen` |
 | Phái của nhóm, đang nghỉ chiêu | `kin, tired` |
-| Đột kích, Rút xương | `dash, clean` |
+| Đột kích, Rút xương, Khép tổ | `dash, clean, seal` |
+| Đội hình: Ba hàng, Mũi nhọn, Vành trăng | `shape: ranks, wedge, crescent` |
+| Vòng tròn, Tản rộng | `ball, scatter` |
+| Kiểu đòn: cắn, quét, lao | `kind: bite, sweep, charge` |
+| Dốc sức | `fire_up` |
+| Buổi tập | `drill` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
 ## Dễ nhầm

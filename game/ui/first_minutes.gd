@@ -1,6 +1,6 @@
 class_name FirstMinutes
 extends Node2D
-## Năm phút đầu: nhận cú bấm, gọi luật chơi, rồi giao cho sân khấu diễn lại.
+## Chặng một, năm phút đầu: nhận cú bấm, gọi luật chơi, rồi giao cho sân khấu diễn lại.
 ##
 ## File này không quyết định chuyện gì xảy ra trong một mùa. Muốn đổi luật thì sửa game/systems.
 ## Muốn đổi cách diễn thì sửa stage.gd.
@@ -41,6 +41,7 @@ func _ready() -> void:
 	stage.warm_up()
 	_hud.chosen.connect(func(key: String) -> void:
 		if key == "onward":
+			SaveGame.waiting = {}
 			SecondRun.level = SecondRun.HOME
 			get_tree().change_scene_to_file("res://second_run.tscn")
 		elif key == "start":
@@ -51,6 +52,7 @@ func _ready() -> void:
 			_menu.open_book()
 		elif key == "battle":
 			Journey.stop()
+			BattleScreen.drill = true
 			get_tree().change_scene_to_file("res://battle.tscn")
 		elif key == "puzzles":
 			get_tree().change_scene_to_file("res://puzzles.tscn")
@@ -64,10 +66,10 @@ func _ready() -> void:
 	var saved := SaveGame.read()
 	var doors := {"start": Words.of("screen", "start")}
 	if not saved.data.is_empty():
-		doors = {"resume": Words.of("save", "at_" + str(saved.data.stage)) % _saved_season(saved.data), "start": Words.of("save", "over")}
-	if Progress.points() > 0:
-		doors.merge({"onward": Words.of("screen", "onward"), "puzzles": Words.of("puzzle", "title")})
+		doors = {"resume": _saved_at(saved.data), "start": Words.of("save", "over")}
 	doors["battle"] = Words.of("battle", "door")
+	if Progress.points() > 0:
+		doors["puzzles"] = Words.of("puzzle", "title")
 	doors["book"] = Words.of("how_to", "title")
 	_hud.opening(Words.of("screen", "start_title"), _greeting(int(saved.how)), Words.of("screen", "keys"), doors)
 
@@ -106,9 +108,13 @@ func _greeting(how: int) -> String:
 	return Words.of("save", told[how]) if told.has(how) else Words.of("screen", "about")
 
 
-func _saved_season(data: Dictionary) -> Array:
-	# Lượt đầu đếm mùa đã xong, lượt hai đếm mùa đang chơi, đúng như số hiện trong từng lượt
-	return [int(data.state.get("season", 0)) + int(data.stage == SaveGame.SECOND)] if data.has("state") else []
+func _saved_at(data: Dictionary) -> String:
+	if data.stage == SaveGame.BATTLE:
+		return Words.of("save", "at_battle")
+	if not data.has("state"):
+		return Words.of("save", "at_points")
+	# Chặng một đếm mùa đã xong, chặng nuôi đàn đếm mùa đang chơi, đúng như số hiện trong từng chặng
+	return Words.of("save", "at_" + str(data.stage)) % (int(data.state.get("season", 0)) + int(data.stage == SaveGame.SECOND))
 
 
 ## Mở lại ván đang dở, ở đúng màn của nó.
@@ -244,7 +250,7 @@ func _show_tip() -> void:
 
 func _set_goal() -> void:
 	var nest: String = turn.board.data.nest
-	_hud.objective = Words.of("goal", "first") % turn.board.distance(state.group_at, nest)
+	_hud.objective = Words.of("goal", "first") % [state.group_size, turn.board.distance(state.group_at, nest)]
 
 
 ## Bấm vào một ô. Đang diễn dở một mùa thì cú bấm chỉ làm nó nhanh lên.
@@ -281,7 +287,8 @@ func press(area: String) -> void:
 	_hud.food = state.food
 	if state.reached_nest:
 		Progress.earn(Reward.points(state.group_size))
-		SaveGame.clear()
+		Journey.flock = state.group_size
+		SaveGame.write({"stage": SaveGame.SECOND})
 		stage.ending()
 	else:
 		_settle()
@@ -326,7 +333,7 @@ func point_at(area: String) -> void:
 	stage.sound.play("hover", 0.5, 1.0 if area != state.group_at else 0.84)
 	var why := turn.refusal(state, area)
 	stage.preview.show_forecast(area, turn.forecast(state, area) if why == "" else {}, why)
-	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked"] else "")
+	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "few"] else "")
 
 
 func _look_away() -> void:

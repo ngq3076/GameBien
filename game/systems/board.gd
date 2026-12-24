@@ -14,6 +14,8 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 		data.merge(DataFiles.read(level), true)
 	for area: Dictionary in data.get("areas", []):
 		areas[area.id] = area
+	for id: String in data.get("prey", {}):
+		areas[id].prey = data.prey[id]
 	for id in areas:
 		_distance[id] = _measure(id)
 
@@ -26,6 +28,11 @@ func is_puzzle() -> bool:
 ## Lượt đầu chỉ có một nhóm, không đầu đàn, không phái, và không thua.
 func is_first_run() -> bool:
 	return not data.has("groups")
+
+
+## Chặng nuôi đàn: ba nhóm phải lên phái và đủ con rồi mới được vào tổ.
+func is_growing() -> bool:
+	return data.has("grow")
 
 
 func links(id: String) -> Array:

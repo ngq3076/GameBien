@@ -1,28 +1,37 @@
 extends "res://tests/film.gd"
-## Tự chơi lượt hai, cùng cách và cùng tham số với film.gd.
+## Tự chơi chặng nuôi đàn, cùng cách và cùng tham số với film.gd.
 ##
 ## steps là các mùa cách nhau bằng dấu gạch chéo, mỗi mùa là "nhóm:ô,nhóm:ô"
 ## steps=random:60:7  đặt lệnh bừa 60 mùa, thỉnh thoảng lùi lại, rồi so màn hình với luật
 ## touch=yes          đặt mọi lệnh và bấm Qua mùa bằng ngón tay
 ## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí
-## risen=1            đầu đàn của nhóm 1 đã hóa hình từ trước
 ## onward=yes         về tổ rồi thì ra đánh Kẻ Nuốt luôn, và so đội hình với ba nhóm
-## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án, thay cho lượt hai
+## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án, thay cho chặng nuôi đàn
 
 const Puzzles := preload("res://tests/test_puzzles.gd")
 
-const SOLUTION := "0:gravel_flat,1:slant,2:moss_shelf" \
-	+ "/0:before_gap,1:moss_shelf,2:slant" \
+## Nuôi từ ba con rời nhau tới đủ ba phái rồi về tổ, do nút Gợi ý tìm ra.
+const SOLUTION := "0:warm_pool,1:slant,2:deep_run" \
+	+ "/0:gravel_flat,1:stone_door,2:deep_run" \
+	+ "/0:gravel_flat,1:slant,2:deep_run" \
+	+ "/0:warm_pool,1:slant,2:moss_shelf" \
+	+ "/0:warm_pool,1:moss_shelf,2:slant" \
+	+ "/0:warm_pool,1:slant,2:stone_door" \
+	+ "/0:gravel_flat,1:slant,2:second_gap" \
 	+ "/0:before_gap,1:slant,2:stone_door" \
-	+ "/0:gravel_flat,1:stone_door,2:second_gap" \
-	+ "/0:warm_pool,1:second_gap,2:rock_cleft" \
-	+ "/0:gravel_flat,1:second_gap" \
-	+ "/0:before_gap,1:stone_door" \
-	+ "/0:before_gap,1:slant" \
-	+ "/0:narrow_gap,1:moss_shelf" \
-	+ "/0:open_sky,1:slant" \
-	+ "/0:slant,1:stone_door" \
-	+ "/0:stone_door,1:second_gap" \
+	+ "/0:lower_run,1:slant,2:second_gap" \
+	+ "/0:before_gap,1:slant,2:stone_door" \
+	+ "/0:before_gap,1:moss_shelf,2:slant" \
+	+ "/0:lower_run,1:moss_shelf,2:stone_door" \
+	+ "/0:before_gap,1:slant,2:second_gap" \
+	+ "/0:before_gap,1:slant,2:stone_door" \
+	+ "/0:narrow_gap,1:slant,2:sun_step" \
+	+ "/0:before_gap,1:slant,2:open_sky" \
+	+ "/0:clean,1:seal,2:sun_step" \
+	+ "/0:narrow_gap,1:moss_shelf,2:open_sky" \
+	+ "/0:open_sky,1:slant,2:stone_door" \
+	+ "/0:slant,1:stone_door,2:second_gap" \
+	+ "/0:stone_door,1:second_gap,2:rock_cleft" \
 	+ "/0:second_gap,1:rock_cleft" \
 	+ "/0:rock_cleft"
 
@@ -30,13 +39,10 @@ var _run: SecondRun
 
 
 func _initialize() -> void:
-	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "risen": "", "onward": ""}, true)
+	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "onward": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
 	SaveGame.file = "user://luu-thu.json"
-	Progress.earn(5)
-	if _args.risen != "":
-		Progress.rise(int(_args.risen), "Trôi")
 	SecondRun.level = _args.level
 	SecondRun.kin = _args.kin
 	_run = (load("res://second_run.tscn") as PackedScene).instantiate()
@@ -92,7 +98,7 @@ func _play_steps() -> void:
 		else:
 			_run.end_season()
 	await create_timer(9.0).timeout
-	print("lượt hai: cả đàn về tổ, còn %d con" % _run.state.total() if _run.state.reached_nest else "lượt hai: chưa về tổ")
+	print("nuôi đàn: cả đàn về tổ, còn %d con" % _run.state.total() if _run.state.reached_nest else "nuôi đàn: chưa về tổ")
 	if _args.onward != "":
 		await create_timer(5.0).timeout
 		await _go_to_battle()
@@ -106,11 +112,13 @@ func _go_to_battle() -> void:
 	await create_timer(3.0).timeout
 	var battle := current_scene as BattleScreen
 	_same("bấm ra trận mà không sang màn trận", int(battle != null), 1)
-	for i in groups.size():
-		_same("hàng %d sai số con" % (i + 1), battle.arena.rows[i].cells.size(), clampi(groups[i].size, 4, 5))
-		_same("hàng %d sai tên %s" % [i + 1, battle.names[i]], int(battle.names[i] == groups[i].leader or groups[i].leader == ""), 1)
-		_same("hàng %d sai phái" % (i + 1), int(BattleScreen.team[i] == groups[i].kin or groups[i].kin == ""), 1)
-	print("ra trận: %s, %s" % [battle.names, BattleScreen.team])
+	for place in battle.crew.size():
+		var one := battle.crew[place]
+		var group := groups[one.group]
+		_same("nhóm %d sai số con" % (one.group + 1), battle.arena.rows[place].cells.size(), mini(group.size, 5))
+		_same("nhóm %d sai tên %s" % [one.group + 1, one.name], int(one.name == group.leader or group.leader == ""), 1)
+		_same("nhóm %d sai phái" % (one.group + 1), int(one.kin == group.kin), 1)
+	print("ra trận: ", battle.crew)
 
 
 func _order_by_touch(index: int, area: String) -> void:
@@ -119,8 +127,8 @@ func _order_by_touch(index: int, area: String) -> void:
 		_same("chạm vào dòng nhóm %d mà không chọn" % (index + 1), _run.lead, index)
 	# Đợi máy quay dừng hẳn, ngón tay thật cũng phải thấy ô rồi mới chạm
 	await create_timer(1.8).timeout
-	if area == Turn.CLEAN:
-		await _touch(_run._panel.clean.get_global_rect().get_center())
+	if Turn.SKILLS.has(area):
+		await _touch(_run._panel.skill.get_global_rect().get_center())
 		return
 	var at := _run.turn.board.position(area) if area != _run.state.groups[index].at else _stage.cells.center
 	await _touch(_run.get_canvas_transform() * at)
@@ -157,8 +165,8 @@ func _play_blindly(how: PackedStringArray) -> void:
 		for i in 5:
 			_run.pick(rng.randi() % 3)
 			var choices: Array = _run.turn.reach(_run.state, _run.lead)
-			if _run.state.groups[_run.lead].kin == Kins.ROOT:
-				choices.append(Turn.CLEAN)
+			if _run._skill() != "":
+				choices.append(_run._skill())
 			choices.append(_run.state.groups[_run.lead].at)
 			var area: String = choices[rng.randi() % choices.size()]
 			_run.point_at(area)
@@ -178,6 +186,6 @@ func _play_blindly(how: PackedStringArray) -> void:
 		if _run.state.reached_nest:
 			break
 	await create_timer(8.0).timeout
-	print("lượt hai, bấm bừa seed %s: %d mùa, còn %d con, lùi lại %d lần, %s" % [how[2], played, _run.state.total(), recalled,
+	print("nuôi đàn, bấm bừa seed %s: %d mùa, còn %d con, lùi lại %d lần, %s" % [how[2], played, _run.state.total(), recalled,
 		"về tổ" if _run.state.reached_nest else ("mất cả đàn" if _run.state.lost else "chưa về")])
 	quit()

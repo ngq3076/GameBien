@@ -28,6 +28,7 @@ Hai câu mở đầu nói mình là ai và đích ở đâu, bấm để đọc 
 - Rê chuột vào ô nào thì thấy đúng những gì sẽ xảy ra nếu bấm. Xem trước và chơi thật chạy cùng một đoạn code, có phép thử giữ cho hai thứ không bao giờ lệch nhau.
 - Vết, bầy săn và mồi theo cột "Bản đang chơi" ở [Vết trong nước](../vet-nuoc/design.md) và [Quái](../quai-va-doi-thu/design.md). Mười sáu ô nằm ở [Bản đồ](../ban-do/design.md).
 - Bị bắt thì mất nửa đàn, làm tròn lên. Con cuối cùng chết thì nước trả lại một con ở chỗ an toàn gần nhất, không có màn thua.
+- Khe Đá chỉ nhận đàn có ít nhất **3 con**. Ít hơn thì người dẫn đường chỉ chỗ còn mồi.
 - Kẹt lâu thì một con cá bị thương khác trôi qua để giúp. Máy đã thử 40 thế cờ lộn xộn, thế nào cũng còn đường tới đích trong 30 mùa.
 
 ## Hình và màu
@@ -55,12 +56,13 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 | Thứ cần thấy có nổi khỏi nền, kể cả với người mù màu | `python tools/soi_hinh.py <thư mục ảnh>` |
 | Mở lên có chơi được không | `python tools/dong_goi.py` rồi bấm đúp `build/NamPhutDau.html` |
 
-## Chưa có
+## Sau đó
 
-Đầu đàn có tên, phái, trận đánh, lưu game. Chúng tới lần lượt ở các bản sau, xem [Bản đầu](../../GDD.md#bản-đầu).
+Đàn bị Kẻ Nuốt đánh tan, sang [Nuôi đàn](../nuoi-dan/design.md).
 
 ## History
 
+- 2026-12-24: phải có 3 con mới vào được Khe Đá, để chặng sau có đàn thật mà nuôi.
 - 2026-12-24: thêm người dẫn đường. Trước đó lời nhắc chữ nhỏ, đứng yên 8 giây mới hiện, và rê chuột là không hiện nữa.
 - 2026-12-24: đoạn kết nhìn rõ đàn hơn, mép máu sáng hơn, thử xong màn cảm ứng. Luật không đổi.
 - 2026-12-24: dựng xong bản đầu tiên. Máy đi thẳng một mạch thì hết 12 mùa, gần hai phút kể cả đoạn kết. Người chơi lần đầu mất bao lâu thì chưa đo.

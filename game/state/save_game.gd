@@ -5,7 +5,7 @@ class_name SaveGame
 ## Cất bản cũ sang một bên rồi mới ghi, nên mất điện giữa lúc ghi cũng chỉ lùi một bước.
 
 ## Đổi cách lưu mà bản cũ không tự hiểu được nữa thì tăng số này, rồi thêm một bước vào _upgrade().
-const VERSION := 1
+const VERSION := 2
 const FIRST := "first"
 const SECOND := "second"
 const BATTLE := "battle"
@@ -26,6 +26,7 @@ static func before() -> String:
 
 static func write(data: Dictionary) -> void:
 	data.played = Journey.elapsed()
+	data.flock = Journey.flock
 	var body := Marshalls.variant_to_base64(data)
 	# Bản đang có mà hỏng thì đừng để nó đè lên bản trước còn lành
 	if _open(file).how == FINE:
@@ -85,8 +86,9 @@ static func _open(path: String) -> Dictionary:
 
 
 ## Đưa ván của bản cũ lên cách lưu bây giờ, từng bước một.
-static func _upgrade(data: Dictionary, _from: int) -> Dictionary:
-	return data
+static func _upgrade(data: Dictionary, from: int) -> Dictionary:
+	# Bản 4.2 trở về trước chưa có thân và chưa phải nuôi đủ đàn, nên từ chặng hai là không nối tiếp được
+	return data if from >= 2 or data.get("stage", "") == FIRST else {}
 
 
 static func _usable(data: Dictionary) -> bool:
@@ -94,10 +96,11 @@ static func _usable(data: Dictionary) -> bool:
 		FIRST:
 			return data.has("state") and unpack(data.state, Board.new("zone_1", "")) != null
 		SECOND:
-			return data.has("state") and unpack(data.state, Board.new("zone_1", "second_run")) != null
+			# Chưa có state là vừa xong chặng một, chưa chia điểm
+			return int(data.get("flock", 0)) > 0 and (not data.has("state") or unpack(data.state, Board.new("zone_1", "second_run")) != null)
 		BATTLE:
 			var kins: Dictionary = DataFiles.read("kins")
-			return data.get("crew", []).size() == 3 and data.crew.all(func(row: Dictionary) -> bool: return kins.has(row.get("kin", "")))
+			return data.has("base") and data.get("crew", []).size() == 3 and data.crew.all(func(row: Dictionary) -> bool: return kins.has(row.get("kin", "")))
 	return false
 
 

@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 STATUSES = {"idea", "designed", "in progress", "implemented", "changed — code pending", "cut"}
+PARTS = 4
 text = lambda p: p.read_text(encoding="utf-8")
 
 
@@ -145,26 +146,32 @@ def check_godot():
     try:
         _, log = run_godot(godot, "--import")
         film = lambda name, *how: ("--fixed-fps", "20", "--script", f"res://tests/{name}.gd", "--", *how, "until=99999", "every=0")
-        runs = [("--script", "res://tests/test_runner.gd"), ("--quit-after", "120")]
+        # Phép thử chia bốn phần chạy cùng lúc cho nhanh
+        tests = [("--script", "res://tests/test_runner.gd", "--", f"part={i}/{PARTS}") for i in range(1, PARTS + 1)]
+        runs = [*tests, ("--quit-after", "120")]
         # Bấm bừa rồi so màn hình với luật sau mỗi mùa: mấy con, ở đâu, còn bao nhiêu mồi, máu ở ô nào
         runs += [film("film", f"steps=random:60:{seed}") for seed in (3, 9, 12)]
         # Đi trọn ván bằng cách chạm như trên màn cảm ứng: lần đầu xem trước, lần hai mới đi
         runs += [film("film", "touch=yes")]
-        # Lượt hai: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
-        runs += [film("film_second", how, "gifts=2,1,2") for how in ("risen=2", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
+        # Nuôi đàn: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
+        runs += [film("film_second", how, "gifts=2,1,2") for how in ("onward=yes", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
         runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
                  for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
-        # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, bấm bừa thì ít ra cũng đánh tới cuối
-        runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes"), ("orders=guess", "seed=8"), ("orders=press", "team=bone_root,bone_root,bone_root"))]
+        # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, không bấm gì thì thua rồi về nuôi tiếp, và buổi tập
+        runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes"), ("orders=late", "shape=ball"),
+                 ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"))]
+        # Tắt rồi mở lại giữa từng chặng
+        runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "second:5", "battle:4", "battle:99")]
         with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
-            (code, out), (_, play), *rest = pool.map(lambda args: run_godot(godot, *args), runs)
-        logs = [log_ for _, log_ in rest]
-        blind, touch, second, fights = logs[:3], logs[3], logs[4:11], logs[11:]
+            done = list(pool.map(lambda args: run_godot(godot, *args), runs))
+        out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
+        play, *logs = [log_ for _, log_ in done[PARTS:]]
+        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:11], logs[11:15], logs[15:]
     except subprocess.TimeoutExpired:
         return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
-    result = re.search(r"Results: (\d+) passed, (\d+) failed", out)
-    if not result:
+    passed = [int(many) for many in re.findall(r"Results: (\d+) passed", out)]
+    if len(passed) < PARTS:
         bad.append("Test không chạy tới cuối")
     elif code and not bad:
         bad.append("Test báo hỏng mà không nói chỗ nào")
@@ -176,17 +183,21 @@ def check_godot():
     if "chạm: tới Khe Đá" not in touch:
         bad.append("Đi bằng cách chạm thì không tới được Khe Đá")
     for chunk, wanted in zip(second, ("cả đàn về tổ", "cả đàn về tổ", "bấm bừa seed", "bấm bừa seed", *["cả đàn về tổ"] * 3)):
-        bad += ["Lượt hai: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
+        bad += ["Nuôi đàn: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
-            bad.append("Lượt hai hoặc thế cờ không chạy tới cuối")
-    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong", "trận xong")):
+            bad.append("Nuôi đàn hoặc thế cờ không chạy tới cuối")
+    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong: thua", "trận xong", "buổi tập xong")):
         bad += ["Trận Kẻ Nuốt: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Trận Kẻ Nuốt không ra kết quả đáng ra phải có")
+    for chunk in saves:
+        bad += ["Mở lại ván: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
+        if "mở lại" not in chunk:
+            bad.append("Tắt rồi mở lại mà không vào được ván")
     for name, chunk in (("nạp hình", log), ("mở game", play)):
         errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
         bad += [f"Lúc {name}: {e}" for e in errors[:5]]
-    return f"{result.group(1) if result else 0} phép thử đạt", bad
+    return f"{sum(passed)} phép thử đạt", bad
 
 
 def main():

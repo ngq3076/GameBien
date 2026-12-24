@@ -6,6 +6,10 @@ Nhiệm vụ là thứ dắt đàn đi lên. Tiến hóa thì chặt: muốn lê
 
 Lúc chơi, nhiệm vụ hiện ra như một cơn thèm hay một nỗi sợ của cả đàn. Tới Hồi 4 người chơi mới đọc được rằng cái nào cũng có mã do Hệ Thống phát.
 
+## Đang chạy trong game
+
+Ba mục tiêu nối nhau, luôn nằm ở mép trên màn hình và tự đếm: đưa 3 con về Khe Đá, nuôi đủ 12 con và 3 phái, hạ Kẻ Nuốt. Luật nằm ở [Nuôi đàn](../nuoi-dan/design.md). Phần dưới là bản đầy đủ để dành.
+
 ## Năm loại
 
 | Loại | Ai giao | Để làm gì | Có bắt buộc không |

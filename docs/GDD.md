@@ -1,6 +1,6 @@
 # Game Biển: sổ thiết kế
 
-**Version:** 0.3 · **Updated:** 2026-12-24 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
+**Version:** 0.4 · **Updated:** 2026-12-24 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
 
 Tên game là tên tạm. Trang này chỉ nói game là gì, bản đầu gồm những gì, và chỉ đường tới từng tính năng. Luật và con số nằm trong `design.md` của tính năng đó. Thứ để dành cho các chương sau nằm trong [Kho](kho.md).
 
@@ -18,7 +18,7 @@ Lõi của game là một **bàn cờ nước**. Việc gì đàn làm cũng đ�
 | Nền tảng | PC trước, điện thoại sau khi luật đã ổn |
 | Một vòng | 60 tới 90 phút, khoảng 30 mùa. Chơi nhiều vòng, biển nhớ những gì vòng trước để lại |
 | Công cụ | Godot 4.8, GDScript, nền dựng bằng Blender, sinh vật vẽ bằng shader |
-| Đang chơi được | Bản 1, [Năm phút đầu](features/nam-phut-dau/design.md), lượt hai của Bản 2 với ba nhóm một bàn cờ, và ba thế cờ |
+| Đang chơi được | Một mạch: [Năm phút đầu](features/nam-phut-dau/design.md), [Nuôi đàn](features/nuoi-dan/design.md) qua sáu dạng, [đánh Kẻ Nuốt](features/chien-dau/design.md). Thêm ba thế cờ và buổi tập đánh |
 
 | Giai đoạn | Sinh vật | Nội dung chính |
 |---|---|---|
@@ -74,9 +74,9 @@ Bản nào cũng mở lên là chơi được từ đầu tới cuối. Việc c
 |---|---|---|---|
 | 1. Năm phút đầu | 24/12/2026 | Lừa bầy săn bằng máu, ngắm biển | Người thiết kế chơi và nói lõi có vui không |
 | 2. Đầu đàn có tên | Giữa tháng 1 | Ba nhóm, mỗi nhóm một đầu đàn có tên. Hai phái đầu: Mũi Lao, Rễ Xương | Cùng một bài, hai phái giải theo hai đường khác nhau |
-| 3. Kẻ Nuốt | Trước Tết, đầu tháng 2 | Trận đánh ba hàng, đọc đòn sắp ra rồi đổi lệnh. Thắng thì đầu đàn đổi hình | Thua thì biết vì sao, thắng thì muốn khoe |
-| 4. Mười lăm phút đẹp | Cuối tháng 3 | Ba bản trên nối thành một mạch, có lưu game và nhạc | Năm người lạ chơi, ít nhất ba người hỏi khi nào có tiếp |
-| 5. Năm phái, hai vùng | Chưa đặt mốc | Ba phái còn lại, Rừng Tảo Trôi, Lưỡi Hái, 8 cơ quan, Kỷ Lôi | Không phái nào thừa |
+| 3. Kẻ Nuốt | Trước Tết, đầu tháng 2 | Trận đánh theo đội hình, đọc đòn sắp ra rồi đổi lệnh. Thắng thì đầu đàn đổi hình | Thua thì biết vì sao, thắng thì muốn khoe |
+| 4. Mười lăm phút đẹp | Cuối tháng 3 | Ba bản trên nối thành một mạch nuôi đàn thật, thêm Mai Đá, năm đội hình, có lưu game và nhạc | Năm người lạ chơi, ít nhất ba người hỏi khi nào có tiếp |
+| 5. Năm phái, hai vùng | Chưa đặt mốc | Hai phái còn lại, Rừng Tảo Trôi, Lưỡi Hái, 8 cơ quan, Kỷ Lôi | Không phái nào thừa |
 | 6. Đàn hỏi lại | Chưa đặt mốc | Đàn mất dần nghe lời, ba kết cục, biển nhớ giữa các vòng | Chơi vòng hai thấy khác vòng một |
 | 7. Phát hành | Chưa đặt mốc | Năm người chơi thử nữa, sửa, đưa lên mạng | Ai cũng tải về chơi được |
 
@@ -112,6 +112,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
 | Năm phút đầu | implemented | 1 | Bản chơi đầu tiên, bảy nhịp, hai bài đố | [design](features/nam-phut-dau/design.md) |
+| Nuôi đàn | implemented | 4 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp | [design](features/nuoi-dan/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu. Thêm Độc cho Hoa Nọc, vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
 | Quái và quần xã đối thủ | in progress | 1, 3, 5 | Hạt Trôi, Bầy Mút. Sáu loài nhỏ và hai trùm đầu | [design](features/quai-va-doi-thu/design.md) |
@@ -121,11 +122,11 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
-| Điểm thuộc tính | implemented | 2 | Mỗi con còn lại ở lượt đầu cho 1 điểm, nhiều nhất 5, chia cho lượt hai | [design](features/diem-thuoc-tinh/design.md) |
-| Phái hệ | in progress | 2, 5 | Năm phái, mỗi phái một chiêu, khắc nhau trong trận, hợp mùa hợp kỷ | [design](features/phai-he/design.md) |
+| Điểm thuộc tính | implemented | 2 | Mỗi con còn lại ở chặng một cho 1 điểm, nhiều nhất 5, chia trước lúc nuôi đàn | [design](features/diem-thuoc-tinh/design.md) |
+| Phái hệ | in progress | 2, 4, 5 | Năm phái, mỗi phái một chiêu, khắc nhau trong trận, hợp mùa hợp kỷ | [design](features/phai-he/design.md) |
 | Nhiệm vụ | designed | 2, 4, 6 | Việc để mở từng phái, và trục truyện rút gọn | [design](features/nhiem-vu/design.md) |
 | Cơ quan | designed | 5 | Tám cơ quan đầu, lắp cho đầu đàn | [design](features/co-quan/design.md) |
-| Tiến hóa | in progress | 3, 5 | Đầu đàn lên bậc thì đổi hình thật | [design](features/tien-hoa/design.md) |
+| Tiến hóa | in progress | 3, 4, 5 | Ba thân đầu có hình riêng. Đầu đàn hóa hình sau khi hạ trùm | [design](features/tien-hoa/design.md) |
 
 ### Đàn
 
@@ -133,7 +134,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 |---|---|---|---|---|
 | Mùa và điểm lệnh | in progress | 2 | Mỗi nhóm một nước mỗi mùa. Mùa 2 tới 3 phút | [design](features/thoi-gian/design.md) |
 | Chỉ số và thủ lĩnh | in progress | 2, 3 | Đầu đàn có tên của từng nhóm, truyền ngôi | [design](features/thu-linh/design.md) |
-| Chiến đấu | in progress | 3 | Màn riêng, ba hàng, đọc đòn sắp ra rồi đổi lệnh | [design](features/chien-dau/design.md) |
+| Chiến đấu | in progress | 3, 4 | Màn riêng, năm đội hình, đọc đòn sắp ra rồi chọn lệnh ngay | [design](features/chien-dau/design.md) |
 | Kiếm ăn và săn bắt | designed | 1, 2 | Ăn để tách đôi. Không có bảng phân việc | [design](features/kiem-an/design.md) |
 | Địa hình và nơi cư trú | designed | 4 | Một tổ, lớn và sáng dần theo thành tựu | [design](features/noi-cu-tru/design.md) |
 | Vòng có tên | designed | 6 | Ba tới năm đầu đàn góp ý và cãi lại | [design](features/vong-co-ten/design.md) |
@@ -212,6 +213,11 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-046 | 2026-12-24 | Nhóm từ 4 con che được đầu đàn, ít hơn thì đầu đàn chết trước. Tên đến từ chuyện vừa xảy ra | Bầy bắt ngẫu nhiên một con | Người chơi phải biết trước và tự chọn mất ai | [thu-linh](features/thu-linh/design.md) |
 | D-047 | 2026-12-24 | Nhóm vào phái bằng việc đã làm: bơi liền 3 mùa thành Mũi Lao, 2 mùa đứng giữa máu thành Rễ Xương | Chọn phái từ một bảng | Cách chơi của mình quyết định mình là ai | [phai-he](features/phai-he/design.md) |
 | D-048 | 2026-12-24 | Mục tiêu luôn nằm trên màn hình, có nút Gợi ý chỉ nước đi an toàn, có mục Hướng dẫn chơi | Chỉ dẫn bằng lời, để người chơi tự mò | Người thiết kế góp ý: chơi vẫn mông lung | [giong-ke](features/giong-ke/design.md) |
+| D-049 | 2026-12-24 | Mạch phải liền từ đầu tới cuối: đàn có gì là do tự nuôi, chơi lại là sạch, chưa đủ con và đủ dạng thì chưa gặp trùm | Tổ đẻ bù cho đủ quân, đổi phái trước trận | Người thiết kế chơi bản 4.2: đàn nhỏ xíu đã gặp trùm, đánh thử xong có luôn con tiến hóa | [nuoi-dan](features/nuoi-dan/design.md) |
+| D-050 | 2026-12-24 | Trước trùm phải đi qua ba thân rồi ba phái, sáu dạng. Mai Đá vào game từ Bản 4 | Chỉ hai phái, hoặc chỉ thêm số con | Người thiết kế chọn | [nuoi-dan](features/nuoi-dan/design.md), [phai-he](features/phai-he/design.md) |
+| D-051 | 2026-12-24 | Đánh thử mở ngay từ đầu, chỉ để dạy cách đánh. Trận thật trùm không đứng chờ, thấy dấu hiệu là phải chọn lệnh ngay | Trùm luôn đợi người chơi bấm | Người thiết kế đặt luật | [chien-dau](features/chien-dau/design.md) |
+| D-052 | 2026-12-24 | Thua Kẻ Nuốt thì về nuôi tiếp với số con còn sống, mỗi nhóm ít nhất 1 con | Đánh lại ngay, hoặc nuôi lại từ đầu | Người thiết kế chọn | [nuoi-dan](features/nuoi-dan/design.md) |
+| D-053 | 2026-12-24 | Đội hình có nhiều hình dạng, chọn tùy đối thủ. Sửa phần "xếp ba hàng" của D-033 | Chỉ ba hàng trước, giữa, sau | Người thiết kế đặt luật | [chien-dau](features/chien-dau/design.md) |
 
 ## Chờ duyệt
 
@@ -219,12 +225,13 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
-| 4 | Ba nhóm về tổ thành ba hàng ra đánh Kẻ Nuốt, thiếu quân thì đẻ bù cho đủ 4 con, đông hơn thì giữ được 5. Đổi phái được trước trận | [chien-dau](features/chien-dau/design.md) |
+| 4 | Mọi con số của chặng nuôi đàn: 3 mùa ở đúng nhà thì mọc thân, 3 con mới lên phái, mỗi thân một nhóm, mồi mọc lại sau 2 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
+| 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
 | 3 | Hạ Kẻ Nuốt thì chọn một đầu đàn để hóa hình, danh hiệu là Mang Đèn, không cộng chỉ số. Đã làm vào game để chơi thử | [tien-hoa](features/tien-hoa/design.md) |
 | 3 | Ba đòn của Kẻ Nuốt và lệnh khắc từng đòn: Nuốt thì Dồn, Quét đuôi thì Giữ, Lao thì Vòng sườn. Đã làm vào game để chơi thử | [chien-dau](features/chien-dau/design.md) |
 | 4 | Biển nhớ ba thứ giữa các vòng: vết hằn, xương của đầu đàn, tên của chúng | [ba-lua-chon](features/ba-lua-chon/design.md) |
-| 5 | Ba phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |
+| 5 | Hai phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |
 | 6 | Trước đàn này có sáu mẻ thử, mỗi kỷ là một thảm họa từng xóa một mẻ. Hệ Thống ngừng phát xung sau mẻ 6 vì mẻ đó biết buồn | [the-gioi-quan](features/the-gioi-quan/design.md) |
 | 6 | Không ai trong đàn dùng chữ "buồn" cho tới khi tìm ra chữ đó | [giong-ke](features/giong-ke/design.md) |
 | 7 | Tên game, tên loài, tên vùng và tên trùm đều là tạm. Gợi ý tên game: Biển Nhớ | [tu-dien](tu-dien.md) |
@@ -249,6 +256,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.4 (2026-12-24):** nối các bản thành một mạch nuôi đàn thật, trang mới [Nuôi đàn](features/nuoi-dan/design.md). Năm đội hình, trận thật không chờ. Chốt D-049 tới D-053.
 
 **0.3 (2026-12-24):** có bản chơi thật đầu tiên, Năm phút đầu. Gọt bản đầu còn 2 vùng, 5 phái, 60 tới 90 phút một vòng, phần còn lại chuyển sang trang Kho. Thay các chặng bằng bảy bản. Chốt D-028 tới D-041, thay D-026 và D-027. Trụ 3 đổi từ "Mạnh ăn yếu" sang "Thấy trước, rồi mới quyết".
 

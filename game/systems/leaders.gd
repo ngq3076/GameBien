@@ -21,16 +21,6 @@ func crown(state: RunState, index: int, why: String) -> String:
 	return chosen
 
 
-## Đầu đàn cũ quay lại dẫn nhóm. Nhóm khác lỡ mang trùng tên thì hai nhóm đổi tên cho nhau.
-func bring_back(state: RunState, index: int, name_: String) -> void:
-	for group in state.groups:
-		if group.leader == name_:
-			group.leader = state.groups[index].leader
-	state.groups[index].leader = name_
-	if not name_ in state.named:
-		state.named.append(name_)
-
-
 ## Nhóm đông thì những con khác che được đầu đàn. Ít con quá thì nó bị bắt trước.
 func shielded(size: int) -> bool:
 	return size >= int(rules.shield)

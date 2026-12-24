@@ -7,6 +7,7 @@ var turn := Turn.new("zone_1", "second_run")
 
 
 func _use(name_: String) -> void:
+	Journey.flock = 3
 	SaveGame.file = "user://thu-%s.json" % name_
 	SaveGame.clear()
 
@@ -21,7 +22,7 @@ func _orders(season: String) -> Dictionary:
 ## Tắt rồi mở lại sau mỗi mùa, chơi tiếp tới tổ: phải giống hệt ván chơi một lèo.
 func test_closing_every_season_changes_nothing() -> bool:
 	_use("tung-mua")
-	var straight := turn.start({"brood": 2, "armor": 1, "recall": 2}, 11)
+	var straight := turn.start({"armor": 1, "recall": 2}, 11)
 	var stopped := straight.copy()
 	for season: String in Film.SOLUTION.split("/"):
 		turn.play_all(straight, _orders(season))
@@ -89,20 +90,52 @@ func test_files_of_other_versions() -> bool:
 ## Trận chỉ lưu hạt giống và các lệnh đã ra. Đánh lại từng lệnh phải ra đúng trận cũ.
 func test_a_battle_replays_to_the_same_beat() -> bool:
 	var battle := BossBattle.new()
-	var team: Array[String] = ["bone_root", "lance_fin", "bone_root"]
+	var team: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
 	var sizes: Array[int] = [5, 4, 4]
 	for seed_ in 20:
-		var state := battle.line_up(team, seed_, sizes)
+		var shape := battle.formations.names()[seed_ % 5]
+		var state := battle.line_up(team, seed_, sizes, shape)
 		var orders: Array[String] = []
 		while not state.over:
-			var order := BattleCoach.best(battle, state)
+			if battle.fire_up(state):
+				orders.append(BattleScreen.FIRE)
+			# Thỉnh thoảng không kịp ra lệnh
+			var order := BattleCoach.best(battle, state) if (state.beat + seed_) % 4 != 3 else Battle.NONE
 			battle.play(state, order)
 			orders.append(order)
-			var again := battle.line_up(team, seed_, sizes)
+			var again := battle.line_up(team, seed_, sizes, shape)
 			for old in orders:
-				battle.play(again, old)
+				if old == BattleScreen.FIRE:
+					battle.fire_up(again)
+				else:
+					battle.play(again, old)
 			equal([again.move, again.water, again.beat, again.sides[1][0].pool, again.morale, again.rng.state],
 				[state.move, state.water, state.beat, state.sides[1][0].pool, state.morale, state.rng.state], "Nhịp %d của trận %d" % [state.beat, seed_])
+	return true
+
+
+## Ván của bản 4.2 trở về trước: chặng một chơi tiếp được, từ chặng hai thì báo là của bản khác.
+func test_saves_from_before_bodies() -> bool:
+	_use("ban-1")
+	for stage: String in [SaveGame.FIRST, SaveGame.SECOND, SaveGame.BATTLE]:
+		var state := Turn.new().start() if stage == SaveGame.FIRST else turn.start({}, 3)
+		SaveGame.write({"stage": stage, "state": SaveGame.pack(state), "crew": []})
+		var sheet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.file))
+		sheet.version = 1
+		_put(SaveGame.file, JSON.stringify(sheet))
+		equal(SaveGame.read().how, SaveGame.FINE if stage == SaveGame.FIRST else SaveGame.OTHER_VERSION, "Ván cũ ở chặng %s" % stage)
+		SaveGame.clear()
+	return true
+
+
+## Vừa xong chặng một, chưa chia điểm: chỉ cần nhớ số con.
+func test_the_flock_waits_between_stages() -> bool:
+	_use("giua-chang")
+	Journey.flock = 4
+	SaveGame.write({"stage": SaveGame.SECOND})
+	equal([SaveGame.read().how, SaveGame.read().data.flock], [SaveGame.FINE, 4], "Số con mang sang")
+	Journey.flock = 0
+	SaveGame.clear()
 	return true
 
 

@@ -1,6 +1,6 @@
 class_name SecondRun
 extends Node2D
-## Lượt hai: ba nhóm trên một bàn cờ. Nhận lệnh cho từng nhóm, xem trước cả ba, rồi mới qua mùa.
+## Chặng nuôi đàn: ba nhóm trên một bàn cờ. Nhận lệnh cho từng nhóm, xem trước cả ba, rồi mới qua mùa.
 ##
 ## Cũng như Năm phút đầu, file này không quyết định luật. Luật ở game/systems, cách diễn ở stage.gd.
 
@@ -10,10 +10,12 @@ signal read_on
 const FAST := 2.6
 const NEAR_ZOOM := 0.62
 const WIDE_ZOOM := 0.34
-## Lượt hai. Thế cờ thì level là "puzzle_1", "puzzle_2", "puzzle_3".
+## Chặng nuôi đàn. Thế cờ thì level là "puzzle_1", "puzzle_2", "puzzle_3".
 const HOME := "second_run"
 ## Lùi lại mấy lần trong một thế cờ thì mới gợi ý.
 const HINT_AFTER := 3
+## Mở thẳng màn này để thử thì coi như chặng một về được chừng này con.
+const LEAST := 3
 
 static var level: String = HOME
 static var kin: String = ""
@@ -56,10 +58,14 @@ func _ready() -> void:
 		return
 	var saved := SaveGame.take()
 	if saved.get("stage", "") == SaveGame.SECOND:
-		begin.call_deferred({}, saved)
-		return
+		Journey.flock = saved.flock
+		if saved.has("state"):
+			begin.call_deferred({}, saved)
+			return
+	if Journey.flock == 0:
+		Journey.flock = LEAST
 	add_child(points)
-	points.setup(Progress.points())
+	points.setup(Reward.points(Journey.flock))
 	points.done.connect(begin)
 
 
@@ -91,10 +97,9 @@ func _on_chosen(key: String) -> void:
 			_remember()
 			get_tree().change_scene_to_file("res://puzzles.tscn")
 		"swallower":
-			_remember()
-			Journey.crew = _crew
-			BattleScreen.team.assign(_crew.map(func(row: Dictionary) -> String: return row.kin))
-			get_tree().change_scene_to_file("res://battle.tscn")
+			_to_battle(false)
+		"drill":
+			_to_battle(true)
 		"other":
 			kin = _other_kin()
 			get_tree().reload_current_scene()
@@ -103,6 +108,13 @@ func _on_chosen(key: String) -> void:
 			get_tree().change_scene_to_file("res://main.tscn")
 		_:
 			_restart()
+
+
+func _to_battle(drill: bool) -> void:
+	Journey.crew = _crew
+	Journey.base = SaveGame.pack(state)
+	BattleScreen.drill = drill
+	get_tree().change_scene_to_file("res://battle.tscn")
 
 
 func _other_kin() -> String:
@@ -126,16 +138,13 @@ func _apply_choices() -> void:
 func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 	points.queue_free()
 	if saved.is_empty():
+		if turn.board.is_growing():
+			gifts.flock = Journey.flock
 		state = turn.start(gifts, 7 if scripted else randi())
 	else:
 		state = SaveGame.unpack(saved.state, turn.board)
 		_bites = saved.bites
 		_past.assign(saved.past.map(func(one: Dictionary) -> RunState: return SaveGame.unpack(one, turn.board)))
-	if saved.is_empty() and not turn.board.is_puzzle():
-		var risen := Progress.risen()
-		for form: int in risen:
-			if form <= state.groups.size():
-				turn.leaders.bring_back(state, form - 1, risen[form])
 	add_child(stage)
 	add_child(_hud)
 	stage.eaten = 2
@@ -151,7 +160,7 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 	_panel.recalled.connect(_recall)
 	_panel.looked_wide.connect(look_wide)
 	_panel.asked.connect(ask_tip)
-	_panel.cleaned.connect(press.bind(Turn.CLEAN))
+	_panel.skilled.connect(func() -> void: press(_skill()))
 	stage.warm_up()
 	stage.sound.wake()
 	stage.sound.play("page")
@@ -159,7 +168,7 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 	await _wait(0.6)
 	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	await _wait(1.6)
-	var cards: Array = [] if not saved.is_empty() else _cards()
+	var cards: Array = _cards() if saved.is_empty() else (["back_1", "back_2"] if saved.get("beaten", false) else [])
 	_set_goal()
 	for card: String in cards:
 		if stage.guided:
@@ -169,7 +178,7 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 
 
 func _cards() -> Array:
-	return [level] if turn.board.is_puzzle() else ["intro_1", "intro_2"]
+	return [level] if turn.board.is_puzzle() else ["intro_1", "intro_2", "intro_3"]
 
 
 ## Chỉ giữ đủ số mùa còn lùi lại được, nên file lưu luôn nhỏ.
@@ -235,13 +244,18 @@ func press(area: String) -> void:
 
 
 func _in_reach(area: String) -> bool:
-	return area in [state.groups[lead].at, Turn.CLEAN] or area in turn.reach(state, lead)
+	return area == state.groups[lead].at or Turn.SKILLS.has(area) or area in turn.reach(state, lead)
+
+
+## Chiêu tại chỗ của nhóm đang chọn, rỗng là không có.
+func _skill() -> String:
+	return Turn.skill_of(state.groups[lead].kin)
 
 
 ## Hai nhóm không cùng tới một ô. Nhóm kia mới chỉ đang đứng ở đó thì được, vì nó còn đi chỗ khác được.
 func _refusal(area: String) -> String:
 	var why := turn.refusal(state, area, lead)
-	if why != "" or area in [turn.board.data.nest, state.groups[lead].at, Turn.CLEAN]:
+	if why != "" or Turn.SKILLS.has(area) or area in [turn.board.data.nest, state.groups[lead].at]:
 		return why
 	for i: int in orders:
 		if i != lead and orders[i] == area and state.groups[i].at != area:
@@ -299,6 +313,7 @@ func end_season() -> void:
 		if state.active(i):
 			stage.flocks[i].answer()
 	tip.played(orders)
+	var before := state.total()
 	var report := turn.play_all(state, orders)
 	orders = {}
 	_bites_before = _bites
@@ -306,12 +321,24 @@ func end_season() -> void:
 	guide.note(turn, state, report)
 	await stage.perform(report)
 	Engine.time_scale = 1.0
+	if turn.board.is_growing() and not state.reached_nest:
+		await _omen(before)
 	if state.reached_nest:
 		await _finish()
 	elif state.lost:
 		_lose()
 	else:
 		_settle()
+
+
+## Đàn vừa đông tới một mốc thì Kẻ Nuốt lại lướt qua, để biết mình đang nuôi quân cho ai.
+func _omen(before: int) -> void:
+	for many: int in turn.board.data.omens:
+		if before < many and state.total() >= many and stage.once("omen_%d" % many):
+			if stage.guided:
+				_hud.tell(Words.of("run_guide", "omen_%d" % many), "")
+			await stage.omen()
+			_hud.tell("", "")
 
 
 func _recall() -> void:
@@ -376,7 +403,8 @@ func _set_goal() -> void:
 	if turn.board.is_puzzle():
 		_hud.objective = Words.of("goal", "puzzle") % [int(turn.board.data.need), int(turn.board.data.limit) - state.season]
 	else:
-		_hud.objective = Words.of("goal", "second") % state.groups.filter(func(group: Dictionary) -> bool: return group.home).size()
+		_hud.objective = Words.of("goal", "second") % [state.total(), int(turn.board.data.need) * state.groups.size(),
+			state.groups.filter(func(group: Dictionary) -> bool: return group.kin != "").size(), state.groups.filter(func(group: Dictionary) -> bool: return group.home).size()]
 
 
 func _finish() -> void:
@@ -392,9 +420,10 @@ func _finish() -> void:
 		return
 	# Tắt ngay ở màn này thì mở lại là tới trận với Kẻ Nuốt
 	_crew = BossBattle.new().muster(state.groups)
-	SaveGame.write({"stage": SaveGame.BATTLE, "crew": _crew, "orders": []})
+	Journey.crew = _crew
+	SaveGame.write({"stage": SaveGame.BATTLE, "crew": _crew, "base": SaveGame.pack(state), "orders": []})
 	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves(), Words.of("run", "rising_blood" if _bites > 0 else "rising_light")] as Array[String],
-		{"swallower": Words.of("run", "swallower"), "again": Words.of("run", "again"), "puzzles": Words.of("puzzle", "title")})
+		{"swallower": Words.of("run", "swallower"), "drill": Words.of("run", "drill")})
 
 
 func _lose() -> void:
@@ -422,7 +451,7 @@ func point_at(area: String) -> void:
 	if area == _hover:
 		return
 	_hover = area
-	stage.hover = area if area != Turn.CLEAN else ""
+	stage.hover = area if not Turn.SKILLS.has(area) else ""
 	if area != "":
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		stage.sound.play("hover", 0.5)
@@ -462,7 +491,7 @@ func _refresh() -> void:
 	var goals := turn.targets(state, tried)
 	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary:
 		return {"from": state.groups[i].at, "to": goals[i], "via": turn.dash_via(state, i, goals[i])}))
-	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded", "few", "tired"] else "")
+	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded", "few", "young", "tired"] else "")
 	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
 	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return tried.has(i) or not state.active(i))
 	for i: int in bitten.keys():
@@ -496,12 +525,13 @@ func _with_tip(now: Dictionary, bitten: Dictionary) -> Dictionary:
 	if orders.keys().any(func(i: int) -> bool: return orders[i] != better.get(i, "")):
 		return now
 	var pick: String = better[lead]
-	var place: String = turn.board.areas[pick].name if pick != Turn.CLEAN else ""
-	var how := "clean_do" if pick == Turn.CLEAN else ("stay_do" if pick == state.groups[lead].at else "go_do")
+	var skill := Turn.SKILLS.has(pick)
+	var place: String = turn.board.areas[pick].name if not skill else ""
+	var how := pick + "_do" if skill else ("stay_do" if pick == state.groups[lead].at else "go_do")
 	var line: String = Words.of("tip", tip.reason(lead)).replace("{place}", place)
 	if now.has("line") and (state.season < 2 and not turn.board.is_puzzle()):
 		line = now.line
-	return {"line": line, "at": pick if pick != Turn.CLEAN else state.groups[lead].at,
+	return {"line": line, "at": pick if not skill else state.groups[lead].at,
 		"task": Words.by_hand("tip", how, _by_touch).replace("{place}", place)}
 
 
@@ -528,7 +558,7 @@ func _process(_delta: float) -> void:
 		# Chuột đang ở trên nút thì ô nằm dưới nút không tính
 		var over := get_viewport().gui_get_hovered_control()
 		if over is Button:
-			point_at(Turn.CLEAN if over == _panel.clean and not _panel.clean.disabled else "")
+			point_at(_skill() if over == _panel.skill and not _panel.skill.disabled else "")
 		else:
 			point_at(_area_under(get_global_mouse_position()))
 
@@ -544,10 +574,12 @@ func _number_groups() -> void:
 	stage.preview.tags = tags
 
 
-## Đầu đàn đã hóa hình thì có danh hiệu cạnh tên.
+## Tên đầu đàn, kèm phái, chưa lên phái thì kèm thân.
 func _full_name(index: int) -> String:
 	var flock := stage.flocks[index]
-	return flock.title + (" " + Words.of("battle", "honor") if flock.risen > 0.0 and flock.title != "" else "")
+	var group := state.groups[index]
+	var kind: String = turn.kins.rules[group.kin].name if group.kin != "" else (turn.kins.rules.bodies[group.body].name if group.body != "" else "")
+	return flock.title + (", " + kind if kind != "" else "")
 
 
 func _area_under(at: Vector2) -> String:
@@ -583,8 +615,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			pick(event.keycode - KEY_1)
 		elif event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			end_season()
-		elif event.keycode == KEY_Q and state.groups[lead].kin == Kins.ROOT:
-			press(Turn.CLEAN)
+		elif event.keycode == KEY_Q and _skill() != "":
+			press(_skill())
 		elif event.keycode == KEY_H:
 			ask_tip()
 		elif event.keycode == KEY_TAB:

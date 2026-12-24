@@ -1,10 +1,11 @@
 class_name BattleCoach
 extends RefCounted
-## Người dẫn trong trận: nên bấm lệnh gì, nói gì trước và sau mỗi nhịp, và thua vì đâu.
+## Người dẫn trong trận. Buổi tập thì chỉ rõ nên bấm lệnh gì. Trận thật thì chỉ nói nó vừa làm gì, và thua vì đâu.
 
 var _seen: Dictionary[String, bool] = {}
 ## Mỗi đòn đã lấy đi mấy con khi mình đáp sai.
 var _taken: Dictionary[String, int] = {}
+var _late: int = 0
 
 
 ## Lệnh nên ra. Không vòng sườn được thì co lại cho đỡ đau.
@@ -25,11 +26,19 @@ func before(battle: BossBattle, state: BattleState, asked: bool) -> Array[String
 	return [Words.of("battle", key), Words.of("battle", "do").replace("{order}", Words.of("battle", order)), order]
 
 
+## Trận thật không mách lệnh, chỉ gọi tên cái dáng đang thấy.
+func sign_of(state: BattleState) -> String:
+	return Words.of("battle", state.move + "_sign")
+
+
 func after(battle: BossBattle, state: BattleState, report: Dictionary) -> String:
 	if report.countered:
-		return Words.of("battle", report.move + "_blocked")
+		return Words.of("battle", "fired" if report.fired else report.move + "_blocked")
 	var gone := _sum(report.lost)
 	_taken[report.move] = _taken.get(report.move, 0) + gone
+	_late += int(report.late)
+	if report.late:
+		return Words.of("battle", "late").replace("{n}", str(gone))
 	# Đội chậm thì đừng khuyên vòng sườn, vì có muốn cũng không làm được
 	var slow: bool = report.move == BossBattle.LUNGE and not battle.fast_enough(state, 0)
 	var key := ("scraped" if gone == 0 else str(report.move) + "_hit") + ("_slow" if slow else "")
@@ -38,6 +47,8 @@ func after(battle: BossBattle, state: BattleState, report: Dictionary) -> String
 
 ## Một câu nói vì sao thua: đòn nào lấy nhiều quân nhất, và lúc đó nên làm gì.
 func why(battle: BossBattle, state: BattleState) -> String:
+	if _late * 3 >= state.beat:
+		return Words.of("battle", "why_late").replace("{n}", str(_late))
 	var worst := ""
 	for move in _taken:
 		if _taken[move] > 0 and (worst == "" or _taken[move] > _taken[worst]):

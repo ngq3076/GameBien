@@ -6,42 +6,85 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 
 ## Bản đầu
 
-- Trận ở màn riêng, xếp ba hàng như bên dưới. Trong Bản 3 chỉ có một trận: Kẻ Nuốt.
-- Kẻ địch **báo đòn trước một nhịp** bằng dáng, bằng tiếng và bằng hàng sắp trúng. Đổi lệnh đúng nhịp thì đòn trượt hoặc nhẹ hẳn.
-- Thắng nhờ hai thứ: đọc đòn rồi đổi lệnh đúng lúc, và mang đúng phái, xếp đúng hàng. Đông hơn chỉ giúp được một phần.
+- Trận ở màn riêng. Hiện chỉ có một trận: Kẻ Nuốt.
+- Kẻ địch **báo đòn bằng dáng**. Trận thật nó không đứng chờ: thấy dáng là phải chọn lệnh ngay (D-051).
+- Thắng nhờ ba thứ: đọc đòn kịp, chọn đội hình hợp đối thủ, và nuôi đủ quân. Đông hơn chỉ giúp được một phần.
 
-### Đội hình lấy từ đâu
+### Ai ra trận
 
-- Về tổ ở lượt hai thì Kẻ Nuốt ngoi lên, ba nhóm thành ba hàng: nhóm 1 đứng trước, nhóm 3 đứng sau. Tên đầu đàn và phái đi theo nhóm.
-- Nhóm nào thiếu thì tổ đẻ bù cho đủ 4 con, nhóm nào đông thì giữ được tới 5. Như vậy về ít quân vẫn đánh được, về đông thì đỡ hơn.
-- Trước trận vẫn đổi phái được, để không ai kẹt với đội quá chậm.
-- Đánh thử từ màn đầu thì dùng đội mẫu.
+- Đúng ba nhóm vừa về tổ ở [Nuôi đàn](../nuoi-dan/design.md): giữ tên, phái và số con. Không bù con nào.
+- Cửa Vực hẹp, mỗi nhóm nhiều nhất **5 con** vào được sân. Con dư ở nhà, không bị mất.
+- Mới vào thì Mai Đá đứng mũi, Mũi Lao thứ hai, Rễ Xương thứ ba. Bấm hai nhóm là đổi chỗ.
+
+### Năm đội hình
+
+Người thiết kế muốn đội hình có nhiều hình dạng tùy đối thủ, không chỉ ba hàng (D-053). Đội hình nói ba điều: ai đứng mũi, ai đứng cuối, và cả đàn chịu từng kiểu đòn nặng hay nhẹ. Số nhân vào đòn, nhỏ là đỡ tốt:
+
+| Đội hình | Trông thế nào | Đòn cắn | Đòn quét | Đòn lao | Bị nuốt | Sức đánh | Hợp để |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ba hàng | Ba nhóm nối đuôi | 0,95 | 0,95 | 0,95 | 3 con | 1, 1, 0,6 | Chưa biết đối thủ là ai |
+| Mũi nhọn | Một nhóm trước, hai nhóm xòe sau | 1,5 | 1,1 | 1,1 | 3 con | **1,15**, 1, 1 | Đánh nhanh kẻ yếu |
+| Vành trăng | Hai nhóm dang hai bên, một nhóm giữ đáy | **0,4** | 1,2 | 1,2 | **1 con** | 1, 1, 0,85 | Kẻ hay cắn, hay nuốt |
+| Vòng tròn | Ba nhóm quây lại, không ai ở cuối | 1,4 | 1 | **0,45** | 4 con | 0,95 cả ba | Kẻ hay lao |
+| Tản rộng | Ba nhóm đứng thật xa nhau | 1,3 | **0,35** | 1,2 | 3 con | 0,95, 0,9, 0,8 | Kẻ hay quét |
+
+- Đòn vào nhóm đứng đầu mà hai nhóm cùng đứng đầu thì chia đôi. Đòn quét thì ai cũng trúng trọn.
+- Màn chọn đội hình nói sẵn đối thủ hay ra đòn gì, từng đội hình đỡ gì giỏi, đỡ gì dở, và đội hình nào hợp.
+- Trùm mới chỉ cần ghi mỗi đòn thuộc kiểu cắn, quét hay lao. Đội hình nào hợp thì máy tự tính ra.
+
+Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
 
 ### Kẻ Nuốt
 
-Mỗi hàng bốn con, vì Cửa Vực hẹp, đông hơn cũng không chen vào được. Trước mỗi nhịp nó vào dáng của đòn sắp ra và giữ nguyên dáng cho tới khi người chơi ra lệnh. Mỗi đòn có đúng một lệnh khắc:
+| Đòn | Kiểu | Dáng báo trước | Trúng ai | Lệnh khắc | Đáp sai thì |
+| --- | --- | --- | --- | --- | --- |
+| Nuốt, hay ra gấp đôi | Cắn | Há miệng, nước bị hút vào | Nhóm đứng đầu | Dồn | Mất thêm con vào bụng nó |
+| Quét đuôi | Quét | Đuôi vung lên trên | Cả đàn | Giữ | Ai cũng đau |
+| Lao | Lao | Thu mình, nhìn về nhóm cuối | Nhóm đứng cuối | Vòng sườn | Nhóm cuối chịu trọn |
 
-| Đòn | Dáng báo trước | Trúng hàng | Lệnh khắc | Đáp sai thì |
-| --- | --- | --- | --- | --- |
-| Nuốt | Há miệng, nước bị hút vào | Trước | Dồn | Mất thêm 3 con vào bụng nó |
-| Quét đuôi | Đuôi vung lên trên | Cả ba | Giữ | Cả ba hàng cùng đau |
-| Lao | Thu mình, nhìn về hàng sau | Sau | Vòng sườn | Hàng sau chịu trọn |
+- Cứ bốn nhịp thì hai lần nuốt, một lần quét, một lần lao, thứ tự xáo lên. Không đòn nào ra hai nhịp liền.
+- **Đáp đúng:** đòn chỉ còn 20% sức, đàn đánh mạnh thêm 25%.
+- **Đáp sai:** chịu trọn đòn, và đàn đánh hụt, chỉ còn 20% sức.
+- **Không kịp ra lệnh:** chịu trọn đòn và không đánh được gì.
+- Vòng sườn cần còn ít nhất một nhóm Mũi Lao. Mất hết thì gặp cú lao chỉ còn cách Giữ.
+- **Dốc sức** mỗi trận một lần, chỉ bấm được ngay sau khi vừa đáp đúng. Đòn đúng kế tiếp mạnh gấp rưỡi, đáp sai thì phí mất.
+- Trận dài nhất 16 nhịp. Hạ được nó thì những con bị nuốt thoát ra.
 
-- Đáp đúng thì đòn chỉ còn 20% sức và đàn mình đánh mạnh thêm 25% trong nhịp đó.
-- Ba đòn xáo lên rồi ra lần lượt, không đòn nào ra hai nhịp liền. Đánh tối đa 12 nhịp.
-- Đội không có Mũi Lao thì chậm quá, không vòng sườn được, gặp cú lao chỉ còn cách Giữ.
-- Hạ được nó thì những con bị nuốt thoát ra. Lúc thua, màn kết nói đòn nào lấy nhiều quân nhất và lúc đó nên bấm gì.
+### Nhịp trận thật
 
-| Cách đánh, 300 trận | Rễ Xương, Mũi Lao, Rễ Xương | Ba hàng Rễ Xương |
-| --- | --- | --- |
-| Đọc đòn rồi đáp đúng | 100% | 81% |
-| Đáp đúng 8 trên 10 nhịp | 91% | 51% |
-| Bấm bừa | 12% | 7% |
-| Chỉ bấm Dồn | 23% | 19% |
+| Lúc | Bao lâu |
+| --- | --- |
+| Vào dáng, chưa bấm được | 0,75 giây |
+| Được chọn lệnh | 3,2 giây. Khi nó còn dưới nửa Máu thì 2,2 giây |
+| Diễn xong một nhịp, nghỉ | 1 giây |
 
-Số nằm ở `game/data/boss.json`. Trong trận này Kẻ Nuốt có 430 Máu, khác với con ở bảng quái, vì bảng đó tính cho máy tự đánh.
+- Trận thật không có nút Gợi ý và không chỉ nút. Chỉ gọi tên cái dáng đang thấy.
+- Vạch xanh cạn dần, gần hết thì đỏ. Rời cửa sổ, hay mở lại ván đang dở, thì trận dừng cho tới khi người chơi bấm.
+- Ai cần chậm hơn thì bật **Trận đánh thong thả** ở phần tạm dừng: thời gian chọn dài gấp 1,8.
+
+### Buổi tập
+
+Mở từ màn đầu bất cứ lúc nào, không cần hạ trùm hay nuôi đàn trước. Đội mượn mỗi nhóm 4 con. Kẻ Nuốt đứng chờ, lời dẫn chỉ rõ nên bấm gì, có Gợi ý. Sau mỗi nhịp hai bên đầy lại nên không ai thắng thua. Đáp đúng mỗi đòn 2 lần là xong. Không để lại gì cho ván thật.
+
+### Dễ hay khó
+
+Mỗi ô là phần trăm thắng trong 300 trận, cả ba phái, mỗi nhóm 4 con. Số trong ngoặc là khi mỗi nhóm 5 con:
+
+| Đội hình | Đáp đúng hết | Đúng 8 trên 10 | Đúng 7 trên 10 | Bấm bừa | Chỉ bấm Dồn |
+| --- | --- | --- | --- | --- | --- |
+| Vành trăng | 100 (100) | 84 (98) | 61 (86) | 4 (15) | 1 (19) |
+| Mũi nhọn | 100 (100) | 68 (93) | 39 (69) | 0 (8) | 1 (20) |
+| Tản rộng | 100 (100) | 64 (87) | 38 (62) | 2 (5) | 3 (37) |
+| Ba hàng | 100 (100) | 63 (86) | 35 (63) | 1 (4) | 1 (26) |
+| Vòng tròn | 100 (100) | 52 (77) | 29 (52) | 2 (3) | 3 (40) |
+
+Đánh giỏi thì xong sau 7 tới 10 nhịp, khoảng một phút. Không bấm gì thì thua sau 4 tới 10 nhịp.
+
+Số nằm ở `game/data/boss.json`. Trong trận này Kẻ Nuốt có 800 Máu và đàn hoảng chậm hơn trận thường (200 thay vì 290), khác với bảng quái, vì bảng đó tính cho máy tự đánh.
 
 ## Trước trận: đội hình ba hàng
+
+Luật gốc cho trận thường giữa hai đàn, dùng từ Bản 5. Trận trùm dùng năm đội hình ở trên.
 
 - **Hàng trước** nhận hết đòn cho tới khi vỡ.
 - **Hàng giữa** đánh đủ sát thương.
@@ -125,6 +168,7 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
+- 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.
 - 2026-12-24: đội hình lấy từ ba nhóm của lượt hai.
 - 2026-12-24: người thiết kế muốn miệng Kẻ Nuốt chi tiết và rùng rợn hơn. Vẽ lại: bốn vòng răng móc lùi vào họng, môi thịt, râu cảm, nhớt, dưới đáy còn le lói đèn của những kẻ đã bị nuốt. Ngậm miệng răng vẫn chìa ra.
 - 2026-12-24: luật vào game, khớp bản tính mẫu. Kẻ Nuốt có ba đòn báo trước, đánh được trên màn riêng.

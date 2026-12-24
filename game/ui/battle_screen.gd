@@ -1,19 +1,23 @@
 class_name BattleScreen
 extends Node2D
-## Trận với Kẻ Nuốt: xếp đội hình, rồi mỗi nhịp đọc đòn và ra một lệnh.
+## Trận với Kẻ Nuốt: chọn đội hình, rồi thấy dấu hiệu thì ra lệnh.
 ##
+## Trận thật nó không đợi ai. Buổi tập (drill) thì đội là đội mượn, nó đứng chờ, có người chỉ, và không để lại gì.
 ## Luật nằm ở systems/boss_battle.gd, cách diễn ở arena_view.gd, lời dẫn ở battle_coach.gd.
 
 signal ready_for_input
 signal _picked(row: int)
 signal _read_on
 
-## Đội vừa đánh được nhớ lại, để đánh lại khỏi phải xếp từ đầu.
-static var team: Array[String] = ["bone_root", "lance_fin", "bone_root"]
-## Tên ba đầu đàn. Con nào đã hóa hình thì giữ tên cũ, còn lại đặt mới mỗi lần mở game.
-static var names: Array[String] = []
-## Đánh lại ngay thì bỏ qua bước xếp đội.
-static var straight_in: bool = false
+## Ghi vào danh sách lệnh của trận mỗi khi Dốc sức, để dựng lại đúng trận.
+const FIRE := "fire"
+## Đội mượn của buổi tập.
+const SAMPLE: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
+
+## Buổi tập: đội mượn, trùm đứng chờ, không để lại gì.
+static var drill: bool = false
+## Đội hình chọn lần trước, để lần sau khỏi chọn lại.
+static var shape: String = Formations.DEFAULT
 
 var battle := BossBattle.new()
 var state: BattleState
@@ -22,19 +26,27 @@ var coach := BattleCoach.new()
 var panel := BattlePanel.new()
 ## Máy tự chơi thì đặt sẵn, để lần nào quay phim cũng ra cùng một trận.
 var seed_: int = -1
+## Ba nhóm theo chỗ đứng: {name, kin, size, home, group}. group là số của nhóm lúc còn ở nhà.
+var crew: Array[Dictionary] = []
 
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
 var _busy: bool = true
 var _reading: bool = false
 var _by_touch: bool = false
-## Mỗi hàng mang vào trận mấy con.
-var _sizes: Array[int] = []
-## Hàng dẫn đầu lúc qua cửa: con vừa hóa hình, không có thì hàng trước.
+## Nhóm đang được nhấc lên để đổi chỗ, -1 là chưa có.
+var _held: int = -1
+## Nhóm dẫn đầu lúc qua cửa: con vừa hóa hình, không có thì nhóm đứng đầu.
 var _hero: int = 0
 ## Lệnh đã ra trong trận này. Lưu hạt giống và các lệnh là đủ để dựng lại đúng trận.
 var _orders: Array[String] = []
 var _rewarded: bool = false
+## Còn bao nhiêu giây để đáp đòn, và lúc đầu có bao nhiêu. 0 là không đếm.
+var _left: float = 0.0
+var _whole: float = 0.0
+## Buổi tập: mỗi đòn đã đáp đúng mấy lần.
+var _learned: Dictionary[String, int] = {}
+var _told_fire: bool = false
 var _kins: Dictionary = DataFiles.read("kins")
 
 
@@ -43,42 +55,53 @@ func _ready() -> void:
 	add_child(_hud)
 	add_child(panel)
 	add_child(_menu)
-	_hud.make_room_below(104.0, 1190.0)
+	_hud.make_room_below(112.0, 1190.0)
 	panel.ordered.connect(give)
 	panel.asked.connect(ask_tip)
+	panel.shaped.connect(reshape)
 	panel.started.connect(fight)
 	_menu.changed.connect(_apply_choices)
-	_menu.replay.connect(_again.bind(false))
+	_menu.replay.connect(_leave)
 	_menu.left.connect(_leave)
-	_hud.chosen.connect(func(key: String) -> void:
-		if key == "home":
-			_leave()
-		elif key == "onward":
-			_through_door()
-		elif key == "second":
-			SecondRun.level = SecondRun.HOME
-			get_tree().change_scene_to_file("res://second_run.tscn")
-		else:
-			_again(key == "again"))
+	_hud.chosen.connect(_on_chosen)
 	_apply_choices()
 	var saved := SaveGame.take()
 	if saved.get("stage", "") == SaveGame.BATTLE:
+		drill = false
+		Journey.flock = saved.flock
+		Journey.base = saved.base
 		Journey.crew.assign(saved.crew)
-		team.assign(saved.get("team", saved.crew.map(func(row: Dictionary) -> String: return row.kin)))
-	_gather()
-	arena.line_up(team, _sizes)
-	for i in names.size():
-		arena.rows[i].risen = float(Progress.risen().get(i + 1, "") == names[i])
+		shape = saved.get("shape", shape)
+	if Journey.crew.is_empty():
+		drill = true
+	battle.practice = drill
+	panel.can_ask = drill
+	_gather(saved.get("places", []))
+	arena.shape = shape
+	panel.shape = shape
+	arena.line_up(_bodies(), _lineages(), _sizes())
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
-	if not saved.get("orders", []).is_empty():
-		_resume(saved)
-	elif straight_in:
-		straight_in = false
-		fight()
+	if saved.get("orders", []).is_empty():
+		_choose_shape()
 	else:
-		_choose_team()
+		_resume(saved)
+
+
+func _on_chosen(key: String) -> void:
+	match key:
+		"onward":
+			_through_door()
+		"back":
+			SaveGame.waiting = SaveGame.read().data
+			SecondRun.level = SecondRun.HOME
+			get_tree().change_scene_to_file("res://second_run.tscn")
+		"real", "drill":
+			drill = key == "drill"
+			get_tree().reload_current_scene()
+		_:
+			_leave()
 
 
 func _apply_choices() -> void:
@@ -88,96 +111,127 @@ func _apply_choices() -> void:
 	_hud.big_text = _menu.big_text
 
 
-## Ai ra trận. Nối từ lượt hai thì là đúng ba nhóm vừa về tổ, đánh thử thì là đội mẫu.
-func _gather() -> void:
-	_sizes.assign([int(battle.boss.row), int(battle.boss.row), int(battle.boss.row)])
-	if Journey.crew.is_empty():
-		_name_leaders()
-		return
-	_name_leaders()
-	for i in Journey.crew.size():
-		_sizes[i] = Journey.crew[i].size
-		if Journey.crew[i].name != "":
-			names[i] = Journey.crew[i].name
+## Ai ra trận, theo chỗ đứng. Trận thật là đúng ba nhóm vừa về tổ, buổi tập là đội mượn.
+func _gather(places: Array) -> void:
+	var from: Array[Dictionary] = []
+	if drill:
+		for kin in SAMPLE:
+			from.append({"name": Words.of("battle", "borrowed"), "kin": kin, "size": int(battle.boss.row), "home": 0})
+	else:
+		from.assign(Journey.crew)
+	for i in from.size():
+		var one := from[places[i] if places.size() == from.size() else i].duplicate()
+		one.group = places[i] if places.size() == from.size() else i
+		if one.name == "":
+			one.name = Words.of("battle", "nameless")
+		crew.append(one)
+	if places.is_empty() and not drill:
+		# Mai Đá đứng mũi thì đỡ đòn tốt nhất, nên xếp sẵn như vậy
+		crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return SAMPLE.find(a.kin) < SAMPLE.find(b.kin))
 
 
-func _name_leaders() -> void:
-	var risen := Progress.risen()
-	var pool: Array = DataFiles.read("names").wave.filter(func(one: String) -> bool: return not one in risen.values())
-	if names.is_empty():
-		pool.shuffle()
-		names.assign(pool.slice(0, 3))
-	for form: int in risen:
-		names[form - 1] = risen[form]
+func _lineages() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(crew.map(func(one: Dictionary) -> String: return one.kin))
+	return found
 
 
-func _full_name(row: int) -> String:
-	return names[row] + (" " + Words.of("battle", "honor") if arena.rows[row].risen > 0.0 else "")
+func _bodies() -> Array[String]:
+	var found: Array[String] = []
+	for one in crew:
+		for body: String in _kins.bodies:
+			if _kins.bodies[body].kin == one.kin:
+				found.append(body)
+	return found
 
 
-## Hạ được Kẻ Nuốt thì chọn một đầu đàn còn sống, chưa hóa hình, để nhận đèn của nó.
-func _reward() -> String:
-	var open: Array[int] = []
-	for i in arena.rows.size():
-		var flock := arena.rows[i]
-		if flock.risen == 0.0 and not flock.cells.is_empty() and flock.cells[0].crown > 0.5:
-			open.append(i)
-	if open.is_empty():
-		return ""
-	arena.offered = open
-	_hud.tell(Words.of("battle", "rise"), Words.of("battle", "rise_do"))
-	ready_for_input.emit()
-	var row: int = await _picked
-	_hud.quiet()
-	await arena.rise(row)
-	Progress.rise(row + 1, names[row])
-	_hero = row
-	_hud.say(_full_name(row), 2.6)
-	await get_tree().create_timer(2.8, false).timeout
-	arena.look_back()
-	return Words.of("battle", "risen").replace("{name}", _full_name(row)).replace("{n}", str(row + 1))
+func _sizes() -> Array[int]:
+	var found: Array[int] = []
+	found.assign(crew.map(func(one: Dictionary) -> int: return one.size))
+	return found
 
 
-## Chọn đầu đàn để hóa hình.
-func choose(row: int) -> void:
-	if row in arena.offered:
-		_picked.emit(row)
+# --- Chọn đội hình -------------------------------------------------------------
 
-
-## Bước xếp đội: bấm một hàng thì hàng đó đổi phái.
-func _choose_team() -> void:
+func _choose_shape() -> void:
 	panel.show_orders([], {}, true)
-	_hud.objective = Words.of("battle", "line_up_goal")
-	_tell_team()
+	arena.choosing = true
+	_hud.objective = Words.of("battle", "drill_line_up_goal" if drill else "line_up_goal")
+	_tell_shape()
 	_busy = false
 	ready_for_input.emit()
 
 
-func _tell_team() -> void:
-	var slow := not battle.fast_enough(battle.line_up(team, 0, _sizes), 0)
-	_hud.tell(Words.of("battle", "line_up_slow" if slow else ("line_up" if Journey.crew.is_empty() else "line_up_crew")), Words.of("battle", "line_up_do"))
+## Nói đội hình này đỡ gì giỏi, đỡ gì dở, và Kẻ Nuốt hay ra đòn gì.
+func _tell_shape() -> void:
+	var line := Words.of("battle", "foe") + " " + Words.of("formation", shape + "_does")
+	if shape == battle.formations.best_for(battle.boss.moves):
+		line += " " + Words.of("formation", "fits")
+	_hud.tell(line, Words.by_hand("battle", "line_up_do" if _held < 0 else "trade_do", _by_touch).replace("{kin}", _kins[crew[maxi(_held, 0)].kin].name))
 
 
+func reshape(to: String) -> void:
+	if _busy or state != null:
+		return
+	shape = to
+	panel.shape = to
+	arena.reshape(to)
+	_tell_shape()
+
+
+## Bấm một nhóm rồi bấm nhóm khác thì hai nhóm đổi chỗ.
 func swap(row: int) -> void:
 	if _busy or state != null:
 		return
-	team[row] = "lance_fin" if team[row] == "bone_root" else "bone_root"
-	arena.set_kin(row, team[row])
 	arena.sound.play("hover", 0.8)
-	_tell_team()
+	if _held < 0:
+		_held = row
+	else:
+		if _held != row:
+			var kept := crew[row]
+			crew[row] = crew[_held]
+			crew[_held] = kept
+			arena.trade(row, _held)
+		_held = -1
+	arena.picked = _held
+	_tell_shape()
 
 
 func fight() -> void:
-	if state != null:
+	if state != null or _busy:
 		return
 	if seed_ < 0:
 		seed_ = randi()
-	state = battle.line_up(team, seed_, _sizes)
+	state = battle.line_up(_lineages(), seed_, _sizes(), shape)
+	_held = -1
 	arena.picked = -1
 	panel.fighting = true
+	arena.choosing = false
 	arena.sound.play("giant", 0.9)
-	_hud.objective = Words.of("battle", "goal")
+	_set_goal()
+	if not drill:
+		_busy = true
+		_hud.tell(Words.of("battle", "no_waiting"), "")
+		panel.show_orders([], {}, false)
+		_show_numbers()
+		await _wait(2.6)
 	_next()
+
+
+# --- Từng nhịp -----------------------------------------------------------------
+
+func _set_goal() -> void:
+	if not drill:
+		_hud.objective = Words.of("battle", "goal")
+		return
+	var parts: Array[String] = []
+	for move: String in battle.boss.moves:
+		parts.append(Words.of("battle", move + "_lesson") % [mini(_learned.get(move, 0), _lessons()), _lessons()])
+	_hud.objective = Words.of("battle", "drill_goal") % ", ".join(parts)
+
+
+func _lessons() -> int:
+	return int(battle.boss.clock.lessons)
 
 
 ## Đánh lại các lệnh cũ, không diễn, để về đúng nhịp đang dở.
@@ -185,37 +239,48 @@ func _resume(saved: Dictionary) -> void:
 	seed_ = saved.seed
 	_rewarded = saved.get("rewarded", false)
 	_hero = saved.get("hero", 0)
-	state = battle.line_up(team, seed_, _sizes)
+	state = battle.line_up(_lineages(), seed_, _sizes(), shape)
 	for order: String in saved.orders:
 		if state.over:
 			break
-		coach.before(battle, state, false)
-		coach.after(battle, state, battle.play(state, order))
 		_orders.append(order)
+		if order == FIRE:
+			battle.fire_up(state)
+		else:
+			coach.after(battle, state, battle.play(state, order))
 	panel.fighting = true
-	_hud.objective = Words.of("battle", "goal")
+	_set_goal()
 	arena.match_counts(_counts())
 	if state.over:
 		_finish()
 	else:
 		_next()
+		# Vừa mở lại máy mà bị đánh ngay thì oan, nên đợi người chơi bấm mới chạy tiếp
+		_menu.hold.call_deferred()
 
 
-## Trận đánh thử thì không lưu, để khỏi đè lên chuyến đang chơi.
+## Buổi tập thì không lưu gì hết.
 func _save() -> void:
-	if not Journey.crew.is_empty():
-		SaveGame.write({"stage": SaveGame.BATTLE, "crew": Journey.crew, "team": team, "seed": seed_, "orders": _orders, "rewarded": _rewarded, "hero": _hero})
+	if not drill:
+		SaveGame.write({"stage": SaveGame.BATTLE, "crew": Journey.crew, "base": Journey.base, "places": crew.map(func(one: Dictionary) -> int: return one.group),
+			"shape": shape, "seed": seed_, "orders": _orders, "rewarded": _rewarded, "hero": _hero})
 
 
-## Nó vào dáng, rồi đợi lệnh.
+## Nó vào dáng. Trận thật thì đồng hồ chạy ngay từ lúc thấy dáng.
 func _next() -> void:
 	_busy = true
 	_show_numbers()
 	_show_orders(false)
-	_advise(false)
+	if drill:
+		_advise(false)
+	else:
+		_hud.tell(coach.sign_of(state), "")
 	await arena.warn(state.move, battle.threatened(state), state.water)
 	_busy = false
 	_show_orders(true)
+	if not drill:
+		_whole = battle.seconds_to_answer(state, _menu.calm)
+		_left = _whole
 	ready_for_input.emit()
 
 
@@ -226,19 +291,38 @@ func _advise(asked: bool) -> void:
 
 
 func ask_tip() -> void:
-	if _busy or state == null or state.over:
+	if not drill or _busy or state == null or state.over:
 		return
 	arena.sound.play("page", 0.7)
 	_advise(true)
 
 
+## Bấm được cả lúc nó đang lấy lại thế: đòn đáp đúng kế tiếp sẽ mạnh gấp rưỡi.
+func fire_up() -> void:
+	if state == null or not battle.fire_up(state):
+		return
+	_orders.append(FIRE)
+	arena.sound.play("reborn", 0.9, 1.3)
+	for flock in arena.rows:
+		flock.answer()
+	_show_orders(not _busy)
+
+
 func give(order: String) -> void:
-	if _busy or state == null or not order in battle.orders(state):
+	if order == Battle.LEADER_SKILL:
+		fire_up()
+		return
+	if _busy or state == null or (order != Battle.NONE and not order in battle.orders(state)):
 		return
 	_busy = true
+	_left = 0.0
+	panel.left = -1.0
 	panel.wanted = ""
 	_show_orders(false)
 	if order == Battle.RETREAT:
+		if drill:
+			_leave()
+			return
 		battle.play(state, order)
 		_finish()
 		return
@@ -247,21 +331,68 @@ func give(order: String) -> void:
 	_save()
 	arena.landed.connect(func() -> void:
 		_show_numbers()
+		_show_orders(false)
 		_hud.tell(coach.after(battle, state, report), ""), CONNECT_ONE_SHOT)
 	await arena.act(order, report)
 	arena.match_counts(_counts())
-	await get_tree().create_timer(1.0, false).timeout
+	if drill and report.countered:
+		_learned[report.move] = _learned.get(report.move, 0) + 1
+		_set_goal()
+		if battle.boss.moves.keys().all(func(move: String) -> bool: return _learned.get(move, 0) >= _lessons()):
+			await _wait(1.2)
+			_end_drill()
+			return
+		if not _told_fire and battle.can_fire_up(state):
+			_told_fire = true
+			_hud.tell(Words.of("battle", "fire_lesson"), "")
+			await _wait(2.4)
+	await _wait(float(battle.boss.clock.rest))
 	if state.over:
 		_finish()
 	else:
 		_next()
 
 
+func _process(delta: float) -> void:
+	if _left > 0.0:
+		_left -= delta
+		panel.left = maxf(0.0, _left / _whole)
+		if _left <= 0.0:
+			arena.sound.play("refuse")
+			give(Battle.NONE)
+	panel.names.clear()
+	for i in arena.rows.size():
+		var many := arena.rows[i].cells.size()
+		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
+		if many > 0 and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
+			panel.names.append({"lines": [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("run", "size") % many]],
+				"at": arena.label_at(i), "hot": i in arena.threatened})
+
+
+## Rời cửa sổ giữa trận thật thì dừng lại, khỏi bị đánh lúc không nhìn.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not drill and state != null and not state.over and is_inside_tree():
+		_menu.hold()
+
+
+# --- Hết trận ------------------------------------------------------------------
+
+func _end_drill() -> void:
+	panel.hide_all()
+	_hud.quiet()
+	create_tween().tween_property(arena, "dark", 0.62, 1.0)
+	var lines: Array[String] = [Words.of("battle", "drill_done"), Words.of("battle", "drill_line"), Words.of("battle", "drill_real" if not Journey.crew.is_empty() else "drill_not_yet")]
+	var choices := {"real": Words.of("battle", "real")} if not Journey.crew.is_empty() else {}
+	choices.merge({"drill": Words.of("battle", "drill_again"), "home": Words.of("screen", "home")})
+	_hud.title(lines, choices)
+	ready_for_input.emit()
+
+
 func _finish() -> void:
 	panel.hide_all()
 	_hud.quiet()
 	var lines: Array[String] = []
-	var choices := {"again": Words.of("battle", "again"), "change": Words.of("battle", "change"), "home": Words.of("screen", "home")}
+	var choices := {}
 	if state.won:
 		await arena.die(state.swallowed if not _rewarded else 0)
 		var told := await _reward() if not _rewarded else ""
@@ -272,19 +403,60 @@ func _finish() -> void:
 		if state.swallowed > 0:
 			lines.append(Words.of("battle", "won_freed").replace("{n}", str(state.swallowed)))
 		lines.append(told if told != "" else Words.of("battle", "won_next"))
-		choices = {"onward": Words.of("battle", "through"), "again": Words.of("battle", "again")}
+		choices = {"onward": Words.of("battle", "through")}
 	else:
-		_orders.clear()
-		_save()
+		var left := _go_home()
 		await arena.flee()
 		var title := "lost_retreat" if state.retreated else ("lost" if state.morale[0] <= 0.0 or state.alive(0) == 0 else "lost_time")
 		var foe: BattleState.Row = state.sides[1][0]
 		lines = [Words.of("battle", title), Words.of("battle", "lost_line").replace("{beats}", str(state.beat)).replace("{health}", str(ceili(100.0 * foe.pool / foe.full())))]
 		if state.beat > 0:
 			lines.append(coach.why(battle, state))
+		lines.append(Words.of("battle", "lost_home").replace("{left}", str(left)))
+		choices = {"back": Words.of("battle", "back"), "home": Words.of("screen", "home")}
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
 	_hud.title(lines, choices)
 	ready_for_input.emit()
+
+
+## Thua thì những con chạy thoát dạt về nhà, nuôi tiếp từ đó. Trả về số con còn lại.
+func _go_home() -> int:
+	var turn := Turn.new("zone_1", SecondRun.HOME)
+	var alive := battle.survivors(state)
+	var sizes: Array[int] = [0, 0, 0]
+	for i in crew.size():
+		sizes[crew[i].group] = alive[i] + int(crew[i].home)
+	var after := turn.regroup(SaveGame.unpack(Journey.base, turn.board), sizes)
+	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(after), "bites": 0, "past": [], "beaten": true})
+	return after.total()
+
+
+## Hạ được Kẻ Nuốt thì chọn một đầu đàn còn sống để nhận đèn của nó.
+func _reward() -> String:
+	var open: Array[int] = []
+	for i in arena.rows.size():
+		if not arena.rows[i].cells.is_empty() and arena.rows[i].cells[0].crown > 0.5:
+			open.append(i)
+	if open.is_empty():
+		return ""
+	arena.offered = open
+	_hud.tell(Words.of("battle", "rise"), Words.of("battle", "rise_do"))
+	ready_for_input.emit()
+	var row: int = await _picked
+	_hud.quiet()
+	await arena.rise(row)
+	crew[row].name += " " + Words.of("battle", "honor")
+	_hero = row
+	_hud.say(crew[row].name, 2.6)
+	await _wait(2.8)
+	arena.look_back()
+	return Words.of("battle", "risen").replace("{name}", crew[row].name)
+
+
+## Chọn đầu đàn để hóa hình.
+func choose(row: int) -> void:
+	if row in arena.offered:
+		_picked.emit(row)
 
 
 ## Đoạn kết: qua cửa, thấy hàng vỏ trống, rồi để lại một câu hỏi.
@@ -310,7 +482,7 @@ func _through_door() -> void:
 	if Journey.minutes() > 0:
 		lines.append(Words.of("battle", "took") % Journey.minutes())
 	SaveGame.clear()
-	_hud.title(lines, {"second": Words.of("battle", "second"), "home": Words.of("screen", "home")})
+	_hud.title(lines, {"home": Words.of("screen", "home")})
 	ready_for_input.emit()
 
 
@@ -326,11 +498,6 @@ func _turn_page(card: String) -> void:
 	await _read_on
 	_reading = false
 	arena.sound.play("page", 0.6)
-
-
-func _again(same_team: bool) -> void:
-	straight_in = same_team
-	get_tree().reload_current_scene()
 
 
 func _leave() -> void:
@@ -349,27 +516,27 @@ func _show_numbers() -> void:
 	var foe: BattleState.Row = state.sides[1][0]
 	panel.morale = state.morale[0] / 100.0
 	panel.health = foe.pool / foe.full()
-	panel.beat = Words.of("battle", "beat") % [mini(state.beat + 1, battle.last_beat()), battle.last_beat()]
+	panel.beat = "" if drill else Words.of("battle", "beat") % [mini(state.beat + 1, battle.last_beat()), battle.last_beat()]
 	panel.flow = Words.of("battle", Battle.WATERS[state.water])
 
 
+## Dốc sức sáng lên ngay khi vừa đáp đúng, kể cả lúc các lệnh khác còn khóa.
 func _show_orders(on: bool) -> void:
 	var notes := {}
 	if not battle.can_flank(state, 0):
 		notes[Battle.FLANK] = "flank_rest" if battle.fast_enough(state, 0) else "flank_slow"
-	if state.skill_used:
+	if state.fired_up:
+		notes[Battle.LEADER_SKILL] = "leader_skill_on"
+	elif state.skill_used:
 		notes[Battle.LEADER_SKILL] = "leader_skill_used"
-	panel.show_orders(battle.orders(state), notes, on)
-
-
-func _process(_delta: float) -> void:
-	panel.names.clear()
-	for i in arena.rows.size():
-		var many := arena.rows[i].cells.size()
-		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
-		if many > 0 and (state == null or not state.over or i in arena.offered):
-			panel.names.append({"lines": [Words.of("battle", BattlePanel.PLACES[i]), _full_name(i) if i in arena.offered else "%s, %s" % [_kins[team[i]].name, Words.of("run", "size") % many]],
-				"at": arena.label_at(i), "hot": i in arena.threatened})
+	elif not battle.can_fire_up(state):
+		notes[Battle.LEADER_SKILL] = "leader_skill_wait"
+	var open: Array[String] = []
+	if on:
+		open = battle.orders(state)
+	if battle.can_fire_up(state):
+		open.append(Battle.LEADER_SKILL)
+	panel.show_orders(open, notes, true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -384,7 +551,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if row >= 0:
 			choose(row)
 			swap(row)
-	elif event is InputEventMouseMotion and (state == null or not arena.offered.is_empty()):
+	elif event is InputEventMouseMotion and _held < 0 and (state == null or not arena.offered.is_empty()):
 		arena.picked = arena.row_at((event as InputEventMouseMotion).position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
@@ -394,5 +561,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			fight()
 		elif index >= 0 and not arena.offered.is_empty():
 			choose(index)
+		elif index >= 0 and state == null and index < panel.shape_names().size():
+			reshape(panel.shape_names()[index])
 		elif index >= 0 and index < BattlePanel.ORDERS.size():
 			give(BattlePanel.ORDERS[index])
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout

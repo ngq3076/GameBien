@@ -4,6 +4,7 @@
  "size": [3840, 2160],
  "start": "warm_pool",
  "nest": "rock_cleft",
+ "need": 3,
  "locked": ["abyss_door"],
  "areas": [
   {

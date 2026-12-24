@@ -1,6 +1,6 @@
 class_name ArenaView
 extends Node2D
-## Sân đánh nhau: ba hàng quân bên trái, Kẻ Nuốt bên phải, dòng nước và chỗ sắp trúng đòn.
+## Sân đánh nhau: ba nhóm quân đứng theo đội hình bên trái, Kẻ Nuốt bên phải, dòng nước và chỗ sắp trúng đòn.
 ##
 ## Chỉ diễn lại những gì luật trận báo về, không tự tính gì.
 
@@ -12,12 +12,12 @@ const HALO := preload("res://art/water/halo.png")
 const PUFF := preload("res://art/water/puff.png")
 const GRADE := preload("res://ui/shaders/grade.gdshader")
 const MIDDLE := Vector2(2560.0, 1370.0)
-## Hàng trước, giữa, sau đứng cách giữa sân bao xa.
-const ROWS: Array[float] = [-190.0, -510.0, -830.0]
 const ZOOM := 0.55
-const GAP := 150.0
 const STREAKS := 46
 
+var formations := Formations.new()
+## Hình đội hình đang đứng, tên trong data/formations.json.
+var shape: String = Formations.DEFAULT
 var boss := BossView.new()
 var rows: Array[CellGroupView] = []
 var sound := SoundBoard.new()
@@ -27,6 +27,7 @@ var move: String = ""
 ## 1 nước đẩy về phía địch, -1 đẩy ngược lại, 0 đứng yên.
 var water: int = 0
 var motion: bool = true
+var choosing: bool = false
 var dark: float = 1.0
 ## Hàng đang rê chuột vào lúc xếp đội, -1 là không.
 var picked: int = -1
@@ -91,8 +92,8 @@ func _ready() -> void:
 		_streaks.append(Vector3(rng.randf_range(-1300.0, 1300.0), rng.randf_range(-560.0, 620.0), rng.randf_range(0.6, 1.4)))
 
 
-## Dựng lại ba hàng quân theo phái đã chọn.
-func line_up(lineages: Array[String], sizes: Array[int]) -> void:
+## Dựng lại ba nhóm quân, mỗi nhóm một chỗ trong đội hình. lineages là phái, bodies là thân của từng nhóm.
+func line_up(bodies: Array[String], lineages: Array[String], sizes: Array[int]) -> void:
 	for flock in rows:
 		flock.queue_free()
 	rows.clear()
@@ -102,24 +103,48 @@ func line_up(lineages: Array[String], sizes: Array[int]) -> void:
 		add_child(flock)
 		move_child(flock, boss.get_index())
 		var size := sizes[i]
-		_gaps.append(GAP * minf(1.0, 3.0 / maxf(size - 1, 1.0)))
-		flock.rank_gap = _gaps[i]
 		flock.setup(spot(i), NOISE, size, i + 1)
-		for j in size:
-			flock.cells[j].at = spot(i) + Vector2(0.0, (j - (size - 1) * 0.5) * _gaps[i])
-		flock.kin = lineages[i]
 		rows.append(flock)
+		_gaps.append(0.0)
+		_stand(i)
+		for j in size:
+			flock.cells[j].at = spot(i) + flock.rank_way * (j - (size - 1) * 0.5) * _gaps[i]
+			flock.cells[j].body = 1.0
+			flock.cells[j].kin = 1.0
+		flock.body = bodies[i]
+		flock.kin = lineages[i]
 
 
+## Chỗ đứng của nhóm thứ mấy trong đội hình.
 func spot(row: int) -> Vector2:
-	return MIDDLE + Vector2(ROWS[row], 0.0)
+	var at: Array = formations.shapes[shape].spots[row]
+	return MIDDLE + Vector2(at[0], at[1])
 
 
-func set_kin(row: int, lineage: String) -> void:
-	rows[row].kin = lineage
-	for cell in rows[row].cells:
-		cell.kin = 0.0
-		cell.pulse = 1.0
+## Đứng theo hướng nào và cách nhau bao xa ở chỗ đó.
+func _stand(row: int) -> void:
+	var lean: Array = formations.shapes[shape].lean[row]
+	var size := rows[row].cells.size()
+	_gaps[row] = float(formations.shapes[shape].gap) * minf(1.0, 3.0 / maxf(size - 1, 1.0))
+	rows[row].rank_gap = _gaps[row]
+	rows[row].rank_way = Vector2(lean[0], lean[1]).normalized()
+
+
+## Cả đàn bơi vào đội hình mới.
+func reshape(to: String) -> void:
+	shape = to
+	sound.play("move", 0.7, 1.15)
+	for i in rows.size():
+		_stand(i)
+		_send(i, spot(i), 0.7)
+
+
+## Hai nhóm đổi chỗ cho nhau.
+func trade(a: int, b: int) -> void:
+	var kept := rows[a]
+	rows[a] = rows[b]
+	rows[b] = kept
+	reshape(shape)
 
 
 ## Kẻ Nuốt vào dáng của đòn sắp ra, những hàng sắp trúng đỏ lên.
@@ -139,10 +164,15 @@ func warn(state_move: String, targets: Array[int], flow: int) -> Signal:
 func act(order: String, report: Dictionary) -> void:
 	var blocked: bool = report.countered
 	threatened = []
-	for flock in rows:
-		flock.answer()
+	if order != Battle.NONE:
+		for flock in rows:
+			flock.answer()
+			flock.flare = 1.0 if report.fired else 0.0
 	match order:
-		Battle.PRESS, Battle.LEADER_SKILL:
+		Battle.NONE:
+			# Không kịp ra lệnh thì cả đàn khựng lại, co rúm
+			_brace(1.0)
+		Battle.PRESS:
 			_shift(Vector2(120.0, 0.0), 0.35)
 			sound.play("move", 0.9, 1.0)
 		Battle.HOLD:
@@ -150,7 +180,7 @@ func act(order: String, report: Dictionary) -> void:
 			sound.play("wait", 0.9)
 		Battle.FLANK:
 			for i in rows.size():
-				_send(i, spot(i) + Vector2(150.0 - 60.0 * i, -265.0 if i % 2 == 0 else 285.0), 0.4)
+				_send(i, spot(i) + Vector2(150.0, -265.0 if spot(i).y < MIDDLE.y or (spot(i).y == MIDDLE.y and i % 2 == 0) else 265.0), 0.4)
 				rows[i].rank_gap = _gaps[i] * 0.45
 			sound.play("move", 1.0, 1.3)
 	await _wait(0.40)
@@ -170,8 +200,9 @@ func act(order: String, report: Dictionary) -> void:
 	await _wait(0.45)
 	_brace(0.0)
 	for i in rows.size():
+		rows[i].flare = 0.0
+		_stand(i)
 		_send(i, spot(i), 0.7)
-		rows[i].rank_gap = _gaps[i]
 	await boss.pose("rest", 0.6)
 
 
@@ -383,14 +414,28 @@ func _burst(at: Vector2, tint: Color, count: int) -> void:
 func row_at(screen: Vector2) -> int:
 	var at := get_canvas_transform().affine_inverse() * screen
 	for i in rows.size():
-		if absf(at.x - spot(i).x) < 150.0 and absf(at.y - MIDDLE.y) < 430.0:
+		var off := (at - spot(i)).abs()
+		var half := _half(i)
+		if off.x < half.x + 15.0 and off.y < half.y + 60.0:
 			return i
 	return -1
 
 
+## Nửa bề rộng và bề cao của chỗ một nhóm đang đứng.
+func _half(row: int) -> Vector2:
+	return Vector2(112.0, 100.0) + rows[row].rank_way.abs() * float(formations.shapes[shape].gap) * 1.45
+
+
+## Nhóm đang vòng sườn hay đang xông lên thì chưa ghi tên.
+func in_place(row: int) -> bool:
+	return rows[row].center.distance_to(spot(row)) < 170.0
+
+
 ## Chỗ đặt tên một hàng, tính trên màn hình.
 func label_at(row: int) -> Vector2:
-	return get_canvas_transform() * (spot(row) + Vector2(0.0, 352.0))
+	# Nhóm đứng thấp thì tên để phía trên, khỏi đè lên lời dẫn. Lúc chọn đội hình lời dẫn dài hơn nên nhóm xếp dọc cũng vậy
+	var low := spot(row).y > MIDDLE.y + 100.0 or (choosing and absf(rows[row].rank_way.x) < 0.1)
+	return get_canvas_transform() * (spot(row) + Vector2(0.0, -_half(row).y - 60.0 if low else _half(row).y + 34.0))
 
 
 func _process(delta: float) -> void:
@@ -436,29 +481,30 @@ func _draw_marks() -> void:
 		"lunge": _draw_aim(beat)
 
 
-## Khung quanh một hàng, có góc vuông để người mù màu cũng nhận ra.
+## Khung quanh một nhóm, có góc vuông để người mù màu cũng nhận ra.
 func _frame(row: int, tint: Color, power: float) -> void:
-	var half := Vector2(135.0, 318.0)
+	var half := _half(row)
 	var at := spot(row)
 	_marks.draw_rect(Rect2(at - half, half * 2.0), Color(tint, 0.10 * power))
 	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 		var point := at + half * corner
-		_marks.draw_line(point, point - Vector2(70.0 * corner.x, 0.0), Color(tint, power), 9.0, true)
-		_marks.draw_line(point, point - Vector2(0.0, 70.0 * corner.y), Color(tint, power), 9.0, true)
+		_marks.draw_line(point, point - Vector2(56.0 * corner.x, 0.0), Color(tint, power), 9.0, true)
+		_marks.draw_line(point, point - Vector2(0.0, 56.0 * corner.y), Color(tint, power), 9.0, true)
 
 
-## Nước bị hút từ hàng trước vào miệng.
+## Nước bị hút từ nhóm đứng đầu vào miệng.
 func _draw_suction(beat: float) -> void:
 	var to := boss.mouth()
 	for i in 14:
-		var from := spot(threatened[0]) + Vector2(60.0, (i - 6.5) * 56.0)
+		var row := threatened[i % threatened.size()]
+		var from := spot(row) + rows[row].rank_way * (i - 6.5) * 46.0 + Vector2(50.0, 0.0)
 		var t := fposmod(_clock * 0.9 + i * 0.37, 1.0)
 		var a := from.lerp(to, t * t)
 		var b := from.lerp(to, minf(1.0, (t + 0.14) * (t + 0.14)))
 		_marks.draw_line(a, b, Color(Water.RED.lightened(0.3), 0.75 * _warn * beat * sin(t * PI)), 7.0, true)
 
 
-## Vệt cong từ chót đuôi quét xuống qua cả ba hàng.
+## Vệt cong từ chót đuôi quét xuống qua cả đàn.
 func _draw_arc(beat: float) -> void:
 	for lane in 3:
 		var points := PackedVector2Array()
@@ -469,9 +515,13 @@ func _draw_arc(beat: float) -> void:
 		_arrow(points[24], points[24] - points[21], 34.0, Color(Water.RED, (0.8 - 0.2 * lane) * _warn * beat))
 
 
-## Đường thẳng từ mõm nó tới hàng sau.
+## Đường thẳng từ mõm nó tới những nhóm đứng cuối.
 func _draw_aim(beat: float) -> void:
-	var to := spot(threatened[-1]) + Vector2(150.0, 0.0)
+	for row in threatened:
+		_draw_line_to(spot(row) + Vector2(150.0, 0.0), beat)
+
+
+func _draw_line_to(to: Vector2, beat: float) -> void:
 	var from := boss.mouth()
 	var way := to - from
 	for i in 16:

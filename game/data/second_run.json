@@ -1,17 +1,26 @@
 {
- "_source": "docs/features/ban-do/design.md",
+ "_source": "docs/features/nuoi-dan/design.md",
+ "need": 4,
+ "grow": true,
+ "regrow": 2,
+ "omens": [6, 9],
+ "prey": {
+  "warm_pool": 3,
+  "open_sky": 3,
+  "moss_shelf": 3
+ },
  "groups": [
   {
    "at": "warm_pool",
-   "size": 2
+   "size": 1
   },
   {
    "at": "open_sky",
-   "size": 2
+   "size": 1
   },
   {
    "at": "moss_shelf",
-   "size": 2
+   "size": 1
   }
  ],
  "wounded_fish": [
@@ -31,7 +40,7 @@
    "id": "mercy_high",
    "after": "open_sky",
    "seasons": 18,
-   "every": 9,
+   "every": 10,
    "path": [
     "deep_run",
     "blind_hollow"

@@ -1,6 +1,37 @@
 {
  "_source": "docs/features/phai-he/design.md",
  "rest": 2,
+ "kin_size": 3,
+ "bodies": {
+  "crawler": {
+   "name": "Trườn",
+   "home": [
+    "sand",
+    "cave"
+   ],
+   "seasons": 3,
+   "kin": "bone_root"
+  },
+  "dome": {
+   "name": "Vòm",
+   "home": [
+    "reef",
+    "kelp"
+   ],
+   "seasons": 3,
+   "kin": "stone_shell"
+  },
+  "glider": {
+   "name": "Lướt",
+   "home": [
+    "open_water",
+    "stream"
+   ],
+   "seasons": 3,
+   "kin": "lance_fin"
+  }
+ },
+ "home_food": 1,
  "lance_fin": {
   "name": "Mũi Lao",
   "swims": 3
@@ -8,5 +39,9 @@
  "bone_root": {
   "name": "Rễ Xương",
   "in_blood": 2
+ },
+ "stone_shell": {
+  "name": "Mai Đá",
+  "still": 3
  }
 }

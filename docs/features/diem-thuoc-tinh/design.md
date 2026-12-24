@@ -7,8 +7,8 @@ Giữ được nhiều con ở lượt đầu thì lượt sau mạnh hơn. Ngư
 ## Luật
 
 - Lượt đầu tới Khe Đá còn bao nhiêu con thì được bấy nhiêu điểm, **nhiều nhất 5**. Đây là cách hiểu câu trên: tối đa 5 cho cả đàn, không phải 5 cho mỗi con.
-- Điểm giữ lại sau khi tắt game. Chơi lại lượt đầu thì chỉ tính lần tốt nhất, không cộng dồn.
-- Trước lượt hai có màn chia điểm. Chia lại được mỗi lần chơi lại lượt hai.
+- Điểm thuộc về ván đang chơi. Chơi lại từ đầu thì tính lại theo số con của ván mới, không cộng dồn.
+- Trước chặng [Nuôi đàn](../nuoi-dan/design.md) có màn chia điểm. Muốn chia lại thì nuôi lại từ lúc bị sóng đánh tan.
 
 | Thuộc tính | Mỗi điểm | Dành cho người |
 | --- | --- | --- |
@@ -20,10 +20,11 @@ Claude chọn ba thuộc tính này vì mỗi cái đổi một cách chơi trê
 
 ## Chỗ cần để ý
 
-Ở lượt đầu, ngồi yên ăn trong Vũng Ấm vẫn đông dần lên, nên đủ 5 điểm không khó với người kiên nhẫn. Nếu chơi thử thấy ai cũng 5 điểm thì bớt mồi hoặc trừ điểm theo số mùa.
+Về Khe Đá phải có ít nhất 3 con nên ai cũng có từ 3 điểm. Ở lượt đầu, ngồi yên ăn trong Vũng Ấm vẫn đông dần lên, nên đủ 5 điểm không khó với người kiên nhẫn. Nếu chơi thử thấy ai cũng 5 điểm thì bớt mồi hoặc trừ điểm theo số mùa.
 
 Con số ở `game/data/attributes.json`, luật ở `game/systems/reward.gd` và `turn.gd`, màn chia điểm ở `game/ui/points_screen.gd`.
 
 ## History
 
+- 2026-12-24: điểm theo ván đang chơi, không giữ lần tốt nhất của ván cũ.
 - 2026-12-24: luật mới, chạy được trong Bản 2 (D-043).

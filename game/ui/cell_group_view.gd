@@ -15,10 +15,14 @@ var fear: float = 0.0
 var form: int = 0
 ## Tên đầu đàn đang hiện trên màn hình. Luật tính xong cả mùa trước, nên tên chỉ đổi khi diễn tới đó.
 var title: String = ""
-## Phái của nhóm. Cả nhóm mọc lao hoặc mọc rễ dần dần.
+## Thân của nhóm: Trườn có chân, Vòm có mũ dù, Lướt có cánh. Rỗng là còn là vi khuẩn.
+var body: String = ""
+## Phái của nhóm. Cả nhóm mọc lao, mọc rễ hoặc mọc mai dần dần.
 var kin: String = ""
 ## Lớn hơn 0 thì cả nhóm đứng thành một hàng dọc, cách nhau chừng này. Bằng 0 là quây quanh đầu đàn.
 var rank_gap: float = 0.0
+## Hàng đó nằm theo hướng nào.
+var rank_way: Vector2 = Vector2.DOWN
 var cells: Array[Dictionary] = []
 ## Đầu đàn đã hóa hình sau khi hạ Kẻ Nuốt: 0 là chưa, 1 là dáng mới đã xòe hết.
 var risen: float = 0.0
@@ -39,6 +43,22 @@ func setup(at: Vector2, noise: Texture2D, count: int = 1, shape: int = 0, led: b
 		_crown_now()
 
 
+## Khoác thân và phái có sẵn. Thứ nào mới đổi thì mọc ra từ từ.
+func wear(new_body: String, new_kin: String) -> void:
+	for cell in cells:
+		cell.body = 0.0 if new_body != body else cell.body
+		cell.kin = 0.0 if new_kin != kin else cell.kin
+	body = new_body
+	kin = new_kin
+
+
+## Nhóm mới gây lại từ một con ở nhóm khác bơi sang.
+func found(from: Vector2, to: Vector2) -> void:
+	center = to
+	title = ""
+	_add_cell(from, 0.8).pulse = 1.0
+
+
 func _add_cell(at: Vector2, grown: float) -> Dictionary:
 	var rect := ColorRect.new()
 	rect.size = Vector2(SIZE, SIZE)
@@ -52,7 +72,7 @@ func _add_cell(at: Vector2, grown: float) -> Dictionary:
 	skin.set_shader_parameter("form", form)
 	add_child(rect)
 	var cell := {"node": rect, "skin": skin, "at": at, "speed": Vector2.ZERO, "grown": grown,
-		"pulse": 0.0, "pinch": 0.0, "turn": Vector2.RIGHT, "crown": 0.0, "crown_to": 0.0, "kin": 0.0}
+		"pulse": 0.0, "pinch": 0.0, "turn": Vector2.RIGHT, "crown": 0.0, "crown_to": 0.0, "body": 0.0, "kin": 0.0}
 	cells.append(cell)
 	return cell
 
@@ -178,7 +198,7 @@ func _process(delta: float) -> void:
 		var place := center + Vector2.from_angle(spin) * ring * (1.0 - 0.28 * fear)
 		place += Vector2(sin(_clock * 0.9 + i * 1.7), cos(_clock * 0.7 + i * 2.3)) * 7.0
 		if rank_gap > 0.0:
-			place = center + Vector2(sin(_clock * 0.9 + i * 1.7) * 9.0, (i - (cells.size() - 1) * 0.5) * rank_gap * (1.0 - 0.22 * fear))
+			place = center + rank_way * (i - (cells.size() - 1) * 0.5) * rank_gap * (1.0 - 0.22 * fear) + rank_way.orthogonal() * sin(_clock * 0.9 + i * 1.7) * 9.0
 		cell.speed += (place - cell.at) * (34.0 if i == 0 else 15.0 - i) * delta
 		cell.speed *= exp(-(9.0 if i == 0 else 5.2) * delta)
 		cell.at += cell.speed * delta * 3.2
@@ -190,6 +210,7 @@ func _process(delta: float) -> void:
 		elif rank_gap > 0.0:
 			cell.turn = (cell.turn as Vector2).slerp(Vector2.RIGHT, 1.0 - exp(-6.0 * delta)).normalized()
 		cell.crown = move_toward(cell.crown, cell.crown_to, delta * 0.7)
+		cell.body = move_toward(cell.body, float(body != ""), delta * 0.8)
 		cell.kin = move_toward(cell.kin, float(kin != ""), delta * 0.8)
 		var big: float = lerpf(0.70, 1.0 if form == 0 else 1.18, smoothstep(0.0, 1.0, cell.crown)) * (1.0 + 0.30 * risen * cell.crown) * cell.grown * (1.0 + 0.10 * cell.pulse)
 		var node: ColorRect = cell.node
@@ -203,6 +224,10 @@ func _process(delta: float) -> void:
 		skin.set_shader_parameter("pulse", cell.pulse)
 		skin.set_shader_parameter("fear", fear)
 		skin.set_shader_parameter("leader", cell.crown)
+		skin.set_shader_parameter("crawler", cell.body if body == "crawler" else 0.0)
+		skin.set_shader_parameter("dome", cell.body if body == "dome" else 0.0)
+		skin.set_shader_parameter("glider", cell.body if body == "glider" else 0.0)
+		skin.set_shader_parameter("carapace", cell.kin if kin == Kins.SHELL else 0.0)
 		skin.set_shader_parameter("lance", cell.kin if kin == Kins.LANCE else 0.0)
 		skin.set_shader_parameter("root", cell.kin if kin == Kins.ROOT else 0.0)
 	_show_crest()

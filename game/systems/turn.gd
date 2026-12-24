@@ -7,6 +7,9 @@ extends RefCounted
 
 ## Lệnh đặc biệt của Rễ Xương: ở lại và rút sạch máu trong ô.
 const CLEAN := "clean"
+## Lệnh đặc biệt của Mai Đá: ở lại và bịt ô, nước và kẻ săn không qua được.
+const SEAL := "seal"
+const SKILLS := {CLEAN: Kins.ROOT, SEAL: Kins.SHELL}
 
 var board: Board
 var traces: Traces
@@ -23,6 +26,7 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 	kins = Kins.new()
 
 
+## flock là số con sống sót từ chặng trước, chia đều cho các nhóm.
 ## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Thế cờ thì cho sẵn phái: {"kin": "bone_root"}. Lượt đầu thì chưa có gì.
 func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	var state := RunState.new()
@@ -35,6 +39,8 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 			state.groups.append(RunState.new_group(entry.at, int(entry.size)))
 			state.groups[-1].kin = gifts.get("kin", "")
 			leaders.crown(state, state.groups.size() - 1, "wave")
+	for i in range(state.groups.size(), int(gifts.get("flock", 0))):
+		state.groups[i % state.groups.size()].size += 1
 	for i in int(gifts.get("brood", 0)):
 		state.groups[i % state.groups.size()].size += 1
 	state.armor = int(gifts.get("armor", 0))
@@ -46,11 +52,31 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	return state
 
 
+## Thua Kẻ Nuốt thì về nuôi tiếp: mỗi nhóm còn sizes con, giữ thân, phái và đầu đàn, dạt về ô nhà của thân mình.
+## Mùa vẫn đếm tiếp, tên đã dùng và những con đã mất vẫn được nhớ. Mồi và bầy săn thì như lúc mới tới.
+func regroup(old: RunState, sizes: Array[int]) -> RunState:
+	var state := start({"armor": old.armor, "recall": old.recall}, old.name_seed)
+	state.season = old.season
+	state.named = old.named.duplicate()
+	state.fallen = old.fallen.duplicate(true)
+	var free: Array = board.data.groups.map(func(entry: Dictionary) -> String: return entry.at)
+	for i in sizes.size():
+		var home: Array = free.filter(func(area: String) -> bool: return kins.home_of(board.areas[area].terrain) == old.groups[i].body)
+		var at: String = free[0] if home.is_empty() else home[0]
+		free.erase(at)
+		state.groups[i] = RunState.new_group(at, sizes[i])
+		for key: String in ["leader", "body", "kin", "lived"]:
+			state.groups[i][key] = old.groups[i][key]
+		if state.groups[i].leader == "":
+			state.groups[i].heir = int(leaders.rules.heir_seasons)
+	return state
+
+
 ## Vì sao nhóm này không bơi tới ô đó được. Rỗng là đi được. Đứng yên thì luôn được.
 func refusal(state: RunState, target: String, index: int = 0) -> String:
 	var here: String = state.groups[index].at
-	if target == CLEAN:
-		return "" if kins.ready(state.groups[index], Kins.ROOT) else "tired"
+	if SKILLS.has(target):
+		return "" if kins.ready(state.groups[index], SKILLS[target]) else "tired"
 	if target == here:
 		return ""
 	if not target in board.links(here) and dash_via(state, index, target) == "":
@@ -59,8 +85,20 @@ func refusal(state: RunState, target: String, index: int = 0) -> String:
 		return "locked"
 	if target == board.data.nest and state.groups[index].size < int(board.data.get("need", 0)):
 		return "few"
+	if target == board.data.nest and not fit(state.groups[index]):
+		return "young"
 	var hunter := state.hunter_in(target)
 	return "" if hunter.is_empty() or hunter.mood == "fed" else "hunter"
+
+
+## Đủ điều kiện ở trong tổ chưa: đủ con, và ở chặng nuôi đàn thì phải lên phái rồi.
+func fit(group: Dictionary) -> bool:
+	return group.size >= int(board.data.get("need", 0)) and (group.kin != "" or not board.is_growing())
+
+
+## Lệnh chiêu tại chỗ của phái này, rỗng là không có.
+static func skill_of(kin: String) -> String:
+	return SKILLS.find_key(kin) if SKILLS.values().has(kin) else ""
 
 
 ## Mũi Lao lao tới ô cách hai ô thì đi ngang ô nào. Rỗng là không lao tới đó được.
@@ -92,7 +130,7 @@ func targets(state: RunState, orders: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	for i in state.groups.size():
 		var goal: String = orders.get(i, state.groups[i].at)
-		if goal == CLEAN:
+		if SKILLS.has(goal):
 			goal = state.groups[i].at
 		found.append(goal if state.active(i) else "")
 	return found
@@ -125,6 +163,7 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	if state.reached_nest or state.lost or clash(state, orders) != "":
 		return report
 	state.season += 1
+	state.sealed.clear()
 	var came_from: Array[String] = []
 	var goals := targets(state, orders)
 	for i in state.groups.size():
@@ -139,12 +178,16 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	for i in state.groups.size():
 		if state.active(i):
 			_eat(state, i, report)
-			if not board.is_first_run():
-				kins.watch(state, state.groups[i], came_from[i] != goals[i])
+			if board.is_growing():
+				kins.watch(state, state.groups[i], came_from[i] != goals[i], board.areas[goals[i]].terrain)
 			if orders.get(i, "") == CLEAN:
 				kins.spend(state.groups[i])
 				state.blood.erase(goals[i])
 				report.append({"type": "clean", "group": i, "at": goals[i]})
+			elif orders.get(i, "") == SEAL:
+				kins.spend(state.groups[i])
+				state.sealed.append(goals[i])
+				report.append({"type": "seal", "group": i, "at": goals[i]})
 	_drift_fish(state, report)
 	for hunter in state.hunters:
 		_hunt(state, hunter, came_from, report)
@@ -154,17 +197,19 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	_regrow(state)
 	leaders.grow(state, report)
 	kins.settle(state, report)
+	if board.is_growing():
+		_found_again(state, report)
 	for i in state.groups.size():
 		if not state.active(i):
 			continue
-		if state.groups[i].at == board.data.nest:
+		if state.groups[i].at == board.data.nest and fit(state.groups[i]):
 			state.groups[i].home = true
 			report.append({"type": "nest", "group": i})
 		elif state.hunter_in(state.groups[i].at).is_empty():
 			state.groups[i].safe_at = state.groups[i].at
 	if not range(state.groups.size()).any(func(i: int) -> bool: return state.active(i)):
-		state.reached_nest = state.total() > 0
-		state.lost = not state.reached_nest
+		state.lost = state.total() == 0
+		state.reached_nest = not state.lost
 	if board.is_puzzle() and not state.reached_nest:
 		var bitten := report.any(func(one: Dictionary) -> bool: return one.type == "attack")
 		state.lost = bitten or state.season >= int(board.data.limit)
@@ -189,7 +234,7 @@ func _eat(state: RunState, index: int, report: Array[Dictionary]) -> void:
 	var cell: Dictionary = hunters.kinds.first_cell
 	state.prey[here] -= 1
 	state.eaten_season[here] = state.season
-	group.food += int(drifter.food)
+	group.food += int(drifter.food) + kins.extra_food(group, board.areas[here].terrain)
 	traces.leave(state, here, int(drifter.blood))
 	report.append({"type": "eat", "group": index, "at": here, "blood": state.blood[here], "left": state.prey[here]})
 	if group.food >= int(cell.split_food) and group.size < int(cell.max):
@@ -296,9 +341,42 @@ func _free(state: RunState, hunter: Dictionary, index: int, area: String) -> boo
 	return area != hunter.at and state.hunter_in(area).is_empty() and (other < 0 or other == index)
 
 
+## Nhóm nào mất trắng thì nhóm đông nhất tách một con sang gây lại, bắt đầu từ vi khuẩn.
+## Không nhóm nào dư con thì nước trả lại một con. Mất cả đàn thì thôi.
+func _found_again(state: RunState, report: Array[Dictionary]) -> void:
+	if state.total() == 0:
+		return
+	for i in state.groups.size():
+		if state.groups[i].size > 0:
+			continue
+		var place := _cradle(state, i)
+		if place == "":
+			continue
+		var donor := -1
+		for k in state.groups.size():
+			var spare: int = state.groups[k].size - (int(board.data.need) if state.groups[k].home else 1)
+			if spare > 0 and (donor < 0 or state.groups[k].size > state.groups[donor].size):
+				donor = k
+		if donor >= 0:
+			state.groups[donor].size -= 1
+		state.groups[i] = RunState.new_group(place, 1)
+		state.groups[i].heir = int(leaders.rules.heir_seasons)
+		report.append({"type": "founded", "group": i, "from": donor, "at": place})
+
+
+## Chỗ trống và yên để nhóm mới bắt đầu, ưu tiên chỗ cũ của nhóm.
+func _cradle(state: RunState, index: int) -> String:
+	var places: Array = [board.data.groups[index].at] + board.data.groups.map(func(entry: Dictionary) -> String: return entry.at) + board.areas.keys()
+	for area: String in places:
+		if area != board.data.nest and not board.is_locked(area) and state.group_in(area) < 0 and state.hunter_in(area).is_empty():
+			return area
+	return ""
+
+
 func _regrow(state: RunState) -> void:
+	var wait := int(board.data.get("regrow", hunters.kinds.drifter.regrow))
 	for id: String in state.eaten_season:
 		var full := int(board.areas[id].prey)
-		if state.prey[id] < full and state.season - state.eaten_season[id] >= int(hunters.kinds.drifter.regrow):
+		if state.prey[id] < full and state.season - state.eaten_season[id] >= wait:
 			state.prey[id] += 1
 			state.eaten_season[id] = state.season

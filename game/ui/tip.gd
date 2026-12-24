@@ -67,15 +67,28 @@ func reason(index: int) -> String:
 	var nest: String = _turn.board.data.nest
 	if pick == nest:
 		return "in"
-	if pick == Turn.CLEAN:
-		return "clean"
+	if Turn.SKILLS.has(pick):
+		return pick
 	if _turn.dash_via(_state, index, pick) != "":
 		return "dash"
 	if int(_state.prey.get(pick, 0)) > 0:
 		return "lure" if _state.fish.is_empty() and _pulls() else "eat"
 	if pick == here:
-		return "wait"
+		return "form_wait" if _changing(index) else "wait"
+	if _turn.board.is_growing() and not _turn.fit(_state.groups[index]):
+		return "form_swim" if _state.groups[index].body == "glider" and _state.groups[index].kin == "" else "roam"
 	return "go" if _turn.board.distance(pick, nest) < _turn.board.distance(here, nest) else "back"
+
+
+## Đứng yên ở đây là để tiến hóa: vi khuẩn đang ở nhà của một thân, Vòm đang nằm yên, hay Trườn đang đứng giữa máu.
+func _changing(index: int) -> bool:
+	var group := _state.groups[index]
+	if not _turn.board.is_growing() or group.kin != "":
+		return false
+	if group.body == "":
+		var home := _turn.kins.home_of(_turn.board.areas[group.at].terrain)
+		return home != "" and not _turn.kins.taken(_state, home)
+	return group.body == "dome" or (group.body == "crawler" and int(_state.blood.get(group.at, 0)) > 0)
 
 
 ## Trong ba mùa tới có bầy nào đang chắn khe mà bỏ đi không.

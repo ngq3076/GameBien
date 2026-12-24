@@ -50,7 +50,7 @@ func test_narrow_gap_opens_by_itself() -> bool:
 func test_second_gap_is_a_trick() -> bool:
 	var turn := Turn.new()
 	var state := turn.start()
-	_play(turn, state, ["warm_pool", "gravel_flat", "before_gap", "narrow_gap", "open_sky", "slant", "stone_door"])
+	_play(turn, state, ["warm_pool", "warm_pool", "gravel_flat", "before_gap", "narrow_gap", "open_sky", "slant", "stone_door"])
 	ok(turn.refusal(state, "second_gap") == "hunter", "Khe Thứ Hai phải bị chặn")
 	_play(turn, state, ["slant", "moss_shelf", "slant", "stone_door", "second_gap", "rock_cleft"])
 	ok(state.reached_nest, "dụ bầy đi rồi thì phải tới được Khe Đá, đang ở %s" % state.group_at)

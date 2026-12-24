@@ -1,17 +1,18 @@
 extends SceneTree
 ## Tự đánh Kẻ Nuốt bằng chính các nút trên màn hình, và chụp ảnh nếu có out=.
 ##
-## orders=read        đáp đúng từng đòn (read, guess, press, hold)
-## team=bone_root,lance_fin,bone_root
+## orders=read        đáp đúng từng đòn (read, slip là đúng bảy phần mười, guess, press, hold, late là không bấm gì)
+## shape=crescent     bấm nút đội hình này trước khi vào trận
+## swap=0,2           đổi chỗ hai nhóm trước khi vào trận
+## drill=yes          buổi tập thay vì trận thật
 ## touch=yes          chạm vào nút thay vì gọi thẳng
-## risen=2           đầu đàn thứ hai đã hóa hình từ trước
-## rise=1            thắng thì cho hàng này hóa hình, đếm từ 0
-## crew=5,4,5        nối từ lượt hai, mỗi hàng chừng này con
+## rise=1             thắng thì cho nhóm ở chỗ này hóa hình, đếm từ 0
+## crew=5,4,5         số con của ba nhóm vừa về tổ: Rễ Xương, Mai Đá, Mũi Lao
 ## door=yes          thắng thì bơi tiếp qua Cửa Vực tới màn hỏi cuối
 ## big=yes           bật chữ to
 ## out=<thư mục> every=0.5 until=60 seed=3
 
-var _args := {"orders": "read", "team": "bone_root,lance_fin,bone_root", "touch": "", "big": "", "risen": "", "rise": "1", "crew": "", "door": "", "out": "", "every": "0.5", "until": "90", "seed": "3"}
+var _args := {"orders": "read", "shape": "crescent", "swap": "", "drill": "", "touch": "", "big": "", "rise": "1", "crew": "5,4,5", "door": "", "out": "", "every": "0.5", "until": "120", "seed": "3"}
 var _screen: BattleScreen
 var _time: float = 0.0
 var _next: float = 0.0
@@ -25,17 +26,37 @@ func _initialize() -> void:
 	Progress.file = "user://tien-do-tran.cfg"
 	SaveGame.file = "user://luu-thu.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.file))
-	if _args.risen != "":
-		Progress.rise(int(_args.risen), "Dạt")
-	BattleScreen.team.assign((_args.team as String).split(","))
-	if _args.crew != "":
-		Journey.start()
-		for size in (_args.crew as String).split(","):
-			Journey.crew.append({"name": ["Khách", "Dạt", "Trôi"][Journey.crew.size()], "kin": BattleScreen.team[Journey.crew.size()], "size": int(size)})
+	BattleScreen.drill = _args.drill != ""
+	Journey.start()
+	Journey.flock = 3
+	Journey.base = SaveGame.pack(_base())
+	Journey.crew.assign(BossBattle.new().muster(_base().groups))
 	_screen = (load("res://battle.tscn") as PackedScene).instantiate()
 	_screen.seed_ = int(_args.seed)
 	root.add_child(_screen)
 	_play()
+
+
+## Buổi tập xong là khi đòn nào cũng đã đáp đúng đủ lần.
+func _drilled() -> bool:
+	return _screen.drill and _screen.battle.boss.moves.keys().all(func(move: String) -> bool:
+		return _screen._learned.get(move, 0) >= _screen._lessons())
+
+
+## Đàn vừa về tổ, để thua thì có chỗ mà về nuôi tiếp.
+func _base() -> RunState:
+	var state := Turn.new("zone_1", "second_run").start({}, 5)
+	state.season = 23
+	var kins: Dictionary = DataFiles.read("kins").bodies
+	for i in 3:
+		var group := state.groups[i]
+		group.body = kins.keys()[i]
+		group.kin = kins[group.body].kin
+		group.size = int((_args.crew as String).get_slice(",", i))
+		group.leader = ["Khách", "Dạt", "Trôi"][i]
+		group.home = true
+		group.at = "rock_cleft"
+	return state
 
 
 func _play() -> void:
@@ -43,22 +64,38 @@ func _play() -> void:
 	if _args.big != "":
 		_screen._menu.big_text = true
 		_screen._apply_choices()
-	await create_timer(2.0).timeout
+	await create_timer(1.5).timeout
+	await _press(_screen.panel._shapes[_args.shape])
+	if _args.swap != "":
+		for place in (_args.swap as String).split(","):
+			_screen.swap(int(place))
+			await create_timer(0.6).timeout
+	await create_timer(1.5).timeout
+	if _screen.shape != _args.shape:
+		print("LỆCH: bấm đội hình %s mà đang là %s" % [_args.shape, _screen.shape])
 	await _press(_screen.panel._start)
 	while not _screen.state.over:
 		await _screen.ready_for_input
-		if _screen.state.over:
+		if _screen.state.over or _drilled():
 			break
+		if _args.orders == "late" and not _screen.drill:
+			continue
 		await create_timer(0.8).timeout
 		_compare()
 		var open := _screen.battle.orders(_screen.state)
 		open.erase(Battle.RETREAT)
 		var order: String = _args.orders
+		if order == "slip":
+			order = "read" if _dice.randf() < 0.7 else "guess"
 		if order == "read":
 			order = BattleCoach.best(_screen.battle, _screen.state)
 		elif order == "guess":
 			order = open[_dice.randi_range(0, open.size() - 1)]
 		print("%5.1f giây  nhịp %d  %s, đáp %s" % [_time, _screen.state.beat + 1, _screen.state.move, order])
+		if order != Battle.HOLD and _screen.battle.can_fire_up(_screen.state):
+			await _press(_screen.panel._buttons[Battle.LEADER_SKILL])
+			if not _screen.state.fired_up:
+				print("LỆCH: bấm Dốc sức mà không được")
 		await _press(_screen.panel._buttons[order])
 		if not _screen._busy:
 			print("LỆCH: bấm %s mà không ra lệnh" % order)
@@ -70,8 +107,6 @@ func _play() -> void:
 		await create_timer(2.0).timeout
 		_screen.choose(int(_args.rise))
 		await create_timer(12.0).timeout
-		if not Progress.risen().has(int(_args.rise) + 1):
-			print("LỆCH: hóa hình xong mà không ghi lại")
 	await create_timer(4.0).timeout
 	if _args.door != "" and _screen.state.won:
 		_screen._hud.chosen.emit("onward")
@@ -81,8 +116,39 @@ func _play() -> void:
 			_screen._read_on.emit()
 		print("%5.1f giây  tới câu hỏi cuối" % _time)
 		await create_timer(4.0).timeout
+	if BattleScreen.drill:
+		print("buổi tập xong")
+		quit()
+		return
+	if not _screen.state.won:
+		await _go_back()
 	print("trận xong: %s sau %d nhịp" % ["thắng" if _screen.state.won else "thua", _screen.state.beat])
 	quit()
+
+
+## Thua thì về nuôi tiếp: số con ở nhà phải đúng bằng số con chạy thoát.
+func _go_back() -> void:
+	var left := _screen.battle.survivors(_screen.state)
+	for i in _screen.crew.size():
+		left[i] += _screen.crew[i].home
+	var by_group := {}
+	for i in _screen.crew.size():
+		by_group[_screen.crew[i].group] = left[i]
+	var over := [_screen.state.won, _screen.state.beat]
+	current_scene = _screen
+	_screen._hud.chosen.emit("back")
+	await create_timer(3.0).timeout
+	var home := current_scene as SecondRun
+	if home == null:
+		print("LỆCH: thua xong bấm về nuôi tiếp mà không về")
+	else:
+		for i in 3:
+			if home.state.groups[i].size != by_group[i]:
+				print("LỆCH: nhóm %d về còn %d con, phải là %d" % [i + 1, home.state.groups[i].size, by_group[i]])
+		await create_timer(3.0).timeout
+	print("trận xong: thua sau %d nhịp" % over[1])
+	quit()
+	await create_timer(1.0).timeout
 
 
 func _press(button: Button) -> void:

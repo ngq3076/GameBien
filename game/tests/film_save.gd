@@ -1,10 +1,10 @@
 extends SceneTree
 ## Tắt rồi mở lại, đi bằng đúng nút Chơi tiếp ở màn đầu, và so màn hình với ván đã lưu.
 ##
-## at=second:5        lượt hai, sau 5 mùa của lời giải mẫu
+## at=second:5        chặng nuôi đàn, sau 5 mùa của lời giải mẫu
 ## at=battle:3        trận với Kẻ Nuốt, sau 3 nhịp đáp đúng
 ## at=battle:99       trận đã thắng mà chưa kịp chọn đầu đàn hóa hình
-## at=first:6         lượt đầu, sau 6 mùa
+## at=first:6         chặng một, sau 6 mùa
 ## out=<thư mục>      chụp màn đầu và màn sau khi mở lại
 
 const First := preload("res://tests/film.gd")
@@ -22,6 +22,7 @@ func _initialize() -> void:
 	var stage: String = _args.at.get_slice(":", 0)
 	var many := int(_args.at.get_slice(":", 1))
 	Journey.start()
+	Journey.flock = 3
 	call("_save_" + stage, many)
 	Journey.stop()
 	change_scene_to_file("res://main.tscn")
@@ -52,17 +53,27 @@ func _save_second(many: int) -> void:
 
 func _save_battle(many: int) -> void:
 	var battle := BossBattle.new()
-	var team: Array[String] = ["bone_root", "lance_fin", "bone_root"]
+	var team: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
 	var sizes: Array[int] = [5, 4, 4]
-	var state := battle.line_up(team, 3, sizes)
+	var base := Turn.new("zone_1", "second_run").start({}, 5)
+	base.season = 23
+	for i in 3:
+		base.groups[i].leader = ["Khách", "Dạt", "Trôi"][i]
+		base.groups[i].kin = team[i]
+		base.groups[i].body = ["dome", "glider", "crawler"][i]
+		base.groups[i].size = sizes[i]
+	Journey.base = SaveGame.pack(base)
+	var state := battle.line_up(team, 3, sizes, "crescent")
 	var orders: Array[String] = []
-	while orders.size() < many and not state.over:
+	var given := 0
+	while given < many and not state.over:
+		if given > 2 and battle.fire_up(state):
+			orders.append(BattleScreen.FIRE)
 		orders.append(BattleCoach.best(battle, state))
 		battle.play(state, orders[-1])
-	var crew: Array[Dictionary] = []
-	for i in 3:
-		crew.append({"name": ["Khách", "Dạt", "Trôi"][i], "kin": team[i], "size": sizes[i]})
-	SaveGame.write({"stage": SaveGame.BATTLE, "crew": crew, "team": team, "seed": 3, "orders": orders})
+		given += 1
+	SaveGame.write({"stage": SaveGame.BATTLE, "crew": battle.muster(base.groups), "base": Journey.base, "places": [0, 1, 2],
+		"shape": "crescent", "seed": 3, "orders": orders})
 
 
 func _go(stage: String) -> void:
@@ -74,8 +85,8 @@ func _go(stage: String) -> void:
 	await _shoot(stage)
 	if stage == SaveGame.BATTLE:
 		var battle := current_scene as BattleScreen
-		_same("số nhịp", battle.state.beat, saved.orders.size())
-		_same("tên đầu đàn", battle.names[0], "Khách")
+		_same("số nhịp", battle.state.beat, saved.orders.filter(func(order: String) -> bool: return order != BattleScreen.FIRE).size())
+		_same("tên đầu đàn", battle.crew[0].name, "Khách")
 		for i in 3:
 			if not battle.state.over:
 				_same("số con hàng %d" % i, battle.arena.rows[i].cells.size(), battle.state.sides[0][i].alive())

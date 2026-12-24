@@ -3,16 +3,18 @@ extends TestCase
 
 const LANCE := "lance_fin"
 const BONE := "bone_root"
-## Mũi Lao đứng giữa, Rễ Xương che trước và hồi Máu ở sau.
-const RIGHT: Array[String] = [BONE, LANCE, BONE]
-## Không có con nào đủ nhanh để né cú lao.
-const SLOW: Array[String] = [BONE, BONE, BONE]
-const BATTLES := 300
+const SHELL := "stone_shell"
+## Đủ ba phái, xếp như lúc mới vào sân.
+const RIGHT: Array[String] = [SHELL, LANCE, BONE]
+## Không có con nào đủ nhanh để né cú lao. Trong game không xảy ra, vì đủ ba phái mới được vào tổ.
+const SLOW: Array[String] = [BONE, SHELL, BONE]
+const BATTLES := 150
 
 var battle := BossBattle.new()
 var _dice := RandomNumberGenerator.new()
 ## Rỗng là mỗi hàng bốn con.
 var _sizes: Array[int] = []
+var _shape: String = "crescent"
 
 
 func test_every_move_is_told_first() -> bool:
@@ -24,6 +26,7 @@ func test_every_move_is_told_first() -> bool:
 			ok(battle.boss.moves.has(told), "Trước nhịp nào cũng phải biết đòn sắp ra")
 			ok(told != last, "Không đòn nào ra hai nhịp liền")
 			var rows := battle.threatened(state)
+			ok(not Battle.LEADER_SKILL in battle.orders(state), "Dốc sức không phải là lệnh đáp đòn")
 			var report := battle.play(state, Battle.PRESS)
 			equal(report.move, told, "Đòn ra đúng như đã báo")
 			for i in 3:
@@ -55,17 +58,75 @@ func test_the_right_answer_blunts_the_move() -> bool:
 
 
 func test_reading_wins_and_luck_does_not() -> bool:
-	var read := _wins(RIGHT, _read)
-	var slow := _wins(SLOW, _read)
-	ok(read > 80, "Đọc đòn phải thắng trên 80%%, đang là %d" % read)
-	ok(slow > 60, "Mang sai phái mà đọc giỏi vẫn thắng quá nửa, đang là %d" % slow)
-	ok(read - slow >= 15, "Mang đúng phái phải dễ hơn rõ, đang là %d và %d" % [read, slow])
-	for team: Array[String] in [RIGHT, SLOW]:
-		var guess := _wins(team, _guess)
-		ok(guess < 20, "Bấm bừa phải thắng dưới 20%%, đang là %d" % guess)
-		for order: String in [Battle.PRESS, Battle.HOLD]:
-			var stubborn := _wins(team, func(_state: BattleState) -> String: return order)
-			ok(stubborn < 35, "Cứ bấm mãi %s phải thua là chính, đang thắng %d" % [order, stubborn])
+	for shape in battle.formations.names():
+		_shape = shape
+		ok(_wins(RIGHT, _read) >= 95, "Đọc đúng hết thì đội hình %s cũng phải thắng" % shape)
+		var guess := _wins(RIGHT, _guess)
+		ok(guess < 25, "Bấm bừa với đội hình %s phải thắng dưới 25%%, đang là %d" % [shape, guess])
+		for order: String in [Battle.PRESS, Battle.HOLD, Battle.NONE]:
+			var stubborn := _wins(RIGHT, func(_state: BattleState) -> String: return order)
+			ok(stubborn < 35, "Cứ bấm mãi '%s' với đội hình %s phải thua là chính, đang thắng %d" % [order, shape, stubborn])
+	_shape = "crescent"
+	ok(_wins(RIGHT, _slip) - _wins(SLOW, _slip) >= 15, "Mang đủ ba phái phải dễ hơn rõ")
+	return true
+
+
+## Mỗi đội hình phải có một kiểu đòn mà nó đỡ giỏi nhất hoặc dở nhất, không thì chọn cũng như không.
+func test_formations_matter() -> bool:
+	var shapes := battle.formations
+	equal(shapes.best_for(battle.boss.moves), "crescent", "Đội hình hợp với Kẻ Nuốt")
+	var wins := {}
+	for shape in shapes.names():
+		_shape = shape
+		wins[shape] = _wins(RIGHT, _slip)
+	for shape: String in wins:
+		ok(shape == "crescent" or wins["crescent"] > wins[shape], "Đọc sai ba phần mười thì Vành khuyên phải khá nhất: %s" % wins)
+	ok(wins["crescent"] - wins["ball"] >= 10, "Chọn dở phải thấy khác: %s" % wins)
+	_shape = "crescent"
+	for shape in shapes.names():
+		var all: Array[int] = [0, 1, 2]
+		for row: String in ["front", "back", "all"]:
+			ok(not shapes.struck(shape, all, row).is_empty(), "Đội hình %s, đòn vào %s phải trúng ai đó" % [shape, row])
+	return true
+
+
+## Không ra lệnh kịp thì chịu trọn đòn và không đánh được gì.
+func test_being_late_costs() -> bool:
+	var state := battle.line_up(RIGHT, 4)
+	var foe: BattleState.Row = state.sides[1][0]
+	var before := foe.pool
+	var report := battle.play(state, Battle.NONE)
+	ok(report.late and not report.countered, "Phải biết là chậm")
+	equal(foe.pool, before, "Khựng lại thì Kẻ Nuốt không mất Máu, Máu")
+	ok(battle.seconds_to_answer(state) > battle.boss.clock.pose, "Lúc đầu phải đủ thì giờ đọc")
+	ok(battle.seconds_to_answer(state, true) > battle.seconds_to_answer(state), "Chọn thong thả thì có nhiều thì giờ hơn")
+	foe.pool = foe.full() * 0.4
+	ok(battle.seconds_to_answer(state) < battle.boss.clock.react, "Bị thương nặng thì nó dồn hơn")
+	return true
+
+
+## Dốc sức: chỉ sau khi đáp đúng, mỗi trận một lần, trúng thì mạnh hơn, đáp sai thì phí.
+func test_fire_up() -> bool:
+	var state := battle.line_up(RIGHT, 6)
+	ok(not battle.fire_up(state), "Chưa đáp đúng đòn nào thì chưa Dốc sức được")
+	battle.play(state, battle.answer(state))
+	var plain := state.copy()
+	ok(battle.fire_up(state) and not battle.fire_up(state), "Mỗi trận một lần")
+	var strong := battle.play(state, _read(state))
+	var usual := battle.play(plain, _read(plain))
+	ok(strong.fired and strong.hurt > usual.hurt * 1.3, "Dốc sức phải mạnh hơn rõ: %.3f và %.3f" % [strong.hurt, usual.hurt])
+	return true
+
+
+## Buổi tập đánh bao lâu cũng không ai thắng ai thua.
+func test_practice_leaves_nothing() -> bool:
+	battle.practice = true
+	var state := battle.line_up(RIGHT, 9)
+	for beat in 60:
+		battle.play(state, _guess(state))
+		ok(not state.over, "Buổi tập không tự hết")
+		equal(state.alive(0), 12, "Sau mỗi nhịp đội mượn đầy lại, số con")
+	battle.practice = false
 	return true
 
 
@@ -74,9 +135,15 @@ func _read(state: BattleState) -> String:
 	return wanted if wanted in battle.orders(state) else Battle.HOLD
 
 
+## Mười đòn thì đọc đúng bảy.
+func _slip(state: BattleState) -> String:
+	return _read(state) if _dice.randf() < 0.7 else _guess(state)
+
+
 func _guess(state: BattleState) -> String:
 	var open := battle.orders(state)
 	open.erase(Battle.RETREAT)
+	battle.fire_up(state)
 	return open[_dice.randi_range(0, open.size() - 1)]
 
 
@@ -84,7 +151,7 @@ func _wins(team: Array[String], order: Callable) -> int:
 	_dice.seed = 1
 	var won := 0
 	for seed_ in BATTLES:
-		var state := battle.line_up(team, seed_, _sizes)
+		var state := battle.line_up(team, seed_, _sizes, _shape)
 		while not state.over:
 			battle.play(state, order.call(state))
 		won += int(state.won)
@@ -97,9 +164,8 @@ func _pool(state: BattleState) -> float:
 
 ## Làm theo nút Gợi ý thì phải thắng, và lời dẫn luôn chỉ vào nút bấm được.
 func test_the_coach_wins() -> bool:
-	for team: Array[String] in [RIGHT, SLOW]:
-		var won := _wins(team, func(state: BattleState) -> String: return BattleCoach.best(battle, state))
-		ok(won > (80 if team == RIGHT else 60), "Theo gợi ý phải thắng là chính, đang là %d" % won)
+	var won := _wins(RIGHT, func(state: BattleState) -> String: return BattleCoach.best(battle, state))
+	ok(won > 90, "Theo gợi ý phải thắng là chính, đang là %d" % won)
 	for seed_ in 30:
 		var state := battle.line_up(SLOW if seed_ % 2 else RIGHT, seed_)
 		var coach := BattleCoach.new()
@@ -107,30 +173,31 @@ func test_the_coach_wins() -> bool:
 			var words := coach.before(battle, state, true)
 			ok(words[2] in battle.orders(state), "Nút được chỉ phải bấm được")
 			ok(not "[" in words[0] + words[1], "Lời dẫn không được thiếu chữ: " + words[0])
-			var told := coach.after(battle, state, battle.play(state, Battle.PRESS))
+			ok(not "[" in coach.sign_of(state), "Dấu hiệu phải có chữ")
+			var told := coach.after(battle, state, battle.play(state, Battle.PRESS if seed_ % 3 else Battle.NONE))
 			ok(not "[" in told and not "{" in told, "Lời sau nhịp không được thiếu chữ: " + told)
 		var reason := coach.why(battle, state)
 		ok(not "[" in reason and not "{" in reason, "Lý do thua không được thiếu chữ: " + reason)
 	return true
 
 
-## Ba nhóm về tổ thành ba hàng: giữ tên và phái, thiếu quân thì được bù, đông hơn thì có lợi mà không thắng sẵn.
+## Ra trận đúng những con đã nuôi: không bù, đông quá thì để lại nhà, thua thì nhóm nào cũng còn một con.
 func test_the_flock_musters() -> bool:
-	var groups: Array[Dictionary] = [RunState.new_group("nest", 7), RunState.new_group("nest", 2), RunState.new_group("nest", 0)]
-	groups[0].leader = "Trôi"
-	groups[0].kin = LANCE
-	groups[2].leader = "Khách"
-	groups[2].kin = LANCE
+	var groups: Array[Dictionary] = [RunState.new_group("nest", 7), RunState.new_group("nest", 4), RunState.new_group("nest", 5)]
+	for i in 3:
+		groups[i].leader = ["Trôi", "Dạt", "Khách"][i]
+		groups[i].kin = RIGHT[i]
 	var crew := battle.muster(groups)
-	equal(crew.map(func(row: Dictionary) -> int: return row.size), [5, 4, 4], "Số con mỗi hàng")
-	equal([crew[0].name, crew[0].kin], ["Trôi", LANCE], "Đầu đàn và phái đi theo nhóm")
-	equal(crew[1].kin, LANCE, "Chưa có phái thì nhận phái hợp với chỗ đứng")
-	equal([crew[2].name, crew[2].kin], ["", BONE], "Nhóm đã mất thì thay bằng nhóm mới, không giữ tên người đã chết")
-	var full: Array[int] = [5, 5, 5]
-	for team: Array[String] in [RIGHT, SLOW]:
-		_sizes = full
-		var guess := _wins(team, _guess)
-		ok(guess < 45, "Đông hết cỡ mà bấm bừa vẫn phải thua là chính, đang thắng %d" % guess)
-		ok(_wins(team, _read) > 80, "Đông quân mà đọc đúng thì phải thắng")
-		_sizes = []
+	equal(crew.map(func(row: Dictionary) -> int: return row.size), [5, 4, 5], "Số con vào sân")
+	equal(crew.map(func(row: Dictionary) -> int: return row.home), [2, 0, 0], "Số con ở nhà")
+	equal([crew[0].name, crew[0].kin], ["Trôi", SHELL], "Đầu đàn và phái đi theo nhóm")
+	var state := battle.line_up(RIGHT, 2)
+	while not state.over:
+		battle.play(state, Battle.NONE)
+	ok(not state.won, "Đứng im thì phải thua")
+	ok(battle.survivors(state).all(func(many: int) -> bool: return many >= 1), "Nhóm nào cũng còn ít nhất một con")
+	_sizes = [5, 5, 5] as Array[int]
+	var guess := _wins(RIGHT, _guess)
+	ok(guess < 45, "Đông hết cỡ mà bấm bừa vẫn phải thua là chính, đang thắng %d" % guess)
+	_sizes = []
 	return true

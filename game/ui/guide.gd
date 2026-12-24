@@ -62,6 +62,8 @@ func _beat(turn: Turn, state: RunState) -> Dictionary:
 			"warm_pool":
 				return _say("leave", "to_gravel", "gravel_flat")
 		return _say("lost", "to_narrow_gap", _toward(turn, state, "narrow_gap"))
+	if state.group_size < int(turn.board.data.need):
+		return _gather(turn, state)
 	if here == GAP:
 		return _say("last", "to_nest", turn.board.data.nest)
 	if turn.refusal(state, GAP) != "hunter" and _open(state):
@@ -77,6 +79,17 @@ func _beat(turn: Turn, state: RunState) -> Dictionary:
 	if stalled >= 3:
 		return _say("lure_shelf", "to_shelf", _toward(turn, state, SHELF))
 	return _say("lure_flow" if stalled >= 1 else "blocked", "lure", "")
+
+
+## Chưa đủ con thì vào Khe Đá cũng không được: chỉ tới chỗ còn mồi gần nhất.
+func _gather(turn: Turn, state: RunState) -> Dictionary:
+	var best := ""
+	for area: String in state.prey:
+		if state.prey[area] > 0 and (best == "" or turn.board.distance(state.group_at, area) < turn.board.distance(state.group_at, best)):
+			best = area
+	if best == state.group_at:
+		return _say("too_few", "eat_here", best)
+	return _say("too_few", "to_food", _toward(turn, state, best) if best != "" else "")
 
 
 func _say(line: String, task: String, at: String) -> Dictionary:

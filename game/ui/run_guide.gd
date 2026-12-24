@@ -40,6 +40,12 @@ func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 			_who = one.group
 			_name = one.name
 			_news = one.kin
+		elif one.type == "body" and _news == "":
+			_who = one.group
+			_news = "body_" + one.body
+		elif one.type == "founded":
+			_who = one.group
+			_news = "founded"
 
 
 ## orders là lệnh đã đặt. bitten là các nhóm đã có lệnh mà sẽ bị cắn, jam là nhóm đang đứng chắn chỗ nhóm khác định tới.
@@ -57,7 +63,7 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 		if waiting.is_empty():
 			return _say("together", "next", "")
 		if orders.is_empty():
-			return _say("order", "order_first", "gravel_flat" if lead == 0 else "", lead)
+			return _say("order", "order_first", "", lead)
 		return _say("more", "order_next", "", lead)
 	if waiting.is_empty():
 		return _say("ready", "next", "")
@@ -66,7 +72,9 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 		told.task = _say(_news, "order_next", "", lead).task
 		return told
 	if state.season in [1, 2]:
-		return _say("leader_hint" if state.season == 1 else "kin_hint", "order_next", "", lead)
+		return _say("body_hint" if state.season == 1 else "leader_hint", "order_next", "", lead)
+	if turn.board.is_growing() and not turn.fit(state.groups[lead]):
+		return _grow(turn, state, lead)
 	var here: String = state.groups[lead].at
 	if here == HIGH_GAP:
 		return _say("last", "order_next", turn.board.data.nest, lead)
@@ -78,6 +86,34 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 		var safe := _harmless(turn, state, orders, lead, step)
 		return _say("open_" + side if here != LOW_GAP else "through", "order_next", step if safe else "", lead)
 	return _say(side + ("_help" if stalled >= PATIENCE else "_goal"), "order_next", "", lead)
+
+
+## Nhóm này còn thiếu gì mới gặp được Kẻ Nuốt: thân, phái, hay chỉ thiếu con.
+func _grow(turn: Turn, state: RunState, lead: int) -> Dictionary:
+	var kins := turn.kins
+	var group := state.groups[lead]
+	var now := {}
+	if group.body == "":
+		var body := kins.home_of(turn.board.areas[group.at].terrain)
+		if body == "" or kins.taken(state, body):
+			var open: Array = kins.rules.bodies.keys().filter(func(one: String) -> bool: return not kins.taken(state, one))
+			now = _say("raw_lost", "order_next", "", lead)
+			now.line = now.line.replace("{body}", kins.rules.bodies[open[0]].name).replace("{home}", Words.of("run_guide", "home_" + open[0]))
+		else:
+			now = _say("raw", "order_next", "", lead)
+			now.line = now.line.replace("{body}", kins.rules.bodies[body].name).replace("{left}", str(kins.body_left(group, body)))
+	elif group.kin == "" and group.size < int(kins.rules.kin_size):
+		now = _say("small", "order_next", "", lead)
+		now.line = now.line.replace("{body}", kins.rules.bodies[group.body].name).replace("{left}", str(int(kins.rules.kin_size)))
+	elif group.kin == "":
+		now = _say("deed_" + kins.next_kin(group), "order_next", "", lead)
+		now.line = now.line.replace("{left}", str(maxi(1, kins.deed_left(group))))
+	else:
+		now = _say("hungry", "order_next", "", lead)
+		now.line = now.line.replace("{left}", str(int(turn.board.data.need) - int(group.size)))
+	if group.body != "":
+		now.line = now.line.replace("{home}", Words.of("run_guide", "home_" + str(group.body)))
+	return now
 
 
 ## Thế cờ: nói cái đích, báo trước lúc sắp bị cắn, và chỉ gợi ý khi đã lùi lại nhiều lần.

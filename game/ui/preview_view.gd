@@ -10,6 +10,9 @@ var _choices: Array[String] = []
 var _refused: String = ""
 var _shown: float = 0.0
 var _clock: float = 0.0
+var _wall: float = 0.0
+var _wall_at: Vector2
+var _wall_wide: float = 0.0
 var _tap: float = 0.0
 var _tap_at: Vector2
 ## Độ phóng của máy quay, để chữ và nét vẽ luôn to như nhau trên màn hình.
@@ -64,6 +67,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_shown = minf(_shown + delta * 5.0, 1.0)
 	_tap = move_toward(_tap, 0.0, delta * 1.8)
+	_wall = move_toward(_wall, 0.0, delta * 0.7)
 	queue_redraw()
 
 
@@ -71,6 +75,8 @@ func _draw() -> void:
 	if _tap > 0.0:
 		var wide := 1.0 - pow(_tap, 2.0)
 		draw_arc(_tap_at, 26.0 + 74.0 * wide, 0.0, TAU, 56, Color(Water.GOLD, 0.85 * _tap), 3.5 * _tap + 0.5, true)
+	if _wall > 0.0:
+		_stones(_wall_at, _wall_wide, minf(1.0, _wall))
 	if pointer != Vector2.INF:
 		_point(pointer)
 	for id in _choices:
@@ -103,6 +109,8 @@ func _draw() -> void:
 				for tag in tags:
 					if tag.text == str(one.group + 1) and not tag.ghost:
 						_drain(tag.at)
+			"seal":
+				_stones(_board.position(one.at), float(_board.areas[one.at].radius), _shown)
 			"attack":
 				_jaws(_board.position(one.at), one.blocked)
 
@@ -234,7 +242,28 @@ func _hunter_step(one: Dictionary) -> void:
 	draw_arc(end, 58.0 + 3.0 * sin(_clock * 3.0), 0.0, TAU, 48, Color(Water.RED, 0.45 * _shown), 2.2, true)
 
 
-## Hàm răng khép lại: chỗ này sẽ có con bị cắn.
+## Mai Đá vừa bịt ô này: vòng đá đứng đó một lúc rồi tan.
+func wall(at: Vector2, wide: float) -> void:
+	_wall = 2.4
+	_wall_at = at
+	_wall_wide = wide
+
+
+## Vòng đá quanh ô: máu và kẻ săn không qua được.
+func _stones(at: Vector2, wide: float, power: float) -> void:
+	var ring := wide * 0.86
+	var many := maxi(9, int(ring * TAU / 74.0))
+	for i in many:
+		var a := i * TAU / many
+		var half := TAU / many * 0.40
+		var thick := 20.0 + 6.0 * sin(i * 2.3)
+		var block := PackedVector2Array([at + Vector2.from_angle(a - half) * (ring - thick), at + Vector2.from_angle(a + half) * (ring - thick),
+			at + Vector2.from_angle(a + half * 0.86) * (ring + thick), at + Vector2.from_angle(a - half * 0.86) * (ring + thick)])
+		draw_colored_polygon(block, Color(0.30, 0.37, 0.40, 0.62 * power))
+		block.append(block[0])
+		draw_polyline(block, Color(0.80, 0.90, 0.92, 0.85 * power), 2.6, true)
+
+
 ## Ô này sẽ sạch máu: ba vòng nhạt co vào giữa.
 func _drain(at: Vector2) -> void:
 	for i in 3:
@@ -242,6 +271,7 @@ func _drain(at: Vector2) -> void:
 		draw_arc(at, lerpf(150.0, 40.0, t), 0.0, TAU, 60, Color(Water.PALE, sin(PI * t) * 0.8 * _shown), 3.0 / zoom, true)
 
 
+## Hàm răng khép lại: chỗ này sẽ có con bị cắn.
 func _jaws(at: Vector2, blocked: bool) -> void:
 	if blocked:
 		# Còn Giáp thì có một vòng vàng đứng giữa hàm răng và đàn

@@ -23,9 +23,9 @@ Lúc nào nhìn màn hình cũng phải trả lời được ba câu:
 | Đi về đâu? | Mũi tên vàng ở mép màn hình chỉ về Khe Đá. Chỗ nào tới được thì hiện tên |
 | Bấm vào đâu bây giờ? | Dòng dưới của khung lời dẫn, gọi đúng tên chỗ mũi tên trắng đang chỉ. Bí thì có nút Gợi ý |
 
-**Nút Gợi ý:** máy tính trước nhiều mùa bằng đúng luật thật, chỉ một nước đi không bị cắn và nói vì sao. Hai mùa đầu của lượt hai và lúc kẹt lâu thì tự hiện. Thế cờ không còn đường giải thì nói thật và bảo lùi lại.
+**Nút Gợi ý:** máy tính trước nhiều mùa bằng đúng luật thật, chỉ một nước đi không bị cắn và nói vì sao. Hai mùa đầu của chặng nuôi đàn và lúc kẹt lâu thì tự hiện. Lúc nuôi đàn nó tính cả chuyện mọc thân, lên phái, đẻ đủ con. Không còn nước nào yên thì chỉ nước mất ít nhất. Trận thật không có nút này. Thế cờ không còn đường giải thì nói thật và bảo lùi lại.
 
-**Hướng dẫn chơi:** bảy trang, mỗi trang một hình chụp từ game và vài dòng. Mở được từ màn đầu, góc phải màn hình, và phần tạm dừng.
+**Hướng dẫn chơi:** mười trang, mỗi trang một hình chụp từ game và vài dòng. Mở được từ màn đầu, góc phải màn hình, và phần tạm dừng.
 
 **Cách viết lời dẫn:** như một người ngồi cạnh nói chuyện. Nói chuyện gì đang xảy ra, vì sao, rồi làm gì. Gọi mỗi thứ bằng đúng một tên. Không nói bóng gió, vì phần bí ẩn đã có giọng của đàn lo.
 
@@ -125,6 +125,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
+- 2026-12-24: Gợi ý biết nuôi đàn, hướng dẫn chơi thêm trang về thân, phái và đội hình.
 - 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.
 - 2026-12-24: mười một câu của đàn và năm dòng máy chạy trong Năm phút đầu, nằm ở `game/data/text_vi.json`.
 - 2026-12-24: trang mới.

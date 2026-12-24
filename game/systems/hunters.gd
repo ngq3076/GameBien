@@ -55,7 +55,7 @@ func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) -> Array[String]:
 	var walked: Array[String] = []
 	for step in board.path(hunter.at, target):
-		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step):
+		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or step in state.sealed:
 			break
 		walked.append(step)
 		hunter.at = step

@@ -66,7 +66,6 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	sea.setup(board)
 	_layer(nest, 1)
 	nest.position = board.position(board.data.nest)
-	nest.level = Progress.risen().size()
 	var light := Node2D.new()
 	_layer(light, 2)
 	sea.add_shafts(light, board.position("open_sky"), 1250.0, 1.0)
@@ -101,9 +100,7 @@ func _add_flock(index: int) -> void:
 	var alone := turn.board.is_first_run()
 	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
 	flock.title = group.leader
-	flock.kin = group.kin
-	if not alone and group.leader != "" and Progress.risen().get(index + 1, "") == group.leader:
-		flock.risen = 1.0
+	flock.wear(group.body, group.kin)
 	flocks.append(flock)
 
 
@@ -233,6 +230,12 @@ func perform(report: Array[Dictionary]) -> void:
 				await _show_heir(one)
 			"clean":
 				await _show_clean(one)
+			"seal":
+				await _show_seal(one)
+			"body":
+				await _show_body(one)
+			"founded":
+				await _show_founded(one)
 			"kin":
 				await _show_kin(one)
 			"drift":
@@ -406,10 +409,41 @@ func _show_clean(one: Dictionary) -> void:
 	await _wait(1.0)
 
 
-## Làm đủ việc rồi thì cả nhóm mọc lao hoặc mọc rễ.
+## Mai Đá khép lại: một vòng đá dựng lên quanh ô, máu và bầy săn dừng ở ngoài.
+func _show_seal(one: Dictionary) -> void:
+	sound.play("wait", 1.0, 0.7)
+	flocks[one.group].answer()
+	preview.wall(turn.board.position(one.at), float(turn.board.areas[one.at].radius))
+	hud.say(Words.of("voice", "seal"), 1.2)
+	await _wait(1.1)
+
+
+## Vi khuẩn sống đủ lâu ở một nơi thì mọc thân của nơi đó.
+func _show_body(one: Dictionary) -> void:
+	sound.play("split")
+	flocks[one.group].wear(one.body, "")
+	flocks[one.group].answer()
+	hud.say(Words.of("voice", one.body), 2.0)
+	await _wait(1.6)
+
+
+## Nhóm đã mất được gây lại từ một con, bơi từ nhóm đông nhất sang.
+func _show_founded(one: Dictionary) -> void:
+	var flock := flocks[one.group]
+	var to := turn.board.position(one.at)
+	if int(one.from) >= 0:
+		flocks[one.from].lose(1)
+	sound.play("reborn")
+	flock.wear("", "")
+	flock.found(flocks[one.from].center if int(one.from) >= 0 else to + Vector2(0.0, 260.0), to)
+	hud.say(Words.of("voice", "founded"), 2.0)
+	await _wait(1.6)
+
+
+## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ hoặc mọc mai.
 func _show_kin(one: Dictionary) -> void:
 	sound.play("split")
-	flocks[one.group].kin = one.kin
+	flocks[one.group].wear(flocks[one.group].body, one.kin)
 	flocks[one.group].answer()
 	hud.say(Words.of("voice", one.kin), 2.0)
 	await _wait(1.5)
@@ -437,8 +471,6 @@ func _show_attack(one: Dictionary) -> void:
 		flock.answer()
 	if one.leader != "":
 		flock.title = ""
-	if one.leader != "":
-		flock.risen = 0.0
 	for spot in flock.lose(one.lost, one.leader != ""):
 		for i in 9:
 			blood.bleed(spot + Vector2(randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)))
@@ -494,6 +526,31 @@ func homecoming() -> void:
 
 
 # --- Đoạn kết ----------------------------------------------------------------
+
+## Kẻ Nuốt lướt qua phía dưới rồi mất hút. Không đụng tới ai, chỉ để đàn biết nó vẫn ở đó.
+func omen() -> void:
+	playing = true
+	preview.clear()
+	hold_camera = true
+	sea.look = Vector2(2350.0, 1250.0)
+	sea.zoom = 0.42
+	await _wait(1.2)
+	sound.play("giant", 0.8, 0.8)
+	var mouth := turn.board.position("abyss_door")
+	giant = GiantView.new()
+	_layer(giant, 1)
+	giant.setup(mouth, -2.4, NOISE)
+	giant.modulate = Color(0.55, 0.70, 0.78, 0.85)
+	if motion:
+		sea.shake = 0.5
+	giant.swim(_curve([mouth, Vector2(3000.0, 1620.0), Vector2(2350.0, 1700.0), Vector2(1500.0, 1950.0), Vector2(300.0, 2700.0), Vector2(-1500.0, 3900.0), Vector2(-3000.0, 4700.0)]), 11.0)
+	await _wait(6.4)
+	var tween := create_tween()
+	tween.tween_property(giant, "modulate:a", 0.0, 1.4)
+	tween.tween_callback(giant.queue_free)
+	await _wait(1.0)
+	hold_camera = false
+
 
 func ending() -> void:
 	over = true

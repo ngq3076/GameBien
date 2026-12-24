@@ -12,12 +12,13 @@ Nhánh nào mở ra tùy vào việc quần xã đã làm. Trang này giữ đi�
 
 - Hạ Kẻ Nuốt thì đèn trên mình nó rời ra. Người chơi chọn một đầu đàn còn sống để nhận lấy.
 - Con được chọn to hơn 30%, mọc thêm những dải vây mang đèn: con thoi có bốn cánh, ba thùy có ba quạt, sao gai có bảy tia dài. Tô đen vẫn khác hẳn dáng cũ.
-- Nó mang danh hiệu **Mang Đèn** cạnh tên, và quay lại dẫn đúng nhóm của nó ở lượt hai. Mỗi con hóa hình thì tổ ở Khe Đá sáng thêm một nấc.
-- Hạ Kẻ Nuốt lần nữa thì tới lượt đầu đàn khác, đủ ba con là hết.
+- Nó mang danh hiệu **Mang Đèn** cạnh tên và dẫn cả đàn qua Cửa Vực.
 - Đây chỉ là phần nhìn thấy, chưa cộng chỉ số nào.
-- Đầu đàn chết giữa ván thì con kế thừa không có dáng này. Chơi lại từ đầu thì con cũ trở về.
+- Chỉ có trong ván đó. Chơi lại từ đầu thì mọi con lại là vi khuẩn.
 
 ## Bậc 1: nơi sống tạo ra thân
+
+Bản đang chơi có đủ ba thân, mỗi thân một dáng riêng: Trườn có chân, Vòm có mũ và tua, Lướt có hai cánh vây. Luật mọc thân đang chạy nằm ở [Nuôi đàn](../nuoi-dan/design.md): sống 3 mùa ở nhà của thân nào thì mọc thân đó. Bảng dưới là bản đầy đủ để dành.
 
 | Chỉ số | Đơn bào | Trườn | Vòm | Lướt |
 | --- | --- | --- | --- | --- |
@@ -124,6 +125,7 @@ Quân Chủ không mở loài lẻ mà mở binh chủng đánh theo đội hìn
 
 ## History
 
+- 2026-12-24: ba thân vào game. Đầu đàn hóa hình không còn mang sang ván sau, vì bầy mới sinh mà có sẵn con tiến hóa là trái mạch.
 - 2026-12-24: đầu đàn hóa hình sau khi hạ Kẻ Nuốt chạy trong game.
 - 2026-12-24: con số của ba nhánh bậc 2 chuyển sang Phái hệ. Rình Rập từ một nửa còn 30% vì trận chỉ dài khoảng 3 nhịp. Loài lai mang bản năng của hai phái.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

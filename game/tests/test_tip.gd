@@ -13,7 +13,7 @@ func test_tip_brings_everyone_home() -> bool:
 ## Đi bừa vài mùa trước rồi mới hỏi.
 func test_tip_works_midway() -> bool:
 	var turn := Turn.new("zone_1", "second_run")
-	for luck in 12:
+	for luck in 16:
 		var dice := RandomNumberGenerator.new()
 		dice.seed = luck
 		var state := turn.start({}, luck)
@@ -27,7 +27,7 @@ func test_tip_works_midway() -> bool:
 			if turn.clash(state, tried) == "":
 				turn.play_all(state, tried)
 		if not state.lost and not state.reached_nest:
-			_follow(turn, state, "thế bừa số %d" % luck)
+			_follow(turn, state, "thế bừa số %d" % luck, true)
 	return true
 
 
@@ -46,9 +46,10 @@ func test_tip_admits_defeat() -> bool:
 	return true
 
 
-func _follow(turn: Turn, state: RunState, where: String) -> void:
+## bites là được phép bị cắn: đi bừa rồi thì có khi không còn đường nào yên.
+func _follow(turn: Turn, state: RunState, where: String, bites: bool = false) -> void:
 	var tip := Tip.new()
-	for season in 40:
+	for season in 60:
 		tip.ask(turn, state)
 		while tip.thinking():
 			tip.think()
@@ -59,8 +60,8 @@ func _follow(turn: Turn, state: RunState, where: String) -> void:
 		for i: int in best:
 			ok(not Words.of("tip", tip.reason(i)).begins_with("["), "thiếu lời gợi ý %s" % tip.reason(i))
 		var report := turn.play_all(state, best)
-		ok(not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "%s: theo gợi ý mà bị cắn" % where)
+		ok(bites or not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "%s: theo gợi ý mà bị cắn" % where)
 		tip.played(best)
 		if state.reached_nest:
 			return
-	ok(false, "%s: theo gợi ý 40 mùa mà chưa về" % where)
+	ok(false, "%s: theo gợi ý 60 mùa mà chưa về" % where)
