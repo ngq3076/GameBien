@@ -85,6 +85,12 @@ func _on_chosen(key: String) -> void:
 		"list", "puzzles":
 			_remember()
 			get_tree().change_scene_to_file("res://puzzles.tscn")
+		"swallower":
+			_remember()
+			var battle := BossBattle.new()
+			Journey.crew = battle.muster(state.groups)
+			BattleScreen.team.assign(Journey.crew.map(func(row: Dictionary) -> String: return row.kin))
+			get_tree().change_scene_to_file("res://battle.tscn")
 		"other":
 			kin = _other_kin()
 			get_tree().reload_current_scene()
@@ -360,8 +366,8 @@ func _finish() -> void:
 			choices = {"other": Words.of("puzzle", "other") % turn.kins.rules[_other_kin()].name, "list": Words.of("puzzle", "list")}
 		_hud.title([Words.of("puzzle", "won"), Words.of("puzzle", "won_line") % [turn.kins.rules[kin].name, state.season, state.total()]] as Array[String], choices)
 		return
-	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves()] as Array[String],
-		{"puzzles": Words.of("puzzle", "title"), "again": Words.of("run", "again"), "first": Words.of("run", "first")})
+	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves(), Words.of("run", "rising_blood" if _bites > 0 else "rising_light")] as Array[String],
+		{"swallower": Words.of("run", "swallower"), "again": Words.of("run", "again"), "puzzles": Words.of("puzzle", "title")})
 
 
 func _lose() -> void:

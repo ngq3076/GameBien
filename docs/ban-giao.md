@@ -71,7 +71,6 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - `ui/battle_screen.gd` giữ nhịp trận, `arena_view.gd` diễn, `battle_panel.gd` là nút và thanh, `battle_coach.gd` là lời dẫn và Gợi ý. Con trùm là `boss_view.gd`: mỗi dáng là bảy điểm từ đầu tới đuôi trong `POSES`, muốn dáng mới thì thêm một dòng.
 - `film_battle.gd` tự đánh bằng nút trên màn hình, `kiem_tra.py` chạy ba trận.
 - Tiếng của ba đòn đang mượn tiếng có sẵn, đổi cao độ. Chưa ai nghe bằng tai.
-- Đội hình chọn tay ở đầu trận. Tới 4.1 thì lấy từ ba nhóm của lượt hai.
 
 ## Mốc 3.4: đầu đàn hóa hình
 
@@ -84,9 +83,16 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Một shader riêng, `maw.gdshader`, mọi thứ theo `gape` từ 0 tới 1. Dưới 0,42 thì lộ hàng răng cài chéo của lúc ngậm.
 - Nó che đầu, nên miệng há to nhất chỉ dùng cho đòn Nuốt. Cú lao há nửa vời để không lẫn hai đòn.
 
+## Mốc 4.1: một mạch từ đầu tới cuối
+
+- `Journey` (state/journey.gd) giữ đội hình và giờ bắt đầu, chỉ trong lúc mở game. Lưu xuống máy là việc của 4.2.
+- `BossBattle.muster()` đổi ba nhóm thành ba hàng. `Journey.crew` rỗng thì là đánh thử.
+- Cảnh sau Cửa Vực: `door_view.gd`, `husk.gdshader`, do `arena_view.enter_door()` và `battle_screen._through_door()` điều khiển.
+- Quay thử: `film_second.gd onward=yes`, `film_battle.gd crew=5,4,5 door=yes`.
+
 ## Còn lại
 
-Cổng Bản 3, việc 60. Qua cổng thì tới 4.1, việc 61: nối ba bản thành một mạch.
+Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài 12 tới 18 phút, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.2, việc 62: lưu game.
 
 ## Đã định trước đây, nay đổi
 

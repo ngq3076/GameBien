@@ -161,7 +161,7 @@ func _shoot() -> void:
 func _who_is_where() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	# Màn chữ ở cuối cố ý làm biển tối đi, không đo độ rõ ở đó
-	if _stage.flocks.is_empty() or (_stage.over and _stage.dark > 0.7):
+	if not is_instance_valid(_stage) or _stage.flocks.is_empty() or (_stage.over and _stage.dark > 0.7):
 		return found
 	for flock in _stage.flocks:
 		for cell: Dictionary in flock.cells:

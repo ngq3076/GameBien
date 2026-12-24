@@ -45,6 +45,9 @@ var _warn: float = 0.0
 var _push: float = 0.0
 var _carried: float = 0.0
 var _streaks: Array[Vector3] = []
+## Khoảng cách giữa hai con trong từng hàng. Hàng đông thì đứng sát hơn, để khung vẫn vừa.
+var _gaps: Array[float] = []
+var _door: DoorView
 
 
 func _ready() -> void:
@@ -89,18 +92,21 @@ func _ready() -> void:
 
 
 ## Dựng lại ba hàng quân theo phái đã chọn.
-func line_up(lineages: Array[String], size: int) -> void:
+func line_up(lineages: Array[String], sizes: Array[int]) -> void:
 	for flock in rows:
 		flock.queue_free()
 	rows.clear()
+	_gaps.clear()
 	for i in lineages.size():
 		var flock := CellGroupView.new()
 		add_child(flock)
 		move_child(flock, boss.get_index())
-		flock.rank_gap = GAP
+		var size := sizes[i]
+		_gaps.append(GAP * minf(1.0, 3.0 / maxf(size - 1, 1.0)))
+		flock.rank_gap = _gaps[i]
 		flock.setup(spot(i), NOISE, size, i + 1)
 		for j in size:
-			flock.cells[j].at = spot(i) + Vector2(0.0, (j - (size - 1) * 0.5) * GAP)
+			flock.cells[j].at = spot(i) + Vector2(0.0, (j - (size - 1) * 0.5) * _gaps[i])
 		flock.kin = lineages[i]
 		rows.append(flock)
 
@@ -145,7 +151,7 @@ func act(order: String, report: Dictionary) -> void:
 		Battle.FLANK:
 			for i in rows.size():
 				_send(i, spot(i) + Vector2(150.0 - 60.0 * i, -265.0 if i % 2 == 0 else 285.0), 0.4)
-				rows[i].rank_gap = GAP * 0.45
+				rows[i].rank_gap = _gaps[i] * 0.45
 			sound.play("move", 1.0, 1.3)
 	await _wait(0.40)
 	if blocked and move == "gulp":
@@ -165,7 +171,7 @@ func act(order: String, report: Dictionary) -> void:
 	_brace(0.0)
 	for i in rows.size():
 		_send(i, spot(i), 0.7)
-		rows[i].rank_gap = GAP
+		rows[i].rank_gap = _gaps[i]
 	await boss.pose("rest", 0.6)
 
 
@@ -268,6 +274,54 @@ func look_back() -> void:
 	_sea.zoom = ZOOM
 
 
+## Qua Cửa Vực. Cả đàn bơi dọc hàng vỏ trống, tới chỗ thứ bảy thì dừng lại. hero là hàng dẫn đầu.
+func enter_door(hero: int) -> void:
+	await create_tween().tween_property(self, "dark", 1.0, 1.1).finished
+	boss.visible = false
+	_push = 0.0
+	water = 0
+	_door = DoorView.new()
+	_door.position = MIDDLE + Vector2(0.0, -170.0)
+	add_child(_door)
+	move_child(_door, rows[0].get_index())
+	_door.setup(NOISE)
+	_door.modulate = Color(1.9, 1.9, 1.9)
+	_sea.ambient = 0.20
+	_sea.look = MIDDLE + Vector2(0.0, 40.0)
+	_sea.zoom = 0.60
+	_sea.snap_camera()
+	var from := _door.position + Vector2(-1500.0, 300.0)
+	for i in rows.size():
+		rows[i].rank_gap = 0.0
+		rows[i].center = from - Vector2(260.0 * _after(i, hero), 0.0)
+		for cell in rows[i].cells:
+			cell.at = rows[i].center
+	sound.layer("sky", 0.0)
+	sound.layer("deep", 0.8)
+	create_tween().tween_property(self, "dark", 0.0, 1.6)
+
+
+## Bơi tới trước chiếc vỏ thứ index. Trả về lúc tới nơi.
+func swim_to_husk(index: int, hero: int, seconds: float) -> void:
+	var goal := _door.position + _door.slot(index) + Vector2(0.0, 300.0)
+	for i in rows.size():
+		_send(i, goal - Vector2(280.0 * _after(i, hero), -40.0 * _after(i, hero)), seconds)
+	sound.play("move", 0.6, 0.8)
+	await _wait(seconds)
+
+
+## Hàng vỏ dạt lên mép trên, cả đàn dồn xuống dưới chỗ trống, nhường giữa màn cho câu hỏi.
+func leave_room(hero: int) -> void:
+	_sea.look += Vector2(0.0, 270.0)
+	for i in rows.size():
+		_send(i, _door.position + _door.slot(DoorView.COUNT - 1) + Vector2(-20.0, 330.0 + 270.0 * _after(i, hero)), 1.8)
+
+
+## Hàng dẫn đầu đi trước, hai hàng kia nối theo sau.
+func _after(row: int, hero: int) -> int:
+	return posmod(row - hero, rows.size())
+
+
 func _draw_lights() -> void:
 	for mote in _motes:
 		var size := 46.0 + 14.0 * sin(_clock * 4.0 + (mote.to as Vector2).x)
@@ -350,8 +404,10 @@ func _process(delta: float) -> void:
 	_grade.set_shader_parameter("hurt", Vector3.ZERO)
 	for i in rows.size():
 		_sea.lamp("row_%d" % i, rows[i].center, 560.0, 0.36 if not rows[i].cells.is_empty() else 0.0, Water.GOLD)
-	_sea.lamp("boss", boss.body.point_at(0.12), 900.0, 0.55, Water.PALE)
-	_sea.lamp("boss_tail", boss.body.point_at(0.85), 520.0, 0.35, Water.PALE)
+	if _door != null:
+		_door.lights.assign(rows.filter(func(flock: CellGroupView) -> bool: return not flock.cells.is_empty()).map(func(flock: CellGroupView) -> Vector2: return flock.center))
+	_sea.lamp("boss", boss.body.point_at(0.12), 900.0, 0.55 * float(boss.visible), Water.PALE)
+	_sea.lamp("boss_tail", boss.body.point_at(0.85), 520.0, 0.35 * float(boss.visible), Water.PALE)
 	sound.layer("danger", 0.6 * _warn)
 	_move_lights(delta)
 	_marks.queue_redraw()

@@ -275,7 +275,7 @@ func _stack(lines: Array, sizes: Array) -> VBoxContainer:
 
 ## Màn kết. choices là {tên lựa chọn: chữ trên nút}, bấm nút nào thì báo tên đó qua tín hiệu chosen.
 func title(lines: Array[String], choices: Dictionary) -> void:
-	var box := _stack(lines, [60, 18, 18, 18])
+	var box := _stack(lines, [60, 18, 18, 18, 18, 18])
 	_ending = box
 	_add_choices(box, choices)
 	create_tween().tween_property(box, "modulate:a", 1.0, 1.8)

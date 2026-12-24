@@ -4,7 +4,9 @@
 
 ## Đang ở đây
 
-**Xong mốc 3.4, đang ở cổng Bản 3.** Chờ người thiết kế đánh Kẻ Nuốt, thua ít nhất một lần và nói được vì sao. Kẻ Nuốt đánh được từ nút Đánh thử Kẻ Nuốt ở màn đầu. Nối vào mạch chơi chính là việc của mốc 4.1. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
+**Xong phần làm của mốc 4.1, cổng Bản 3 vẫn mở.** Ba bản đã nối thành một mạch, màn cuối báo cả chuyến hết mấy phút. Còn chờ người thiết kế chơi thẳng một lần để biết có đúng 12 tới 18 phút không.
+
+Cổng Bản 3: Chờ người thiết kế đánh Kẻ Nuốt, thua ít nhất một lần và nói được vì sao. Kẻ Nuốt tới sau lượt hai, hoặc đánh thử từ nút ở màn đầu. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
 
 Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
@@ -28,7 +30,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
 | ✓ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
 | ▶⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
-| ○ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
+| ▶ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
 | ○ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
 | ○ | 4.3 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ | `ban-4.3` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
@@ -82,5 +84,6 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Cổng Bản 2 | Lượt đầu ngồi ăn mãi ở Vũng Ấm cũng đủ 5 điểm. Có cần siết lại không |
 | Cổng Bản 2 | Hai phái Mũi Lao và Rễ Xương chơi khác nhau chỗ nào |
 | Cổng Bản 3 | Nhìn dáng Kẻ Nuốt có đoán ra đòn không, trận dễ hay khó quá, thua có biết vì sao không |
+| Cổng Bản 4 | Câu kết: sáu chiếc vỏ trống và một chỗ chừa lại, "Ai đã chừa sẵn chỗ đó?" có làm muốn chơi tiếp không |
 | 4.3 | Có thêm nút chỉnh riêng nhạc và tiếng động không. Kế hoạch cũ có, kế hoạch mới bị rơi |
 | 4, cổng | Có giữ tiêu chí 60 hình mỗi giây trên laptop không. Cũng bị rơi như trên |

@@ -219,6 +219,8 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
+| 4 | Ba nhóm về tổ thành ba hàng ra đánh Kẻ Nuốt, thiếu quân thì đẻ bù cho đủ 4 con, đông hơn thì giữ được 5. Đổi phái được trước trận | [chien-dau](features/chien-dau/design.md) |
+| 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
 | 3 | Hạ Kẻ Nuốt thì chọn một đầu đàn để hóa hình, danh hiệu là Mang Đèn, không cộng chỉ số. Đã làm vào game để chơi thử | [tien-hoa](features/tien-hoa/design.md) |
 | 3 | Ba đòn của Kẻ Nuốt và lệnh khắc từng đòn: Nuốt thì Dồn, Quét đuôi thì Giữ, Lao thì Vòng sườn. Đã làm vào game để chơi thử | [chien-dau](features/chien-dau/design.md) |
 | 4 | Biển nhớ ba thứ giữa các vòng: vết hằn, xương của đầu đàn, tên của chúng | [ba-lua-chon](features/ba-lua-chon/design.md) |

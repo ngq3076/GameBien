@@ -6,6 +6,7 @@ extends "res://tests/film.gd"
 ## touch=yes          đặt mọi lệnh và bấm Qua mùa bằng ngón tay
 ## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí
 ## risen=1            đầu đàn của nhóm 1 đã hóa hình từ trước
+## onward=yes         về tổ rồi thì ra đánh Kẻ Nuốt luôn, và so đội hình với ba nhóm
 ## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án, thay cho lượt hai
 
 const Puzzles := preload("res://tests/test_puzzles.gd")
@@ -29,7 +30,7 @@ var _run: SecondRun
 
 
 func _initialize() -> void:
-	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "risen": ""}, true)
+	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "risen": "", "onward": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
 	Progress.earn(5)
@@ -42,6 +43,7 @@ func _initialize() -> void:
 	_run.scripted = true
 	_stage = _run.stage
 	root.add_child(_run)
+	current_scene = _run
 	_play()
 
 
@@ -90,8 +92,24 @@ func _play_steps() -> void:
 			_run.end_season()
 	await create_timer(9.0).timeout
 	print("lượt hai: cả đàn về tổ, còn %d con" % _run.state.total() if _run.state.reached_nest else "lượt hai: chưa về tổ")
+	if _args.onward != "":
+		await create_timer(5.0).timeout
+		await _go_to_battle()
 	if _args.out == "":
 		quit()
+
+
+func _go_to_battle() -> void:
+	var groups := _run.state.groups
+	_run._hud.chosen.emit("swallower")
+	await create_timer(3.0).timeout
+	var battle := current_scene as BattleScreen
+	_same("bấm ra trận mà không sang màn trận", int(battle != null), 1)
+	for i in groups.size():
+		_same("hàng %d sai số con" % (i + 1), battle.arena.rows[i].cells.size(), clampi(groups[i].size, 4, 5))
+		_same("hàng %d sai tên %s" % [i + 1, battle.names[i]], int(battle.names[i] == groups[i].leader or groups[i].leader == ""), 1)
+		_same("hàng %d sai phái" % (i + 1), int(BattleScreen.team[i] == groups[i].kin or groups[i].kin == ""), 1)
+	print("ra trận: %s, %s" % [battle.names, BattleScreen.team])
 
 
 func _order_by_touch(index: int, area: String) -> void:

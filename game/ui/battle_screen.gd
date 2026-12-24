@@ -6,6 +6,7 @@ extends Node2D
 
 signal ready_for_input
 signal _picked(row: int)
+signal _read_on
 
 ## Đội vừa đánh được nhớ lại, để đánh lại khỏi phải xếp từ đầu.
 static var team: Array[String] = ["bone_root", "lance_fin", "bone_root"]
@@ -25,6 +26,12 @@ var seed_: int = -1
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
 var _busy: bool = true
+var _reading: bool = false
+var _by_touch: bool = false
+## Mỗi hàng mang vào trận mấy con.
+var _sizes: Array[int] = []
+## Hàng dẫn đầu lúc qua cửa: con vừa hóa hình, không có thì hàng trước.
+var _hero: int = 0
 var _kins: Dictionary = DataFiles.read("kins")
 
 
@@ -43,13 +50,18 @@ func _ready() -> void:
 	_hud.chosen.connect(func(key: String) -> void:
 		if key == "home":
 			_leave()
+		elif key == "onward":
+			_through_door()
+		elif key == "second":
+			SecondRun.level = SecondRun.HOME
+			get_tree().change_scene_to_file("res://second_run.tscn")
 		else:
 			_again(key == "again"))
 	_apply_choices()
-	_name_leaders()
-	arena.line_up(team, int(battle.boss.row))
-	for form: int in Progress.risen():
-		arena.rows[form - 1].risen = 1.0
+	_gather()
+	arena.line_up(team, _sizes)
+	for i in names.size():
+		arena.rows[i].risen = float(Progress.risen().get(i + 1, "") == names[i])
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
@@ -65,6 +77,19 @@ func _apply_choices() -> void:
 	arena.motion = _menu.motion
 	panel.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
+
+
+## Ai ra trận. Nối từ lượt hai thì là đúng ba nhóm vừa về tổ, đánh thử thì là đội mẫu.
+func _gather() -> void:
+	_sizes.assign([int(battle.boss.row), int(battle.boss.row), int(battle.boss.row)])
+	if Journey.crew.is_empty():
+		_name_leaders()
+		return
+	_name_leaders()
+	for i in Journey.crew.size():
+		_sizes[i] = Journey.crew[i].size
+		if Journey.crew[i].name != "":
+			names[i] = Journey.crew[i].name
 
 
 func _name_leaders() -> void:
@@ -97,6 +122,7 @@ func _reward() -> String:
 	_hud.quiet()
 	await arena.rise(row)
 	Progress.rise(row + 1, names[row])
+	_hero = row
 	_hud.say(_full_name(row), 2.6)
 	await get_tree().create_timer(2.8, false).timeout
 	arena.look_back()
@@ -119,8 +145,8 @@ func _choose_team() -> void:
 
 
 func _tell_team() -> void:
-	var slow := not battle.fast_enough(battle.line_up(team, 0), 0)
-	_hud.tell(Words.of("battle", "line_up_slow" if slow else "line_up"), Words.of("battle", "line_up_do"))
+	var slow := not battle.fast_enough(battle.line_up(team, 0, _sizes), 0)
+	_hud.tell(Words.of("battle", "line_up_slow" if slow else ("line_up" if Journey.crew.is_empty() else "line_up_crew")), Words.of("battle", "line_up_do"))
 
 
 func swap(row: int) -> void:
@@ -135,7 +161,7 @@ func swap(row: int) -> void:
 func fight() -> void:
 	if state != null:
 		return
-	state = battle.line_up(team, seed_ if seed_ >= 0 else randi())
+	state = battle.line_up(team, seed_ if seed_ >= 0 else randi(), _sizes)
 	arena.picked = -1
 	panel.fighting = true
 	arena.sound.play("giant", 0.9)
@@ -195,6 +221,7 @@ func _finish() -> void:
 	panel.hide_all()
 	_hud.quiet()
 	var lines: Array[String] = []
+	var choices := {"again": Words.of("battle", "again"), "change": Words.of("battle", "change"), "home": Words.of("screen", "home")}
 	if state.won:
 		await arena.die(state.swallowed)
 		var told := await _reward()
@@ -203,6 +230,7 @@ func _finish() -> void:
 		if state.swallowed > 0:
 			lines.append(Words.of("battle", "won_freed").replace("{n}", str(state.swallowed)))
 		lines.append(told if told != "" else Words.of("battle", "won_next"))
+		choices = {"onward": Words.of("battle", "through"), "again": Words.of("battle", "again")}
 	else:
 		await arena.flee()
 		var title := "lost_retreat" if state.retreated else ("lost" if state.morale[0] <= 0.0 or state.alive(0) == 0 else "lost_time")
@@ -211,8 +239,48 @@ func _finish() -> void:
 		if state.beat > 0:
 			lines.append(coach.why(battle, state))
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
-	_hud.title(lines, {"again": Words.of("battle", "again"), "change": Words.of("battle", "change"), "home": Words.of("screen", "home")})
+	_hud.title(lines, choices)
 	ready_for_input.emit()
+
+
+## Đoạn kết: qua cửa, thấy hàng vỏ trống, rồi để lại một câu hỏi.
+func _through_door() -> void:
+	_hud.clear_title()
+	_hud.objective = ""
+	await arena.enter_door(_hero)
+	_read("door_1")
+	await arena.swim_to_husk(0, _hero, 3.0)
+	await _turn_page("door_1")
+	_read("door_2")
+	await arena.swim_to_husk(DoorView.COUNT - 2, _hero, 6.5)
+	await _turn_page("door_2")
+	arena.sound.play("scent", 0.8, 0.6)
+	_read("door_3")
+	await arena.swim_to_husk(DoorView.COUNT - 1, _hero, 2.4)
+	await _turn_page("door_3")
+	_hud.quiet()
+	arena.leave_room(_hero)
+	create_tween().tween_property(arena, "dark", 0.35, 1.6)
+	arena.sound.play("giant", 0.5, 0.45)
+	var lines: Array[String] = [Words.of("battle", "question"), Words.of("battle", "to_come")]
+	if Journey.minutes() > 0:
+		lines.append(Words.of("battle", "took") % Journey.minutes())
+	_hud.title(lines, {"second": Words.of("battle", "second"), "home": Words.of("screen", "home")})
+	ready_for_input.emit()
+
+
+func _read(card: String) -> void:
+	_hud.tell(Words.of("battle", card), "")
+
+
+## Đàn bơi tới nơi rồi mới mời lật trang, để không ai lỡ hình.
+func _turn_page(card: String) -> void:
+	_hud.tell(Words.of("battle", card), Words.by_hand("guide", "next", _by_touch))
+	_reading = true
+	ready_for_input.emit()
+	await _read_on
+	_reading = false
+	arena.sound.play("page", 0.6)
 
 
 func _again(same_team: bool) -> void:
@@ -221,6 +289,7 @@ func _again(same_team: bool) -> void:
 
 
 func _leave() -> void:
+	Journey.stop()
 	get_tree().change_scene_to_file("res://main.tscn")
 
 
@@ -259,6 +328,12 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
+	if _reading:
+		if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
+			_read_on.emit()
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var row := arena.row_at((event as InputEventMouseButton).position)
 		if row >= 0:

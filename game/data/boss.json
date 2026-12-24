@@ -2,6 +2,8 @@
  "_source": "docs/features/chien-dau/design.md",
  "beats": 12,
  "row": 4,
+ "row_most": 5,
+ "places": ["bone_root", "lance_fin", "bone_root"],
  "health": 430,
  "missed": 0.2,
  "opening": 1.25,

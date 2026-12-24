@@ -48,6 +48,7 @@ func _ready() -> void:
 		elif key == "book":
 			_menu.open_book()
 		elif key == "battle":
+			Journey.stop()
 			get_tree().change_scene_to_file("res://battle.tscn")
 		elif key == "puzzles":
 			get_tree().change_scene_to_file("res://puzzles.tscn")
@@ -107,6 +108,7 @@ func begin() -> void:
 	if not _waiting:
 		return
 	_waiting = false
+	Journey.start()
 	_hud.close_opening()
 	stage.sound.wake()
 	stage.sound.play("page")

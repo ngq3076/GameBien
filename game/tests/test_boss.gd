@@ -11,6 +11,8 @@ const BATTLES := 300
 
 var battle := BossBattle.new()
 var _dice := RandomNumberGenerator.new()
+## Rỗng là mỗi hàng bốn con.
+var _sizes: Array[int] = []
 
 
 func test_every_move_is_told_first() -> bool:
@@ -82,7 +84,7 @@ func _wins(team: Array[String], order: Callable) -> int:
 	_dice.seed = 1
 	var won := 0
 	for seed_ in BATTLES:
-		var state := battle.line_up(team, seed_)
+		var state := battle.line_up(team, seed_, _sizes)
 		while not state.over:
 			battle.play(state, order.call(state))
 		won += int(state.won)
@@ -109,4 +111,26 @@ func test_the_coach_wins() -> bool:
 			ok(not "[" in told and not "{" in told, "Lời sau nhịp không được thiếu chữ: " + told)
 		var reason := coach.why(battle, state)
 		ok(not "[" in reason and not "{" in reason, "Lý do thua không được thiếu chữ: " + reason)
+	return true
+
+
+## Ba nhóm về tổ thành ba hàng: giữ tên và phái, thiếu quân thì được bù, đông hơn thì có lợi mà không thắng sẵn.
+func test_the_flock_musters() -> bool:
+	var groups: Array[Dictionary] = [RunState.new_group("nest", 7), RunState.new_group("nest", 2), RunState.new_group("nest", 0)]
+	groups[0].leader = "Trôi"
+	groups[0].kin = LANCE
+	groups[2].leader = "Khách"
+	groups[2].kin = LANCE
+	var crew := battle.muster(groups)
+	equal(crew.map(func(row: Dictionary) -> int: return row.size), [5, 4, 4], "Số con mỗi hàng")
+	equal([crew[0].name, crew[0].kin], ["Trôi", LANCE], "Đầu đàn và phái đi theo nhóm")
+	equal(crew[1].kin, LANCE, "Chưa có phái thì nhận phái hợp với chỗ đứng")
+	equal([crew[2].name, crew[2].kin], ["", BONE], "Nhóm đã mất thì thay bằng nhóm mới, không giữ tên người đã chết")
+	var full: Array[int] = [5, 5, 5]
+	for team: Array[String] in [RIGHT, SLOW]:
+		_sizes = full
+		var guess := _wins(team, _guess)
+		ok(guess < 45, "Đông hết cỡ mà bấm bừa vẫn phải thua là chính, đang thắng %d" % guess)
+		ok(_wins(team, _read) > 80, "Đông quân mà đọc đúng thì phải thắng")
+		_sizes = []
 	return true

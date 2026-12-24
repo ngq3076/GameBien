@@ -16,12 +16,23 @@ func last_beat() -> int:
 	return int(boss.beats)
 
 
-## Xếp trận từ tên phái của ba hàng, từ trước ra sau.
-func line_up(lineages: Array[String], seed_: int) -> BattleState:
+## Ba nhóm đã về tổ thành ba hàng ra trận. Ở tổ nhóm nào thiếu thì đẻ bù cho đủ một hàng,
+## nhóm nào đông hơn thì được giữ phần hơn. Nhóm chưa vào phái thì nhận phái hợp với chỗ đứng.
+func muster(groups: Array[Dictionary]) -> Array[Dictionary]:
+	var crew: Array[Dictionary] = []
+	for i in groups.size():
+		var group := groups[i]
+		crew.append({"name": group.leader if group.size > 0 else "", "kin": group.kin if group.kin != "" and group.size > 0 else boss.places[i],
+			"size": clampi(group.size, int(boss.row), int(boss.row_most))})
+	return crew
+
+
+## Xếp trận từ tên phái của ba hàng, từ trước ra sau. sizes rỗng thì hàng nào cũng bằng nhau.
+func line_up(lineages: Array[String], seed_: int, sizes: Array[int] = []) -> BattleState:
 	var state := BattleState.new()
 	state.rng.seed = seed_
-	for name_ in lineages:
-		state.sides[0].append(BattleState.Row.new(fighters.lineage(name_), int(boss.row)))
+	for i in lineages.size():
+		state.sides[0].append(BattleState.Row.new(fighters.lineage(lineages[i]), int(boss.row) if sizes.is_empty() else sizes[i]))
 	var swallower := fighters.beast("swallower")
 	swallower.health = float(boss.health)
 	state.sides[1].append(BattleState.Row.new(swallower, 1))

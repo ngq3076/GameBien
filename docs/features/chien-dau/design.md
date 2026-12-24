@@ -10,6 +10,13 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 - Kẻ địch **báo đòn trước một nhịp** bằng dáng, bằng tiếng và bằng hàng sắp trúng. Đổi lệnh đúng nhịp thì đòn trượt hoặc nhẹ hẳn.
 - Thắng nhờ hai thứ: đọc đòn rồi đổi lệnh đúng lúc, và mang đúng phái, xếp đúng hàng. Đông hơn chỉ giúp được một phần.
 
+### Đội hình lấy từ đâu
+
+- Về tổ ở lượt hai thì Kẻ Nuốt ngoi lên, ba nhóm thành ba hàng: nhóm 1 đứng trước, nhóm 3 đứng sau. Tên đầu đàn và phái đi theo nhóm.
+- Nhóm nào thiếu thì tổ đẻ bù cho đủ 4 con, nhóm nào đông thì giữ được tới 5. Như vậy về ít quân vẫn đánh được, về đông thì đỡ hơn.
+- Trước trận vẫn đổi phái được, để không ai kẹt với đội quá chậm.
+- Đánh thử từ màn đầu thì dùng đội mẫu.
+
 ### Kẻ Nuốt
 
 Mỗi hàng bốn con, vì Cửa Vực hẹp, đông hơn cũng không chen vào được. Trước mỗi nhịp nó vào dáng của đòn sắp ra và giữ nguyên dáng cho tới khi người chơi ra lệnh. Mỗi đòn có đúng một lệnh khắc:
@@ -118,6 +125,7 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
+- 2026-12-24: đội hình lấy từ ba nhóm của lượt hai.
 - 2026-12-24: người thiết kế muốn miệng Kẻ Nuốt chi tiết và rùng rợn hơn. Vẽ lại: bốn vòng răng móc lùi vào họng, môi thịt, râu cảm, nhớt, dưới đáy còn le lói đèn của những kẻ đã bị nuốt. Ngậm miệng răng vẫn chìa ra.
 - 2026-12-24: luật vào game, khớp bản tính mẫu. Kẻ Nuốt có ba đòn báo trước, đánh được trên màn riêng.
 - 2026-12-24: chạy lại mọi con số với chín phái, thêm thứ tự tính trong một nhịp.
