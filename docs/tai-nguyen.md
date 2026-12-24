@@ -44,6 +44,7 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | Cá Lá và Lưỡi Hái nấp, đổi màu da | `da-muc-chromatophore`, [Almost Invisible Character](https://godotshaders.com/shader/almost-invisible-character/) | Tế bào màu của mực nang nở ra co lại. Lộ mặt thì dừng đổi màu |
 | Dáng thủ lĩnh, tâm trạng của đàn | `sinh-vat-symbiont` | Năm tâm trạng nối nhau không giật: trôi, tò mò, mừng, giật mình, nghỉ |
 | Giọng Âm: "Chúng tôi gõ. Không ai gõ trả" | [Tiếng gõ dưới nước ở Glacier Bay](https://home.nps.gov/glba/learn/nature/impulsive-knocks-recorded-underwater-in-glacier-bay.htm) | Tiếng gõ thật, có cả đoạn một con gõ và một con đáp. Đoạn đáp để dành cho lúc đàn được trả lời |
+| Nền biển, đàn bơi qua | `tieng-freesound` (DCSFX, Tim_Verberne) | Nền dưới nước lặp được, tiếng vật lướt trong nước. Từ Bản 4 |
 | Tiếng nước, tiếng gõ khi chưa được dùng tiếng của ai (Bản 1) | `tieng-nuoc-nereid` | Cách sinh tiếng gõ, cá voi, giọt nước, tim đập ngay bằng GDScript, và bộ lọc nghe như ở dưới nước. Hợp luật Bản 1 vì không dùng file tiếng nào |
 | Phái Mai Đá, con sam | `mau-bien-smithsonian` (sam) | Con sam thật quét 3D, nhìn từ trên rất rõ mai và đuôi. Dùng để chép dáng hoặc render nền |
 | Máu, mực, độc tan trong nước | `khoi-loang-unity-labs` | Khói từng khung hình, tô đỏ hoặc xanh rồi phát chậm |
@@ -59,6 +60,9 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | 4. Loài nghe giỏi nhất, Kỷ Tiếng Gọi | `mang-song-gpu-io` (wave2d), [Distortion/Shockwave](https://godotshaders.com/shader/distortion/), MBARI | Vòng sóng đi qua bản đồ, dội vào vật cản. Tiếng thì lấy hydrophone thật rồi kéo chậm |
 | 5. Loài lớn nhất, Kỷ Xác Khổng Lồ, Mẹ Vực | Bộ xương cá voi hóa thạch của Smithsonian, `bien-dao-atoll` (humpback.js) | Bộ xương thật nằm trên đất, nhìn từ trên. Dựng Thành Xương và nền Đồng Xác bằng Blender |
 | 6. Loài biết buồn, Kỷ Lôi | `set-almios` (chỉ lightning_lite) | Tia sét có nhánh. Đã chạy thật trong Godot 4.8, tô trắng tím được ngay |
+| 5. Mẹ Vực, Kỷ Xác Khổng Lồ | `tieng-freesound` (Lewooz, MPooman, McDrok) | Khối nặng chạm đáy, hai tiếng cá voi do người làm ra nên không phải tiếng loài thật |
+| 6. Kỷ Lôi, Xưởng Ấp | `tieng-freesound` (carroll27, parabolix, pryanic) | Sấm nghe từ dưới nước, tia điện chạy, tiếng hồ quang |
+| 4. Rìa Rạn Nghìn Màu | `tieng-ran-freesound` | Rạn lách tách thật, 13 phút rưỡi. Người ghi đoán là tôm gõ mõ |
 | Chuyển kỷ, mỗi kỷ một kiểu | `chuyen-canh-gl-transitions` | Physarum cho Kỷ Dung Nham và thảm sống. DarkAdapt hoặc Nightfall cho Kỷ Đêm Dài. InkBleed hoặc ViscousFingers cho Kỷ Nước Chết. Cymatics cho Kỷ Tiếng Gọi. LichtenbergBurn cho Kỷ Lôi. Neurons cho lúc đàn học được chữ "buồn". Đều phải đổi màu theo luật màu |
 | 5. Nền Đồng Xác, Thành Xương | `mau-bien-smithsonian` (cá voi), `nen-san-ho-polyhaven` | Bộ xương thật đặt lên nền san hô vụn trong Blender, render từ trên |
 
@@ -74,6 +78,8 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | Thành Phố Câm, Linh Canh | `may-moc-tu-sinh` | Cách đùn khối thành tháp, ống, ăng ten, có đèn cửa sổ. Mô hình sinh ra theo CC BY 3.0, phải ghi tên |
 | Quần xã lao vào Bức Màn | `chuyen-canh-gl-transitions` (ForceField), [Shield with impact waves](https://godotshaders.com/shader/shield-with-impact-waves/) | Màng gần như không thấy, chỉ gợn lên đúng chỗ bị đâm vào |
 | Rãnh Tối | `bong-toi-godot` | Đen đặc, chỉ còn ánh sáng của đàn |
+| Rãnh Tối, vách nứt | `tieng-freesound` (csaszi, Vrymaa) | Nền trầm và tiếng băng nứt vọng xa |
+| Trạm cũ, thép chịu áp lực | `tieng-freesound` (Ubehag) | Tiếng thép rên của tàu ngầm chìm, chưa có vang nên tự thêm được |
 
 ### Nhạc, thần thoại, Giai đoạn 2 tới 4
 
@@ -131,6 +137,8 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 | `tieng-that-glacier-bay` | 32 đoạn ghi thật dưới nước: gõ, cá voi, hải cẩu, tàu, mưa, gió | Tài liệu cơ quan Mỹ, nhìn chung là phạm vi công cộng. Ghi NPS / C. Gabriele | [Glacier Bay](https://home.nps.gov/glba/learn/nature/soundclips.htm) |
 | `tieng-bien-opengameart` | Sonar, rung trầm, nền biển sâu, bong bóng, ảnh nắng đáy | CC0, tên tác giả trong NGUON.txt | [OpenGameArt](https://opengameart.org) |
 | `tieng-sfx-kit` | 9 nhóm tiếng: trầm, dâng, lấp lánh, máy, nút bấm, bong bóng | CC0 | [wyzowl/sfx-kit](https://github.com/wyzowl/sfx-kit) `92780e7` |
+| `tieng-freesound` | 11 tiếng: nền biển, rung trầm, băng nứt, sấm, tia điện, thép rên, cá voi | CC0, xem ngày 24/12/2026. Tên tác giả và link trong NGUON.txt | [Freesound](https://freesound.org) |
+| `tieng-ran-freesound` | Tiếng rạn lách tách ghi bằng hydrophone ở Croatia, 222,6 MB | CC0 | [Kaleidacoustics](https://freesound.org/people/KaleidacousticsAudio/sounds/630436/) |
 | `tieng-bang-code-plinkfx` | JavaScript: 303 tiếng ngắn viết bằng công thức. Đọc công thức rồi viết lại bằng GDScript | MIT cho code, CC0 cho tiếng | [maximilianfeix/plinkfx](https://github.com/maximilianfeix/plinkfx) `0ddad9d` |
 | `font-nhat-ky-may` | VT323, IBM Plex Mono, Space Mono, Chakra Petch | OFL 1.1 | [google/fonts](https://github.com/google/fonts) |
 | `icon-bien-game-icons` | 220 biểu tượng SVG về biển, xương, độc, sét | CC BY 3.0, vài tác giả CC0 | [game-icons/icons](https://github.com/game-icons/icons) `82d9488` |
@@ -144,7 +152,7 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 
 ## Nguồn mở bằng link
 
-Chưa tải về vì nặng hoặc phải tự chọn từng món. Từ 24/12/2026 môi trường Claude của dự án đã được mở mạng tới Poly Haven, ambientCG, OpenGameArt, Kenney, godotshaders, Smithsonian, Met, Wikimedia, archive.org, NPS, NOAA, Hugging Face, nên cần món nào thì tải thẳng được. Freesound và itch.io vẫn cần tài khoản.
+Chưa tải về vì nặng hoặc phải tự chọn từng món. Từ 24/12/2026 môi trường Claude của dự án đã được mở mạng tới Poly Haven, ambientCG, OpenGameArt, Kenney, godotshaders, Smithsonian, Met, Wikimedia, archive.org, NPS, NOAA, Hugging Face, nên cần món nào thì tải thẳng được. Freesound cần đăng nhập: người thiết kế đã đăng nhập trong trình duyệt của ứng dụng Claude, mỗi file phải tự bấm Lưu. itch.io đang bị kiểm tra chống bot.
 
 | Nguồn | Lấy gì | Giấy phép |
 |---|---|---|
