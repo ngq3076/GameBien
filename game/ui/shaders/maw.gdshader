@@ -88,6 +88,9 @@ void fragment() {
 	float rough = 0.055 * sin(angle * 5.0 + 1.3) + 0.035 * sin(angle * 11.0 + clock * 0.6) + 0.10 * (n - 0.5);
 	float r = length(q) - rough * g;
 	vec4 seen = vec4(0.0);
+	// Phần lớn ô vuông là nước trống: ngoài tầm râu, ngoài môi, ngoài cả hàm răng lúc ngậm
+	bool shutting = g < 0.42 && abs(p.x) < 135.0 && abs(p.y) < shut.y;
+	if (r > 1.26 && !shutting && length(p) - length(p) / max(length(q), 0.001) * 1.10 > 128.0) { discard; }
 
 	// Râu cảm quanh mép, ngoe nguẩy
 	float feel = angle / TAU * 26.0;

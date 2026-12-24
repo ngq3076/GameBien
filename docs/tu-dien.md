@@ -256,6 +256,16 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Mức căng của nhạc | `tense` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
+## Phần vẽ
+
+| Trong game | Trong code |
+|---|---|
+| Tấm kính trước mặt biển | `lens` |
+| Canh độ mượt, tự hạ độ nét | `pace` |
+| Độ nét của biển | `clarity` |
+| Chấm và nét vẽ nhẹ | `soft` |
+| Chữ gắn vào chỗ trong biển | `captions` |
+
 ## Dễ nhầm
 
 - **Vết** nằm trong nước (`trace`), **vết lòng** nằm trong một con có tên (`heartwound`), **vết hằn** nằm trên bản đồ (`scar`).

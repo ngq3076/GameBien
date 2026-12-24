@@ -8,9 +8,11 @@ signal left
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 const FILE := "user://lua-chon.cfg"
-const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm"]
+const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "clarity"]
 ## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
 const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
+## Độ nét của biển, theo thứ tự của Pace. Chữ và nút lúc nào cũng nét.
+const CLARITY: Array[String] = ["auto", "high", "middle", "light"]
 
 var guide: bool = true
 ## Từ 0 là tắt tới 3 là to.
@@ -20,6 +22,8 @@ var motion: bool = true
 var big_text: bool = false
 ## Trận thật cho nhiều thời gian đáp đòn hơn.
 var calm: bool = false
+## Tự chỉnh thì game canh theo sức máy.
+var clarity: int = Pace.AUTO
 var _box := VBoxContainer.new()
 var _dim := ColorRect.new()
 var _gear := Button.new()
@@ -32,13 +36,13 @@ func _ready() -> void:
 	layer = 80
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
-	_dim.color = Color(0.0, 0.02, 0.035, 0.72)
+	_dim.color = Color(0.0, 0.02, 0.035, 0.84)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim)
 	_box.set_anchors_preset(Control.PRESET_CENTER)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_box.add_theme_constant_override("separation", 10)
+	_box.add_theme_constant_override("separation", 7)
 	add_child(_box)
 	_box.add_child(_line(Words.of("screen", "menu"), 26, Color(0.95, 0.98, 1.0)))
 	for key in KEYS:
@@ -121,7 +125,9 @@ func _button(text: String, act: Callable) -> Button:
 
 
 func _toggle(key: String) -> void:
-	if get(key) is int:
+	if key == "clarity":
+		clarity = (clarity + 1) % CLARITY.size()
+	elif get(key) is int:
 		set(key, posmod(int(get(key)) - 1, LEVELS.size()))
 	else:
 		set(key, not get(key))
@@ -132,10 +138,13 @@ func _toggle(key: String) -> void:
 func _refresh() -> void:
 	for key in KEYS:
 		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("screen", _state_of(key))]
+	Lens.pace.choice = clarity
 	changed.emit()
 
 
 func _state_of(key: String) -> String:
+	if key == "clarity":
+		return CLARITY[clarity]
 	return LEVELS[get(key)] if get(key) is int else ("on" if get(key) else "off")
 
 

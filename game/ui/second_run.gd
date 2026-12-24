@@ -145,7 +145,11 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 		state = SaveGame.unpack(saved.state, turn.board)
 		_bites = saved.bites
 		_past.assign(saved.past.map(func(one: Dictionary) -> RunState: return SaveGame.unpack(one, turn.board)))
-	add_child(stage)
+	var lens := Lens.new()
+	stage.grade = lens.grade
+	lens.hold(stage)
+	lens.write(stage.preview.captions)
+	add_child(lens)
 	add_child(_hud)
 	stage.eaten = 2
 	stage.setup(turn, state, _hud)
@@ -554,14 +558,14 @@ func _process(_delta: float) -> void:
 	if _wide:
 		stage.sea.look = Vector2(1920.0, 1080.0)
 	stage.sea.zoom = WIDE_ZOOM if _wide else NEAR_ZOOM
-	stage.glance = get_global_mouse_position() if follow_mouse else Vector2.INF
+	stage.glance = stage.under(get_viewport().get_mouse_position()) if follow_mouse else Vector2.INF
 	if follow_mouse:
 		# Chuột đang ở trên nút thì ô nằm dưới nút không tính
 		var over := get_viewport().gui_get_hovered_control()
 		if over is Button:
 			point_at(_skill() if over == _panel.skill and not _panel.skill.disabled else "")
 		else:
-			point_at(_area_under(get_global_mouse_position()))
+			point_at(_area_under(stage.under(get_viewport().get_mouse_position())))
 
 
 func _number_groups() -> void:
@@ -606,7 +610,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _reading:
 			read_on.emit()
 		else:
-			_clicked(get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position)
+			_clicked(stage.under((event as InputEventMouseButton).position))
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
 		follow_mouse = not scripted
 	elif event is InputEventKey and event.pressed and not event.echo:

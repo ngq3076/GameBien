@@ -35,7 +35,11 @@ var _ask := Buttons.make(Words.of("tip", "button"), Vector2(190.0, 48.0), 18)
 
 func _ready() -> void:
 	state = turn.start()
-	add_child(stage)
+	var lens := Lens.new()
+	stage.grade = lens.grade
+	lens.hold(stage)
+	lens.write(stage.preview.captions)
+	add_child(lens)
 	add_child(_hud)
 	stage.setup(turn, state, _hud)
 	stage.warm_up()
@@ -344,7 +348,7 @@ func _look_away() -> void:
 
 func _process(delta: float) -> void:
 	if follow_mouse:
-		stage.glance = get_global_mouse_position()
+		stage.glance = stage.under(get_viewport().get_mouse_position())
 	else:
 		stage.glance = Vector2.INF if _hover == "" else turn.board.position(_hover)
 	if tip.think() and not _busy:
@@ -352,7 +356,7 @@ func _process(delta: float) -> void:
 	if _busy:
 		return
 	if follow_mouse:
-		point_at("" if get_viewport().gui_get_hovered_control() is Button else _area_under(get_global_mouse_position()))
+		point_at("" if get_viewport().gui_get_hovered_control() is Button else _area_under(stage.under(get_viewport().get_mouse_position())))
 	_idle += delta
 	if _idle > IDLE_SECONDS and _hover == "" and not stage.guided:
 		_hud.hint(Words.of("hint", _next_hint()))
@@ -389,7 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _reading:
 			read_on.emit()
 		else:
-			_clicked(get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position, event.device == InputEvent.DEVICE_ID_EMULATION)
+			_clicked(stage.under((event as InputEventMouseButton).position), event.device == InputEvent.DEVICE_ID_EMULATION)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
 		follow_mouse = not scripted
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:

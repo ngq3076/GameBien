@@ -51,7 +51,11 @@ var _kins: Dictionary = DataFiles.read("kins")
 
 
 func _ready() -> void:
-	add_child(arena)
+	var lens := Lens.new()
+	arena.grade = lens.grade
+	lens.hold(arena)
+	lens.cover(arena.glare)
+	add_child(lens)
 	add_child(_hud)
 	add_child(panel)
 	add_child(_menu)

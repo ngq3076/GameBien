@@ -30,6 +30,7 @@ func _read_args() -> void:
 func _initialize() -> void:
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
+	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"
 	_game = (load("res://main.tscn") as PackedScene).instantiate()
 	_game.follow_mouse = false
@@ -44,7 +45,7 @@ func _tap(area: String) -> void:
 	var at := _game.turn.board.position(area) if area != _game.state.group_at else _game.stage.cells.center
 	for down: bool in [true, false]:
 		var touch := InputEventScreenTouch.new()
-		touch.position = root.get_final_transform() * (_game.get_canvas_transform() * at)
+		touch.position = root.get_final_transform() * (_stage.get_canvas_transform() * at)
 		touch.pressed = down
 		Input.parse_input_event(touch)
 	await process_frame

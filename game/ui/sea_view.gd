@@ -127,24 +127,7 @@ func _process(delta: float) -> void:
 	_skin.set_shader_parameter("lamps", spots)
 	_skin.set_shader_parameter("lamp_tint", tints)
 	_skin.set_shader_parameter("lamp_count", count)
-	var rims: Array[Vector4] = []
-	var rim_tints: Array[Vector3] = []
-	for id in board.areas:
-		var at := board.position(id)
-		var lit := 0.0
-		var tint := Vector3.ONE
-		if _glow.has(id):
-			var one := _glow[id]
-			one[2] = lerpf(one[2], one[1], 1.0 - exp(-9.0 * delta))
-			one[1] = 0.0
-			lit = one[2]
-			tint = one[0]
-			if lit < 0.004:
-				_glow.erase(id)
-		rims.append(Vector4(at.x, at.y, float(board.areas[id].radius) * 0.98, lit))
-		rim_tints.append(tint)
-	_skin.set_shader_parameter("areas", rims)
-	_skin.set_shader_parameter("area_tint", rim_tints)
+	_light_rims(delta)
 	_skin.set_shader_parameter("clock", _clock)
 	_skin.set_shader_parameter("drift", _drift)
 	_skin.set_shader_parameter("rush", rush)
@@ -161,3 +144,28 @@ func _process(delta: float) -> void:
 		skin.set_shader_parameter("push", _drift - _clock * 0.42)
 	for skin in _shafts:
 		skin.set_shader_parameter("clock", _clock)
+
+
+## Viền của mọi ô. Không ô nào sáng thì cả phần này nghỉ, cả ở đây lẫn trong shader.
+func _light_rims(delta: float) -> void:
+	_skin.set_shader_parameter("lit", not _glow.is_empty())
+	if _glow.is_empty():
+		return
+	var rims: Array[Vector4] = []
+	var tints: Array[Vector3] = []
+	for id in board.areas:
+		var at := board.position(id)
+		var power := 0.0
+		var tint := Vector3.ONE
+		if _glow.has(id):
+			var one := _glow[id]
+			one[2] = lerpf(one[2], one[1], 1.0 - exp(-9.0 * delta))
+			one[1] = 0.0
+			power = one[2]
+			tint = one[0]
+			if power < 0.004:
+				_glow.erase(id)
+		rims.append(Vector4(at.x, at.y, float(board.areas[id].radius) * 0.98, power))
+		tints.append(tint)
+	_skin.set_shader_parameter("areas", rims)
+	_skin.set_shader_parameter("area_tint", tints)

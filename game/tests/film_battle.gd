@@ -24,6 +24,7 @@ func _initialize() -> void:
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	_dice.seed = int(_args.seed)
 	Progress.file = "user://tien-do-tran.cfg"
+	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.file))
 	BattleScreen.drill = _args.drill != ""

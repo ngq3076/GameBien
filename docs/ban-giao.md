@@ -127,6 +127,17 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 - File chơi phải dưới 25 MB thì mới chép được từ máy mây sang máy người thiết kế. Bản 4.4 lên 27 MB, nên 4.4.1 đổi cách nhét dữ liệu (7 bit một chữ thay cho base64), còn 23,8 MB. Bản 5 thêm một vùng nữa thì phải tính tiếp: bớt hình nền hoặc hạ chất lượng nhạc.
 - Kế tiếp là cổng Bản 4, việc 64: năm người lạ chơi thử. Việc này cần người thật.
 
+## Mốc 4.5: tối ưu
+
+- Cả biển vẽ vào một khung hình riêng rồi `Lens` mới chiếu lên màn hình. Máy yếu thì `Pace` hạ độ nét của khung đó từng nấc, chữ và nút vẫn sắc. Chữ tên chỗ do `PreviewView.captions` vẽ, đứng trước tấm kính.
+- Hạ độ nét mà không nhanh hơn thì `Pace` trả lại như cũ, vì khi đó chỗ chậm không nằm ở phần vẽ.
+- Trước đây tốn nhất là quầng sáng: mỗi hình phải chép lại cả màn hình rồi thu nhỏ. Giờ lấy từ ba khung nhỏ có sẵn.
+- `draw_circle` và `draw_line` thì mỗi nét một lượt vẽ. Vẽ nhiều chấm hay nét ngắn thì dùng `Soft`.
+- Thứ ở ngoài khung hình thì không vẽ, và shader nào phủ rộng thì bỏ ngay phần trống bằng `discard`. Làm sinh vật mới cũng theo hai điều này.
+- Bấm F3 trong game để thấy số hình mỗi giây và độ nét đang dùng. Máy mây không có card đồ họa, nên con số trên máy thật phải nhờ người chơi đọc.
+- Phim soi hình đặt `Lens.pace.filming = true` để luôn nét nhất, nếu không thì máy mây chậm làm hình mờ.
+- Font chữ đã rút về một độ đậm. Muốn chữ đậm thì phải lấy lại bản gốc.
+
 ## Đã định trước đây, nay đổi
 
 | Từng định | Nay | Vì sao |

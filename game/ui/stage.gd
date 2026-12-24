@@ -5,7 +5,6 @@ extends Node2D
 ## Sân khấu chỉ đọc bản đồ và trạng thái, không bao giờ đổi chúng.
 
 const NOISE := preload("res://art/water/noise.png")
-const GRADE := preload("res://ui/shaders/grade.gdshader")
 const SWIM_SECONDS := 1.35
 const NORMAL_ZOOM := 0.78
 const CLOSE_ZOOM := 1.5
@@ -54,7 +53,8 @@ var guided: bool = true
 var _said: Dictionary[String, bool] = {}
 var _clock: float = 0.0
 var _hurt: float = 0.0
-var _grade := ShaderMaterial.new()
+## Lớp màu cuối nằm trên tấm kính, sân khấu chỉ vặn các núm của nó.
+var grade: ShaderMaterial
 
 
 func setup(rules: Turn, start: RunState, screen: Hud) -> void:
@@ -90,7 +90,6 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	_layer(near, 12)
 	sea.add_snow(near)
 	add_child(sound)
-	_add_grade()
 
 
 func _add_flock(index: int) -> void:
@@ -134,18 +133,6 @@ func resync(to: RunState) -> void:
 func _layer(node: Node2D, height: int) -> void:
 	node.z_index = height
 	add_child(node)
-
-
-func _add_grade() -> void:
-	var canvas := CanvasLayer.new()
-	canvas.layer = 50
-	var rect := ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_grade.shader = GRADE
-	rect.material = _grade
-	canvas.add_child(rect)
-	add_child(canvas)
 
 
 ## Dưới lớp đen của màn chờ, lùi máy ra hết cỡ một lần để mọi thứ được vẽ sẵn, vào chơi khỏi khựng.
@@ -609,9 +596,9 @@ func _curve(points: Array[Vector2]) -> PackedVector2Array:
 func _process(delta: float) -> void:
 	_clock += delta
 	_hurt = move_toward(_hurt, 0.0, delta * 1.1)
-	_grade.set_shader_parameter("clock", _clock)
-	_grade.set_shader_parameter("dark", dark)
-	_grade.set_shader_parameter("hurt", Vector3(0.42, 0.01, 0.02) * _hurt * _hurt * (1.0 if motion else 0.25))
+	grade.set_shader_parameter("clock", _clock)
+	grade.set_shader_parameter("dark", dark)
+	grade.set_shader_parameter("hurt", Vector3(0.42, 0.01, 0.02) * _hurt * _hurt * (1.0 if motion else 0.25))
 	sea.motion = motion
 	_aim_camera()
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
@@ -619,6 +606,9 @@ func _process(delta: float) -> void:
 	_point()
 	_write_names()
 	_light_up()
+	school.visible = _sees(school.center, 460.0)
+	for id in packs:
+		packs[id].visible = _sees(packs[id].middle(), 420.0)
 	school.scare.assign(flocks.map(func(flock: CellGroupView) -> Vector2: return flock.center))
 	# Nhóm đang chọn nghe rõ nhất. Nhóm khác bị kề bên thì chỉ nghe thoáng qua, không thì cả ván lúc nào cũng căng
 	var alert := 0.0
@@ -679,6 +669,11 @@ func _point() -> void:
 		preview.pointer_reach = 58.0
 
 
+## Chỗ trong biển nằm dưới một điểm trên màn hình.
+func under(screen: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * screen
+
+
 func _aim_camera() -> void:
 	if hold_camera:
 		return
@@ -731,9 +726,10 @@ func _look_at(points: Array, widest: float = 0.60) -> void:
 	sea.zoom = clampf(minf(view.x / box.size.x, view.y / box.size.y), widest, NORMAL_ZOOM)
 
 
-func _sees(at: Vector2) -> bool:
+## Chỗ này có nằm trong khung hình không, nới ra mỗi phía một quãng.
+func _sees(at: Vector2, slack: float = 90.0) -> bool:
 	var view := sea.view_size()
-	return Rect2(sea.camera.get_screen_center_position() - view * 0.5, view).grow(90.0).has_point(at)
+	return Rect2(sea.camera.get_screen_center_position() - view * 0.5, view).grow(slack).has_point(at)
 
 
 func _near(stops: Array) -> bool:

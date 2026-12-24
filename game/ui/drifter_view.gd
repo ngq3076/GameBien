@@ -8,10 +8,13 @@ const SIZE := 150.0
 var _board: Board
 var _by_area: Dictionary[String, Array] = {}
 var _clock: float = 0.0
+## Mọi con dùng chung một chất liệu, nên máy vẽ cả bầy trong một lượt.
+var _skin := ShaderMaterial.new()
 
 
 func setup(board: Board, prey: Dictionary[String, int]) -> void:
 	_board = board
+	_skin.shader = SHADER
 	for area in prey:
 		_by_area[area] = []
 		for i in prey[area]:
@@ -24,9 +27,7 @@ func _spawn(area: String) -> void:
 	rect.size = Vector2(SIZE, SIZE)
 	rect.pivot_offset = rect.size * 0.5
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var skin := ShaderMaterial.new()
-	skin.shader = SHADER
-	rect.material = skin
+	rect.material = _skin
 	var spin := area.hash() % 628 / 100.0 + index * 2.3
 	rect.color = Color(fposmod(spin * 0.37, 1.0), 0.0, 0.0)
 	rect.scale = Vector2.ZERO
@@ -89,9 +90,9 @@ func _place(area: String, one: Dictionary) -> Vector2:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_skin.set_shader_parameter("clock", _clock)
 	for area in _by_area:
 		for one: Dictionary in _by_area[area]:
 			var node: ColorRect = one.node
 			node.position = _place(area, one) - node.size * 0.5
 			node.rotation = sin(_clock * 0.5 + one.seed) * 0.4
-			(node.material as ShaderMaterial).set_shader_parameter("clock", _clock)

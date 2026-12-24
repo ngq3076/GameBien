@@ -72,7 +72,11 @@
   "home": "Về màn đầu",
   "status": "%d con     Mùa %d",
   "leech_pack": "Bầy Mút",
-  "calm": "Trận đánh thong thả"
+  "calm": "Trận đánh thong thả",
+  "clarity": "Độ nét của biển",
+  "auto": "tự chỉnh theo máy",
+  "high": "cao",
+  "light": "nhẹ"
  },
  "guide": {
   "intro_1": "Chào bạn. Đây là con vi khuẩn của bạn, vừa sinh ra và chỉ có một mình dưới đáy biển tối này.",

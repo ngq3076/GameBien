@@ -42,6 +42,7 @@ func _initialize() -> void:
 	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "onward": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
+	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"
 	SecondRun.level = _args.level
 	SecondRun.kin = _args.kin
@@ -131,9 +132,9 @@ func _order_by_touch(index: int, area: String) -> void:
 		await _touch(_run._panel.skill.get_global_rect().get_center())
 		return
 	var at := _run.turn.board.position(area) if area != _run.state.groups[index].at else _stage.cells.center
-	await _touch(_run.get_canvas_transform() * at)
+	await _touch(_stage.get_canvas_transform() * at)
 	_same("chạm lần đầu mà đã đặt lệnh", int(_run.orders.has(index)), 0)
-	await _touch(_run.get_canvas_transform() * at)
+	await _touch(_stage.get_canvas_transform() * at)
 	_same("chạm lại mà chưa đặt lệnh %s" % area, int(_run.orders.get(index, "") == area), 1)
 
 

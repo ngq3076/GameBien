@@ -21,6 +21,8 @@ func setup(at: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	if not visible:
+		return
 	_clock += delta
 	delta = minf(delta, 0.05)
 	var lead := center + Vector2(cos(_clock * 0.31) * 215.0, sin(_clock * 0.47) * 140.0)

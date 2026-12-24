@@ -2,6 +2,8 @@ BeVietnamPro-Regular.ttf: Copyright 2021 The Be Vietnam Pro Project Authors (htt
 JetBrainsMono.ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 Literata-Italic.ttf: Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
 
+Literata-Italic.ttf và JetBrainsMono.ttf đã rút từ bản đổi được độ đậm về một độ đậm mặc định, để file nhẹ hơn. Nét chữ không đổi.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

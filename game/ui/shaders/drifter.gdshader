@@ -6,7 +6,9 @@ uniform float clock = 0.0;
 varying flat float seed;
 void vertex() { seed = COLOR.r * 50.0; }
 void fragment() {
-	vec2 p = (UV - 0.5) * 2.0; float len = length(p), ang = atan(p.y, p.x);
+	vec2 p = (UV - 0.5) * 2.0; float len = length(p);
+	if (len >= 1.0) { discard; }
+	float ang = atan(p.y, p.x);
 	float beat = pow(0.5 + 0.5 * sin(clock * 2.2 + seed), 1.6);
 	float r = mix(0.345, 0.275, beat);
 	float d = len - r * (1.0 + 0.030 * cos(ang * 16.0));

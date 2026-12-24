@@ -8,6 +8,8 @@ const PUFF := preload("res://art/water/puff.png")
 const SHADER := preload("res://ui/shaders/blood.gdshader")
 const PER_LEVEL := 17
 const MAX_PUFFS := 420
+## Cụm to nhất rộng 128 × 1,65 × 1,1, nửa đường chéo là chừng này, cộng 90 cho khói uốn.
+const REACH := 255.0
 
 class Puff:
 	var at: Vector2
@@ -30,6 +32,8 @@ var _viewport: SubViewport
 var _cover: ColorRect
 var _skin: ShaderMaterial
 var _clock: float = 0.0
+## Khung chứa hết các cụm máu, đã nới thêm phần mép bị khói kéo ra.
+var _bounds: Rect2
 var _rng := RandomNumberGenerator.new()
 
 
@@ -163,8 +167,13 @@ func _new_puff(area: String) -> Puff:
 
 
 func frame(camera_at: Vector2, view: Vector2) -> void:
-	_cover.position = camera_at - view * 0.5
-	_cover.size = view
+	# Chỉ phủ chỗ có máu, phần biển còn lại khỏi phải tính khói
+	var seen := Rect2(camera_at - view * 0.5, view)
+	var cloud := _bounds.intersection(seen)
+	_cover.visible = cloud.has_area()
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _cover.visible else SubViewport.UPDATE_DISABLED
+	_cover.position = cloud.position
+	_cover.size = cloud.size
 	_skin.set_shader_parameter("camera_at", camera_at)
 	_skin.set_shader_parameter("view_size", view)
 	var k := 640.0 / view.x
@@ -188,6 +197,11 @@ func _process(delta: float) -> void:
 			alive.append(puff)
 	_puffs = alive
 	_mesh.visible_instance_count = _puffs.size()
+	_bounds = Rect2(_puffs[0].at, Vector2.ZERO) if not _puffs.is_empty() else Rect2()
+	for puff in _puffs:
+		_bounds = _bounds.expand(puff.at)
+	if not _puffs.is_empty():
+		_bounds = _bounds.grow(REACH)
 	for i in _puffs.size():
 		var puff := _puffs[i]
 		var grow := puff.size * (1.0 + 0.10 * sin(_clock * 0.6 + puff.seed))

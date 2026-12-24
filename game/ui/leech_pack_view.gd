@@ -78,7 +78,9 @@ func lunge(at: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_swim(minf(delta, 0.05))
-	queue_redraw()
+	# Bầy ở ngoài khung hình vẫn bơi, chỉ là khỏi dựng thân
+	if visible:
+		queue_redraw()
 
 
 func _swim(delta: float) -> void:

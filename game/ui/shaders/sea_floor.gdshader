@@ -18,6 +18,7 @@ uniform float drift = 0.0;    // quãng nước đã chảy, tăng nhanh lúc qu
 uniform float rush = 0.0;     // 0 lúc nghỉ, 1 lúc nước đang chảy
 uniform vec4 areas[16];       // x, y, bán kính, độ sáng viền
 uniform vec3 area_tint[16];
+uniform bool lit = false;     // có ô nào đang sáng viền không
 uniform float ambient = 1.0;
 varying vec2 at;
 
@@ -40,18 +41,20 @@ void fragment() {
 	// Vân nước chỉ rơi ở chỗ sáng và nông
 	float beat = mod(clock * 0.42, 3.0);
 	vec3 mixer = max(vec3(1.0 - min(beat, 3.0 - beat), 1.0 - abs(beat - 1.0), 1.0 - abs(beat - 2.0)), 0.0);
-	vec2 c1 = at / 560.0 + vec2(clock * 0.010, clock * 0.007) + wob * 0.16;
-	vec2 c2 = vec2(at.x * 0.83 - at.y * 0.55, at.x * 0.55 + at.y * 0.83) / 430.0 - vec2(clock * 0.008, clock * -0.006) + wob.yx * 0.14;
-	float web = dot(texture(caustics_tex, c1).rgb, mixer) * 0.62 + dot(texture(caustics_tex, c2).rgb, mixer.gbr) * 0.40;
 	float shallow = smoothstep(0.52, 0.72, high) * smoothstep(0.06, 0.36, lum);
 	vec3 col = base * ambient * vec3(0.63, 0.87, 1.02);
-	col += base * vec3(0.50, 0.92, 1.0) * web * shallow * 1.05 * ambient;
+	if (shallow > 0.0) {
+		vec2 c1 = at / 560.0 + vec2(clock * 0.010, clock * 0.007) + wob * 0.16;
+		vec2 c2 = vec2(at.x * 0.83 - at.y * 0.55, at.x * 0.55 + at.y * 0.83) / 430.0 - vec2(clock * 0.008, clock * -0.006) + wob.yx * 0.14;
+		float web = dot(texture(caustics_tex, c1).rgb, mixer) * 0.62 + dot(texture(caustics_tex, c2).rgb, mixer.gbr) * 0.40;
+		col += base * vec3(0.50, 0.92, 1.0) * web * shallow * 1.05 * ambient;
+	}
 
 	float room = 1.0 - 0.60 * smoothstep(0.12, 0.55, lum);   // nền đã sáng thì đèn không làm cháy thêm
 	for (int i = 0; i < lamp_count; i++) {
 		vec2 to = lamps[i].xy - at;
-		float far = length(to) / lamps[i].z;
-		if (far < 1.0) {
+		if (dot(to, to) < lamps[i].z * lamps[i].z) {
+			float far = length(to) / lamps[i].z;
 			vec3 dir = normalize(vec3(to, lamps[i].z * 0.28));
 			float fall = (1.0 - far) * (1.0 - far);
 			float hit = max(dot(normal, dir), 0.0) * 1.15 + 0.10;
@@ -72,17 +75,19 @@ void fragment() {
 	col += vec3(0.30, 0.60, 0.66) * fine * (0.06 + 0.50 * flow.b * (0.25 + rush));
 
 	// Viền ô: ranh giới mềm giữa hai tâm gần nhất, chỉ sáng ở ô được nhắc tới
-	float near_d = 1e9, next_d = 1e9; int who = 0;
-	vec2 bent = at + (texture(noise_tex, at / 700.0).rg - 0.5) * 90.0;
-	for (int i = 0; i < 16; i++) {
-		float d = length(bent - areas[i].xy) - areas[i].z;
-		if (d < near_d) { next_d = near_d; near_d = d; who = i; } else if (d < next_d) { next_d = d; }
-	}
-	if (areas[who].w > 0.001) {
-		float inside = smoothstep(26.0, -30.0, near_d);
-		float rim = exp(-abs(near_d - 4.0) / 13.0) * smoothstep(0.0, 26.0, next_d - near_d);
-		float dash = 0.55 + 0.45 * sin((atan(at.y - areas[who].y, at.x - areas[who].x) * 26.0) + clock * 1.6);
-		col += area_tint[who] * areas[who].w * (inside * 0.045 + rim * 0.42 * dash);
+	if (lit) {
+		float near_d = 1e9, next_d = 1e9; int who = 0;
+		vec2 bent = at + (texture(noise_tex, at / 700.0).rg - 0.5) * 90.0;
+		for (int i = 0; i < 16; i++) {
+			float d = length(bent - areas[i].xy) - areas[i].z;
+			if (d < near_d) { next_d = near_d; near_d = d; who = i; } else if (d < next_d) { next_d = d; }
+		}
+		if (areas[who].w > 0.001) {
+			float inside = smoothstep(26.0, -30.0, near_d);
+			float rim = exp(-abs(near_d - 4.0) / 13.0) * smoothstep(0.0, 26.0, next_d - near_d);
+			float dash = 0.55 + 0.45 * sin((atan(at.y - areas[who].y, at.x - areas[who].x) * 26.0) + clock * 1.6);
+			col += area_tint[who] * areas[who].w * (inside * 0.045 + rim * 0.42 * dash);
+		}
 	}
 	COLOR = vec4(col, 1.0);
 }

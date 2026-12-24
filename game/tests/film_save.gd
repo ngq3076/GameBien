@@ -17,6 +17,7 @@ func _initialize() -> void:
 	for one in OS.get_cmdline_user_args():
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	Progress.file = "user://tien-do-thu.cfg"
+	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"
 	SaveGame.clear()
 	var stage: String = _args.at.get_slice(":", 0)

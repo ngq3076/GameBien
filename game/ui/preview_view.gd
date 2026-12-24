@@ -31,11 +31,15 @@ var places: Array[String] = []
 ## Bầy săn đang nhìn thấy, để ghi tên: {at, name}.
 var beasts: Array[Dictionary] = []
 
+## Tên chỗ, tên bầy và số nhóm. Đứng trước tấm kính của Lens nên hạ độ nét của biển thì chữ vẫn sắc.
+var captions := Node2D.new()
+
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
 
 func setup(board: Board) -> void:
 	_board = board
+	captions.draw.connect(_write)
 
 
 func offer(from: String, choices: Array[String]) -> void:
@@ -69,6 +73,7 @@ func _process(delta: float) -> void:
 	_tap = move_toward(_tap, 0.0, delta * 1.8)
 	_wall = move_toward(_wall, 0.0, delta * 0.7)
 	queue_redraw()
+	captions.queue_redraw()
 
 
 func _draw() -> void:
@@ -85,15 +90,10 @@ func _draw() -> void:
 	for route in routes:
 		if route.from != route.to:
 			_dots(Water.route(_board, [route.from, route.to] if route.via == "" else [route.from, route.via, route.to]), Water.GOLD, 0.12, 1.0)
-	for id in places:
-		if id != _target:
-			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.82)
-	for beast in beasts:
-		_words(beast.at + Vector2(0.0, 96.0 + 18.0 / zoom), beast.name, Water.RED.lightened(0.45), 0.9)
 	for tag in tags:
-		_tag(tag)
+		if tag.lit:
+			_ring(tag.at)
 	if _target != "":
-		_name(_target, Color(0.90, 0.97, 0.98), _shown)
 		_flow(_target)
 	if _target != "" and _refused != "":
 		_no_way(_board.position(_target))
@@ -115,25 +115,40 @@ func _draw() -> void:
 				_jaws(_board.position(one.at), one.blocked)
 
 
-## Số của nhóm trong một vòng tròn nhỏ. Nhóm đang chọn thì có thêm vòng lớn quanh cả nhóm.
+func _write() -> void:
+	for id in places:
+		if id != _target:
+			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.82)
+	for beast in beasts:
+		_words(beast.at + Vector2(0.0, 96.0 + 18.0 / zoom), beast.name, Water.RED.lightened(0.45), 0.9)
+	for tag in tags:
+		_tag(tag)
+	if _target != "":
+		_name(_target, Color(0.90, 0.97, 0.98), _shown)
+
+
+## Vòng nét đứt quay chầm chậm quanh nhóm đang chọn.
+func _ring(at: Vector2) -> void:
+	for i in 16:
+		var a := i * TAU / 16.0 + _clock * 0.25
+		Soft.line(self, at + Vector2.from_angle(a) * 132.0, at + Vector2.from_angle(a + 0.24) * 132.0, Color(Water.GOLD, 0.95), 3.2 / zoom)
+
+
+## Số của nhóm trong một vòng tròn nhỏ.
 func _tag(tag: Dictionary) -> void:
 	var k := 1.0 / zoom
 	var at: Vector2 = tag.at
-	if tag.lit:
-		for i in 16:
-			var a := i * TAU / 16.0 + _clock * 0.25
-			draw_arc(at, 132.0, a, a + 0.24, 6, Color(Water.GOLD, 0.95), 3.2 * k, true)
 	if not tag.ghost:
 		at += Vector2(0.0, -96.0 - 22.0 * k)
 	var tone := Color(Water.GOLD, 0.6 if tag.ghost else 1.0)
-	draw_circle(at, 15.0 * k, Color(0.0, 0.05, 0.08, 0.85), true, -1.0, true)
-	draw_arc(at, 15.0 * k, 0.0, TAU, 32, tone, 2.0 * k, true)
-	draw_set_transform(at, 0.0, Vector2(k, k))
-	draw_string(PLAIN, Vector2(-14.0, 7.0), tag.text, HORIZONTAL_ALIGNMENT_CENTER, 28.0, 19, tone)
+	Soft.dot(captions, at, 15.0 * k, Color(0.0, 0.05, 0.08, 0.85))
+	captions.draw_arc(at, 15.0 * k, 0.0, TAU, 32, tone, 2.0 * k, true)
+	captions.draw_set_transform(at, 0.0, Vector2(k, k))
+	captions.draw_string(PLAIN, Vector2(-14.0, 7.0), tag.text, HORIZONTAL_ALIGNMENT_CENTER, 28.0, 19, tone)
 	if tag.name != "":
-		draw_string_outline(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, 8, Color(0.0, 0.03, 0.05, 0.8))
-		draw_string(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, tone)
-	draw_set_transform(Vector2.ZERO)
+		captions.draw_string_outline(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, 8, Color(0.0, 0.03, 0.05, 0.8))
+		captions.draw_string(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, tone)
+	captions.draw_set_transform(Vector2.ZERO)
 
 
 ## Tên ô, đặt ở mép trên của ô.
@@ -150,10 +165,10 @@ func _name(id: String, tone: Color, alpha: float) -> void:
 func _words(at: Vector2, text: String, tone: Color, alpha: float) -> void:
 	var size := 24 if big_text else 18
 	var wide := PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_set_transform(at, 0.0, Vector2.ONE / zoom)
-	draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.8 * alpha))
-	draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(tone, alpha))
-	draw_set_transform(Vector2.ZERO)
+	captions.draw_set_transform(at, 0.0, Vector2.ONE / zoom)
+	captions.draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.8 * alpha))
+	captions.draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(tone, alpha))
+	captions.draw_set_transform(Vector2.ZERO)
 
 
 ## Nước ở ô này chảy về đâu. Đây là điều duy nhất cần biết để đoán máu sẽ trôi tới chỗ nào.
@@ -168,7 +183,7 @@ func _flow(id: String) -> void:
 		var at := Water.along(path, t)
 		var way := (Water.along(path, minf(t + 0.02, 1.0)) - Water.along(path, t - 0.02)).normalized()
 		for side: float in [-1.0, 1.0]:
-			draw_line(at, at - way.rotated(0.62 * side) * 14.0, Color(Water.PALE, fade), 2.6, true)
+			Soft.line(self, at, at - way.rotated(0.62 * side) * 14.0, Color(Water.PALE, fade), 2.6)
 
 
 ## Mũi tên nhún xuống và một vòng thở: bấm vào đây. Nét to như nhau dù máy quay gần hay xa.
@@ -188,8 +203,8 @@ func _point(at: Vector2) -> void:
 func _beckon(at: Vector2) -> void:
 	for i in 3:
 		var p := at + Vector2.from_angle(_clock * 0.7 + i * TAU / 3.0) * (17.0 + 3.0 * sin(_clock * 1.7))
-		draw_circle(p, 9.0, Color(Water.PALE, 0.05), true, -1.0, true)
-		draw_circle(p, 3.0, Color(Water.PALE, 0.55 + 0.25 * sin(_clock * 2.0 + i)), true, -1.0, true)
+		Soft.dot(self, p, 9.0, Color(Water.PALE, 0.05))
+		Soft.dot(self, p, 3.0, Color(Water.PALE, 0.55 + 0.25 * sin(_clock * 2.0 + i)))
 
 
 func _dots(path: PackedVector2Array, color: Color, start: float, end: float) -> void:
@@ -198,8 +213,8 @@ func _dots(path: PackedVector2Array, color: Color, start: float, end: float) -> 
 		if t < start or t > end:
 			continue
 		var fade := smoothstep(start, start + 0.12, t) * smoothstep(end, end - 0.10, t) * _shown
-		draw_circle(Water.along(path, t), 8.0, Color(color, 0.10 * fade), true, -1.0, true)
-		draw_circle(Water.along(path, t), 3.4, Color(color, 0.90 * fade), true, -1.0, true)
+		Soft.dot(self, Water.along(path, t), 8.0, Color(color, 0.10 * fade))
+		Soft.dot(self, Water.along(path, t), 3.4, Color(color, 0.90 * fade))
 
 
 ## Giọt máu: nơi vết sẽ nằm sau mùa này. Số vạch dưới giọt là độ đậm còn lại.
@@ -220,7 +235,7 @@ func _blood_step(move: Dictionary) -> void:
 	draw_polyline(drop, Color(1.0, 0.42, 0.40, 0.95 * _shown), 2.4, true)
 	for i in int(move.left):
 		var x := (i - (int(move.left) - 1) * 0.5) * 13.0
-		draw_line(at + Vector2(x - 4.0, 36.0), at + Vector2(x + 4.0, 36.0), Color(1.0, 0.45, 0.42, _shown), 3.0, true)
+		Soft.line(self, at + Vector2(x - 4.0, 36.0), at + Vector2(x + 4.0, 36.0), Color(1.0, 0.45, 0.42, _shown), 3.0)
 
 
 func _hunter_step(one: Dictionary) -> void:
@@ -234,11 +249,11 @@ func _hunter_step(one: Dictionary) -> void:
 		if i % 2 == 0:
 			var a := Water.along(route, i / float(steps))
 			var b := Water.along(route, (i + 1) / float(steps))
-			draw_line(a, b, Color(Water.RED, 0.85 * _shown * smoothstep(0.0, 0.2, i / float(steps))), 3.6, true)
+			Soft.line(self, a, b, Color(Water.RED, 0.85 * _shown * smoothstep(0.0, 0.2, i / float(steps))), 3.6)
 	var end := Water.along(route, 1.0)
 	var way := (end - Water.along(route, 0.93)).normalized()
 	for side: float in [-1.0, 1.0]:
-		draw_line(end, end - way.rotated(0.55 * side) * 30.0, Color(Water.RED, 0.95 * _shown), 3.8, true)
+		Soft.line(self, end, end - way.rotated(0.55 * side) * 30.0, Color(Water.RED, 0.95 * _shown), 3.8)
 	draw_arc(end, 58.0 + 3.0 * sin(_clock * 3.0), 0.0, TAU, 48, Color(Water.RED, 0.45 * _shown), 2.2, true)
 
 
@@ -277,7 +292,7 @@ func _jaws(at: Vector2, blocked: bool) -> void:
 		# Còn Giáp thì có một vòng vàng đứng giữa hàm răng và đàn
 		draw_arc(at, 60.0, 0.0, TAU, 60, Color(Water.GOLD, 0.95 * _shown), 7.0, true)
 	var bite := 0.5 + 0.5 * sin(_clock * 6.5)
-	draw_circle(at, 74.0, Color(0.6, 0.0, 0.03, 0.20 * _shown), true, -1.0, true)
+	Soft.dot(self, at, 74.0, Color(0.6, 0.0, 0.03, 0.20 * _shown))
 	draw_arc(at, 74.0, 0.0, TAU, 60, Color(Water.RED, _shown), 4.0, true)
 	for i in 10:
 		var a := i * TAU / 10.0
@@ -289,4 +304,4 @@ func _jaws(at: Vector2, blocked: bool) -> void:
 
 func _no_way(at: Vector2) -> void:
 	draw_arc(at, 62.0, 0.0, TAU, 48, Color(Water.RED, 0.75 * _shown), 3.0, true)
-	draw_line(at + Vector2(-42.0, -42.0), at + Vector2(42.0, 42.0), Color(Water.RED, 0.75 * _shown), 3.0, true)
+	Soft.line(self, at + Vector2(-42.0, -42.0), at + Vector2(42.0, 42.0), Color(Water.RED, 0.75 * _shown), 3.0)

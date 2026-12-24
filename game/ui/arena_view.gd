@@ -10,7 +10,6 @@ signal landed
 const NOISE := preload("res://art/water/noise.png")
 const HALO := preload("res://art/water/halo.png")
 const PUFF := preload("res://art/water/puff.png")
-const GRADE := preload("res://ui/shaders/grade.gdshader")
 const MIDDLE := Vector2(2560.0, 1370.0)
 const ZOOM := 0.55
 const STREAKS := 46
@@ -37,10 +36,11 @@ var _lights := Node2D.new()
 var _motes: Array[Dictionary] = []
 var _ring: float = 0.0
 var _ring_at: Vector2
-var _glare := ColorRect.new()
+## Màn trắng lóe lên lúc hóa hình, phủ trên tấm kính.
+var glare := ColorRect.new()
 var _sea := SeaView.new()
 var _marks := Node2D.new()
-var _grade := ShaderMaterial.new()
+var grade: ShaderMaterial
 var _clock: float = 0.0
 var _warn: float = 0.0
 var _push: float = 0.0
@@ -73,19 +73,7 @@ func _ready() -> void:
 	near.z_index = 5
 	add_child(near)
 	_sea.add_snow(near)
-	var canvas := CanvasLayer.new()
-	canvas.layer = 50
-	var rect := ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_grade.shader = GRADE
-	rect.material = _grade
-	canvas.add_child(rect)
-	add_child(canvas)
-	_glare.color = Color(1.0, 0.90, 0.68, 0.0)
-	_glare.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_glare.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(_glare)
+	glare.color = Color(1.0, 0.90, 0.68, 0.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	for i in STREAKS:
@@ -297,8 +285,8 @@ func rise(row: int) -> void:
 	hero.pulse = 1.0
 	if motion:
 		_sea.shake = 1.0
-		_glare.color.a = 0.80
-	create_tween().tween_property(_glare, "color:a", 0.0, 0.9)
+		glare.color.a = 0.80
+	create_tween().tween_property(glare, "color:a", 0.0, 0.9)
 	create_tween().tween_property(self, "_ring", 1.0, 1.8).from(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	create_tween().tween_property(flock, "risen", 1.0, 1.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	create_tween().tween_property(flock, "flare", 0.0, 3.0)
@@ -452,9 +440,9 @@ func _process(delta: float) -> void:
 	_warn = lerpf(_warn, float(not threatened.is_empty()), 1.0 - exp(-6.0 * delta))
 	_push = lerpf(_push, float(water), 1.0 - exp(-3.0 * delta))
 	_carried += _push * delta * 520.0
-	_grade.set_shader_parameter("clock", _clock)
-	_grade.set_shader_parameter("dark", dark)
-	_grade.set_shader_parameter("hurt", Vector3.ZERO)
+	grade.set_shader_parameter("clock", _clock)
+	grade.set_shader_parameter("dark", dark)
+	grade.set_shader_parameter("hurt", Vector3.ZERO)
 	for i in rows.size():
 		_sea.lamp("row_%d" % i, rows[i].center, 560.0, 0.36 if not rows[i].cells.is_empty() else 0.0, Water.GOLD)
 	if _door != null:

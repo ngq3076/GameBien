@@ -23,6 +23,7 @@ float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k,
 
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
+	if (dot(p, p) >= 1.0) { discard; }
 	vec2 side = vec2(-heading.y, heading.x);
 	vec2 q = vec2(dot(p, heading), dot(p, side));
 	q.x /= 1.0 + 0.26 * speed; q.y *= 1.0 + 0.20 * speed;
@@ -53,43 +54,47 @@ void fragment() {
 	float a = inside * 0.70 + exp(-out_ * 15.0) * (1.0 - inside) * 0.42;
 	float shell = pow(1.0 - deep, 3.2) * inside;
 	col += mix(teal, vec3(0.22, 0.72, 0.84), sun) * shell * 0.75;
-	vec2 swirl = local * 1.1 + vec2(cos(clock * 0.21 + seed), sin(clock * 0.17 + seed)) * 0.30;
-	float grain = texture(noise_tex, swirl * 0.62 + seed * 0.137).b * 0.62 + texture(noise_tex, swirl * 1.9 - clock * 0.010).a * 0.46;
-	col += vec3(0.16, 0.42, 0.42) * smoothstep(0.46, 0.80, grain) * inside * (0.25 + 0.75 * deep) * 0.55;
+	// Ruột chỉ tính ở trong thân. Phần lớn ô vuông là nước quanh thân, tính cả ở đó thì phí
+	if (inside > 0.0) {
+		vec2 swirl = local * 1.1 + vec2(cos(clock * 0.21 + seed), sin(clock * 0.17 + seed)) * 0.30;
+		float grain = texture(noise_tex, swirl * 0.62 + seed * 0.137).b * 0.62 + texture(noise_tex, swirl * 1.9 - clock * 0.010).a * 0.46;
+		col += vec3(0.16, 0.42, 0.42) * smoothstep(0.46, 0.80, grain) * inside * (0.25 + 0.75 * deep) * 0.55;
 
-	// Không bào: vài bong bóng có mép sáng
-	for (int i = 0; i < 5; i++) {
-		float k = float(i) * 1.2566 + seed * 1.7; float orbit = 0.215 + 0.045 * sin(k * 3.1 + seed);
-		vec2 o = vec2(cos(k + clock * 0.07), sin(k + clock * 0.07)) * orbit;
-		float b = length(local - o) - (0.030 + 0.022 * (0.5 + 0.5 * sin(k * 5.0)));
-		col += (vec3(0.45, 0.82, 0.86) * exp(-abs(b) * 120.0) * 0.42 + vec3(0.02, 0.09, 0.10) * smoothstep(0.01, -0.01, b)) * inside;
-	}
-	// Hạt dự trữ, vàng và nhỏ
-	for (int i = 0; i < 7; i++) {
-		float k = float(i) * 2.399 + seed * 2.9; float orbit = 0.13 + 0.17 * fract(k * 0.618);
-		vec2 o = vec2(cos(k - clock * 0.13), sin(k - clock * 0.11)) * orbit;
-		col += gold * inside * exp(-length(local - o) * 88.0) * (0.75 + 0.6 * pulse);
-	}
+		// Không bào: vài bong bóng có mép sáng
+		for (int i = 0; i < 5; i++) {
+			float k = float(i) * 1.2566 + seed * 1.7; float orbit = 0.215 + 0.045 * sin(k * 3.1 + seed);
+			vec2 o = vec2(cos(k + clock * 0.07), sin(k + clock * 0.07)) * orbit;
+			float b = length(local - o) - (0.030 + 0.022 * (0.5 + 0.5 * sin(k * 5.0)));
+			col += (vec3(0.45, 0.82, 0.86) * exp(-abs(b) * 120.0) * 0.42 + vec3(0.02, 0.09, 0.10) * smoothstep(0.01, -0.01, b)) * inside;
+		}
+		// Hạt dự trữ, vàng và nhỏ
+		for (int i = 0; i < 7; i++) {
+			float k = float(i) * 2.399 + seed * 2.9; float orbit = 0.13 + 0.17 * fract(k * 0.618);
+			vec2 o = vec2(cos(k - clock * 0.13), sin(k - clock * 0.11)) * orbit;
+			col += gold * inside * exp(-length(local - o) * 88.0) * (0.75 + 0.6 * pulse);
+		}
 
-	// Nhân ấm: thứ người chơi nhận ra mình
-	vec2 core = vec2(0.040 * sin(clock * 0.7 + seed), 0.034 * cos(clock * 0.6 + seed));
-	vec2 seat = local - core;
-	seat *= mix(vec2(1.0), vec2(0.62, 1.05), thoi);
-	float n = length(seat);
-	if (thuy > 0.0) {
-		// Ba nhân, mỗi thùy một nhân
-		float third = 6.28319 / 3.0, near = floor(atan(seat.y, seat.x) / third + 0.5) * third;
-		n = mix(n, length(seat - vec2(cos(near), sin(near)) * 0.19) * 1.25, thuy);
+		// Nhân ấm: thứ người chơi nhận ra mình
+		vec2 core = vec2(0.040 * sin(clock * 0.7 + seed), 0.034 * cos(clock * 0.6 + seed));
+		vec2 seat = local - core;
+		seat *= mix(vec2(1.0), vec2(0.62, 1.05), thoi);
+		float n = length(seat);
+		if (thuy > 0.0) {
+			// Ba nhân, mỗi thùy một nhân
+			float third = 6.28319 / 3.0, near = floor(atan(seat.y, seat.x) / third + 0.5) * third;
+			n = mix(n, length(seat - vec2(cos(near), sin(near)) * 0.19) * 1.25, thuy);
+		}
+		// Nhân hình vòng
+		n = mix(n, abs(length(seat) - 0.135) * 2.1, gai);
+		float beat = 0.5 + 0.5 * sin(clock * 2.4 + seed);
+		float ball = smoothstep(0.128, 0.108, n);
+		float skin_n = texture(noise_tex, (local - core) * 1.7 + seed).b;
+		col = mix(col, vec3(0.62, 0.27, 0.06) + vec3(0.55, 0.38, 0.17) * smoothstep(0.13, 0.0, n) + vec3(0.22, 0.13, 0.05) * (skin_n - 0.4), ball * inside);
+		col += gold * inside * exp(-abs(n - 0.118) * 95.0) * 0.55;
+		col += vec3(1.0, 0.90, 0.66) * inside * exp(-dot(local - core - vec2(-0.022, -0.026), local - core - vec2(-0.022, -0.026)) * 900.0) * (0.95 + 0.55 * leader) * (1.0 - thuy - gai);
+		col += gold * inside * exp(-n * n * 26.0) * (0.30 + 0.12 * beat + 1.25 * pulse);
+
 	}
-	// Nhân hình vòng
-	n = mix(n, abs(length(seat) - 0.135) * 2.1, gai);
-	float beat = 0.5 + 0.5 * sin(clock * 2.4 + seed);
-	float ball = smoothstep(0.128, 0.108, n);
-	float skin_n = texture(noise_tex, (local - core) * 1.7 + seed).b;
-	col = mix(col, vec3(0.62, 0.27, 0.06) + vec3(0.55, 0.38, 0.17) * smoothstep(0.13, 0.0, n) + vec3(0.22, 0.13, 0.05) * (skin_n - 0.4), ball * inside);
-	col += gold * inside * exp(-abs(n - 0.118) * 95.0) * 0.55;
-	col += vec3(1.0, 0.90, 0.66) * inside * exp(-dot(local - core - vec2(-0.022, -0.026), local - core - vec2(-0.022, -0.026)) * 900.0) * (0.95 + 0.55 * leader) * (1.0 - thuy - gai);
-	col += gold * inside * exp(-n * n * 26.0) * (0.30 + 0.12 * beat + 1.25 * pulse);
 
 	// Màng: một nét mảnh sáng về phía nắng, một nét mờ bên trong, một đốm bóng
 	col += mix(vec3(0.16, 0.55, 0.64), vec3(0.86, 1.0, 1.0), sun * sun) * smoothstep(0.020, 0.0, abs(d + 0.002)) * (0.50 + 0.62 * sun);
@@ -97,11 +102,13 @@ void fragment() {
 	col += vec3(0.9, 1.0, 1.0) * inside * smoothstep(0.075, 0.0, length((local - vec2(-0.19, -0.24) * r / 0.40) * mat2(vec2(0.80, 0.60), vec2(-0.96, 1.28)))) * 0.42;
 
 	// Lông rung: 60 sợi, sóng chạy vòng quanh thân
-	float turn = ang / 6.28319 * 60.0; float id = floor(turn), f = fract(turn) - 0.5;
-	float reach = (0.105 + 0.022 * sin(id * 2.4 + seed)) * (1.0 + 0.35 * speed);
-	f += 0.34 * sin(id * 0.63 - clock * (5.0 + 8.0 * speed)) * out_ / reach;
-	float hair = smoothstep(0.20, 0.02, abs(f)) * smoothstep(reach, 0.0, out_) * smoothstep(-0.006, 0.004, d) * (1.0 - pinch * 0.6);
-	col += mix(vec3(0.35, 0.72, 0.78), vec3(0.85, 1.0, 1.0), sun) * hair * 0.62;
+	if (d > -0.006 && out_ < 0.18) {
+		float turn = ang / 6.28319 * 60.0; float id = floor(turn), f = fract(turn) - 0.5;
+		float reach = (0.105 + 0.022 * sin(id * 2.4 + seed)) * (1.0 + 0.35 * speed);
+		f += 0.34 * sin(id * 0.63 - clock * (5.0 + 8.0 * speed)) * out_ / reach;
+		float hair = smoothstep(0.20, 0.02, abs(f)) * smoothstep(reach, 0.0, out_) * smoothstep(-0.006, 0.004, d) * (1.0 - pinch * 0.6);
+		col += mix(vec3(0.35, 0.72, 0.78), vec3(0.85, 1.0, 1.0), sun) * hair * 0.62;
+	}
 
 	// Hai đuôi dài của con thoi, quẫy sau thân
 	if (thoi > 0.0) {
