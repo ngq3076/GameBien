@@ -56,7 +56,7 @@ def check_docs():
 
 
 def check_board():
-    """Việc nào cũng có tiêu chí xong, thuộc một chặng và trỏ tới tài liệu có thật."""
+    """Việc nào cũng có tiêu chí xong, thuộc một bản và trỏ tới tài liệu có thật."""
     bad, tasks = [], sorted((ROOT / "backlog" / "tasks").glob("*.md"))
     for page in tasks:
         body, name = text(page), page.name.split(" - ")[0]
@@ -64,11 +64,14 @@ def check_board():
         if "- [ ]" not in body and "- [x]" not in body:
             bad.append(f"{name}: chưa có tiêu chí xong")
         if "\nmilestone:" not in head:
-            bad.append(f"{name}: chưa thuộc chặng nào")
+            bad.append(f"{name}: chưa thuộc bản nào")
         block = re.search(r"\ndocumentation:\n((?:  - .+\n)+)", head)
         for doc in re.findall(r"- '?([^'\n]+)", block.group(1)) if block else []:
             if not (ROOT / doc).exists():
                 bad.append(f"{name}: không có tài liệu {doc}")
+    old = [t for t in tasks if re.search(r"\nmilestone: m-\d\n", text(t))]
+    if old:
+        bad.append(f"{len(old)} việc còn thuộc kế hoạch cũ chia theo Chặng. Chạy: python tools/don_dep.py")
     if not tasks:
         bad.append("Bảng việc trống")
     return f"{len(tasks)} việc", bad
@@ -128,6 +131,8 @@ def check_godot():
         _, log = run_godot(godot, "--import")
         code, out = run_godot(godot, "--script", "res://tests/test_runner.gd")
         _, play = run_godot(godot, "--quit-after", "120")
+        # Bấm bừa rồi so màn hình với luật sau mỗi mùa: mấy con, ở đâu, còn bao nhiêu mồi, máu ở ô nào
+        blind = [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film.gd", "--", f"steps=random:60:{seed}", "until=99999", "every=0")[1] for seed in (3, 9, 12)]
     except subprocess.TimeoutExpired:
         return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -136,6 +141,10 @@ def check_godot():
         bad.append("Test không chạy tới cuối")
     elif code and not bad:
         bad.append("Test báo hỏng mà không nói chỗ nào")
+    for chunk in blind:
+        bad += [line for line in chunk.splitlines() if line.startswith("LỆCH")][:3]
+        if "bấm bừa seed" not in chunk:
+            bad.append("Bấm bừa 60 mùa thì phần diễn không chạy tới cuối")
     for name, chunk in (("nạp hình", log), ("mở game", play)):
         errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
         bad += [f"Lúc {name}: {e}" for e in errors[:5]]

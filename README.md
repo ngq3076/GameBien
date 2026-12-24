@@ -2,7 +2,13 @@
 
 Nuôi một con vi khuẩn thành quần xã có linh trí, rồi quyết định số phận của chúng.
 
-## Bắt đầu
+## Chơi
+
+Bấm đúp `build/NamPhutDau.html`, game mở trong Chrome hoặc Edge. Không cần cài gì, không cần mạng.
+
+Chuột trái để đi, ăn và chờ. Rê chuột vào một chỗ là thấy trước mùa sau. Esc để tạm dừng, tắt tiếng, tắt rung.
+
+## Muốn cùng làm
 
 1. Mở thư mục này bằng Claude Code.
 2. Gõ: **làm tiếp**
@@ -23,20 +29,23 @@ Nảy ra ý mới lúc đang làm việc khác thì gõ **ghi vào nháp: ...**.
 
 ## Xem đang tới đâu
 
-- Bảng việc: chạy `backlog browser`, trình duyệt sẽ mở bảng với từng chặng.
+- Bảng việc: chạy `backlog browser`, trình duyệt sẽ mở bảng với từng bản.
 - Game: mở Godot, bấm Import, chọn `game/project.godot`, rồi bấm F5.
 - Mọi thứ còn ổn không: `python tools/kiem_tra.py`.
+- Đóng thành một file để gửi bạn bè chơi: `python tools/dong_goi.py`.
 
 ## Cái gì nằm ở đâu
 
 | Thư mục | Trong đó |
 |---|---|
-| `docs/GDD.md` | Game là gì, danh sách tính năng, quyết định đã chốt |
+| `build/` | Bản chơi mới nhất, một file html |
+| `docs/GDD.md` | Game là gì, bản đầu gồm gì, danh sách tính năng, quyết định đã chốt |
+| `docs/kho.md` | Thứ để dành cho các chương sau |
 | `docs/features/` | Luật và số của từng tính năng, mỗi tính năng một thư mục |
 | `docs/tu-dien.md` | Tên trong game đi với tên trong code |
 | `docs/skill.md` | Skill đang dùng, skill để dành |
 | `backlog/` | Bảng việc |
 | `game/` | Dự án Godot |
 | `art/` | File Blender, hình và âm thanh gốc |
-| `tools/` | Lệnh kiểm tra dự án và vài công cụ nhỏ |
+| `tools/` | Lệnh kiểm tra dự án, đo hình, đóng gói bản chơi |
 | `licenses/` | Giấy phép của các skill tải về |

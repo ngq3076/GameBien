@@ -6,8 +6,10 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 
 | Cần tìm hoặc sửa | Nhà của nó |
 |---|---|
+| **Đang làm dở tới đâu, bước kế, vì sao chọn vậy. Đọc đầu tiên** | `docs/ban-giao.md` |
 | Luật chơi và con số | `docs/features/<tên>/design.md`, bản chép cho máy đọc ở `game/data/*.json` |
-| Game là gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
+| Game là gì, bản đầu gồm gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
+| Thứ để dành cho chương sau | `docs/kho.md` |
 | Việc phải làm, thứ tự, tiến độ | `backlog/`, chỉ sửa bằng lệnh `backlog` |
 | Tên dùng trong code | `docs/tu-dien.md` |
 | Skill nào đang có, lấy từ đâu | `docs/skill.md` |
@@ -24,6 +26,13 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
 5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm.
 
+## Giữ cho game không to hơn sức
+
+- Lõi chưa vui thì không viết thêm luật chơi nào.
+- Bản nào cũng phải mở lên là chơi được từ đầu tới cuối. Đang làm dở thì bản cũ vẫn phải chạy.
+- Thêm một thứ vào bản đầu thì cất một thứ khác vào kho, và hỏi người thiết kế trước.
+- Phần nhìn thấy được phải qua skill `soi-game` trước khi nói là xong.
+
 ## Hỏi trước khi
 
 - Làm trái một dòng trong bảng Quyết định của `docs/GDD.md`.
@@ -37,6 +46,8 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 - `game/state/` là trạng thái một ván, cũng là thứ sẽ được lưu.
 - `game/ui/` chỉ hiện trạng thái và gửi lệnh, không tự tính luật.
 - Số của luật chơi đọc qua `DataFiles.read()`, không viết thẳng vào code.
+- Chữ hiện trên màn hình nằm ở `game/data/text_vi.json`, đọc qua `Words.of()`. Thêm tiếng Anh thì thêm một file cùng khóa.
+- Xem trước mùa sau phải gọi cùng một hàm với chơi thật, trên bản chép của trạng thái.
 - Ngẫu nhiên luôn lấy từ một `RandomNumberGenerator` có seed nằm trong trạng thái ván, để cùng seed thì ra cùng kết quả.
 - Khai báo kiểu cho mọi biến và hàm. Tên trong code là tiếng Anh theo `docs/tu-dien.md`, chữ hiện ra là tiếng Việt.
 - Bộ vẽ là Compatibility, vì sau này có bản chạy trên web.
