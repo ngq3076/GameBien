@@ -45,6 +45,8 @@ func _ready() -> void:
 			get_tree().change_scene_to_file("res://second_run.tscn")
 		elif key == "start":
 			begin()
+		elif key == "resume":
+			_carry_on()
 		elif key == "book":
 			_menu.open_book()
 		elif key == "battle":
@@ -59,12 +61,15 @@ func _ready() -> void:
 	_menu.left.connect(_restart)
 	add_child(_menu)
 	_add_ask()
+	var saved := SaveGame.read()
 	var doors := {"start": Words.of("screen", "start")}
+	if not saved.data.is_empty():
+		doors = {"resume": Words.of("save", "at_" + str(saved.data.stage)) % _saved_season(saved.data), "start": Words.of("save", "over")}
 	if Progress.points() > 0:
 		doors.merge({"onward": Words.of("screen", "onward"), "puzzles": Words.of("puzzle", "title")})
 	doors["battle"] = Words.of("battle", "door")
 	doors["book"] = Words.of("how_to", "title")
-	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "about"), Words.of("screen", "keys"), doors)
+	_hud.opening(Words.of("screen", "start_title"), _greeting(int(saved.how)), Words.of("screen", "keys"), doors)
 
 
 ## Nút Gợi ý ở góc dưới bên phải, có từ lúc đàn qua khỏi Khe Hẹp. Trước đó đã có mũi tên chỉ từng bước.
@@ -85,6 +90,63 @@ func ask_tip() -> void:
 		return
 	tip.ask(turn, state)
 	_advise()
+
+
+## Bấm vào nền hay phím cách ở màn đầu. Còn ván dở thì chơi tiếp, để lỡ tay không mất ván.
+func _enter() -> void:
+	if SaveGame.read().data.is_empty():
+		begin()
+	else:
+		_carry_on()
+
+
+## Bản lưu có chuyện gì thì nói ngay ở màn đầu, đừng để người chơi tự đoán.
+func _greeting(how: int) -> String:
+	var told := {SaveGame.OLDER_COPY: "older", SaveGame.OTHER_VERSION: "other", SaveGame.BROKEN: "broken"}
+	return Words.of("save", told[how]) if told.has(how) else Words.of("screen", "about")
+
+
+func _saved_season(data: Dictionary) -> Array:
+	# Lượt đầu đếm mùa đã xong, lượt hai đếm mùa đang chơi, đúng như số hiện trong từng lượt
+	return [int(data.state.get("season", 0)) + int(data.stage == SaveGame.SECOND)] if data.has("state") else []
+
+
+## Mở lại ván đang dở, ở đúng màn của nó.
+func _carry_on() -> void:
+	var data: Dictionary = SaveGame.read().data
+	Journey.carry_on(int(data.get("played", -1)))
+	if data.stage == SaveGame.FIRST:
+		_resume(data)
+		return
+	SaveGame.waiting = data
+	SecondRun.level = SecondRun.HOME
+	get_tree().change_scene_to_file("res://battle.tscn" if data.stage == SaveGame.BATTLE else "res://second_run.tscn")
+
+
+func _resume(data: Dictionary) -> void:
+	_waiting = false
+	state = SaveGame.unpack(data.state, turn.board)
+	guide.eaten = data.eaten
+	guide.stalled = data.stalled
+	guide.been.assign(data.been)
+	stage.eaten = data.eaten
+	stage.resync(state)
+	_hud.season = state.season
+	_hud.cells = state.group_size
+	_hud.food = state.food
+	_hud.shown = 1.0
+	_hud.close_opening()
+	stage.sound.wake()
+	stage.sound.play("page")
+	stage.sound.layer("deep", 0.55)
+	await _wait(0.7)
+	stage.open_eyes()
+	await _wait(1.8)
+	_settle()
+
+
+func _save() -> void:
+	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been})
 
 
 func _restart() -> void:
@@ -219,6 +281,7 @@ func press(area: String) -> void:
 	_hud.food = state.food
 	if state.reached_nest:
 		Progress.earn(Reward.points(state.group_size))
+		SaveGame.clear()
 		stage.ending()
 	else:
 		_settle()
@@ -242,6 +305,8 @@ func _settle() -> void:
 	_busy = false
 	_set_goal()
 	_advise()
+	if state.season > 0:
+		_save()
 	ready_for_input.emit()
 
 
@@ -313,7 +378,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
 		if _waiting:
-			begin()
+			_enter()
 		elif _reading:
 			read_on.emit()
 		else:
@@ -324,7 +389,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		ask_tip()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if _waiting:
-			begin()
+			_enter()
 		elif _reading:
 			read_on.emit()
 		else:

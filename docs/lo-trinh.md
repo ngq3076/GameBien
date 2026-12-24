@@ -4,7 +4,9 @@
 
 ## Đang ở đây
 
-**Xong phần làm của mốc 4.1, cổng Bản 3 vẫn mở.** Ba bản đã nối thành một mạch, màn cuối báo cả chuyến hết mấy phút. Còn chờ người thiết kế chơi thẳng một lần để biết có đúng 12 tới 18 phút không.
+**Xong mốc 4.2, cổng Bản 3 vẫn mở.** Tắt lúc nào cũng mở lại đúng chỗ.
+
+Mốc 4.1: Ba bản đã nối thành một mạch, màn cuối báo cả chuyến hết mấy phút. Còn chờ người thiết kế chơi thẳng một lần để biết có đúng 12 tới 18 phút không.
 
 Cổng Bản 3: Chờ người thiết kế đánh Kẻ Nuốt, thua ít nhất một lần và nói được vì sao. Kẻ Nuốt tới sau lượt hai, hoặc đánh thử từ nút ở màn đầu. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
 
@@ -31,7 +33,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
 | ▶⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
 | ▶ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
-| ○ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
+| ✓ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
 | ○ | 4.3 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ | `ban-4.3` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ○ | Bản 5, 6, 7 | nháp 12, 13, 14 | Chia việc nhỏ sau cổng Bản 4 | |

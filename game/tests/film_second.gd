@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "risen": "", "onward": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
+	SaveGame.file = "user://luu-thu.json"
 	Progress.earn(5)
 	if _args.risen != "":
 		Progress.rise(int(_args.risen), "Trôi")

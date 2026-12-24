@@ -43,6 +43,7 @@ var _wide: bool = false
 var _bites: int = 0
 var _undone: int = 0
 var _bites_before: int = 0
+var _crew: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -52,6 +53,10 @@ func _ready() -> void:
 	_menu.left.connect(_on_chosen.bind("first"))
 	if turn.board.is_puzzle():
 		begin.call_deferred({"kin": kin, "recall": 99})
+		return
+	var saved := SaveGame.take()
+	if saved.get("stage", "") == SaveGame.SECOND:
+		begin.call_deferred({}, saved)
 		return
 	add_child(points)
 	points.setup(Progress.points())
@@ -87,9 +92,8 @@ func _on_chosen(key: String) -> void:
 			get_tree().change_scene_to_file("res://puzzles.tscn")
 		"swallower":
 			_remember()
-			var battle := BossBattle.new()
-			Journey.crew = battle.muster(state.groups)
-			BattleScreen.team.assign(Journey.crew.map(func(row: Dictionary) -> String: return row.kin))
+			Journey.crew = _crew
+			BattleScreen.team.assign(_crew.map(func(row: Dictionary) -> String: return row.kin))
 			get_tree().change_scene_to_file("res://battle.tscn")
 		"other":
 			kin = _other_kin()
@@ -118,10 +122,16 @@ func _apply_choices() -> void:
 			_refresh()
 
 
-func begin(gifts: Dictionary) -> void:
+## saved là ván đang dở, rỗng là bắt đầu ván mới.
+func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 	points.queue_free()
-	state = turn.start(gifts, 7 if scripted else randi())
-	if not turn.board.is_puzzle():
+	if saved.is_empty():
+		state = turn.start(gifts, 7 if scripted else randi())
+	else:
+		state = SaveGame.unpack(saved.state, turn.board)
+		_bites = saved.bites
+		_past.assign(saved.past.map(func(one: Dictionary) -> RunState: return SaveGame.unpack(one, turn.board)))
+	if saved.is_empty() and not turn.board.is_puzzle():
 		var risen := Progress.risen()
 		for form: int in risen:
 			if form <= state.groups.size():
@@ -130,6 +140,8 @@ func begin(gifts: Dictionary) -> void:
 	add_child(_hud)
 	stage.eaten = 2
 	stage.setup(turn, state, _hud)
+	if not saved.is_empty():
+		stage.resync(state)
 	_hud.make_room_left(70.0)
 	_panel.setup(state.groups.size())
 	add_child(_panel)
@@ -147,13 +159,23 @@ func begin(gifts: Dictionary) -> void:
 	await _wait(0.6)
 	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	await _wait(1.6)
-	var cards: Array = ["intro_1", "intro_2"] if not turn.board.is_puzzle() else [level]
+	var cards: Array = [] if not saved.is_empty() else _cards()
 	_set_goal()
 	for card: String in cards:
 		if stage.guided:
 			await _read(card)
 	_panel.visible = true
 	_settle()
+
+
+func _cards() -> Array:
+	return [level] if turn.board.is_puzzle() else ["intro_1", "intro_2"]
+
+
+## Chỉ giữ đủ số mùa còn lùi lại được, nên file lưu luôn nhỏ.
+func _save() -> void:
+	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(state), "bites": _bites,
+		"past": _past.slice(maxi(0, _past.size() - state.recall)).map(SaveGame.pack)})
 
 
 ## Hai lời mở đầu hiện lúc máy quay còn lùi xa, để thấy ba nhóm nằm ở ba nơi.
@@ -326,6 +348,8 @@ func _settle() -> void:
 	if stage.guided and not turn.board.is_puzzle() and (state.season < 2 or guide.stalled >= RunGuide.PATIENCE):
 		ask_tip()
 	_refresh()
+	if not turn.board.is_puzzle():
+		_save()
 	ready_for_input.emit()
 
 
@@ -366,6 +390,9 @@ func _finish() -> void:
 			choices = {"other": Words.of("puzzle", "other") % turn.kins.rules[_other_kin()].name, "list": Words.of("puzzle", "list")}
 		_hud.title([Words.of("puzzle", "won"), Words.of("puzzle", "won_line") % [turn.kins.rules[kin].name, state.season, state.total()]] as Array[String], choices)
 		return
+	# Tắt ngay ở màn này thì mở lại là tới trận với Kẻ Nuốt
+	_crew = BossBattle.new().muster(state.groups)
+	SaveGame.write({"stage": SaveGame.BATTLE, "crew": _crew, "orders": []})
 	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves(), Words.of("run", "rising_blood" if _bites > 0 else "rising_light")] as Array[String],
 		{"swallower": Words.of("run", "swallower"), "again": Words.of("run", "again"), "puzzles": Words.of("puzzle", "title")})
 
@@ -380,6 +407,8 @@ func _lose() -> void:
 		_hud.title([Words.of("puzzle", "lost"), Words.of("puzzle", "late" if late else "bitten")] as Array[String],
 			{"recall": Words.of("puzzle", "back"), "again": Words.of("puzzle", "again"), "list": Words.of("puzzle", "list")})
 		return
+	if state.recall <= 0:
+		SaveGame.clear()
 	var choices := {"again": Words.of("run", "again")}
 	if state.recall > 0:
 		choices = {"recall": Words.of("run", "recall") % state.recall, "again": Words.of("run", "again")}

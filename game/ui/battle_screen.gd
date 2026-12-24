@@ -32,6 +32,9 @@ var _by_touch: bool = false
 var _sizes: Array[int] = []
 ## Hàng dẫn đầu lúc qua cửa: con vừa hóa hình, không có thì hàng trước.
 var _hero: int = 0
+## Lệnh đã ra trong trận này. Lưu hạt giống và các lệnh là đủ để dựng lại đúng trận.
+var _orders: Array[String] = []
+var _rewarded: bool = false
 var _kins: Dictionary = DataFiles.read("kins")
 
 
@@ -58,6 +61,10 @@ func _ready() -> void:
 		else:
 			_again(key == "again"))
 	_apply_choices()
+	var saved := SaveGame.take()
+	if saved.get("stage", "") == SaveGame.BATTLE:
+		Journey.crew.assign(saved.crew)
+		team.assign(saved.get("team", saved.crew.map(func(row: Dictionary) -> String: return row.kin)))
 	_gather()
 	arena.line_up(team, _sizes)
 	for i in names.size():
@@ -65,7 +72,9 @@ func _ready() -> void:
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
-	if straight_in:
+	if not saved.get("orders", []).is_empty():
+		_resume(saved)
+	elif straight_in:
 		straight_in = false
 		fight()
 	else:
@@ -161,12 +170,41 @@ func swap(row: int) -> void:
 func fight() -> void:
 	if state != null:
 		return
-	state = battle.line_up(team, seed_ if seed_ >= 0 else randi(), _sizes)
+	if seed_ < 0:
+		seed_ = randi()
+	state = battle.line_up(team, seed_, _sizes)
 	arena.picked = -1
 	panel.fighting = true
 	arena.sound.play("giant", 0.9)
 	_hud.objective = Words.of("battle", "goal")
 	_next()
+
+
+## Đánh lại các lệnh cũ, không diễn, để về đúng nhịp đang dở.
+func _resume(saved: Dictionary) -> void:
+	seed_ = saved.seed
+	_rewarded = saved.get("rewarded", false)
+	_hero = saved.get("hero", 0)
+	state = battle.line_up(team, seed_, _sizes)
+	for order: String in saved.orders:
+		if state.over:
+			break
+		coach.before(battle, state, false)
+		coach.after(battle, state, battle.play(state, order))
+		_orders.append(order)
+	panel.fighting = true
+	_hud.objective = Words.of("battle", "goal")
+	arena.match_counts(_counts())
+	if state.over:
+		_finish()
+	else:
+		_next()
+
+
+## Trận đánh thử thì không lưu, để khỏi đè lên chuyến đang chơi.
+func _save() -> void:
+	if not Journey.crew.is_empty():
+		SaveGame.write({"stage": SaveGame.BATTLE, "crew": Journey.crew, "team": team, "seed": seed_, "orders": _orders, "rewarded": _rewarded, "hero": _hero})
 
 
 ## Nó vào dáng, rồi đợi lệnh.
@@ -205,6 +243,8 @@ func give(order: String) -> void:
 		_finish()
 		return
 	var report := battle.play(state, order)
+	_orders.append(order)
+	_save()
 	arena.landed.connect(func() -> void:
 		_show_numbers()
 		_hud.tell(coach.after(battle, state, report), ""), CONNECT_ONE_SHOT)
@@ -223,8 +263,10 @@ func _finish() -> void:
 	var lines: Array[String] = []
 	var choices := {"again": Words.of("battle", "again"), "change": Words.of("battle", "change"), "home": Words.of("screen", "home")}
 	if state.won:
-		await arena.die(state.swallowed)
-		var told := await _reward()
+		await arena.die(state.swallowed if not _rewarded else 0)
+		var told := await _reward() if not _rewarded else ""
+		_rewarded = true
+		_save()
 		var left := mini(state.brought(0), state.alive(0) + state.swallowed)
 		lines = [Words.of("battle", "won"), Words.of("battle", "won_line").replace("{beats}", str(state.beat)).replace("{left}", str(left)).replace("{all}", str(state.brought(0)))]
 		if state.swallowed > 0:
@@ -232,6 +274,8 @@ func _finish() -> void:
 		lines.append(told if told != "" else Words.of("battle", "won_next"))
 		choices = {"onward": Words.of("battle", "through"), "again": Words.of("battle", "again")}
 	else:
+		_orders.clear()
+		_save()
 		await arena.flee()
 		var title := "lost_retreat" if state.retreated else ("lost" if state.morale[0] <= 0.0 or state.alive(0) == 0 else "lost_time")
 		var foe: BattleState.Row = state.sides[1][0]
@@ -265,6 +309,7 @@ func _through_door() -> void:
 	var lines: Array[String] = [Words.of("battle", "question"), Words.of("battle", "to_come")]
 	if Journey.minutes() > 0:
 		lines.append(Words.of("battle", "took") % Journey.minutes())
+	SaveGame.clear()
 	_hud.title(lines, {"second": Words.of("battle", "second"), "home": Words.of("screen", "home")})
 	ready_for_input.emit()
 

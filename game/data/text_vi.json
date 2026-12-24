@@ -251,6 +251,15 @@
   "late": "Hết số mùa mà chưa về tới Khe Đá.",
   "bitten": "Đàn bị cắn mất rồi."
  },
+ "save": {
+  "at_first": "Chơi tiếp lượt đầu, mùa %d",
+  "at_second": "Chơi tiếp lượt hai, mùa %d",
+  "at_battle": "Chơi tiếp trận với Kẻ Nuốt",
+  "over": "Chơi lại từ đầu",
+  "older": "Bản lưu mới nhất bị hỏng, nên ván này lùi lại một chút so với lúc bạn tắt.",
+  "other": "Ván đang dở là của bản game khác, không đọc được. Bạn chơi ván mới nhé. Điểm đã kiếm vẫn còn.",
+  "broken": "Ván đang dở bị hỏng, không đọc lại được. Bạn chơi ván mới nhé. Điểm đã kiếm vẫn còn."
+ },
  "goal": {
   "first": "Mục tiêu: đưa đàn về Khe Đá. Còn cách %d chặng",
   "second": "Mục tiêu: đưa cả ba nhóm về Khe Đá. Đã về %d trên 3",

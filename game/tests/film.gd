@@ -30,6 +30,7 @@ func _read_args() -> void:
 func _initialize() -> void:
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
+	SaveGame.file = "user://luu-thu.json"
 	_game = (load("res://main.tscn") as PackedScene).instantiate()
 	_game.follow_mouse = false
 	_game.scripted = true

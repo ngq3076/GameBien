@@ -1,24 +1,36 @@
 class_name Journey
 ## Chuyến đang chơi, từ lúc nở tới lúc hạ Kẻ Nuốt: đàn nào mang sang màn sau, và đã đi bao lâu.
 ##
-## Chỉ sống trong lúc mở game. Tắt giữa chừng mà vẫn còn là việc của mốc 4.2.
+## Tắt giữa chừng thì SaveGame giữ lại cả hai thứ này.
 
 ## Ba hàng ra đánh Kẻ Nuốt, từ trước ra sau: {name, kin, size}. Rỗng là trận đánh thử, không nối từ đâu tới.
 static var crew: Array[Dictionary] = []
-## Đồng hồ máy lúc bắt đầu, tính bằng phần nghìn giây. Âm là không bắt đầu từ con vi khuẩn đầu tiên.
-static var began: int = -1
+## Đồng hồ máy lúc bắt đầu, tính bằng phần nghìn giây. Có thể âm khi chơi tiếp một ván cũ.
+static var began: int = 0
+## Có đang đo không. Chỉ đo chuyến bắt đầu từ con vi khuẩn đầu tiên.
+static var clocked: bool = false
 
 
 static func start() -> void:
 	crew = []
-	began = Time.get_ticks_msec()
+	carry_on(0)
 
 
 static func stop() -> void:
 	crew = []
-	began = -1
+	clocked = false
+
+
+## Đã chơi bao nhiêu phần nghìn giây, -1 là không đo được. Lúc tắt game không tính.
+static func elapsed() -> int:
+	return Time.get_ticks_msec() - began if clocked else -1
+
+
+static func carry_on(played: int) -> void:
+	clocked = played >= 0
+	began = Time.get_ticks_msec() - played
 
 
 ## Số phút đã chơi, làm tròn. 0 là không đo được.
 static func minutes() -> int:
-	return maxi(1, roundi((Time.get_ticks_msec() - began) / 60000.0)) if began >= 0 else 0
+	return maxi(1, roundi(elapsed() / 60000.0)) if clocked else 0

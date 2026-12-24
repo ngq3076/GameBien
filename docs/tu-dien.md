@@ -218,6 +218,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Hàng trước, giữa, sau | `front, middle, back` |
 | Nước thuận, đứng, ngược | `favorable, still, adverse` |
 | Dồn, Giữ, Vòng sườn, Rút | `press, hold, flank, retreat` |
+| Ván đang dở, bản lưu | `save_game, waiting` |
 | Chuyến chơi, đội hình ra trận | `journey, crew` |
 | Vỏ trống, chỗ chừa lại | `husk, empty` |
 | Hóa hình, danh hiệu | `rise, honor` |

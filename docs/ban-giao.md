@@ -90,9 +90,18 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Cảnh sau Cửa Vực: `door_view.gd`, `husk.gdshader`, do `arena_view.enter_door()` và `battle_screen._through_door()` điều khiển.
 - Quay thử: `film_second.gd onward=yes`, `film_battle.gd crew=5,4,5 door=yes`.
 
+## Mốc 4.2: lưu game
+
+- `SaveGame` (state/save_game.gd) tự ghi sau mỗi mùa ở hai lượt và mỗi nhịp đánh Kẻ Nuốt. Thế cờ và trận đánh thử thì không lưu.
+- Hai file ở `user://`: `luu.json` và `luu-truoc.json`. Có mã kiểm; bản mới nhất hỏng thì dùng bản trước, và màn đầu nói rõ.
+- Trên trình duyệt, file được chép xuống máy sau đó một chút. Máy mây không có card đồ họa thì chậm tới vài giây, nên thử tắt mở bằng Chrome ở đó phải đợi rồi mới tải lại trang.
+- `RunState` thêm mục mới thì ván cũ vẫn đọc được, mục thiếu lấy giá trị mặc định. Đổi nghĩa một mục đang có thì tăng `VERSION` và thêm bước trong `_upgrade()`.
+- Trận chỉ lưu hạt giống và các lệnh, mở lại thì đánh lại từng lệnh. Vì vậy đổi số trong `boss.json` sẽ làm trận đang dở ra khác đi.
+- Thử: `film_save.gd at=second:5`, `at=battle:3`, `at=battle:99`, `at=first:6`.
+
 ## Còn lại
 
-Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài 12 tới 18 phút, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.2, việc 62: lưu game.
+Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài 12 tới 18 phút, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.3, việc 63: nhạc từng phái.
 
 ## Đã định trước đây, nay đổi
 

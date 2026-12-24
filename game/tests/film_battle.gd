@@ -23,6 +23,7 @@ func _initialize() -> void:
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	_dice.seed = int(_args.seed)
 	Progress.file = "user://tien-do-tran.cfg"
+	SaveGame.file = "user://luu-thu.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.file))
 	if _args.risen != "":
 		Progress.rise(int(_args.risen), "Dạt")
