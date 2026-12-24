@@ -18,7 +18,7 @@ Lõi của game là một **bàn cờ nước**. Việc gì đàn làm cũng đ�
 | Nền tảng | PC trước, điện thoại sau khi luật đã ổn |
 | Một vòng | 60 tới 90 phút, khoảng 30 mùa. Chơi nhiều vòng, biển nhớ những gì vòng trước để lại |
 | Công cụ | Godot 4.8, GDScript, nền dựng bằng Blender, sinh vật vẽ bằng shader |
-| Đang chơi được | Bản 1, [Năm phút đầu](features/nam-phut-dau/design.md), và lượt hai của Bản 2: ba nhóm một bàn cờ |
+| Đang chơi được | Bản 1, [Năm phút đầu](features/nam-phut-dau/design.md), lượt hai của Bản 2 với ba nhóm một bàn cờ, và ba thế cờ |
 
 | Giai đoạn | Sinh vật | Nội dung chính |
 |---|---|---|
@@ -151,7 +151,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Kỷ, cơ duyên và biến cố | designed | 5 | Kỷ Lôi | [design](features/ky-va-bien-co/design.md) |
 | Thế giới quan | designed | 6 | Biển có ký ức, sáu mẻ trước, con người ở phía trên | [design](features/the-gioi-quan/design.md) |
 | Cốt truyện Giai đoạn 1 | designed | 4, 6 | Năm hồi rút gọn, cảnh đàn hỏi lại | [design](features/cot-truyen/design.md) |
-| Câu đố | designed | 1, 2, 5 | Kiểu "hiểu luật thì qua" | [design](features/cau-do/design.md) |
+| Câu đố | in progress | 1, 2, 5 | Kiểu "hiểu luật thì qua" | [design](features/cau-do/design.md) |
 | Ba lựa chọn và vòng lặp | designed | 6 | Ba kết cục, và biển nhớ gì mang sang vòng sau | [design](features/ba-lua-chon/design.md) |
 | Chuyện trong đàn | designed | 6 | Sáu chuyện đầu | [design](features/chuyen-trong-dan/design.md) |
 | Lưới thức ăn | designed | Kho |  | [design](features/luoi-thuc-an/design.md) |

@@ -1,0 +1,26 @@
+{
+ "_source": "docs/features/cau-do/design.md",
+ "groups": [
+  {
+   "at": "before_gap",
+   "size": 2
+  }
+ ],
+ "need": 4,
+ "limit": 11,
+ "hunters": [
+  {
+   "id": "pack_a",
+   "kind": "leech_pack",
+   "home": "deep_run",
+   "size": 4
+  },
+  {
+   "id": "pack_b",
+   "kind": "leech_pack",
+   "home": "blind_hollow",
+   "size": 6
+  }
+ ],
+ "wounded_fish": []
+}

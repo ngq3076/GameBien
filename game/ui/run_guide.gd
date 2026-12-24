@@ -80,6 +80,20 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 	return _say(side + ("_help" if stalled >= PATIENCE else "_goal"), "order_next", "", lead)
 
 
+## Thế cờ: nói cái đích, báo trước lúc sắp bị cắn, và chỉ gợi ý khi đã lùi lại nhiều lần.
+func advise_puzzle(level: String, kin: String, state: RunState, orders: Dictionary, bitten: Dictionary, stuck: bool, need: int, nest: String) -> Dictionary:
+	var line := "goal"
+	if not bitten.is_empty():
+		line = "danger"
+	elif stuck:
+		line = "%s_%s" % [level, kin]
+	elif state.season == 0 and orders.is_empty():
+		line = kin
+	elif state.total() >= need:
+		line = "home"
+	return {"line": Words.of("puzzle", line), "task": Words.by_hand("puzzle", "pick" if orders.is_empty() else "next", by_touch), "at": nest if line == "home" and orders.is_empty() else ""}
+
+
 func _say(line: String, task: String, at: String, index: int = 0) -> Dictionary:
 	var number := str(index + 1)
 	return {"line": Words.by_hand("run_guide", line, by_touch).replace("{n}", number).replace("{name}", _name), "task": Words.by_hand("run_guide", task, by_touch).replace("{n}", number), "at": at}

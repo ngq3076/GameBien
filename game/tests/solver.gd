@@ -39,3 +39,28 @@ static func _key(state: RunState) -> String:
 	for hunter in state.hunters:
 		packs += "%s%s%d%d|" % [hunter.at, hunter.mood, hunter.patience, mini(hunter.rest, 9)]
 	return "%s|%s|%s|%s|%s" % [state.group_at, packs, str(state.blood), str(state.prey), str(state.fish)]
+
+
+## Như path, nhưng cho thế cờ: tính cả chiêu, đủ số con và hết mùa thì thôi. Rỗng là không có lời giải.
+static func puzzle(turn: Turn, from: RunState) -> Array[String]:
+	var seen := {}
+	var layer: Array = [[from, [] as Array[String]]]
+	while not layer.is_empty():
+		var next: Array = []
+		for item: Array in layer:
+			var state: RunState = item[0]
+			for pick: String in turn.reach(state, 0) + ([state.group_at, Turn.CLEAN] as Array[String]):
+				if turn.refusal(state, pick) != "":
+					continue
+				var later := state.copy()
+				turn.play(later, pick)
+				var steps: Array[String] = (item[1] as Array[String]).duplicate()
+				steps.append(pick)
+				if later.reached_nest:
+					return steps
+				var key := "%s|%d%d%d" % [_key(later), later.group_size, later.food, later.groups[0].tired]
+				if not later.lost and not seen.has(key):
+					seen[key] = true
+					next.append([later, steps])
+		layer = next
+	return []

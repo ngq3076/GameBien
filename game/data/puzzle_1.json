@@ -1,0 +1,20 @@
+{
+ "_source": "docs/features/cau-do/design.md",
+ "groups": [
+  {
+   "at": "open_sky",
+   "size": 2
+  }
+ ],
+ "need": 3,
+ "limit": 5,
+ "hunters": [
+  {
+   "id": "pack_a",
+   "kind": "leech_pack",
+   "home": "lower_run",
+   "size": 4
+  }
+ ],
+ "wounded_fish": []
+}

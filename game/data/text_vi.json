@@ -36,7 +36,8 @@
   "hunter": "Bầy Mút đang chắn khe này",
   "locked": "Sâu quá. Chưa xuống được",
   "crowded": "Có nhóm khác định tới ô này rồi. Mỗi ô chỉ chứa một nhóm",
-  "tired": "Chiêu này còn đang nghỉ, hoặc nhóm chưa có đầu đàn"
+  "tired": "Chiêu này còn đang nghỉ, hoặc nhóm chưa có đầu đàn",
+  "few": "Chưa đủ số con để vào tổ. Ăn đủ hai con mồi thì tách thêm một con"
  },
  "screen": {
   "season": "Mùa %d",
@@ -55,7 +56,8 @@
   "start": "Bấm để bắt đầu",
   "guide": "Người dẫn đường",
   "end_points": "Mỗi con cho 1 điểm thuộc tính, nhiều nhất 5. Bạn được %d điểm cho lượt hai.",
-  "onward": "Vào lượt hai"
+  "onward": "Vào lượt hai",
+  "home": "Về màn đầu"
  },
  "guide": {
   "intro_1": "Đây là một con vi khuẩn, sống một mình giữa biển tối. Bạn là người dẫn đường cho nó.",
@@ -158,6 +160,7 @@
   "together": "Ba nhóm sẽ đi cùng một lúc, rồi tới lượt biển. Vết đỏ là chỗ máu và bầy săn sẽ tới.",
   "next": "Bấm Qua mùa",
   "ready": "Đã đủ lệnh. Ưng rồi thì qua mùa.",
+  "home": "Đủ con rồi. Về Khe Đá thôi, coi chừng vết đỏ.",
   "danger": "Đi như vậy thì nhóm {n} sẽ bị cắn.",
   "change": "Đổi nước đi, hoặc chấp nhận mất vài con rồi bấm Qua mùa",
   "bitten": "Có nhóm vừa bị cắn. Bầy săn no rồi, nó sẽ ngủ vài mùa và không chắn đường nữa.",
@@ -186,5 +189,41 @@
   "kin_hint": "Nhóm bơi liền 3 mùa sẽ thành Mũi Lao, lao được hai ô. Nhóm đứng giữa máu 2 mùa sẽ thành Rễ Xương, xóa được máu.",
   "lance_fin": "Nhóm {n} bơi không nghỉ nên thành Mũi Lao. Bấm được cả ô cách hai ô để lao tới, xong thì nghỉ 2 mùa.",
   "bone_root": "Nhóm {n} quen đứng giữa máu nên thành Rễ Xương. Ăn xong bấm Rút xương thì ô đó sạch, bầy săn không ngửi thấy. Xong thì nghỉ 2 mùa."
+ },
+ "puzzle": {
+  "title": "Ba thế cờ",
+  "why": "Mỗi thế một nhóm, một chiêu. Phái nào cũng giải được, nhưng hai phái đi hai đường khác nhau.",
+  "rule": "Về Khe Đá với ít nhất %d con, trong %d mùa, không bị cắn lần nào.",
+  "done": "đã giải",
+  "left": "Còn %d mùa. Cần ít nhất %d con",
+  "back": "Lùi lại một mùa",
+  "again": "Làm lại từ đầu",
+  "list": "Chọn thế khác",
+  "other": "Giải bằng %s",
+  "puzzle_1_name": "1. Ăn rồi chạy",
+  "puzzle_2_name": "2. Kẻ nằm cạnh",
+  "puzzle_3_name": "3. Hai bầy canh cửa",
+  "puzzle_1": "Bầy săn nằm ở Máng Dưới. Ăn thì ra máu, mà không ăn thì không đủ con để vào tổ.",
+  "puzzle_2": "Bầy săn nằm ngay trên Thềm Rêu, sát đường về. Giọt máu nào ở gần nó cũng ngửi thấy.",
+  "puzzle_3": "Hai bầy cùng canh phía dưới Khe Thứ Hai. Mồi thì ở xa, và thời gian không nhiều.",
+  "lance_fin": "Bạn là Mũi Lao: bấm được cả ô cách hai ô để lao tới, xong thì nghỉ 2 mùa. Đi sai cứ lùi lại, không mất gì.",
+  "bone_root": "Bạn là Rễ Xương: bấm Rút xương thì ở lại, ăn xong là sạch máu, rồi nghỉ 2 mùa. Đi sai cứ lùi lại, không mất gì.",
+  "goal": "Ăn cho đủ con rồi về Khe Đá. Coi chừng vết đỏ.",
+  "home": "Đủ con rồi. Về Khe Đá thôi, coi chừng vết đỏ.",
+  "danger": "Đi như vậy là bị cắn, và thế này không cho bị cắn lần nào.",
+  "pick": "Chọn nước đi",
+  "next": "Bấm Qua mùa",
+  "next_touch": "Chạm Qua mùa",
+  "puzzle_1_lance_fin": "Gợi ý: Thềm Rêu đủ xa để ăn yên hai mùa. Để dành cú lao cho đoạn cuối.",
+  "puzzle_1_bone_root": "Gợi ý: rút xương ngay ở mùa đầu, lúc đang ăn ở Khoảng Trời.",
+  "puzzle_2_lance_fin": "Gợi ý: ăn ở Bậc Nắng rồi lao ngược về Khe Hẹp mà trốn. Đợi máu tan mới quay lên.",
+  "puzzle_2_bone_root": "Gợi ý: phải rút xương hai lần. Lần đầu ở Khoảng Trời, lần sau vào miếng ăn cuối cùng.",
+  "puzzle_3_lance_fin": "Gợi ý: quay về Vũng Ấm ăn trước, nước ở đó không chảy đi đâu.",
+  "puzzle_3_bone_root": "Gợi ý: ăn dần ở Khoảng Trời và Bậc Nắng, giữ lần rút xương cho miếng ăn cuối cùng.",
+  "won": "Giải được rồi",
+  "won_line": "%s, sau %d mùa, còn %d con.",
+  "lost": "Chưa được",
+  "late": "Hết mùa mà chưa về tới tổ.",
+  "bitten": "Bị cắn mất rồi."
  }
 }

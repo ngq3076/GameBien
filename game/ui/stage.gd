@@ -97,7 +97,7 @@ func _add_flock(index: int) -> void:
 	var flock := CellGroupView.new()
 	_layer(flock, 7)
 	var group := state.groups[index]
-	var alone := state.groups.size() == 1
+	var alone := turn.board.is_first_run()
 	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
 	flock.title = group.leader
 	flock.kin = group.kin
@@ -105,7 +105,7 @@ func _add_flock(index: int) -> void:
 
 
 func many() -> bool:
-	return flocks.size() > 1
+	return not turn.board.is_first_run()
 
 
 ## Đặt lại mọi thứ trên màn hình cho đúng bằng một trạng thái khác, dùng khi lùi lại một mùa.

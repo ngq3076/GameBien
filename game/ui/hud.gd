@@ -173,13 +173,9 @@ func _draw_marks() -> void:
 
 
 ## Màn mở đầu: tên bản chơi và một dòng mời bấm. Bấm xong thì tan đi.
-func opening(name_: String, invite: String, keys: String, onward: String = "") -> void:
+func opening(name_: String, invite: String, keys: String, choices: Dictionary = {}) -> void:
 	_opening = _stack([name_, invite, keys], [60, 20, 14])
-	if onward != "":
-		var button := Buttons.make(onward)
-		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		button.pressed.connect(func() -> void: chosen.emit("onward"))
-		_opening.add_child(button)
+	_add_choices(_opening, choices)
 	(_opening.get_child(1) as Label).add_theme_color_override("font_color", Water.GOLD)
 	create_tween().tween_property(_opening, "modulate:a", 1.0, 0.9)
 
@@ -214,12 +210,16 @@ func _stack(lines: Array, sizes: Array) -> VBoxContainer:
 func title(lines: Array[String], choices: Dictionary) -> void:
 	var box := _stack(lines, [60, 18, 18, 18])
 	_ending = box
+	_add_choices(box, choices)
+	create_tween().tween_property(box, "modulate:a", 1.0, 1.8)
+
+
+func _add_choices(box: VBoxContainer, choices: Dictionary) -> void:
 	for key: String in choices:
 		var button := Buttons.make(choices[key])
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(func() -> void: chosen.emit(key))
 		box.add_child(button)
-	create_tween().tween_property(box, "modulate:a", 1.0, 1.8)
 
 
 func clear_title() -> void:

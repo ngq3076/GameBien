@@ -39,14 +39,18 @@ func _ready() -> void:
 	stage.warm_up()
 	_hud.chosen.connect(func(key: String) -> void:
 		if key == "onward":
+			SecondRun.level = SecondRun.HOME
 			get_tree().change_scene_to_file("res://second_run.tscn")
+		elif key == "puzzles":
+			get_tree().change_scene_to_file("res://puzzles.tscn")
 		else:
 			_restart())
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_restart)
+	_menu.left.connect(_restart)
 	add_child(_menu)
 	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "start"), Words.of("screen", "keys"),
-		Words.of("screen", "onward") if Progress.points() > 0 else "")
+		{"onward": Words.of("screen", "onward"), "puzzles": Words.of("puzzle", "title")} if Progress.points() > 0 else {})
 
 
 func _restart() -> void:

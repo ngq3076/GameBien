@@ -33,3 +33,19 @@ static func remember(names: Array[Dictionary]) -> void:
 	saved.load(file)
 	saved.set_value("bien_nho", "fallen", all.slice(maxi(0, all.size() - 100)))
 	saved.save(file)
+
+
+## Thế cờ đã giải, mỗi thế ghi riêng từng phái, ví dụ "puzzle_1:lance_fin".
+static func solved() -> Array:
+	var saved := ConfigFile.new()
+	return saved.get_value("the_co", "solved", []) if saved.load(file) == OK else []
+
+
+static func solve(key: String) -> void:
+	var all := solved()
+	if key in all:
+		return
+	var saved := ConfigFile.new()
+	saved.load(file)
+	saved.set_value("the_co", "solved", all + [key])
+	saved.save(file)

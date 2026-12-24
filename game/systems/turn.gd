@@ -23,7 +23,7 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 	kins = Kins.new()
 
 
-## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Lượt đầu thì chưa có gì.
+## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Thế cờ thì cho sẵn phái: {"kin": "bone_root"}. Lượt đầu thì chưa có gì.
 func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	var state := RunState.new()
 	state.name_seed = name_seed
@@ -33,6 +33,7 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 		state.groups.clear()
 		for entry: Dictionary in board.data.groups:
 			state.groups.append(RunState.new_group(entry.at, int(entry.size)))
+			state.groups[-1].kin = gifts.get("kin", "")
 			leaders.crown(state, state.groups.size() - 1, "wave")
 	for i in int(gifts.get("brood", 0)):
 		state.groups[i % state.groups.size()].size += 1
@@ -56,6 +57,8 @@ func refusal(state: RunState, target: String, index: int = 0) -> String:
 		return "far"
 	if board.is_locked(target):
 		return "locked"
+	if target == board.data.nest and state.groups[index].size < int(board.data.get("need", 0)):
+		return "few"
 	var hunter := state.hunter_in(target)
 	return "" if hunter.is_empty() or hunter.mood == "fed" else "hunter"
 
@@ -136,7 +139,7 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	for i in state.groups.size():
 		if state.active(i):
 			_eat(state, i, report)
-			if state.groups.size() > 1:
+			if not board.is_first_run():
 				kins.watch(state, state.groups[i], came_from[i] != goals[i])
 			if orders.get(i, "") == CLEAN:
 				kins.spend(state.groups[i])
@@ -162,6 +165,9 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	if not range(state.groups.size()).any(func(i: int) -> bool: return state.active(i)):
 		state.reached_nest = state.total() > 0
 		state.lost = not state.reached_nest
+	if board.is_puzzle() and not state.reached_nest:
+		var bitten := report.any(func(one: Dictionary) -> bool: return one.type == "attack")
+		state.lost = bitten or state.season >= int(board.data.limit)
 	return report
 
 
@@ -263,7 +269,7 @@ func _attack(state: RunState, hunter: Dictionary, index: int, came_from: String,
 	report.append({"type": "attack", "id": hunter.id, "group": index, "at": hunter.at, "lost": lost,
 		"left": group.size, "refuge": refuge, "blocked": blocked, "leader": gone})
 	group.at = refuge
-	if group.size <= 0 and state.groups.size() == 1:
+	if group.size <= 0 and board.is_first_run():
 		# Hồi 1 chưa tính là thua: nước trả lại đúng một con ở chỗ yên gần nhất.
 		group.size = 1
 		group.food = 0
@@ -275,7 +281,7 @@ func _refuge(state: RunState, hunter: Dictionary, index: int, came_from: String)
 	for area: String in [came_from, state.groups[index].safe_at]:
 		if _free(state, hunter, index, area):
 			return area
-	if state.groups.size() == 1:
+	if board.is_first_run():
 		return board.data.start
 	var best: String = board.data.start
 	for area in board.areas:

@@ -18,6 +18,16 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 		_distance[id] = _measure(id)
 
 
+## Thế cờ: phải về đủ số con, trong số mùa cho trước, và không bị cắn lần nào.
+func is_puzzle() -> bool:
+	return data.has("limit")
+
+
+## Lượt đầu chỉ có một nhóm, không đầu đàn, không phái, và không thua.
+func is_first_run() -> bool:
+	return not data.has("groups")
+
+
 func links(id: String) -> Array:
 	return areas[id].links
 

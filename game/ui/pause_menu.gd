@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal changed
 signal replay
+signal left
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 const FILE := "user://lua-chon.cfg"
@@ -38,6 +39,9 @@ func _ready() -> void:
 	_button(Words.of("screen", "again"), func() -> void:
 		toggle()
 		replay.emit())
+	_button(Words.of("screen", "home"), func() -> void:
+		toggle()
+		left.emit())
 	_box.add_child(_line(Words.of("screen", "keys"), 14, Color(0.66, 0.80, 0.82)))
 	_gear.text = "II"
 	_gear.flat = true

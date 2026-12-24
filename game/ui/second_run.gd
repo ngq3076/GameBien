@@ -10,8 +10,15 @@ signal read_on
 const FAST := 2.6
 const NEAR_ZOOM := 0.62
 const WIDE_ZOOM := 0.34
+## Lượt hai. Thế cờ thì level là "puzzle_1", "puzzle_2", "puzzle_3".
+const HOME := "second_run"
+## Lùi lại mấy lần trong một thế cờ thì mới gợi ý.
+const HINT_AFTER := 3
 
-var turn := Turn.new("zone_1", "second_run")
+static var level: String = HOME
+static var kin: String = ""
+
+var turn := Turn.new("zone_1", level)
 var state: RunState
 var stage := Stage.new()
 var guide := RunGuide.new()
@@ -33,12 +40,18 @@ var _by_touch: bool = false
 var _reading: bool = false
 var _wide: bool = false
 var _bites: int = 0
+var _undone: int = 0
+var _bites_before: int = 0
 
 
 func _ready() -> void:
 	_hud.chosen.connect(_on_chosen)
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_restart)
+	_menu.left.connect(_on_chosen.bind("first"))
+	if turn.board.is_puzzle():
+		begin.call_deferred({"kin": kin, "recall": 99})
+		return
 	add_child(points)
 	points.setup(Progress.points())
 	points.done.connect(begin)
@@ -51,7 +64,7 @@ func _restart() -> void:
 
 ## Chỉ ghi khi vòng này đã xong hẳn, vì trước đó còn lùi lại được.
 func _remember() -> void:
-	if state != null:
+	if state != null and not turn.board.is_puzzle():
 		Progress.remember(state.fallen)
 		state.fallen.clear()
 
@@ -68,11 +81,21 @@ func _on_chosen(key: String) -> void:
 	match key:
 		"recall":
 			_recall()
+		"list", "puzzles":
+			_remember()
+			get_tree().change_scene_to_file("res://puzzles.tscn")
+		"other":
+			kin = _other_kin()
+			get_tree().reload_current_scene()
 		"first":
 			_remember()
 			get_tree().change_scene_to_file("res://main.tscn")
 		_:
 			_restart()
+
+
+func _other_kin() -> String:
+	return Kins.ROOT if kin == Kins.LANCE else Kins.LANCE
 
 
 func _apply_choices() -> void:
@@ -110,7 +133,8 @@ func begin(gifts: Dictionary) -> void:
 	await _wait(0.6)
 	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	await _wait(1.6)
-	for card: String in ["intro_1", "intro_2", "intro_3"]:
+	var cards: Array = ["intro_1", "intro_2", "intro_3"] if not turn.board.is_puzzle() else [level]
+	for card: String in cards:
 		if stage.guided:
 			await _read(card)
 	_panel.visible = true
@@ -119,7 +143,7 @@ func begin(gifts: Dictionary) -> void:
 
 ## Hai lời mở đầu hiện lúc máy quay còn lùi xa, để thấy ba nhóm nằm ở ba nơi.
 func _read(card: String) -> void:
-	_hud.tell(Words.of("run_guide", card), Words.by_hand("guide", "next", _by_touch))
+	_hud.tell(Words.of("puzzle" if turn.board.is_puzzle() else "run_guide", card), Words.by_hand("guide", "next", _by_touch))
 	_reading = true
 	if scripted:
 		get_tree().create_timer(2.6, false).timeout.connect(func() -> void: read_on.emit(), CONNECT_ONE_SHOT)
@@ -239,6 +263,7 @@ func end_season() -> void:
 			stage.flocks[i].answer()
 	var report := turn.play_all(state, orders)
 	orders = {}
+	_bites_before = _bites
 	_bites += report.filter(func(one: Dictionary) -> bool: return one.type == "attack" and not one.blocked).size()
 	guide.note(turn, state, report)
 	await stage.perform(report)
@@ -255,6 +280,7 @@ func _recall() -> void:
 	if state.recall <= 0 or _past.is_empty() or (busy and not state.lost):
 		return
 	var left := state.recall - 1
+	_undone += 1
 	state = _past.pop_back()
 	state.recall = left
 	orders = {}
@@ -263,6 +289,7 @@ func _recall() -> void:
 	stage.dark = 0.9
 	stage.resync(state)
 	_hud.clear_title()
+	_panel.visible = true
 	create_tween().tween_property(stage, "dark", 0.0, 1.0)
 	_settle()
 
@@ -284,13 +311,26 @@ func _settle() -> void:
 func _finish() -> void:
 	_panel.visible = false
 	await stage.homecoming()
+	if turn.board.is_puzzle():
+		Progress.solve("%s:%s" % [level, kin])
+		var choices := {"list": Words.of("puzzle", "list")}
+		if not "%s:%s" % [level, _other_kin()] in Progress.solved():
+			choices = {"other": Words.of("puzzle", "other") % turn.kins.rules[_other_kin()].name, "list": Words.of("puzzle", "list")}
+		_hud.title([Words.of("puzzle", "won"), Words.of("puzzle", "won_line") % [turn.kins.rules[kin].name, state.season, state.total()]] as Array[String], choices)
+		return
 	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves()] as Array[String],
-		{"again": Words.of("run", "again"), "first": Words.of("run", "first")})
+		{"puzzles": Words.of("puzzle", "title"), "again": Words.of("run", "again"), "first": Words.of("run", "first")})
 
 
 func _lose() -> void:
 	stage.over = true
+	_panel.visible = false
 	create_tween().tween_property(stage, "dark", 0.80, 1.4)
+	if turn.board.is_puzzle():
+		var late: bool = state.season >= int(turn.board.data.limit) and _bites == _bites_before
+		_hud.title([Words.of("puzzle", "lost"), Words.of("puzzle", "late" if late else "bitten")] as Array[String],
+			{"recall": Words.of("puzzle", "back"), "again": Words.of("puzzle", "again"), "list": Words.of("puzzle", "list")})
+		return
 	var choices := {"again": Words.of("run", "again")}
 	if state.recall > 0:
 		choices = {"recall": Words.of("run", "recall") % state.recall, "again": Words.of("run", "again")}
@@ -344,7 +384,7 @@ func _refresh() -> void:
 	var goals := turn.targets(state, tried)
 	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary:
 		return {"from": state.groups[i].at, "to": goals[i], "via": turn.dash_via(state, i, goals[i])}))
-	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded"] else "")
+	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded", "few", "tired"] else "")
 	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
 	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
 	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return tried.has(i) or not state.active(i))
@@ -352,7 +392,12 @@ func _refresh() -> void:
 		if not tried.has(i) and not all_set:
 			bitten.erase(i)
 	guide.by_touch = _by_touch
-	var now := guide.advise(turn, state, orders, lead, bitten, jam) if stage.guided else {}
+	var now := {}
+	if stage.guided and turn.board.is_puzzle():
+		now = guide.advise_puzzle(level, kin, state, orders, bitten, _undone >= HINT_AFTER,
+			int(turn.board.data.need), turn.board.data.nest)
+	elif stage.guided:
+		now = guide.advise(turn, state, orders, lead, bitten, jam)
 	stage.point_at = now.get("at", "")
 	stage.show_at = stage.point_at if stage.point_at != "" else state.groups[lead].at
 	if now.is_empty():

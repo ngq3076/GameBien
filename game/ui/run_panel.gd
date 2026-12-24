@@ -89,6 +89,8 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 		_rows[i].add_theme_color_override("font_color", tone)
 		_rows[i].modulate.a = 1.0 if i == lead or not orders.has(i) else 0.72
 	_note.text = Words.of("screen", "season") % (state.season + 1)
+	if turn.board.is_puzzle():
+		_note.text = Words.of("puzzle", "left") % [int(turn.board.data.limit) - state.season, int(turn.board.data.need)]
 	if state.armor > 0:
 		_note.text += "     " + Words.of("run", "armor") % state.armor
 	for i in state.groups.size():
@@ -102,7 +104,7 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 	clean.text = Words.of("run", "clean_button")
 	_recall.visible = state.recall > 0
 	_recall.disabled = not can_recall
-	_recall.text = Words.of("run", "recall") % state.recall
+	_recall.text = Words.of("puzzle", "back") if turn.board.is_puzzle() else Words.of("run", "recall") % state.recall
 	_wide.text = Words.of("run", "near" if wide else "wide")
 	var ready := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
 	_next.add_theme_color_override("font_color", Water.GOLD if ready else Color(0.86, 0.95, 0.96))

@@ -1,6 +1,6 @@
 # Câu đố
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Câu đố nào cũng trả lời một câu hỏi về thế giới, và câu trả lời nào cũng dùng lại được khi chơi. Có bốn kiểu, dùng chung một cuốn sổ tay.
 
@@ -127,6 +127,18 @@ Lối vòng của cả bốn cửa giống nhau: 10 con nhánh Càng phá trong 
 
 Mười hai trang chữ, mỗi trang 3 chữ mới, vừa đủ 36.
 
+## Ba thế cờ của Bản 2
+
+Một nhóm, một chiêu, trên Vùng 1. Về Khe Đá với đủ số con, trong số mùa cho trước, không bị cắn lần nào. Lùi lại bao nhiêu lần cũng được. Lùi ba lần thì có gợi ý. Mở khóa sau lượt đầu.
+
+| Thế | Bắt đầu | Bầy săn | Cần | Số mùa | Điều mới |
+| --- | --- | --- | --- | --- | --- |
+| 1. Ăn rồi chạy | Khoảng Trời, 2 con | Máng Dưới | 3 con | 5 | Dùng chiêu để lời một mùa |
+| 2. Kẻ nằm cạnh | Khoảng Trời, 2 con | Thềm Rêu | 4 con | 10 | Chiêu có nghỉ, phải chọn lúc dùng |
+| 3. Hai bầy canh cửa | Trước Khe, 2 con | Máng Sâu và Hốc Cụt | 4 con | 11 | Hai bầy cùng lúc, phải tính đường xa |
+
+Máy đã thử hết mọi nước đi: phái nào cũng giải được cả ba thế, không dùng chiêu thì không giải được thế nào. Đáp án mẫu của hai phái khác nhau ít nhất một nửa số nước. Độ khó thật với người chơi thì chưa đo.
+
 ## Làm lúc nào
 
 Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, ba thế cờ ở Bản 2, bốn bài của Vùng 2 ở Bản 5. Chữ Đáy, hiện trường và máy cổ nằm trong [Kho](../../kho.md).
@@ -139,4 +151,5 @@ Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, 
 
 ## History
 
+- 2026-12-24: thêm ba thế cờ của Bản 2, đã có code.
 - 2026-12-24: trang mới, thay cho phần "Ba kiểu câu đố" trong [Văn minh và di tích](../van-minh/design.md). Chưa có code.

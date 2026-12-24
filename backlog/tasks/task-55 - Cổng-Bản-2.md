@@ -1,9 +1,12 @@
 ---
 id: TASK-55
 title: Cổng Bản 2
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-24T03:28:11Z'
+updated_date: '2026-12-24T14:24:33Z'
+field_updated_at:
+  status: '2026-12-24T14:24:33.411Z'
 labels:
   - cổng
 milestone: m-11
@@ -16,6 +19,9 @@ ordinal: 9000
 workflow_history:
   - at: '2026-12-24T03:28:12Z'
     status: To Do
+  - at: '2026-12-24T14:24:33Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

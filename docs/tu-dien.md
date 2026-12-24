@@ -59,6 +59,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Hóa kén | `cocoon` |
 | Lối mòn | `worn_path` |
 | Linh trí | `sentience` |
+| Thế cờ | `puzzle` |
 
 ## Phái hệ
 

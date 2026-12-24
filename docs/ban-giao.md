@@ -42,9 +42,16 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 - Mũi Lao không cần nút: `turn.reach()` trả thêm những ô cách hai ô, bấm vào là lao. Rễ Xương dùng lệnh `Turn.CLEAN` thay cho tên ô.
 - Chỗ nào cần biết nhóm sẽ đứng ở đâu thì hỏi `turn.targets()`, đừng đọc thẳng `orders`, vì lệnh có thể là `CLEAN`.
 
+## Mốc 2.4: ba thế cờ
+
+- Một thế là một file `game/data/puzzle_N.json`: chỗ đứng, bầy săn, `need` con, `limit` mùa. Dùng chung `second_run.gd` với lượt hai, chỗ khác nhau hỏi `board.is_puzzle()`.
+- Lượt đầu nhận ra bằng `board.is_first_run()`, không còn bằng số nhóm, vì thế cờ cũng chỉ có một nhóm.
+- Đáp án nằm trong `test_puzzles.gd`. `Solver.puzzle()` thử hết mọi nước, nên đổi luật hay đổi số mà một thế hỏng thì `kiem_tra.py` báo ngay.
+- Thêm thế mới: viết file số, thêm chữ ở nhóm `puzzle` trong `text_vi.json`, thêm tên vào `PuzzleScreen.LEVELS` và đáp án vào phép thử.
+
 ## Còn lại
 
-Mốc 2.4, việc 54: ba thế cờ trên Vùng 1. Mỗi thế máy phải giải được bằng từng phái, không dùng chiêu thì không giải được, và hai đường giải khác nhau ít nhất một nửa.
+Cổng Bản 2, việc 55. Người thiết kế chơi rồi trả lời các câu ở cuối [Lộ trình](lo-trinh.md). Chưa qua cổng thì chưa làm Bản 3.
 
 ## Đã định trước đây, nay đổi
 

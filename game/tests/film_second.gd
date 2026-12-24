@@ -4,7 +4,10 @@ extends "res://tests/film.gd"
 ## steps là các mùa cách nhau bằng dấu gạch chéo, mỗi mùa là "nhóm:ô,nhóm:ô"
 ## steps=random:60:7  đặt lệnh bừa 60 mùa, thỉnh thoảng lùi lại, rồi so màn hình với luật
 ## touch=yes          đặt mọi lệnh và bấm Qua mùa bằng ngón tay
-## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí. guide=yes là chỉ nghe theo mũi tên
+## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí
+## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án, thay cho lượt hai
+
+const Puzzles := preload("res://tests/test_puzzles.gd")
 
 const SOLUTION := "0:gravel_flat,1:slant,2:moss_shelf" \
 	+ "/0:before_gap,1:moss_shelf,2:slant" \
@@ -25,10 +28,12 @@ var _run: SecondRun
 
 
 func _initialize() -> void:
-	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "guide": ""}, true)
+	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
 	Progress.earn(5)
+	SecondRun.level = _args.level
+	SecondRun.kin = _args.kin
 	_run = (load("res://second_run.tscn") as PackedScene).instantiate()
 	_run.follow_mouse = false
 	_run.scripted = true
@@ -39,6 +44,11 @@ func _initialize() -> void:
 
 func _play() -> void:
 	await create_timer(float(_args.title)).timeout
+	if _args.level != SecondRun.HOME:
+		if _args.steps == SOLUTION:
+			_args.steps = "/".join(Array(Puzzles.ANSWERS[_args.level][_args.kin].split(",")).map(func(area: String) -> String: return "0:" + area))
+		await _play_steps()
+		return
 	var keys: Array = DataFiles.read("attributes").order
 	for i in keys.size():
 		for one in int((_args.gifts as String).get_slice(",", i)):
@@ -49,6 +59,10 @@ func _play() -> void:
 	if how[0] == "random":
 		await _play_blindly(how)
 		return
+	await _play_steps()
+
+
+func _play_steps() -> void:
 	for season: String in (_args.steps as String).split("/", false):
 		await _run.ready_for_input
 		compare(_stage, _run.state)
