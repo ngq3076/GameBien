@@ -204,6 +204,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-039 | 2026-12-24 | Thành tựu thấy được ở bốn chỗ: đầu đàn đổi hình, tổ lớn và sáng dần, danh hiệu, cây dòng họ | Chỉ cộng số | Người thiết kế chọn | Bản 3, 4, 6 |
 | D-040 | 2026-12-24 | Trước khi nói một bản là xong thì phải qua mười hai câu của `soi-game` | Tin cảm giác của người vừa làm | Người thiết kế giao cho Claude chọn | [skill](skill.md) |
 | D-041 | 2026-12-24 | Trong bản đang chơi, cả vết xuôi một ô rồi phai 1 | Một nửa trôi, một nửa ở lại | Nhìn một đám máu là đoán được mùa sau nó ở đâu | [vet-nuoc](features/vet-nuoc/design.md) |
+| D-042 | 2026-12-24 | Có người dẫn đường nói thẳng với người chơi: câu dẫn, việc cần làm, mũi tên. Tắt được | Chỉ dạy bằng hình, không dùng lời | Người thiết kế chơi thử, lúc đầu không biết nên làm gì | [giong-ke](features/giong-ke/design.md), [nam-phut-dau](features/nam-phut-dau/design.md) |
 
 ## Chờ duyệt
 

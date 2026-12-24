@@ -18,14 +18,19 @@ var big_text: bool = false:
 		var k := 1.4 if value else 1.0
 		_voice.add_theme_font_size_override("font_size", int(30 * k))
 		_log.add_theme_font_size_override("font_size", int(15 * k))
-		_hint.add_theme_font_size_override("font_size", int(17 * k))
+		_hint.add_theme_font_size_override("font_size", int(19 * k))
+		_line.add_theme_font_size_override("font_size", int(22 * k))
 var _voice := Label.new()
 var _log := Label.new()
 var _hint := Label.new()
+var _line := Label.new()
+var _panel := PanelContainer.new()
+var _task: String = ""
+var _tip: String = ""
 var _marks := Control.new()
 var _voice_tween: Tween
 var _log_tween: Tween
-var _hint_on: bool = false
+var _panel_on: bool = false
 var _opening: VBoxContainer
 var _clock: float = 0.0
 
@@ -34,16 +39,45 @@ func _ready() -> void:
 	layer = 60
 	_style(_voice, VOICE, 30, Color(0.90, 0.97, 0.98))
 	_style(_log, MACHINE, 15, Color(0.60, 0.80, 0.76))
-	_style(_hint, PLAIN, 17, Color(0.80, 0.90, 0.92))
 	_voice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_place(_voice, Control.PRESET_CENTER_BOTTOM, Vector2(900, 50), Vector2(-450, -150))
-	_place(_hint, Control.PRESET_CENTER_BOTTOM, Vector2(900, 30), Vector2(-450, -58))
-	_place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(760, 26), Vector2(36, -58))
+	_place(_voice, Control.PRESET_CENTER_BOTTOM, Vector2(900, 50), Vector2(-450, -222))
+	_place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(760, 26), Vector2(36, -190))
+	_add_panel()
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+
+
+## Khung lời dẫn ở đáy màn hình: dòng trên là lời, dòng dưới là việc cần làm ngay.
+func _add_panel() -> void:
+	var skin := StyleBoxFlat.new()
+	skin.bg_color = Color(0.01, 0.05, 0.075, 0.80)
+	skin.set_corner_radius_all(12)
+	skin.set_content_margin_all(14)
+	skin.content_margin_left = 26
+	skin.content_margin_right = 26
+	_panel.add_theme_stylebox_override("panel", skin)
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_panel.offset_bottom = -26.0
+	_panel.offset_top = -26.0
+	_panel.modulate.a = 0.0
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 6)
+	_style(_line, PLAIN, 22, Color(0.95, 0.98, 1.0))
+	_style(_hint, PLAIN, 19, Water.PALE)
+	for label: Label in [_line, _hint]:
+		label.modulate.a = 1.0
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = 740.0
+		box.add_child(label)
+	_panel.add_child(box)
+	add_child(_panel)
 
 
 func _style(label: Label, font: Font, size: int, color: Color) -> void:
@@ -88,20 +122,39 @@ func machine(text: String, hold: float = 4.2) -> void:
 	_log_tween.tween_property(_log, "modulate:a", 0.0, 0.9)
 
 
+## Lời dẫn đường: ở lại tới khi có câu khác thay, để ai đọc chậm cũng kịp. Hai chuỗi rỗng là cất khung đi.
+func tell(line: String, task: String) -> void:
+	_line.text = line if line != "" else _line.text
+	_task = task
+	_tip = ""
+	_refresh_panel(line != "")
+
+
+## Chú thích ngắn khi rê vào chỗ không đi được, tạm thay cho dòng việc cần làm.
 func hint(text: String) -> void:
-	_hint_on = text != ""
-	if _hint_on:
-		_hint.text = text
+	_tip = text
+	_refresh_panel(_line.visible and _panel_on)
+
+
+func _refresh_panel(with_line: bool) -> void:
+	var below := _tip if _tip != "" else _task
+	_panel_on = with_line or below != ""
+	if not _panel_on:
+		return
+	_line.visible = with_line
+	_hint.text = below
+	_hint.visible = below != ""
+	_panel.reset_size()
 
 
 func quiet() -> void:
-	hint("")
+	tell("", "")
 	create_tween().tween_property(self, "shown", 0.0, 0.8)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_hint.modulate.a = move_toward(_hint.modulate.a, 0.82 if _hint_on else 0.0, delta * 1.6)
+	_panel.modulate.a = move_toward(_panel.modulate.a, 1.0 if _panel_on else 0.0, delta * 3.0)
 	_marks.queue_redraw()
 
 

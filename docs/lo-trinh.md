@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Bản 1 đã xong phần của máy. Đang chờ cổng 50:** người thiết kế chơi rồi trả lời ba câu.
+**Bản 1 đã xong phần của máy. Đang chờ cổng 50:** người thiết kế chơi rồi trả lời ba câu. Góp ý đầu tiên, 24/12: "cần một sự dẫn dắt rõ ràng hoặc hướng dẫn vì ban đầu không biết nên làm gì. thêm thoại dẫn dắn". Đã thêm người dẫn đường (`ban-1.1`), đang chờ chơi lại.
 
 ## Đường chính
 
@@ -13,6 +13,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | | Mốc | Việc | Xong thì có gì | Dấu mốc trong git |
 |---|---|---|---|---|
 | ✓ | Bản 1. Năm phút đầu | 49 | Chơi trọn từ vi khuẩn tới Khe Đá, chuột hoặc cảm ứng | `ban-1` |
+| ✓ | Bản 1.1 Người dẫn đường | 50 | Lời dẫn, việc cần làm, mũi tên chỉ chỗ | `ban-1.1` |
 | ▶⛩ | Cổng Bản 1 | 50 | Ba câu trả lời: lúc nào thấy khôn, dừng lại nhìn, muốn tắt | |
 | ○ | 2.1 Ba nhóm trên một bàn cờ | 51 | Mỗi mùa ba nước đi, xem trước cả ba cùng lúc | `ban-2.1` |
 | ○ | 2.2 Đầu đàn có tên | 52 | Ba con khác dáng, chết thì mất chiêu, có con kế thừa | `ban-2.2` |

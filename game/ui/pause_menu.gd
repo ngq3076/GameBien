@@ -7,8 +7,9 @@ signal replay
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 const FILE := "user://lua-chon.cfg"
-const KEYS: Array[String] = ["sound", "motion", "big_text"]
+const KEYS: Array[String] = ["guide", "sound", "motion", "big_text"]
 
+var guide: bool = true
 var sound: bool = true
 var motion: bool = true
 var big_text: bool = false
@@ -59,7 +60,7 @@ func toggle() -> void:
 	_show(not _box.visible)
 	get_tree().paused = _box.visible
 	if _box.visible:
-		_buttons["sound"].grab_focus()
+		_buttons["guide"].grab_focus()
 
 
 func _show(on: bool) -> void:

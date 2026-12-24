@@ -20,6 +20,8 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 - Chạm màn hình đã được máy thử trọn ván, nằm luôn trong `kiem_tra.py`. Chưa thử bằng ngón tay thật trên điện thoại.
 - `film.gd` chỉ vẽ quanh lúc chụp nên soi cả ván còn hơn một phút khi chia bốn đoạn bằng `skip` và `until`.
 
+- Người dẫn đường (`game/ui/guide.gd`): thêm sau góp ý đầu tiên của người thiết kế. Có phép thử: chỉ làm theo lời dẫn thì tới được Khe Đá mà không bị cắn.
+
 ## Còn lại
 
 1. Cổng 50: người thiết kế chơi và trả lời ba câu, cộng câu 6 và 9 của `soi-game`. **Chưa có câu trả lời thì chưa làm Bản 2.**

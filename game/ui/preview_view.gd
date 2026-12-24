@@ -15,6 +15,9 @@ var _tap_at: Vector2
 ## Độ phóng của máy quay, để chữ và nét vẽ luôn to như nhau trên màn hình.
 var zoom: float = 1.0
 var big_text: bool = false
+## Chỗ người dẫn đường đang chỉ vào. INF là không chỉ.
+var pointer: Vector2 = Vector2.INF
+var pointer_reach: float = 60.0
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
@@ -59,6 +62,8 @@ func _draw() -> void:
 	if _tap > 0.0:
 		var wide := 1.0 - pow(_tap, 2.0)
 		draw_arc(_tap_at, 26.0 + 74.0 * wide, 0.0, TAU, 56, Color(Water.GOLD, 0.85 * _tap), 3.5 * _tap + 0.5, true)
+	if pointer != Vector2.INF:
+		_point(pointer)
 	for id in _choices:
 		if id != _target:
 			_beckon(_board.position(id))
@@ -106,6 +111,19 @@ func _flow(id: String) -> void:
 		var way := (Water.along(path, minf(t + 0.02, 1.0)) - Water.along(path, t - 0.02)).normalized()
 		for side: float in [-1.0, 1.0]:
 			draw_line(at, at - way.rotated(0.62 * side) * 14.0, Color(Water.PALE, fade), 2.6, true)
+
+
+## Mũi tên nhún xuống và một vòng thở: bấm vào đây. Nét to như nhau dù máy quay gần hay xa.
+func _point(at: Vector2) -> void:
+	var k := 1.0 / zoom
+	var hop := (8.0 + 8.0 * sin(_clock * 4.0)) * k
+	var tip := at - Vector2(0.0, pointer_reach + 8.0 * k + hop)
+	var arrow := PackedVector2Array([tip, tip + Vector2(-17.0, -24.0) * k, tip + Vector2(-6.0, -20.0) * k, tip + Vector2(-6.0, -44.0) * k,
+		tip + Vector2(6.0, -44.0) * k, tip + Vector2(6.0, -20.0) * k, tip + Vector2(17.0, -24.0) * k])
+	draw_colored_polygon(arrow, Color(0.94, 0.99, 1.0, 0.95))
+	arrow.append(arrow[0])
+	draw_polyline(arrow, Color(0.0, 0.05, 0.08, 0.85), 2.0 * k, true)
+	draw_arc(at, pointer_reach + 4.0 * k * sin(_clock * 4.0), 0.0, TAU, 56, Color(Water.PALE, 0.75), 2.6 * k, true)
 
 
 ## Ba đốm sáng quay chầm chậm: chỗ này bơi tới được.

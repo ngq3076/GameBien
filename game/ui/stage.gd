@@ -40,6 +40,11 @@ var aim: Vector2 = Vector2.INF
 ## Máy quay nghiêng về phía này một chút. INF là không nghiêng.
 var glance: Vector2 = Vector2.INF
 var hold_camera: bool = false
+## Người dẫn đường đang chỉ vào ô nào. Guide.EAT là con mồi gần nhất, "me" là đàn, rỗng là không chỉ.
+var point_at: String = ""
+## Ô mà lời dẫn đang nói tới, máy quay giữ cho nó nằm trong màn hình.
+var show_at: String = ""
+var guided: bool = true
 
 var _said: Dictionary[String, bool] = {}
 var _clock: float = 0.0
@@ -232,6 +237,8 @@ func _show_fish(one: Dictionary) -> void:
 	var to := turn.board.position(one.at)
 	var path: PackedVector2Array
 	if one.from == "":
+		if guided:
+			hud.tell(Words.of("guide", "fish" if one.at == "lower_run" else "mercy"), "")
 		var from := to + Vector2(620.0, -120.0) if one.at == "lower_run" else to + Vector2(-420.0, 300.0)
 		fish = FishView.new()
 		fish.setup(from, (to - from).angle(), NOISE)
@@ -397,6 +404,7 @@ func _process(delta: float) -> void:
 	_aim_camera()
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	preview.zoom = sea.camera.zoom.x
+	_point()
 	_light_up()
 	school.scare.assign([cells.center])
 	var danger := 0.0 if over else threat()
@@ -404,11 +412,46 @@ func _process(delta: float) -> void:
 	sound.layer("danger", 0.75 * danger if eaten >= 2 else 0.0)
 
 
+func _point() -> void:
+	preview.pointer = Vector2.INF
+	if point_at == "" or point_at == hover or over:
+		return
+	if point_at == "me":
+		preview.pointer = cells.center
+		preview.pointer_reach = 92.0
+	elif point_at == Guide.EAT:
+		var near := drifters.spots(cells.center, 1)
+		if not near.is_empty():
+			preview.pointer = near[0]
+			preview.pointer_reach = 58.0
+	else:
+		preview.pointer = turn.board.position(point_at) if point_at != state.group_at else cells.center
+		preview.pointer_reach = 58.0
+
+
 func _aim_camera() -> void:
 	if hold_camera:
 		return
 	var lean := Vector2.ZERO if glance == Vector2.INF or playing else ((glance - cells.center) * 0.16).limit_length(150.0)
 	sea.look = cells.center + lean
+	if guided and not playing:
+		sea.look = _keep_pointer_in_view(sea.look)
+
+
+## Đẩy máy vừa đủ để chỗ đang được chỉ không nằm ngoài màn hình hay khuất sau khung lời dẫn.
+func _keep_pointer_in_view(at: Vector2) -> Vector2:
+	at.y += 40.0 / sea.zoom
+	if show_at == "":
+		return at
+	var goal := cells.center
+	if show_at == Guide.EAT:
+		var near := drifters.spots(cells.center, 1)
+		goal = near[0] if not near.is_empty() else goal
+	elif show_at != "me":
+		goal = turn.board.position(show_at)
+	var half := get_viewport_rect().size * 0.5 / sea.zoom
+	var safe := Rect2(at - half, half * 2.0).grow_individual(-120.0 / sea.zoom, -140.0 / sea.zoom, -120.0 / sea.zoom, -205.0 / sea.zoom)
+	return at + goal - goal.clamp(safe.position, safe.end)
 
 
 ## Lùi máy ra cho thấy đủ mọi chỗ cần thấy.

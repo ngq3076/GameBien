@@ -18,6 +18,10 @@ Bản chơi thật đầu tiên của game. Nó phải trả lời một câu tr
 
 Bài ở nhịp 5 có hơn một lời giải: ăn ở Thềm Rêu cho máu trôi về Hốc Cụt, hoặc hy sinh vài con ở Bậc Nắng cho bầy no rồi lẻn qua.
 
+## Người dẫn đường
+
+Hai câu mở đầu nói mình là ai và đích ở đâu, bấm để đọc tiếp. Sau đó lúc nào cũng có một câu dẫn, một việc cần làm và một mũi tên, trong khung ở đáy màn hình. Tới Khe Thứ Hai thì chỉ nói cái đích. Loanh quanh 2 mùa thì nhắc máu trôi theo nước, 5 mùa thì chỉ thẳng Thềm Rêu. Bị cắn thì nói vì sao. Mũi tên không bao giờ chỉ vào chỗ bước tới là bị cắn, có phép thử giữ điều này. Code ở `game/ui/guide.gd`, chữ ở nhóm `guide` và `task`.
+
 ## Luật bản này dùng
 
 - Mỗi cú bấm là một mùa. Bấm chỗ mình đang đứng là chờ, có mồi thì ăn.
@@ -57,5 +61,6 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 
 ## History
 
+- 2026-12-24: thêm người dẫn đường. Trước đó lời nhắc chữ nhỏ, đứng yên 8 giây mới hiện, và rê chuột là không hiện nữa.
 - 2026-12-24: đoạn kết nhìn rõ đàn hơn, mép máu sáng hơn, thử xong màn cảm ứng. Luật không đổi.
 - 2026-12-24: dựng xong bản đầu tiên. Máy đi thẳng một mạch thì hết 12 mùa, gần hai phút kể cả đoạn kết. Người chơi lần đầu mất bao lâu thì chưa đo.

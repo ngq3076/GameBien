@@ -5,6 +5,12 @@ static var language: String = "vi"
 static var _book: Dictionary = {}
 
 
+## Như of(), nhưng ai chơi bằng cảm ứng thì ưu tiên câu có đuôi _touch, nếu có.
+static func by_hand(group: String, key: String, touch: bool) -> String:
+	of(group, key)
+	return of(group, key + "_touch") if touch and _book.get(group, {}).has(key + "_touch") else of(group, key)
+
+
 static func of(group: String, key: String) -> String:
 	if _book.is_empty():
 		_book = DataFiles.read("text_" + language)

@@ -2,13 +2,16 @@
 
 **Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
-Game có ba giọng, và người chơi phân biệt được ngay ai đang nói:
+Game có bốn giọng, và người chơi phân biệt được ngay ai đang nói:
 
 | Giọng | Nói gì | Trông thế nào |
 | --- | --- | --- |
 | **Đàn** | Điều cả đàn cảm thấy, đổi theo giác quan đã chọn | Chữ mềm, giữa màn hình, tan vào nước |
 | **Con có tên** | Ý kiến riêng, có cãi nhau | Lời thoại cạnh hình của nó |
 | **Máy** | Một dòng ghi chép lạnh, thỉnh thoảng xen vào | Chữ đều nét, góc dưới, tự tắt sau vài giây |
+| **Người dẫn đường** | Nói với người chơi: đang ở đâu, việc kế là gì, vì sao vừa bị cắn | Chữ thẳng trong khung ở đáy màn hình, ở lại tới khi bấm, kèm mũi tên chỉ chỗ |
+
+Người dẫn đường chưa có tên và chưa thuộc cốt truyện. Tắt được trong phần tạm dừng.
 
 ## Đàn nói bằng giác quan của mình
 
@@ -80,7 +83,8 @@ Quần xã có nhiều loài thì giọng theo giác quan của loài thủ lĩn
 2. Đàn tả bằng thân thể, không gọi tên cảm xúc.
 3. Máy không bao giờ dùng tính từ, cho tới Hồi 5.
 4. Con có tên nói như đang cãi nhau trong nhà, không nói văn hoa.
-5. Không giải thích luật chơi bằng giọng kể. Luật nằm ở chú thích của nút.
+5. Đàn và máy không giải thích luật chơi. Việc đó là của người dẫn đường và chú thích của nút.
+   Người dẫn đường mỗi lúc chỉ nói một câu dẫn và một việc. Gặp bài đố thì nói cái đích trước, kẹt lâu mới chỉ rõ dần.
 6. Mọi lời nằm trong file dữ liệu, sửa chữ không đụng code.
 
 ## Bao nhiêu chữ thì đủ
@@ -105,5 +109,6 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
+- 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.
 - 2026-12-24: mười một câu của đàn và năm dòng máy chạy trong Năm phút đầu, nằm ở `game/data/text_vi.json`.
 - 2026-12-24: trang mới.

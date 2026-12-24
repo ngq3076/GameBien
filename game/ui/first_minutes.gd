@@ -6,6 +6,7 @@ extends Node2D
 ## Muốn đổi cách diễn thì sửa stage.gd.
 
 signal ready_for_input
+signal read_on
 
 const IDLE_SECONDS := 8.0
 const FAST := 2.6
@@ -13,6 +14,7 @@ const FAST := 2.6
 var turn := Turn.new()
 var state: RunState
 var stage := Stage.new()
+var guide := Guide.new()
 var follow_mouse: bool = true
 ## Đang được máy điều khiển (quay phim, chạy thử) thì chuột thật không xen vào.
 var scripted: bool = false
@@ -24,9 +26,9 @@ var _busy: bool = true
 var _hover: String = ""
 var _touched: String = ""
 var _idle: float = 0.0
-## Đã mấy mùa không tới được chỗ nào mới. Càng lâu thì lời nhắc càng rõ.
-var _stalled: int = 0
-var _been: Dictionary[String, bool] = {}
+## Đang hiện lời mở đầu, cú bấm kế tiếp chỉ để đọc tiếp.
+var _reading: bool = false
+var _by_touch: bool = false
 
 
 func _ready() -> void:
@@ -51,6 +53,12 @@ func _apply_choices() -> void:
 	stage.motion = _menu.motion
 	stage.preview.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
+	if stage.guided != _menu.guide:
+		stage.guided = _menu.guide
+		if _reading:
+			read_on.emit()
+		elif not _busy:
+			_advise()
 
 
 func begin() -> void:
@@ -65,8 +73,37 @@ func begin() -> void:
 	stage.open_eyes()
 	await _wait(1.8)
 	_hud.say(Words.of("voice", "open"))
-	await _wait(2.4)
+	await _wait(1.6)
+	for card: String in ["intro_1", "intro_2"]:
+		if stage.guided:
+			await _read(card)
+	stage.point_at = ""
 	_settle()
+
+
+## Một lời mở đầu, ở lại tới khi người chơi bấm. Máy tự chơi thì tự lật sau một lúc.
+func _read(card: String) -> void:
+	stage.point_at = "me" if card == "intro_1" else ""
+	stage.show_at = stage.point_at
+	_hud.tell(Words.of("guide", card), Words.by_hand("guide", "next", _by_touch))
+	_reading = true
+	if scripted:
+		get_tree().create_timer(2.6, false).timeout.connect(func() -> void: read_on.emit(), CONNECT_ONE_SHOT)
+	await read_on
+	_reading = false
+	stage.sound.play("page", 0.6)
+	_hud.tell("", "")
+
+
+## Câu dẫn, việc cần làm và mũi tên cho lúc này. Tắt người dẫn đường thì không hiện gì.
+func _advise() -> void:
+	var now := guide.advise(turn, state) if stage.guided else {}
+	stage.point_at = now.get("at", "")
+	stage.show_at = now.get("see", "")
+	if now.is_empty():
+		_hud.tell("", "")
+	else:
+		_hud.tell(Words.by_hand("guide", now.line, _by_touch), Words.by_hand("task", now.task, _by_touch))
 
 
 ## Bấm vào một ô. Đang diễn dở một mùa thì cú bấm chỉ làm nó nhanh lên.
@@ -89,19 +126,16 @@ func press(area: String) -> void:
 	stage.preview.clear()
 	stage.preview.tap(turn.board.position(area) if area != state.group_at else stage.cells.center)
 	stage.cells.answer()
-	_hud.hint("")
-	var size := state.group_size
+	stage.point_at = ""
+	_hud.tell("", "")
 	var report := turn.play(state, area)
 	_hud.season = state.season
-	_stalled = _stalled + 1 if _been.has(state.group_at) else 0
-	_been[state.group_at] = true
+	guide.note(state, report)
 	await stage.perform(report)
 	stage.aim = Vector2.INF
 	Engine.time_scale = 1.0
 	_hud.cells = state.group_size
 	_hud.food = state.food
-	if state.group_size < size:
-		_stalled += 2
 	if state.reached_nest:
 		stage.ending()
 	else:
@@ -114,7 +148,7 @@ func _refuse(area: String, why: String) -> void:
 		_hud.say(Words.of("voice", "refused"), 1.0)
 		_hud.hint(Words.of("hint", why))
 		stage.preview.show_forecast(area, {}, why)
-		_stalled += 1
+		guide.stalled += 1
 
 
 func _settle() -> void:
@@ -124,6 +158,7 @@ func _settle() -> void:
 			choices.append(id)
 	stage.rest(choices)
 	_busy = false
+	_advise()
 	ready_for_input.emit()
 
 
@@ -162,7 +197,7 @@ func _process(delta: float) -> void:
 	if follow_mouse:
 		point_at(_area_under(get_global_mouse_position()))
 	_idle += delta
-	if _idle > IDLE_SECONDS and _hover == "":
+	if _idle > IDLE_SECONDS and _hover == "" and not stage.guided:
 		_hud.hint(Words.of("hint", _next_hint()))
 
 
@@ -171,9 +206,9 @@ func _next_hint() -> String:
 		return "eat"
 	if state.group_at == turn.board.data.start:
 		return "move"
-	if _been.has("open_sky") and _stalled >= 5:
+	if guide.been.has("open_sky") and guide.stalled >= 5:
 		return "upstream"
-	if _been.has("open_sky") and _stalled >= 2:
+	if guide.been.has("open_sky") and guide.stalled >= 2:
 		return "lure"
 	return "look"
 
@@ -191,8 +226,11 @@ func _area_under(at: Vector2) -> String:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
 		if _waiting:
 			begin()
+		elif _reading:
+			read_on.emit()
 		else:
 			_clicked(get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position, event.device == InputEvent.DEVICE_ID_EMULATION)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
@@ -200,6 +238,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if _waiting:
 			begin()
+		elif _reading:
+			read_on.emit()
 		else:
 			press(state.group_at)
 
