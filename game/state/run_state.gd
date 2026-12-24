@@ -4,8 +4,9 @@ extends RefCounted
 
 var season: int = 0
 ## Các nhóm của người chơi. Mỗi nhóm: at (đang ở đâu), size (còn mấy con, 0 là mất cả nhóm),
-## food (đã ăn bao nhiêu mà chưa tách), safe_at (chỗ yên gần nhất), home (đã vào tổ).
-var groups: Array[Dictionary] = [{"at": "", "size": 1, "food": 0, "safe_at": "", "home": false}]
+## food (đã ăn bao nhiêu mà chưa tách), safe_at (chỗ yên gần nhất), home (đã vào tổ),
+## leader (tên đầu đàn, rỗng là không có), heir (còn mấy mùa nữa thì con kế thừa lên, 0 là không đợi).
+var groups: Array[Dictionary] = [{"at": "", "size": 1, "food": 0, "safe_at": "", "home": false, "leader": "", "heir": 0}]
 ## Lượt đầu chỉ có một nhóm. Bốn tên dưới là lối gọi tắt tới nhóm đó.
 var group_at: String:
 	get: return groups[0].at
@@ -23,6 +24,11 @@ var safe_at: String:
 var armor: int = 0
 ## Điểm Lý trí còn lại: mỗi điểm lùi lại được một mùa.
 var recall: int = 0
+## Tên đã đặt trong vòng này, theo thứ tự, để không lặp. Hạt giống quyết định tên nào ra trước.
+var named: Array[String] = []
+var name_seed: int = 0
+## Đầu đàn đã chết: name, group, at, season. Để sau này biển nhớ.
+var fallen: Array[Dictionary] = []
 ## Mồi còn trong từng ô, và mùa mà ô đó bị ăn lần cuối.
 var prey: Dictionary[String, int] = {}
 var eaten_season: Dictionary[String, int] = {}
@@ -44,6 +50,9 @@ func copy() -> RunState:
 	other.groups = groups.duplicate(true)
 	other.armor = armor
 	other.recall = recall
+	other.named = named.duplicate()
+	other.name_seed = name_seed
+	other.fallen = fallen.duplicate(true)
 	other.prey = prey.duplicate()
 	other.eaten_season = eaten_season.duplicate()
 	other.blood = blood.duplicate()

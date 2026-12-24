@@ -119,6 +119,7 @@ func compare(stage: Stage, state: RunState) -> void:
 	var board := stage.turn.board
 	for i in state.groups.size():
 		_same("số con nhóm %d" % (i + 1), stage.flocks[i].cells.size(), state.groups[i].size)
+		_same("tên đầu đàn nhóm %d" % (i + 1), int(state.groups[i].size > 0 and stage.flocks[i].title != state.groups[i].leader), 0)
 		if state.active(i):
 			_same("nhóm %d lệch chỗ" % (i + 1), int(stage.flocks[i].center.distance_to(board.position(state.groups[i].at)) > 190.0), 0)
 	for hunter in state.hunters:

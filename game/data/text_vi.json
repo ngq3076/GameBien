@@ -12,7 +12,9 @@
   "bitten": "Thiếu.",
   "nest": "Ở đây.",
   "giant": "Lạ.",
-  "shielded": "Cứng."
+  "shielded": "Cứng.",
+  "missing": "Thiếu %s.",
+  "named": "%s."
  },
  "machine": {
   "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
@@ -127,7 +129,12 @@
   "lost_line": "Không còn con nào để về tổ.",
   "again": "Chơi lại lượt hai",
   "first": "Chơi lại từ đầu",
-  "going": "tới %s"
+  "going": "tới %s",
+  "no_leader": "đợi đầu đàn %d mùa",
+  "dies": "%s sẽ chết",
+  "graves": "Nằm lại: %s.",
+  "grave": "%s ở %s, mùa %d",
+  "no_graves": "Không đầu đàn nào nằm lại."
  },
  "run_guide": {
   "intro_1": "Kẻ Nuốt đi qua, sóng của nó đánh đàn tan làm ba nhóm, mỗi nhóm một nơi.",
@@ -157,6 +164,12 @@
   "order_touch": "Nhóm đang chọn có vòng vàng. Chạm một ô kề bên để xem trước, chạm lại lần nữa là đặt nước đi.",
   "more_touch": "Mới đặt thôi, chưa đi đâu cả. Chạm số ở góc trên hoặc chạm vào nhóm để đổi lại.",
   "next_touch": "Chạm Qua mùa",
-  "change_touch": "Đổi nước đi, hoặc chấp nhận mất vài con rồi chạm Qua mùa"
+  "change_touch": "Đổi nước đi, hoặc chấp nhận mất vài con rồi chạm Qua mùa",
+  "intro_3": "Mỗi nhóm có một đầu đàn có tên. Nhóm từ 4 con trở lên thì che được nó, ít hơn thì bị cắn là nó chết trước.",
+  "danger_leader": "Đi như vậy thì nhóm {n} bị cắn, và {name} sẽ chết.",
+  "leader_gone": "{name} chết rồi. Phải đợi 3 mùa, nhóm {n} mới có con khác đứng lên thay.",
+  "heir_alone": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó là con duy nhất còn lại.",
+  "heir_blood": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó lớn lên giữa đám máu.",
+  "heir_grown": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó lớn nhanh hơn những con khác."
  }
 }

@@ -20,7 +20,7 @@ var pointer: Vector2 = Vector2.INF
 var pointer_reach: float = 60.0
 ## Lượt nhiều nhóm: đường của mọi nước đã đặt, mỗi cái {from, to}.
 var routes: Array[Dictionary] = []
-## Số của từng nhóm: {at, text, lit (đang chọn), ghost (chỗ sẽ tới)}.
+## Số và tên đầu đàn của từng nhóm: {at, text, name, lit (đang chọn), ghost (chỗ sẽ tới)}.
 var tags: Array[Dictionary] = []
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
@@ -108,6 +108,9 @@ func _tag(tag: Dictionary) -> void:
 	draw_arc(at, 15.0 * k, 0.0, TAU, 32, tone, 2.0 * k, true)
 	draw_set_transform(at, 0.0, Vector2(k, k))
 	draw_string(PLAIN, Vector2(-14.0, 7.0), tag.text, HORIZONTAL_ALIGNMENT_CENTER, 28.0, 19, tone)
+	if tag.name != "":
+		draw_string_outline(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, 8, Color(0.0, 0.03, 0.05, 0.8))
+		draw_string(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, tone)
 	draw_set_transform(Vector2.ZERO)
 
 

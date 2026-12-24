@@ -11,6 +11,7 @@ uniform float pinch = 0.0;      // 0 một con, 1 vừa tách xong
 uniform float pulse = 0.0;      // chớp sáng khi ăn
 uniform float fear = 0.0;       // co lại khi có kẻ săn kề bên
 uniform float leader = 0.0;
+uniform int form = 0;           // dáng của đầu đàn: 1 con thoi có đuôi, 2 ba thùy, 3 sao gai
 
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 
@@ -20,10 +21,15 @@ void fragment() {
 	vec2 q = vec2(dot(p, heading), dot(p, side));
 	q.x /= 1.0 + 0.26 * speed; q.y *= 1.0 + 0.20 * speed;
 	q *= 1.0 + 0.14 * fear;
+	float thoi = form == 1 ? leader : 0.0, thuy = form == 2 ? leader : 0.0, gai = form == 3 ? leader : 0.0;
+	vec2 tail = q;
+	q *= mix(vec2(1.0), vec2(0.80, 1.55), thoi);
 	float ang = atan(q.y, q.x);
 	vec2 dir = vec2(cos(ang), sin(ang));
 	float lump = (texture(noise_tex, dir * 0.10 + vec2(seed * 0.31, clock * 0.021)).r - 0.5) * 0.20 + 0.007 * sin(ang * 3.0 + clock * 1.3 + seed);
 	float r = 0.40 + lump + 0.008 * sin(clock * 2.1 + seed);
+	r += thuy * (0.105 * cos(ang * 3.0) - 0.02);
+	r += gai * (0.30 * pow(0.5 + 0.5 * cos(ang * 7.0 + 0.10 * sin(clock * 1.7 + seed)), 7.0) - 0.075);
 	float gap = 0.30 * pinch, rr = r * mix(1.0, 0.80, pinch);
 	float d = smin(length(q - vec2(gap, 0.0)) - rr, length(q + vec2(gap, 0.0)) - rr, 0.10 * (1.0 - pinch) + 0.012);
 	vec2 local = q - vec2(q.x > 0.0 ? gap : -gap, 0.0);
@@ -58,12 +64,22 @@ void fragment() {
 
 	// Nhân ấm: thứ người chơi nhận ra mình
 	vec2 core = vec2(0.040 * sin(clock * 0.7 + seed), 0.034 * cos(clock * 0.6 + seed));
-	float n = length(local - core); float beat = 0.5 + 0.5 * sin(clock * 2.4 + seed);
+	vec2 seat = local - core;
+	seat *= mix(vec2(1.0), vec2(0.62, 1.05), thoi);
+	float n = length(seat);
+	if (thuy > 0.0) {
+		// Ba nhân, mỗi thùy một nhân
+		float third = 6.28319 / 3.0, near = floor(atan(seat.y, seat.x) / third + 0.5) * third;
+		n = mix(n, length(seat - vec2(cos(near), sin(near)) * 0.19) * 1.25, thuy);
+	}
+	// Nhân hình vòng
+	n = mix(n, abs(length(seat) - 0.135) * 2.1, gai);
+	float beat = 0.5 + 0.5 * sin(clock * 2.4 + seed);
 	float ball = smoothstep(0.128, 0.108, n);
 	float skin_n = texture(noise_tex, (local - core) * 1.7 + seed).b;
 	col = mix(col, vec3(0.62, 0.27, 0.06) + vec3(0.55, 0.38, 0.17) * smoothstep(0.13, 0.0, n) + vec3(0.22, 0.13, 0.05) * (skin_n - 0.4), ball * inside);
 	col += gold * inside * exp(-abs(n - 0.118) * 95.0) * 0.55;
-	col += vec3(1.0, 0.90, 0.66) * inside * exp(-dot(local - core - vec2(-0.022, -0.026), local - core - vec2(-0.022, -0.026)) * 900.0) * (0.95 + 0.55 * leader);
+	col += vec3(1.0, 0.90, 0.66) * inside * exp(-dot(local - core - vec2(-0.022, -0.026), local - core - vec2(-0.022, -0.026)) * 900.0) * (0.95 + 0.55 * leader) * (1.0 - thuy - gai);
 	col += gold * inside * exp(-n * n * 26.0) * (0.30 + 0.12 * beat + 1.25 * pulse);
 
 	// Màng: một nét mảnh sáng về phía nắng, một nét mờ bên trong, một đốm bóng
@@ -77,6 +93,16 @@ void fragment() {
 	f += 0.34 * sin(id * 0.63 - clock * (5.0 + 8.0 * speed)) * out_ / reach;
 	float hair = smoothstep(0.20, 0.02, abs(f)) * smoothstep(reach, 0.0, out_) * smoothstep(-0.006, 0.004, d) * (1.0 - pinch * 0.6);
 	col += mix(vec3(0.35, 0.72, 0.78), vec3(0.85, 1.0, 1.0), sun) * hair * 0.62;
+
+	// Hai đuôi dài của con thoi, quẫy sau thân
+	if (thoi > 0.0) {
+		float back = clamp((-tail.x - 0.42) / 0.50, 0.0, 1.0);
+		float sway = 0.085 * back * sin(back * 7.0 - clock * (3.4 + 5.0 * speed) + seed);
+		float strand = min(abs(tail.y - sway - 0.15 * back), abs(tail.y - sway + 0.15 * back));
+		float lash = smoothstep(0.030 * (1.15 - back), 0.004, strand) * smoothstep(0.46, 0.50, -tail.x) * smoothstep(1.0, 0.86, back) * thoi;
+		col += mix(vec3(0.22, 0.62, 0.70), pale, sun) * lash * 0.95;
+		a = max(a, lash * 0.6);
+	}
 
 	// Quầng sáng ra nước
 	col += gold * (exp(-out_ * 8.5) * 0.150 + exp(-out_ * 3.2) * 0.075) * (1.0 - inside) * (0.8 + 0.9 * pulse + 0.35 * leader);

@@ -96,7 +96,10 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 func _add_flock(index: int) -> void:
 	var flock := CellGroupView.new()
 	_layer(flock, 7)
-	flock.setup(turn.board.position(state.groups[index].at), NOISE, state.groups[index].size)
+	var group := state.groups[index]
+	var alone := state.groups.size() == 1
+	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
+	flock.title = group.leader
 	flocks.append(flock)
 
 
@@ -222,6 +225,8 @@ func perform(report: Array[Dictionary]) -> void:
 				await _show_attack(one)
 			"reborn":
 				await _show_reborn(one)
+			"heir":
+				await _show_heir(one)
 			"drift":
 				drifts.append(one)
 	if not drifts.is_empty():
@@ -381,6 +386,15 @@ func _show_feast(one: Dictionary) -> void:
 	await _wait(0.4)
 
 
+## Con lên thay lớn lên và đổi dáng, rồi cả đàn gọi tên nó.
+func _show_heir(one: Dictionary) -> void:
+	sound.play("split")
+	flocks[one.group].crown()
+	flocks[one.group].title = one.name
+	hud.say(Words.of("voice", "named") % one.name, 2.0)
+	await _wait(1.5)
+
+
 func _show_attack(one: Dictionary) -> void:
 	var pack := packs[one.id]
 	var flock := flocks[one.group]
@@ -392,14 +406,16 @@ func _show_attack(one: Dictionary) -> void:
 	_hurt = 1.0
 	if one.blocked:
 		flock.answer()
-	for spot in flock.lose(one.lost):
+	if one.leader != "":
+		flock.title = ""
+	for spot in flock.lose(one.lost, one.leader != ""):
 		for i in 9:
 			blood.bleed(spot + Vector2(randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)))
 	hud.cells = one.left
 	await _wait(0.55)
 	pack.set_mood("fed")
 	if int(one.left) > 0:
-		hud.say(Words.of("voice", "shielded" if one.blocked else "bitten"), 1.4)
+		hud.say(Words.of("voice", "missing") % one.leader if one.leader != "" else Words.of("voice", "shielded" if one.blocked else "bitten"), 2.6 if one.leader != "" else 1.4)
 		sound.play("move", 0.8, 1.2)
 		var way := Water.route(turn.board, [one.at] + turn.board.path(one.at, one.refuge))
 		way[0] = flock.center

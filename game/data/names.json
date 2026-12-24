@@ -1,0 +1,59 @@
+{
+ "_source": "docs/features/vong-co-ten/design.md",
+ "wave": [
+  "Dạt",
+  "Trôi",
+  "Sóng Đánh",
+  "Che",
+  "Vây Rách",
+  "Lặng",
+  "Bám Đá",
+  "Chậm",
+  "Quay Đầu",
+  "Khách",
+  "Nghiêng",
+  "Xoáy"
+ ],
+ "alone": [
+  "Sót",
+  "Một Mình",
+  "Thừa",
+  "Còn Lại",
+  "Đơn",
+  "Lẻ",
+  "Sau Cùng",
+  "Vắng",
+  "Nửa Dòng",
+  "Không Ai",
+  "Tiếng Lạ",
+  "Đợi"
+ ],
+ "blood": [
+  "Lì",
+  "Nanh Mẻ",
+  "Cắn Đá",
+  "Vết Đỏ",
+  "Không Lùi",
+  "Sẹo",
+  "Tanh",
+  "Mùi Sắt",
+  "Gằm",
+  "Hằn",
+  "Rát",
+  "Cứng"
+ ],
+ "grown": [
+  "Vượt",
+  "Lớn Sớm",
+  "Mắt Trong",
+  "Ấm",
+  "No",
+  "Êm",
+  "Đầy",
+  "Sáng Sớm",
+  "Mập",
+  "Lành",
+  "Tròn",
+  "Mau"
+ ]
+}

@@ -23,7 +23,7 @@ func setup(count: int) -> void:
 	_list.add_theme_constant_override("separation", 6)
 	add_child(_list)
 	for i in count:
-		var row := Buttons.make("", Vector2(296.0, 40.0), 17)
+		var row := Buttons.make("", Vector2(330.0, 40.0), 17)
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.focus_mode = Control.FOCUS_NONE
 		row.pressed.connect(func() -> void: picked.emit(i))
@@ -59,8 +59,8 @@ func _add(text: String, least: Vector2, act: Callable) -> Button:
 	return button
 
 
-## bitten là số thứ tự các nhóm sẽ bị cắn nếu qua mùa bây giờ.
-func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Array[int], can_recall: bool, wide: bool) -> void:
+## bitten là {nhóm sẽ bị cắn nếu qua mùa bây giờ: tên đầu đàn sẽ chết, rỗng là không}.
+func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Dictionary, can_recall: bool, wide: bool) -> void:
 	for i in _rows.size():
 		var group := state.groups[i]
 		var doing := Words.of("run", "unset")
@@ -70,9 +70,11 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 			doing = Words.of("run", "gone")
 		elif orders.has(i):
 			doing = Words.of("run", "stay") if orders[i] == group.at else Words.of("run", "going") % turn.board.areas[orders[i]].name
+		if group.size > 0 and group.leader == "" and not group.home:
+			doing += "   " + Words.of("run", "no_leader") % int(group.heir)
 		if i in bitten:
-			doing += "   " + Words.of("run", "danger")
-		_rows[i].text = "%d    %s    %s" % [i + 1, Words.of("run", "size") % int(group.size), doing]
+			doing += "   " + (Words.of("run", "dies") % bitten[i] if bitten[i] != "" else Words.of("run", "danger"))
+		_rows[i].text = "%d  %s    %s    %s" % [i + 1, group.leader, Words.of("run", "size") % int(group.size), doing]
 		_rows[i].disabled = not state.active(i)
 		var tone := Water.RED.lightened(0.35) if i in bitten else (Water.GOLD if i == lead else Color(0.86, 0.95, 0.96))
 		_rows[i].add_theme_color_override("font_color", tone)

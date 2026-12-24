@@ -58,7 +58,7 @@ func test_forecast_matches_play() -> bool:
 				orders = {}
 			var seen := turn.forecast_all(state, orders)
 			var report := turn.play_all(state, orders)
-			ok(str(seen.report) == str(report) and str(seen.state.groups) == str(state.groups), "seed %d mùa %d: xem trước khác lúc chơi" % [seed_, season])
+			ok(str(seen.report) == str(report) and str(seen.state.groups) == str(state.groups) and str(seen.state.fallen) == str(state.fallen), "seed %d mùa %d: xem trước khác lúc chơi" % [seed_, season])
 			var places := range(3).filter(func(i: int) -> bool: return state.active(i)).map(func(i: int) -> String: return state.groups[i].at)
 			ok(places.all(func(at: String) -> bool: return places.count(at) == 1), "seed %d mùa %d: hai nhóm chung một ô" % [seed_, season])
 			for i in 3:
@@ -112,4 +112,58 @@ func test_lost_and_home() -> bool:
 	state.hunters.clear()
 	turn.play_all(state, {0: turn.board.data.nest})
 	ok(state.reached_nest and not state.lost, "một con về tổ là về")
+	return true
+
+
+## Nhóm ít con bị cắn thì mất đầu đàn, đúng 3 mùa sau có con khác lên với tên khác.
+func test_leader_falls_and_heir_rises() -> bool:
+	for size in [2, 3, 4]:
+		var state := turn.start()
+		state.groups[1].size = size
+		var first: String = state.groups[1].leader
+		var died := -1
+		while state.season < 8 and died < 0:
+			for one in turn.play_all(state, {}):
+				if one.type == "attack" and one.group == 1:
+					died = state.season
+					ok((one.leader == first) == (size < 4), "nhóm %d con: đầu đàn chết sai luật" % size)
+		ok(died > 0, "nhóm ở Khoảng Trời ăn mãi mà không bị cắn")
+		if size >= 4:
+			ok(state.groups[1].leader == first and state.fallen.is_empty(), "đông thì phải che được đầu đàn")
+			continue
+		equal(state.fallen[0].name, first, "tên ghi lại")
+		equal(state.fallen[0].season, died, "mùa ghi lại")
+		state.hunters.clear()
+		for wait in 3:
+			equal(state.groups[1].leader, "", "còn %d mùa nữa mới có con kế thừa, đầu đàn" % (3 - wait))
+			turn.play_all(state, {})
+		ok(not state.groups[1].leader in ["", first], "sau 3 mùa phải có đầu đàn tên khác")
+	return true
+
+
+func test_names_never_repeat() -> bool:
+	var tables: Dictionary = DataFiles.read("names")
+	var all: Array = tables.wave + tables.alone + tables.blood + tables.grown
+	for name_: String in all:
+		equal(all.count(name_), 1, "số lần có tên " + name_)
+	for seed_ in 20:
+		var state := turn.start({}, seed_)
+		for i in all.size() - 3:
+			turn.leaders.crown(state, i % 3, ["alone", "blood", "grown"][i % 3])
+		equal(state.named.size(), all.size(), "số tên đã đặt")
+		for name_ in state.named:
+			ok(state.named.count(name_) == 1, "tên %s lặp với hạt giống %d" % [name_, seed_])
+	return true
+
+
+func test_fallen_are_remembered() -> bool:
+	Progress.file = "user://tien-do-thu-ten.cfg"
+	DirAccess.remove_absolute(Progress.file)
+	Progress.earn(3)
+	Progress.remember([{"name": "Lì", "group": 0, "at": "slant", "season": 4}] as Array[Dictionary])
+	Progress.earn(4)
+	equal(Progress.points(), 4, "điểm")
+	equal(Progress.fallen().size(), 1, "số tên biển nhớ")
+	equal(Progress.fallen()[0].name, "Lì", "tên biển nhớ")
+	DirAccess.remove_absolute(Progress.file)
 	return true

@@ -233,6 +233,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Nhóm, nước đi đã đặt | `group, order` |
 | Qua mùa | `end_season` |
 | Điểm thuộc tính đã chia | `gifts` |
+| Đầu đàn, con kế thừa, đầu đàn đã chết | `leader, heir, fallen` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
 ## Dễ nhầm

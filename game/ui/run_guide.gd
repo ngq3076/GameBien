@@ -13,6 +13,8 @@ var stalled: int = 0
 var by_touch: bool = false
 var _best: int = 9999
 var _bitten: String = ""
+var _who: int = 0
+var _name: String = ""
 
 
 func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
@@ -25,18 +27,28 @@ func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 	_bitten = ""
 	for one in report:
 		if one.type == "attack":
-			_bitten = "shielded" if one.blocked else "bitten"
+			_who = one.group
+			_name = one.leader
+			_bitten = "shielded" if one.blocked else ("bitten" if _name == "" else "leader_gone")
 			if int(one.left) <= 0:
 				_bitten = "group_gone"
+		elif one.type == "heir" and _bitten != "leader_gone":
+			_who = one.group
+			_name = one.name
+			_bitten = "heir_" + one.why
 
 
 ## orders là lệnh đã đặt. bitten là các nhóm đã có lệnh mà sẽ bị cắn, jam là nhóm đang đứng chắn chỗ nhóm khác định tới.
-func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Array[int], jam: int) -> Dictionary:
+func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Dictionary, jam: int) -> Dictionary:
 	if jam >= 0:
 		return _say("jam", "make_way", "", jam)
 	var waiting := range(state.groups.size()).filter(func(i: int) -> bool: return state.active(i) and not orders.has(i))
 	if not bitten.is_empty():
-		return _say("danger", "change", "", bitten[0])
+		for i: int in bitten:
+			if bitten[i] != "":
+				_name = bitten[i]
+				return _say("danger_leader", "change", "", i)
+		return _say("danger", "change", "", bitten.keys()[0])
 	if state.season == 0:
 		if waiting.is_empty():
 			return _say("together", "next", "")
@@ -46,7 +58,9 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 	if waiting.is_empty():
 		return _say("ready", "next", "")
 	if _bitten != "" and orders.is_empty():
-		return _say(_bitten, "order_next", "", lead)
+		var told := _say(_bitten, "order_next", "", _who)
+		told.task = _say(_bitten, "order_next", "", lead).task
+		return told
 	var here: String = state.groups[lead].at
 	if here == HIGH_GAP:
 		return _say("last", "order_next", turn.board.data.nest, lead)
@@ -62,7 +76,7 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 
 func _say(line: String, task: String, at: String, index: int = 0) -> Dictionary:
 	var number := str(index + 1)
-	return {"line": Words.by_hand("run_guide", line, by_touch).replace("{n}", number), "task": Words.by_hand("run_guide", task, by_touch).replace("{n}", number), "at": at}
+	return {"line": Words.by_hand("run_guide", line, by_touch).replace("{n}", number).replace("{name}", _name), "task": Words.by_hand("run_guide", task, by_touch).replace("{n}", number), "at": at}
 
 
 func _open(state: RunState, gap: String) -> bool:

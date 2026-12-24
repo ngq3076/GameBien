@@ -132,7 +132,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
 | Mùa và điểm lệnh | in progress | 2 | Mỗi nhóm một nước mỗi mùa. Mùa 2 tới 3 phút | [design](features/thoi-gian/design.md) |
-| Chỉ số và thủ lĩnh | designed | 2, 3 | Đầu đàn có tên của từng nhóm, truyền ngôi | [design](features/thu-linh/design.md) |
+| Chỉ số và thủ lĩnh | in progress | 2, 3 | Đầu đàn có tên của từng nhóm, truyền ngôi | [design](features/thu-linh/design.md) |
 | Chiến đấu | designed | 3 | Màn riêng, ba hàng, đọc đòn sắp ra rồi đổi lệnh | [design](features/chien-dau/design.md) |
 | Kiếm ăn và săn bắt | designed | 1, 2 | Ăn để tách đôi. Không có bảng phân việc | [design](features/kiem-an/design.md) |
 | Địa hình và nơi cư trú | designed | 4 | Một tổ, lớn và sáng dần theo thành tựu | [design](features/noi-cu-tru/design.md) |
@@ -209,6 +209,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-043 | 2026-12-24 | Mỗi con còn lại sau lượt đầu cho 1 điểm thuộc tính tự do, nhiều nhất 5, chia cho lượt sau | Lượt nào cũng bắt đầu như nhau | Người thiết kế đặt luật | [diem-thuoc-tinh](features/diem-thuoc-tinh/design.md) |
 | D-044 | 2026-12-24 | Hai phái đầu là Mũi Lao, đi hai ô một mùa, và Rễ Xương, xóa vết ở một ô | | Người thiết kế chốt | [phai-he](features/phai-he/design.md) |
 | D-045 | 2026-12-24 | Đầu đàn chết thì nhóm chờ 3 mùa mới có con kế thừa dùng được chiêu | | Người thiết kế chốt | [thu-linh](features/thu-linh/design.md) |
+| D-046 | 2026-12-24 | Nhóm từ 4 con che được đầu đàn, ít hơn thì đầu đàn chết trước. Tên đến từ chuyện vừa xảy ra | Bầy bắt ngẫu nhiên một con | Người chơi phải biết trước và tự chọn mất ai | [thu-linh](features/thu-linh/design.md) |
 
 ## Chờ duyệt
 

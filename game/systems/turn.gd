@@ -8,23 +8,27 @@ extends RefCounted
 var board: Board
 var traces: Traces
 var hunters: Hunters
+var leaders: Leaders
 
 
 func _init(zone: String = "zone_1", level: String = "") -> void:
 	board = Board.new(zone, level)
 	traces = Traces.new()
 	hunters = Hunters.new()
+	leaders = Leaders.new()
 
 
 ## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Lượt đầu thì chưa có gì.
-func start(gifts: Dictionary = {}) -> RunState:
+func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	var state := RunState.new()
+	state.name_seed = name_seed
 	state.group_at = board.data.start
 	state.safe_at = board.data.start
 	if board.data.has("groups"):
 		state.groups.clear()
 		for entry: Dictionary in board.data.groups:
-			state.groups.append({"at": entry.at, "size": int(entry.size), "food": 0, "safe_at": entry.at, "home": false})
+			state.groups.append({"at": entry.at, "size": int(entry.size), "food": 0, "safe_at": entry.at, "home": false, "leader": "", "heir": 0})
+			leaders.crown(state, state.groups.size() - 1, "wave")
 	for i in int(gifts.get("brood", 0)):
 		state.groups[i % state.groups.size()].size += 1
 	state.armor = int(gifts.get("armor", 0))
@@ -102,6 +106,7 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 		move.type = "drift"
 		report.append(move)
 	_regrow(state)
+	leaders.grow(state, report)
 	for i in state.groups.size():
 		if not state.active(i):
 			continue
@@ -203,14 +208,16 @@ func _hunt(state: RunState, hunter: Dictionary, came_from: Array[String], report
 func _attack(state: RunState, hunter: Dictionary, index: int, came_from: String, report: Array[Dictionary]) -> void:
 	var group := state.groups[index]
 	var blocked := state.armor > 0
+	var covered := blocked or leaders.shielded(group.size)
 	var lost := 0 if blocked else ceili(group.size / 2.0)
 	state.armor -= int(blocked)
 	group.size -= lost
+	var gone := "" if covered else leaders.fall(state, index, hunter.at)
 	hunter.mood = "fed"
 	hunter.rest = int(hunters.kinds[hunter.kind].fed_rest)
 	var refuge := _refuge(state, hunter, index, came_from)
 	report.append({"type": "attack", "id": hunter.id, "group": index, "at": hunter.at, "lost": lost,
-		"left": group.size, "refuge": refuge, "blocked": blocked})
+		"left": group.size, "refuge": refuge, "blocked": blocked, "leader": gone})
 	group.at = refuge
 	if group.size <= 0 and state.groups.size() == 1:
 		# Hồi 1 chưa tính là thua: nước trả lại đúng một con ở chỗ yên gần nhất.

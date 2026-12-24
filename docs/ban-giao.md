@@ -30,9 +30,16 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 - Điểm lưu ở `user://tien-do.cfg`. Phần tự kiểm dùng file khác.
 - Chọn: bấm ô có nhóm khác đang đứng thì vẫn đặt lệnh rồi chuyển sang nhóm kia. Từng thử coi đó là chọn nhóm, nhưng hai nhóm không đổi chỗ được cho nhau và lời giải của máy không bấm ra nổi.
 
+## Mốc 2.2: đầu đàn có tên
+
+- Luật ở `game/systems/leaders.gd`, số ở `leaders.json`, tên ở `names.json`. Dáng nằm trong `cell.gdshader`, tham số `form`.
+- Lượt đầu không có đầu đàn: nhóm có `leader` rỗng và `heir` bằng 0.
+- Mất đầu đàn mới chỉ thấy tiếc, chưa mất gì trên bàn cờ. Mốc 2.3 nối chiêu vào `groups[i].leader`: rỗng thì không dùng được chiêu.
+- Tên trên màn hình lấy từ `flock.title`, không lấy thẳng từ luật, vì luật tính xong cả mùa trước khi diễn.
+
 ## Còn lại
 
-Mốc 2.2, việc 52. Người thiết kế đã chốt: đầu đàn chết thì 3 mùa sau mới có con kế thừa.
+Mốc 2.3, việc 53: hai chiêu của Mũi Lao và Rễ Xương. Tiêu chí 4 đòi chọn phái bằng việc đàn đã làm, không qua bảng số.
 
 ## Đã định trước đây, nay đổi
 

@@ -45,7 +45,23 @@ func _ready() -> void:
 
 
 func _restart() -> void:
+	_remember()
 	get_tree().reload_current_scene()
+
+
+## Chỉ ghi khi vòng này đã xong hẳn, vì trước đó còn lùi lại được.
+func _remember() -> void:
+	if state != null:
+		Progress.remember(state.fallen)
+		state.fallen.clear()
+
+
+## Ai nằm lại, ở đâu, mùa nào.
+func _graves() -> String:
+	if state.fallen.is_empty():
+		return Words.of("run", "no_graves")
+	return Words.of("run", "graves") % ", ".join(state.fallen.map(func(one: Dictionary) -> String:
+		return Words.of("run", "grave") % [one.name, turn.board.areas[one.at].name, one.season]))
 
 
 func _on_chosen(key: String) -> void:
@@ -53,6 +69,7 @@ func _on_chosen(key: String) -> void:
 		"recall":
 			_recall()
 		"first":
+			_remember()
 			get_tree().change_scene_to_file("res://main.tscn")
 		_:
 			_restart()
@@ -73,7 +90,7 @@ func _apply_choices() -> void:
 
 func begin(gifts: Dictionary) -> void:
 	points.queue_free()
-	state = turn.start(gifts)
+	state = turn.start(gifts, 7 if scripted else randi())
 	add_child(stage)
 	add_child(_hud)
 	stage.eaten = 2
@@ -92,7 +109,7 @@ func begin(gifts: Dictionary) -> void:
 	await _wait(0.6)
 	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	await _wait(1.6)
-	for card: String in ["intro_1", "intro_2"]:
+	for card: String in ["intro_1", "intro_2", "intro_3"]:
 		if stage.guided:
 			await _read(card)
 	_panel.visible = true
@@ -264,7 +281,7 @@ func _settle() -> void:
 func _finish() -> void:
 	_panel.visible = false
 	await stage.homecoming()
-	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites")] as Array[String],
+	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves()] as Array[String],
 		{"again": Words.of("run", "again"), "first": Words.of("run", "first")})
 
 
@@ -274,7 +291,7 @@ func _lose() -> void:
 	var choices := {"again": Words.of("run", "again")}
 	if state.recall > 0:
 		choices = {"recall": Words.of("run", "recall") % state.recall, "again": Words.of("run", "again")}
-	_hud.title([Words.of("run", "lost"), Words.of("run", "lost_line"), ""] as Array[String], choices)
+	_hud.title([Words.of("run", "lost"), Words.of("run", "lost_line"), _graves()] as Array[String], choices)
 
 
 # --- Xem trước -----------------------------------------------------------------
@@ -315,17 +332,19 @@ func _refresh() -> void:
 	var why := _refusal(_hover) if _hover != "" and _in_reach(_hover) else ""
 	var jam := _in_the_way(tried)
 	var seen := turn.forecast_all(state, tried)
-	var bitten: Array[int] = []
+	var bitten := {}
 	for one: Dictionary in seen.report:
 		if one.type == "attack" and not one.blocked:
-			bitten.append(one.group)
+			bitten[one.group] = one.leader
 	stage.preview.show_forecast(_hover, seen, why)
 	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary: return {"from": state.groups[i].at, "to": tried[i]}))
 	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded"] else "")
 	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
 	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
 	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return tried.has(i) or not state.active(i))
-	bitten.assign(bitten.filter(func(i: int) -> bool: return tried.has(i) or all_set))
+	for i: int in bitten.keys():
+		if not tried.has(i) and not all_set:
+			bitten.erase(i)
 	guide.by_touch = _by_touch
 	var now := guide.advise(turn, state, orders, lead, bitten, jam) if stage.guided else {}
 	stage.point_at = now.get("at", "")
@@ -361,9 +380,9 @@ func _number_groups() -> void:
 	var tags: Array[Dictionary] = []
 	for i in state.groups.size():
 		if state.active(i) and not stage.over:
-			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "lit": i == lead and not busy, "ghost": false})
+			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "name": stage.flocks[i].title, "lit": i == lead and not busy, "ghost": false})
 			if not busy and orders.get(i, state.groups[i].at) != state.groups[i].at:
-				tags.append({"at": turn.board.position(orders[i]), "text": str(i + 1), "lit": false, "ghost": true})
+				tags.append({"at": turn.board.position(orders[i]), "text": str(i + 1), "name": "", "lit": false, "ghost": true})
 	stage.preview.tags = tags
 
 
