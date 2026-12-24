@@ -7,6 +7,7 @@ signal next
 signal recalled
 signal looked_wide
 signal cleaned
+signal asked
 
 var _rows: Array[Button] = []
 var _list := VBoxContainer.new()
@@ -15,6 +16,7 @@ var _note := Label.new()
 var _next: Button
 var _recall: Button
 var _wide: Button
+var _ask: Button
 ## Nút của Rễ Xương, chỉ hiện khi nhóm đang chọn thuộc phái đó.
 var clean: Button
 
@@ -51,6 +53,7 @@ func setup(count: int) -> void:
 	_wide = _add(Words.of("run", "wide"), Vector2(190.0, 40.0), func() -> void: looked_wide.emit())
 	_recall = _add("", Vector2(190.0, 40.0), func() -> void: recalled.emit())
 	clean = _add("", Vector2(190.0, 40.0), func() -> void: cleaned.emit())
+	_ask = _add(Words.of("tip", "button"), Vector2(190.0, 40.0), func() -> void: asked.emit())
 	_next = _add(Words.of("run", "next"), Vector2(190.0, 58.0), func() -> void: next.emit())
 	_next.add_theme_font_size_override("font_size", 22)
 
@@ -89,8 +92,6 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 		_rows[i].add_theme_color_override("font_color", tone)
 		_rows[i].modulate.a = 1.0 if i == lead or not orders.has(i) else 0.72
 	_note.text = Words.of("screen", "season") % (state.season + 1)
-	if turn.board.is_puzzle():
-		_note.text = Words.of("puzzle", "left") % [int(turn.board.data.limit) - state.season, int(turn.board.data.need)]
 	if state.armor > 0:
 		_note.text += "     " + Words.of("run", "armor") % state.armor
 	for i in state.groups.size():
@@ -108,6 +109,10 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 	_wide.text = Words.of("run", "near" if wide else "wide")
 	var ready := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
 	_next.add_theme_color_override("font_color", Water.GOLD if ready else Color(0.86, 0.95, 0.96))
+
+
+func thinking(on: bool) -> void:
+	_ask.text = Words.of("tip", "thinking" if on else "button")
 
 
 func busy(on: bool) -> void:

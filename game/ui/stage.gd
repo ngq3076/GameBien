@@ -551,6 +551,7 @@ func _process(delta: float) -> void:
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	preview.zoom = sea.camera.zoom.x
 	_point()
+	_write_names()
 	_light_up()
 	school.scare.assign(flocks.map(func(flock: CellGroupView) -> Vector2: return flock.center))
 	var danger := 0.0
@@ -559,6 +560,27 @@ func _process(delta: float) -> void:
 		danger = maxf(danger, near)
 		flocks[i].fear = lerpf(flocks[i].fear, near, 1.0 - exp(-2.0 * delta))
 	sound.layer("danger", 0.75 * danger if eaten >= 2 else 0.0)
+
+
+## Tên các chỗ bơi tới được, tên tổ và tên bầy săn. Đang diễn một mùa thì cất bớt đi cho dễ nhìn.
+func _write_names() -> void:
+	var nest_id: String = turn.board.data.nest
+	hud.nest_name = turn.board.areas[nest_id].name
+	hud.nest_at = get_canvas_transform() * nest.position if not over and dark < 0.5 else Vector2.INF
+	preview.places.clear()
+	preview.beasts.clear()
+	if over or dark > 0.5:
+		return
+	for id in packs:
+		preview.beasts.append({"at": packs[id].middle(), "name": Words.of("screen", "leech_pack")})
+	if hold_camera and not playing:
+		preview.places.assign(turn.board.areas.keys())
+	else:
+		preview.places.append(nest_id)
+		if not playing and eaten >= 2:
+			for id: String in turn.reach(state, lead):
+				if not id in preview.places:
+					preview.places.append(id)
 
 
 func _point() -> void:
@@ -583,8 +605,19 @@ func _aim_camera() -> void:
 		return
 	var lean := Vector2.ZERO if glance == Vector2.INF or playing else ((glance - cells.center) * 0.16).limit_length(150.0)
 	sea.look = cells.center + lean
+	if not playing and not many():
+		sea.zoom = _fitting_zoom()
 	if guided and not playing:
 		sea.look = _keep_pointer_in_view(sea.look)
+
+
+## Chỗ đang được chỉ ở xa quá thì lùi máy ra, để thấy cả nó lẫn đàn mà không cái nào bị khung chữ che.
+func _fitting_zoom() -> float:
+	var usual := NORMAL_ZOOM if eaten >= 2 else CLOSE_ZOOM
+	if not guided or not turn.board.areas.has(show_at) or eaten < 2:
+		return usual
+	var tall := absf(turn.board.position(show_at).y - cells.center.y)
+	return clampf(255.0 / maxf(tall, 1.0), 0.55, usual)
 
 
 ## Đẩy máy vừa đủ để chỗ đang được chỉ không nằm ngoài màn hình hay khuất sau khung lời dẫn.
@@ -599,7 +632,7 @@ func _keep_pointer_in_view(at: Vector2) -> Vector2:
 	elif show_at != "me":
 		goal = turn.board.position(show_at)
 	var half := get_viewport_rect().size * 0.5 / sea.zoom
-	var safe := Rect2(at - half, half * 2.0).grow_individual(-120.0 / sea.zoom, -140.0 / sea.zoom, -120.0 / sea.zoom, -205.0 / sea.zoom)
+	var safe := Rect2(at - half, half * 2.0).grow_individual(-120.0 / sea.zoom, -215.0 / sea.zoom, -120.0 / sea.zoom, -205.0 / sea.zoom)
 	return at + goal - goal.clamp(safe.position, safe.end)
 
 

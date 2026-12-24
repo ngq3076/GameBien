@@ -23,6 +23,11 @@ var routes: Array[Dictionary] = []
 ## Số và tên đầu đàn của từng nhóm: {at, text, name, lit (đang chọn), ghost (chỗ sẽ tới)}.
 var tags: Array[Dictionary] = []
 
+## Những ô luôn hiện tên: chỗ bơi tới được và tổ.
+var places: Array[String] = []
+## Bầy săn đang nhìn thấy, để ghi tên: {at, name}.
+var beasts: Array[Dictionary] = []
+
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
 
@@ -74,10 +79,15 @@ func _draw() -> void:
 	for route in routes:
 		if route.from != route.to:
 			_dots(Water.route(_board, [route.from, route.to] if route.via == "" else [route.from, route.via, route.to]), Water.GOLD, 0.12, 1.0)
+	for id in places:
+		if id != _target:
+			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.82)
+	for beast in beasts:
+		_words(beast.at + Vector2(0.0, 96.0 + 18.0 / zoom), beast.name, Water.RED.lightened(0.45), 0.9)
 	for tag in tags:
 		_tag(tag)
 	if _target != "":
-		_name(_target)
+		_name(_target, Color(0.90, 0.97, 0.98), _shown)
 		_flow(_target)
 	if _target != "" and _refused != "":
 		_no_way(_board.position(_target))
@@ -118,17 +128,23 @@ func _tag(tag: Dictionary) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Tên ô, đặt ở mép trên của ô đang rê chuột vào.
-func _name(id: String) -> void:
-	var text: String = _board.areas[id].name
-	var size := 24 if big_text else 17
-	var wide := PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+## Tên ô, đặt ở mép trên của ô.
+func _name(id: String, tone: Color, alpha: float) -> void:
 	var at := _board.position(id) + Vector2(0.0, -minf(float(_board.areas[id].radius) * 0.62, 150.0))
 	if tags.any(func(tag: Dictionary) -> bool: return tag.at.distance_to(at) < 220.0):
 		at.y = minf(at.y, _board.position(id).y - 150.0 - 34.0 / zoom)
+	if pointer.distance_to(_board.position(id)) < 5.0:
+		# Mũi tên đang đứng ở phía trên, tên ô xuống dưới cho khỏi đè
+		at = pointer + Vector2(0.0, pointer_reach + 30.0 / zoom)
+	_words(at, _board.areas[id].name, tone, alpha)
+
+
+func _words(at: Vector2, text: String, tone: Color, alpha: float) -> void:
+	var size := 24 if big_text else 18
+	var wide := PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	draw_set_transform(at, 0.0, Vector2.ONE / zoom)
-	draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.75 * _shown))
-	draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.90, 0.97, 0.98, 0.95 * _shown))
+	draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.8 * alpha))
+	draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(tone, alpha))
 	draw_set_transform(Vector2.ZERO)
 
 

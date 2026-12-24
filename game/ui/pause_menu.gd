@@ -17,6 +17,8 @@ var big_text: bool = false
 var _box := VBoxContainer.new()
 var _dim := ColorRect.new()
 var _gear := Button.new()
+var _help := Button.new()
+var _book := HowTo.new()
 var _buttons: Dictionary[String, Button] = {}
 
 
@@ -36,6 +38,7 @@ func _ready() -> void:
 	for key in KEYS:
 		_buttons[key] = _button("", _toggle.bind(key))
 	_button(Words.of("screen", "resume"), toggle)
+	_button(Words.of("how_to", "title"), open_book)
 	_button(Words.of("screen", "again"), func() -> void:
 		toggle()
 		replay.emit())
@@ -43,21 +46,34 @@ func _ready() -> void:
 		toggle()
 		left.emit())
 	_box.add_child(_line(Words.of("screen", "keys"), 14, Color(0.66, 0.80, 0.82)))
-	_gear.text = "II"
-	_gear.flat = true
-	_gear.focus_mode = Control.FOCUS_NONE
-	_gear.add_theme_font_override("font", PLAIN)
-	_gear.add_theme_font_size_override("font_size", 20)
-	_gear.add_theme_color_override("font_color", Color(0.72, 0.86, 0.88, 0.75))
-	_gear.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	add_child(_gear)
-	_gear.offset_left = -72.0
-	_gear.offset_top = 20.0
-	_gear.offset_right = -22.0
-	_gear.offset_bottom = 70.0
-	_gear.pressed.connect(toggle)
+	_corner(_gear, "II", 50.0, 22.0, toggle)
+	_corner(_help, Words.of("how_to", "button"), 134.0, 78.0, open_book)
+	add_child(_book)
+	_book.closed.connect(func() -> void: get_tree().paused = _box.visible)
 	_show(false)
 	_refresh()
+
+
+## Nút nhỏ ở góc trên bên phải, cách mép phải một khoảng.
+func _corner(button: Button, text: String, wide: float, right: float, act: Callable) -> void:
+	button.text = text
+	button.flat = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.add_theme_font_override("font", PLAIN)
+	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_color_override("font_color", Color(0.80, 0.92, 0.94, 0.9))
+	button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	add_child(button)
+	button.offset_left = -right - wide
+	button.offset_top = 14.0
+	button.offset_right = -right
+	button.offset_bottom = 58.0
+	button.pressed.connect(act)
+
+
+func open_book() -> void:
+	get_tree().paused = true
+	_book.open()
 
 
 func toggle() -> void:
@@ -71,6 +87,7 @@ func _show(on: bool) -> void:
 	_box.visible = on
 	_dim.visible = on
 	_gear.visible = not on
+	_help.visible = not on
 
 
 func _line(text: String, size: int, color: Color) -> Label:
@@ -119,5 +136,8 @@ func _save() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		toggle()
+		if _book.visible:
+			_book.close()
+		else:
+			toggle()
 		get_viewport().set_input_as_handled()

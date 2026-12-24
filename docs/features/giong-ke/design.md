@@ -13,6 +13,22 @@ Game có bốn giọng, và người chơi phân biệt được ngay ai đang n
 
 Người dẫn đường chưa có tên và chưa thuộc cốt truyện. Tắt được trong phần tạm dừng.
 
+## Người chơi không bao giờ được mông lung
+
+Lúc nào nhìn màn hình cũng phải trả lời được ba câu:
+
+| Câu hỏi | Trả lời ở đâu |
+| --- | --- |
+| Mình đang phải làm gì? | Dòng mục tiêu ở giữa mép trên, luôn có |
+| Đi về đâu? | Mũi tên vàng ở mép màn hình chỉ về Khe Đá. Chỗ nào tới được thì hiện tên |
+| Bấm vào đâu bây giờ? | Dòng dưới của khung lời dẫn, gọi đúng tên chỗ mũi tên trắng đang chỉ. Bí thì có nút Gợi ý |
+
+**Nút Gợi ý:** máy tính trước nhiều mùa bằng đúng luật thật, chỉ một nước đi không bị cắn và nói vì sao. Hai mùa đầu của lượt hai và lúc kẹt lâu thì tự hiện. Thế cờ không còn đường giải thì nói thật và bảo lùi lại.
+
+**Hướng dẫn chơi:** bảy trang, mỗi trang một hình chụp từ game và vài dòng. Mở được từ màn đầu, góc phải màn hình, và phần tạm dừng.
+
+**Cách viết lời dẫn:** như một người ngồi cạnh nói chuyện. Nói chuyện gì đang xảy ra, vì sao, rồi làm gì. Gọi mỗi thứ bằng đúng một tên. Không nói bóng gió, vì phần bí ẩn đã có giọng của đàn lo.
+
 ## Đàn nói bằng giác quan của mình
 
 Cho tới bậc 3, đàn chưa có giác quan riêng nên chỉ nói được vài chữ. Chọn giác quan nào thì từ đó cả lời kể, báo cáo mùa và tên nút đổi theo.

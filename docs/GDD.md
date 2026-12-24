@@ -209,6 +209,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-043 | 2026-12-24 | Mỗi con còn lại sau lượt đầu cho 1 điểm thuộc tính tự do, nhiều nhất 5, chia cho lượt sau | Lượt nào cũng bắt đầu như nhau | Người thiết kế đặt luật | [diem-thuoc-tinh](features/diem-thuoc-tinh/design.md) |
 | D-044 | 2026-12-24 | Hai phái đầu là Mũi Lao, đi hai ô một mùa, và Rễ Xương, xóa vết ở một ô | | Người thiết kế chốt | [phai-he](features/phai-he/design.md) |
 | D-045 | 2026-12-24 | Đầu đàn chết thì nhóm chờ 3 mùa mới có con kế thừa dùng được chiêu | | Người thiết kế chốt | [thu-linh](features/thu-linh/design.md) |
+| D-046 | 2026-12-24 | Mục tiêu luôn nằm trên màn hình, có nút Gợi ý chỉ nước đi an toàn, có mục Hướng dẫn chơi | Chỉ dẫn bằng lời, để người chơi tự mò | Người thiết kế góp ý: chơi vẫn mông lung | [giong-ke](features/giong-ke/design.md) |
 | D-046 | 2026-12-24 | Nhóm từ 4 con che được đầu đàn, ít hơn thì đầu đàn chết trước. Tên đến từ chuyện vừa xảy ra | Bầy bắt ngẫu nhiên một con | Người chơi phải biết trước và tự chọn mất ai | [thu-linh](features/thu-linh/design.md) |
 | D-047 | 2026-12-24 | Nhóm vào phái bằng việc đã làm: bơi liền 3 mùa thành Mũi Lao, 2 mùa đứng giữa máu thành Rễ Xương | Chọn phái từ một bảng | Cách chơi của mình quyết định mình là ai | [phai-he](features/phai-he/design.md) |
 

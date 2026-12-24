@@ -12,6 +12,15 @@ var cells: int = 1
 var food: int = 0
 var season: int = 0
 var shown: float = 0.0
+## Việc lớn phải làm, luôn nằm ở giữa mép trên. Rỗng là không hiện.
+var objective: String = "":
+	set(value):
+		objective = value
+		_goal.text = value
+		_goal_box.reset_size()
+## Chỗ của tổ trên màn hình. Nằm ngoài màn hình thì có mũi tên ở mép chỉ về đó. INF là không chỉ.
+var nest_at: Vector2 = Vector2.INF
+var nest_name: String = ""
 var big_text: bool = false:
 	set(value):
 		big_text = value
@@ -20,10 +29,13 @@ var big_text: bool = false:
 		_log.add_theme_font_size_override("font_size", int(15 * k))
 		_hint.add_theme_font_size_override("font_size", int(19 * k))
 		_line.add_theme_font_size_override("font_size", int(22 * k))
+		_goal.add_theme_font_size_override("font_size", int(18 * k))
 var _voice := Label.new()
 var _log := Label.new()
 var _hint := Label.new()
 var _line := Label.new()
+var _goal := Label.new()
+var _goal_box := PanelContainer.new()
 var _panel := PanelContainer.new()
 var _task: String = ""
 var _tip: String = ""
@@ -44,6 +56,7 @@ func _ready() -> void:
 	_place(_voice, Control.PRESET_CENTER_BOTTOM, Vector2(900, 50), Vector2(-450, -222))
 	_place(_log, Control.PRESET_BOTTOM_LEFT, Vector2(760, 26), Vector2(36, -190))
 	_add_panel()
+	_add_goal()
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
@@ -79,6 +92,31 @@ func _add_panel() -> void:
 		box.add_child(label)
 	_panel.add_child(box)
 	add_child(_panel)
+
+
+func _add_goal() -> void:
+	var skin := StyleBoxFlat.new()
+	skin.bg_color = Color(0.01, 0.05, 0.075, 0.72)
+	skin.set_corner_radius_all(10)
+	skin.set_content_margin_all(8)
+	skin.content_margin_left = 20
+	skin.content_margin_right = 20
+	_goal_box.add_theme_stylebox_override("panel", skin)
+	_goal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_goal_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_goal_box.offset_top = 16.0
+	_goal_box.modulate.a = 0.0
+	_style(_goal, PLAIN, 18, Water.GOLD.lightened(0.35))
+	_goal.modulate.a = 1.0
+	_goal_box.add_child(_goal)
+	add_child(_goal_box)
+
+
+## Bên trái có bảng các nhóm thì dời dòng mục tiêu sang phải một chút.
+func make_room_left(by: float) -> void:
+	_goal_box.offset_left = by
+	_goal_box.offset_right = by
 
 
 func _style(label: Label, font: Font, size: int, color: Color) -> void:
@@ -150,17 +188,21 @@ func _refresh_panel(with_line: bool) -> void:
 
 func quiet() -> void:
 	tell("", "")
+	objective = ""
 	create_tween().tween_property(self, "shown", 0.0, 0.8)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_panel.modulate.a = move_toward(_panel.modulate.a, 1.0 if _panel_on else 0.0, delta * 3.0)
+	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" else 0.0, delta * 3.0)
 	_marks.queue_redraw()
 
 
 ## Góc trên trái: mỗi đốm vàng là một con, đốm xanh nhỏ là đã ăn được một nửa để tách.
 func _draw_marks() -> void:
+	if objective != "" and nest_at != Vector2.INF:
+		_draw_way_home()
 	if shown <= 0.0:
 		return
 	for i in cells:
@@ -169,7 +211,24 @@ func _draw_marks() -> void:
 		_marks.draw_circle(at, 6.0, Color(Water.GOLD, 0.95 * shown), true, -1.0, true)
 	for i in food:
 		_marks.draw_circle(Vector2(46.0 + cells * 24.0 + i * 16.0, 44.0), 3.6, Color(Water.MINT, 0.9 * shown), true, -1.0, true)
-	_marks.draw_string(PLAIN, Vector2(39.0, 78.0), Words.of("screen", "season") % season, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.72, 0.86, 0.88, 0.70 * shown))
+	_marks.draw_string(PLAIN, Vector2(39.0, 78.0), Words.of("screen", "status") % [cells, season], HORIZONTAL_ALIGNMENT_LEFT, -1, 21 if big_text else 16, Color(0.80, 0.92, 0.94, 0.85 * shown))
+
+
+## Tổ còn ở ngoài màn hình thì mũi tên vàng ở mép chỉ hướng về, kèm tên tổ.
+func _draw_way_home() -> void:
+	var view := _marks.size
+	if Rect2(Vector2.ZERO, view).grow(-30.0).has_point(nest_at):
+		return
+	var room := Rect2(56.0, 130.0, view.x - 112.0, view.y - 360.0)
+	var at := nest_at.clamp(room.position, room.end)
+	var way := (nest_at - at).normalized()
+	at += way * 5.0 * sin(_clock * 3.0)
+	_marks.draw_colored_polygon(PackedVector2Array([at + way * 22.0, at - way * 6.0 + way.orthogonal() * 15.0, at - way * 6.0 - way.orthogonal() * 15.0]), Water.GOLD)
+	var size := 24 if big_text else 18
+	var wide := PLAIN.get_string_size(nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var words := Vector2(clampf(at.x - wide * 0.5, 12.0, view.x - wide - 12.0), at.y + 46.0)
+	_marks.draw_string_outline(PLAIN, words, nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.85))
+	_marks.draw_string(PLAIN, words, nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Water.GOLD)
 
 
 ## Màn mở đầu: tên bản chơi và một dòng mời bấm. Bấm xong thì tan đi.

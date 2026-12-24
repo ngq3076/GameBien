@@ -22,6 +22,7 @@ var turn := Turn.new("zone_1", level)
 var state: RunState
 var stage := Stage.new()
 var guide := RunGuide.new()
+var tip := Tip.new()
 var points := PointsScreen.new()
 ## Lệnh đã đặt: {số thứ tự nhóm: ô}.
 var orders: Dictionary = {}
@@ -118,6 +119,7 @@ func begin(gifts: Dictionary) -> void:
 	add_child(_hud)
 	stage.eaten = 2
 	stage.setup(turn, state, _hud)
+	_hud.make_room_left(70.0)
 	_panel.setup(state.groups.size())
 	add_child(_panel)
 	add_child(_menu)
@@ -125,6 +127,7 @@ func begin(gifts: Dictionary) -> void:
 	_panel.next.connect(end_season)
 	_panel.recalled.connect(_recall)
 	_panel.looked_wide.connect(look_wide)
+	_panel.asked.connect(ask_tip)
 	_panel.cleaned.connect(press.bind(Turn.CLEAN))
 	stage.warm_up()
 	stage.sound.wake()
@@ -133,7 +136,8 @@ func begin(gifts: Dictionary) -> void:
 	await _wait(0.6)
 	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
 	await _wait(1.6)
-	var cards: Array = ["intro_1", "intro_2", "intro_3"] if not turn.board.is_puzzle() else [level]
+	var cards: Array = ["intro_1", "intro_2"] if not turn.board.is_puzzle() else [level]
+	_set_goal()
 	for card: String in cards:
 		if stage.guided:
 			await _read(card)
@@ -261,6 +265,7 @@ func end_season() -> void:
 	for i in state.groups.size():
 		if state.active(i):
 			stage.flocks[i].answer()
+	tip.played(orders)
 	var report := turn.play_all(state, orders)
 	orders = {}
 	_bites_before = _bites
@@ -284,6 +289,7 @@ func _recall() -> void:
 	state = _past.pop_back()
 	state.recall = left
 	orders = {}
+	tip.forget()
 	stage.over = false
 	stage.sound.play("reborn")
 	stage.dark = 0.9
@@ -304,12 +310,43 @@ func _settle() -> void:
 	_panel.busy(false)
 	stage.rest([] as Array[String])
 	busy = false
+	_set_goal()
+	# Hai mùa đầu và lúc kẹt lâu thì tự gợi ý, khỏi phải tìm nút
+	if stage.guided and not turn.board.is_puzzle() and (state.season < 2 or guide.stalled >= RunGuide.PATIENCE):
+		ask_tip()
 	_refresh()
 	ready_for_input.emit()
 
 
+## Gợi ý là một bộ lệnh cho cả đàn, nên lệnh nào đã đặt khác đi thì bỏ để đặt lại.
+func ask_tip() -> void:
+	if busy or _reading or stage.over:
+		return
+	tip.ask(turn, state)
+	_follow_tip()
+
+
+func _follow_tip() -> void:
+	var better := tip.orders()
+	for i: int in orders.keys():
+		if not better.is_empty() and orders[i] != better[i]:
+			orders.erase(i)
+	if orders.has(lead):
+		lead = _next_to_order()
+		stage.lead = lead
+	_refresh()
+
+
+func _set_goal() -> void:
+	if turn.board.is_puzzle():
+		_hud.objective = Words.of("goal", "puzzle") % [int(turn.board.data.need), int(turn.board.data.limit) - state.season]
+	else:
+		_hud.objective = Words.of("goal", "second") % state.groups.filter(func(group: Dictionary) -> bool: return group.home).size()
+
+
 func _finish() -> void:
 	_panel.visible = false
+	_hud.objective = ""
 	await stage.homecoming()
 	if turn.board.is_puzzle():
 		Progress.solve("%s:%s" % [level, kin])
@@ -324,6 +361,7 @@ func _finish() -> void:
 
 func _lose() -> void:
 	stage.over = true
+	_hud.objective = ""
 	_panel.visible = false
 	create_tween().tween_property(stage, "dark", 0.80, 1.4)
 	if turn.board.is_puzzle():
@@ -385,12 +423,12 @@ func _refresh() -> void:
 	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary:
 		return {"from": state.groups[i].at, "to": goals[i], "via": turn.dash_via(state, i, goals[i])}))
 	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded", "few", "tired"] else "")
-	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
 	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
 	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return tried.has(i) or not state.active(i))
 	for i: int in bitten.keys():
 		if not tried.has(i) and not all_set:
 			bitten.erase(i)
+	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
 	guide.by_touch = _by_touch
 	var now := {}
 	if stage.guided and turn.board.is_puzzle():
@@ -398,12 +436,33 @@ func _refresh() -> void:
 			int(turn.board.data.need), turn.board.data.nest)
 	elif stage.guided:
 		now = guide.advise(turn, state, orders, lead, bitten, jam)
+	now = _with_tip(now, bitten)
 	stage.point_at = now.get("at", "")
 	stage.show_at = stage.point_at if stage.point_at != "" else state.groups[lead].at
 	if now.is_empty():
 		_hud.tell("", "")
 	elif why == "":
 		_hud.tell(now.line, now.task)
+
+
+## Có gợi ý thì mũi tên và việc cần làm theo gợi ý. Hai mùa đầu vẫn giữ lời dạy cách chơi.
+func _with_tip(now: Dictionary, bitten: Dictionary) -> Dictionary:
+	_panel.thinking(tip.thinking())
+	if tip.hopeless():
+		return {"line": Words.of("tip", "none"), "task": Words.of("tip", "none_back" if state.recall > 0 and not _past.is_empty() else "none_do"), "at": ""}
+	var better := tip.orders()
+	if not better.has(lead) or orders.has(lead) or not bitten.is_empty():
+		return now
+	if orders.keys().any(func(i: int) -> bool: return orders[i] != better.get(i, "")):
+		return now
+	var pick: String = better[lead]
+	var place: String = turn.board.areas[pick].name if pick != Turn.CLEAN else ""
+	var how := "clean_do" if pick == Turn.CLEAN else ("stay_do" if pick == state.groups[lead].at else "go_do")
+	var line: String = Words.of("tip", tip.reason(lead)).replace("{place}", place)
+	if now.has("line") and (state.season < 2 and not turn.board.is_puzzle()):
+		line = now.line
+	return {"line": line, "at": pick if pick != Turn.CLEAN else state.groups[lead].at,
+		"task": Words.by_hand("tip", how, _by_touch).replace("{place}", place)}
 
 
 func look_wide() -> void:
@@ -415,6 +474,8 @@ func look_wide() -> void:
 func _process(_delta: float) -> void:
 	if state == null:
 		return
+	if tip.think() and not busy:
+		_follow_tip()
 	_number_groups()
 	if busy or stage.over:
 		return
@@ -478,6 +539,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			end_season()
 		elif event.keycode == KEY_Q and state.groups[lead].kin == Kins.ROOT:
 			press(Turn.CLEAN)
+		elif event.keycode == KEY_H:
+			ask_tip()
 		elif event.keycode == KEY_TAB:
 			look_wide()
 			get_viewport().set_input_as_handled()

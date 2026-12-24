@@ -74,9 +74,9 @@ func _beat(turn: Turn, state: RunState) -> Dictionary:
 	var back := _toward(turn, state, DOOR) if here != DOOR else here
 	if _leaves(turn, state, back):
 		return _say("lured_soon", "back_to_door" if here != DOOR else "wait", back)
-	if stalled >= 5:
+	if stalled >= 3:
 		return _say("lure_shelf", "to_shelf", _toward(turn, state, SHELF))
-	return _say("lure_flow" if stalled >= 2 else "blocked", "lure", "")
+	return _say("lure_flow" if stalled >= 1 else "blocked", "lure", "")
 
 
 func _say(line: String, task: String, at: String) -> Dictionary:

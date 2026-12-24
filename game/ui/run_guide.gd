@@ -65,8 +65,8 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 		var told := _say(_news, "order_next", "", _who)
 		told.task = _say(_news, "order_next", "", lead).task
 		return told
-	if state.season == 1:
-		return _say("kin_hint", "order_next", "", lead)
+	if state.season in [1, 2]:
+		return _say("leader_hint" if state.season == 1 else "kin_hint", "order_next", "", lead)
 	var here: String = state.groups[lead].at
 	if here == HIGH_GAP:
 		return _say("last", "order_next", turn.board.data.nest, lead)

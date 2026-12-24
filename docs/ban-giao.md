@@ -49,9 +49,18 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 - Đáp án nằm trong `test_puzzles.gd`. `Solver.puzzle()` thử hết mọi nước, nên đổi luật hay đổi số mà một thế hỏng thì `kiem_tra.py` báo ngay.
 - Thêm thế mới: viết file số, thêm chữ ở nhóm `puzzle` trong `text_vi.json`, thêm tên vào `PuzzleScreen.LEVELS` và đáp án vào phép thử.
 
+## Mốc 2.5: dẫn chơi cho rõ
+
+Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục. người dùng bị mông lung k biết làm j ở màn. cần chi tiết hơn và văn phong tự nhiên hơn. có thêm mục hướng dẫn chơi. TIếp tục phần tiếp theo đi"
+
+- Từng chỉ thêm lời dẫn, vẫn mông lung. Lý do thật: mục tiêu nói một lần rồi mất, tên các chỗ không hiện, câu dặn gọi tên một nơi mà mũi tên chỉ nơi khác, lượt hai chỉ nói bóng gió.
+- `planner.gd` tính nước đi, `tip.gd` giữ gợi ý và lý do. Đi theo gợi ý thì về tới tổ mà không bị cắn, `test_tip.gd` canh điều đó.
+- Câu trong nhóm `task` có `{place}` thì tên chỗ luôn lấy đúng ô mũi tên đang chỉ.
+- Hình của mục Hướng dẫn chơi ở `game/art/how_to/` cắt từ ảnh chụp game. Đổi giao diện nhiều thì chụp lại.
+
 ## Còn lại
 
-Cổng Bản 2, việc 55. Người thiết kế chơi rồi trả lời các câu ở cuối [Lộ trình](lo-trinh.md). Chưa qua cổng thì chưa làm Bản 3.
+Mốc 3.1, việc 56: luật trận ba hàng, phải khớp `tools/tran_dau.py`.
 
 ## Đã định trước đây, nay đổi
 

@@ -44,7 +44,7 @@ func _row(key: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	var words := VBoxContainer.new()
-	words.custom_minimum_size.x = 560.0
+	words.custom_minimum_size.x = 715.0
 	words.add_child(_text(Words.of("points", key), 22, Color(0.95, 0.98, 1.0), false))
 	words.add_child(_text(Words.of("points", key + "_does"), 17, Color(0.72, 0.86, 0.88), false))
 	row.add_child(words)
