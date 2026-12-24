@@ -33,7 +33,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ○ | Bản 5, 6, 7 | nháp 12, 13, 14 | Chia việc nhỏ sau cổng Bản 4 | |
 
-Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), sao lưu lên GitHub riêng tư (2).
+Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
 
 ## Mỗi khi xong một mốc
 
@@ -41,7 +41,20 @@ Hai việc lặt vặt không chặn đường chính: cài công cụ trên má
 2. Ở trang này: đổi dấu của mốc vừa xong, dời ▶, sửa mục Đang ở đây. Cập nhật [Bàn giao](ban-giao.md).
 3. Commit, tên bắt đầu bằng tên mốc, rồi `git tag -a <dấu mốc> -m "<ra được gì>"`.
 
-Muốn xem lại bản cũ: `git switch --detach ban-1`. Quay về: `git switch main`.
+4. `git push origin main`, rồi thêm một dòng vào bảng dưới.
+
+Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý người thiết kế. Bấm vào mã để mở đúng bản đó trên web:
+
+| Dấu mốc | Có gì mới | Mở trên GitHub |
+|---|---|---|
+| `ban-1` | Năm phút đầu | [6c05f11](https://github.com/ngq3076/GameBien/tree/6c05f11d3bf76039af60ed1261525d8473526ec0) |
+| `ban-1.1` | Người dẫn đường | [7fd1693](https://github.com/ngq3076/GameBien/tree/7fd169302710398e5517e9789cf55a301d20cdc0) |
+| `ban-2.1` | Ba nhóm trên một bàn cờ | [07bcaf8](https://github.com/ngq3076/GameBien/tree/07bcaf86b5261653e08624da452d6d3122340dc5) |
+| `ban-2.2` | Đầu đàn có tên | [3af4e6b](https://github.com/ngq3076/GameBien/tree/3af4e6bc26e410950bf229c9662d1a3fb6bd70e6) |
+| `ban-2.3` | Hai phái đầu | [7dd719d](https://github.com/ngq3076/GameBien/tree/7dd719d59820254134aeceb7feb29312c8d33414) |
+| `ban-2.4` | Ba thế cờ | [33d65bd](https://github.com/ngq3076/GameBien/tree/33d65bd08dd54674b377be12fb095958bf31a433) |
+
+Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
 ## Nhánh phụ
 

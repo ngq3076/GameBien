@@ -4,7 +4,7 @@
 
 **Cập nhật tối 24/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
 
-**Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới là `GameBien.zip` nằm cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
+**Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới nằm ở https://github.com/ngq3076/GameBien, hoặc trong `GameBien.zip` cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
 
 ```
 Expand-Archive ..\GameBien.zip .. -Force
@@ -83,7 +83,7 @@ Cổng Bản 2, việc 55. Người thiết kế chơi rồi trả lời các c�
 
 ## Riêng cho Claude chạy trên mây
 
-- Giải nén `GameBien.zip` rồi làm. Cần Godot 4.8 và bộ mẫu xuất Web, cả hai ở github.com/godotengine/godot-builds. `backlog` cài bằng `npm i backlog.md`.
+- Clone https://github.com/ngq3076/GameBien, hoặc giải nén `GameBien.zip`, rồi làm. Đẩy lên thì chỉ đẩy nhánh, nhãn bị chặn. Gặp lỗi 403 thì thử thêm `-c push.negotiate=false`. Cần Godot 4.8 và bộ mẫu xuất Web, cả hai ở github.com/godotengine/godot-builds. `backlog` cài bằng `npm i backlog.md`.
 - Không có màn hình thì chạy Godot qua `xvfb-run -a -s "-screen 0 1280x720x24"`, khoảng 4 tới 5 hình mỗi giây.
 - Máy người thiết kế: `D:\Myfile\Project\GameBien`, có thể vẫn là commit `5821f5e`. Thư mục `source` ở đó là tiếng Freesound, khoảng 435 MB, đừng đưa vào git.
 - Bản web: https://claude.ai/artifact/TqNZ68VQbFRodzZdKMnZYE

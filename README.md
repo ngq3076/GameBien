@@ -8,6 +8,10 @@ Bấm đúp `build/NamPhutDau.html`, game mở trong Chrome hoặc Edge. Không 
 
 Chuột trái để đi, ăn và chờ. Rê chuột vào một chỗ là thấy trước mùa sau. Esc để tạm dừng, tắt tiếng, tắt rung.
 
+Tải mã nguồn từ GitHub về thì chưa có file này, đóng nó bằng `python tools/dong_goi.py`. Lệnh này cần Godot 4.8 và bộ mẫu xuất Web.
+
+Muốn xem lại các bản cũ: bảng dấu mốc trong [Lộ trình](docs/lo-trinh.md).
+
 ## Muốn cùng làm
 
 1. Mở thư mục này bằng Claude Code.
@@ -38,7 +42,7 @@ Nảy ra ý mới lúc đang làm việc khác thì gõ **ghi vào nháp: ...**.
 
 | Thư mục | Trong đó |
 |---|---|
-| `build/` | Bản chơi mới nhất, một file html |
+| `build/` | Bản chơi mới nhất, một file html, không nằm trên GitHub |
 | `docs/GDD.md` | Game là gì, bản đầu gồm gì, danh sách tính năng, quyết định đã chốt |
 | `docs/kho.md` | Thứ để dành cho các chương sau |
 | `docs/features/` | Luật và số của từng tính năng, mỗi tính năng một thư mục |
