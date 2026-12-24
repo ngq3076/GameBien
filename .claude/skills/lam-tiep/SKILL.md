@@ -7,6 +7,10 @@ description: Làm việc kế tiếp trên bảng việc của dự án game nà
 
 Mỗi lần gọi làm đúng một việc, từ lúc nhận tới lúc chạy được.
 
+## 0. Đọc bàn giao
+
+Mở `docs/ban-giao.md`. Mục Còn lại còn gì thì làm tiếp từ đó, theo đúng thứ tự, không quét lại cả dự án. Mục đó trống thì sang bước 1.
+
 ## 1. Chọn việc
 
 ```bash
@@ -46,10 +50,11 @@ backlog task edit <số> -s "In Progress" --plan "3 tới 5 bước ngắn"
 
 ```bash
 python tools/kiem_tra.py
-godot --path game --script res://tests/screenshot.gd -- res://main.tscn ten-anh
+godot --path game --fixed-fps 24 --script res://tests/film.gd -- out=<thư mục> every=1.0
 ```
 
-- Lệnh thứ hai chụp một cảnh vào `game/.screenshots/`. Việc có phần nhìn thấy được thì mở ảnh ra xem thật.
+- Lệnh thứ hai cho máy tự chơi và chụp lại. Việc có phần nhìn thấy được thì đi hết skill `soi-game`, không chỉ liếc một ảnh.
+- Cần chụp riêng một cảnh thì dùng `res://tests/screenshot.gd -- res://ten-canh.tscn ten-anh`, ảnh nằm ở `game/.screenshots/`.
 - Tích từng tiêu chí đã thấy đúng: `backlog task edit <số> --check-ac 1`.
 - Tiêu chí cần người thiết kế thử thì để trống, nói rõ họ cần làm gì.
 

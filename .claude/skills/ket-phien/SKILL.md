@@ -20,10 +20,16 @@ description: Khép một việc hoặc một phiên làm game cho gọn, để p
 
 Trạng thái tính năng nằm ở hai chỗ và phải khớp: `design.md` và `docs/GDD.md`. Ghi `in progress` khi bắt đầu có code, `implemented` khi mọi việc của tính năng đó đã xong.
 
-## 4. Commit
+## 4. Đóng gói và commit
 
-Một việc một commit, ví dụ `git commit -m "Việc 4: vẽ map xám"`. Nếu người thiết kế đã nối GitHub ở việc 2 thì push để sao lưu.
+Có đổi gì người chơi thấy được thì chạy `python tools/dong_goi.py`, mở file vừa ra chơi thử một phút. Hỏng thì chưa commit.
 
-## 5. Nói lại
+Một việc một commit, ví dụ `git commit -m "Việc 51: ba nhóm trên một bàn cờ"`. Nếu người thiết kế đã nối GitHub ở việc 2 thì push để sao lưu.
+
+## 5. Viết bàn giao
+
+Cập nhật `docs/ban-giao.md`: đang ở đâu, còn lại gì theo thứ tự, vừa chọn gì thay vì gì và vì sao, chỗ nào dễ vấp. Xóa thứ đã cũ. Trang này luôn dưới 1.000 chữ.
+
+## 6. Nói lại
 
 Không quá 5 dòng: ra được gì, thử bằng cách nào, việc kế là gì, câu nào đang chờ trả lời.
