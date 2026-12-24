@@ -15,7 +15,7 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 | 5 | Cặn Sáng | Mắt Quét, máy tuần | Kẻ Bắt Mẫu |
 | 6 | Đốm Nhử, thực ra là bẫy | Sợi Câm, làm loài Âm không nghe được | Hàm Không Đáy |
 
-Mồi là thức ăn của bầy, bầy là thức ăn của kẻ đi một mình. Số con của từng loài nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md). Ăn đủ 12 con của một loài thì học được [cơ quan](../co-quan/design.md) của nó.
+Mồi là thức ăn của bầy, bầy là thức ăn của kẻ đi một mình. Số con của từng loài nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md). Ăn đủ 12 con của một loài, hoặc 3 con nếu là kẻ săn đơn độc, thì học được [cơ quan](../co-quan/design.md) của nó.
 
 ## Loài nào theo vết gì
 
@@ -31,15 +31,51 @@ Cách vết sinh ra và trôi đi nằm ở [Vết trong nước](../vet-nuoc/de
 | Kẻ Nuốt | Máu | 3 ô | Độc từ 3 |
 | Lưỡi Hái | Mùi tổ | 4 ô | Sợ từ 4 |
 
+## Con số của hai vùng đầu
+
+Cột Sức tính theo công thức ở [Chỉ số](../thu-linh/design.md). Để so: một vi khuẩn có Sức 3, 10 con bậc 1 có 84, 10 con bậc 2 có 146.
+
+| Loài | Một nhóm | Máu | Công | Giáp | Tốc | Lý trí | Biến ảo | Sức cả nhóm | Hạ cả nhóm được |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Hạt Trôi | 1–3 con | 2 | 1 | 0 | 2 | 4 | 4 | 1–4 | Mỗi con 1 Dưỡng, 0,2 Gene |
+| Bầy Mút | 6 con | 5 | 2 | 0 | 3 | 8 | 10 | 17 | 3 Gene, 5 Dưỡng |
+| Kẻ Rình Cát | 1 con | 60 | 14 | 3 | 1 | 12 | 14 | 46 | 8 Gene, 10 Dưỡng |
+| Cá Lá | 4 con | 4 | 1 | 0 | 6 | 6 | 14 | 7 | Mỗi con 1 Dưỡng, 0,2 Gene |
+| Gai Tảo | 6 con | 14 | 4 | 3 | 2 | 10 | 8 | 43 | 8 Gene, 10 Dưỡng |
+| Dây Thắt | 1 con | 110 | 22 | 4 | 1 | 12 | 16 | 80 | 14 Gene, 20 Dưỡng |
+| Kẻ Nuốt | 1 con | 90 | 24 | 5 | 3 | 12 | 8 | 74 | 15 Gene, 1 Mảnh cổ |
+| Lưỡi Hái | 1 con | 500 | 140 | 5 | 6 | 12 | 16 | 440 | 90 Gene, 2 Mảnh cổ |
+
+- **Đi một mình thì Sức nhân 1,6.** Một con to đánh đủ sức tới lúc chết, còn một đàn thì yếu dần theo số con mất.
+- **Phục kích:** Kẻ Rình Cát và Dây Thắt luôn nằm chờ. Đàn không có người gác, cũng không có giác quan Âm, thì nhịp đầu không đánh trả được.
+- **Nọc của Gai Tảo** rút 1,5% Máu còn lại mỗi nhịp, chồng tối đa 3 tầng.
+- Cơ duyên của mọi loài là 10.
+
+Màu trên map phải khớp với kết quả thật, nên máy đã thử:
+
+| Đàn | Gặp | Sức gấp | Thắng |
+| --- | --- | --- | --- |
+| 1 vi khuẩn | 1, 2 rồi 3 Hạt Trôi | 2,5, 1,3 rồi 0,8 | 100%, 99% rồi 51% |
+| 8 vi khuẩn | Bầy Mút | 1,4 | 80% |
+| 5 con bậc 1 | Kẻ Rình Cát | 0,9 | 58%, không có gác thì 28% |
+| 5 con bậc 1 | Gai Tảo | 1,0 | 46% |
+| 10 con bậc 1 | Dây Thắt | 1,0 | 74%, không có gác thì 40% |
+| 10 con bậc 1 | Kẻ Nuốt | 1,1 | 31% |
+| 15 con bậc 1 | Kẻ Nuốt | 1,7 | 98% |
+| 30 con bậc 2 | Lưỡi Hái | 1,0 | 50% |
+| 40 con bậc 2 | Lưỡi Hái | 1,3 | 95% |
+
+Kẻ Nuốt khó hơn màu của nó, vì cứ 2 nhịp nó nuốt mất 2 con. Đó là bài học của nó: đông hơn, đứng trước khỏe hơn, hoặc dắt nó đi chỗ khác. Chạy lại bảng này bằng `python tools/tran_dau.py quai`.
+
 ## Năm trùm
 
-| Trùm | Sức ngang với | Đòn riêng | Dạy người chơi |
-| --- | --- | --- | --- |
-| Kẻ Nuốt | 5 con bậc 2 | Cứ 2 nhịp nuốt sống 2 con hàng trước, hạ được thì chúng thoát ra | Xếp ai đứng trước |
-| Lưỡi Hái | 30 con bậc 2 | Nhịp đầu lao từ chỗ nấp vào hàng sau | Đặt gác, dùng giác quan Âm |
-| Bão Mù Rạn | 60 con bậc 3 | Nghìn con nhỏ như một, đánh lan cả ba hàng | Vòng sườn |
-| Linh Canh | 90 con bậc 4 | Không có Khí thế, không tháo chạy. Lặp một lệnh 2 nhịp liền là bị phản đòn | Đổi lệnh liên tục |
-| Mẹ Vực | 100 con bậc 4 | Cứ 2 nhịp đẻ thêm 10 con bậc 2, ánh sáng kéo loài Quang lên hàng trước | Mọi thứ đã học |
+| Trùm | Sức ngang với | Đòn riêng | Dạy người chơi | Linh trí | Mảnh cổ |
+| --- | --- | --- | --- | --- | --- |
+| Kẻ Nuốt | 5 con bậc 2 | Cứ 2 nhịp nuốt sống 2 con hàng trước, hạ được thì chúng thoát ra | Xếp ai đứng trước | 3 | 1 |
+| Lưỡi Hái | 30 con bậc 2 | Nhịp đầu lao từ chỗ nấp vào hàng sau | Đặt gác, dùng giác quan Âm | 3 | 2 |
+| Bão Mù Rạn | 60 con bậc 3 | Nghìn con nhỏ như một, đánh lan cả ba hàng | Vòng sườn | 4 | 3 |
+| Linh Canh | 90 con bậc 4 | Không có Khí thế, không tháo chạy. Lặp một lệnh 2 nhịp liền là bị phản đòn | Đổi lệnh liên tục | 4 | 5 |
+| Mẹ Vực | 100 con bậc 4 | Cứ 2 nhịp đẻ thêm 10 con bậc 2, ánh sáng kéo loài Quang lên hàng trước | Mọi thứ đã học | 8 | 8 |
 
 Mẹ Vực là cá thể cuối cùng còn sống của mẻ thử số 5. Nó giữ cửa Phòng Điều Khiển vì không muốn mẻ nào sau nó biết sự thật rồi chết theo.
 
@@ -76,5 +112,5 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
-- 2026-12-24: thêm loài nào theo vết gì, nối với phái, lưới thức ăn và cơ quan.
+- 2026-12-24: thêm loài nào theo vết gì, con số của quái hai vùng đầu, nối với phái, lưới thức ăn và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

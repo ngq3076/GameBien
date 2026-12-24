@@ -31,18 +31,20 @@ Buff có tác dụng cho cả quần xã và mất ngay khi mất nơi đó.
 
 ## Mười nơi cư trú của Giai đoạn 1
 
-| Nơi | Vùng | Ai đang canh | Chỗ ở | Buff |
-| --- | --- | --- | --- | --- |
-| Khe Đá | 1 | 10 đơn bào | +10 | Giáp +5% |
-| Miệng Phun Cũ | 1 | 8 con bậc 1 | +16 | Đào khoáng +40% |
-| Rừng Tảo Già | 2 | 20 con bậc 1 | +30 | Dưỡng +25% |
-| Tổ Vỏ Vàng | 2 | 14 con bậc 2 | +22 | Sinh sản +15% |
-| Rạn Mẹ | 3 | 42 con bậc 2 | +40 | Sinh sản +25% |
-| Hang Kìm Vây | 3 | 44 con bậc 2 | +28 | Công +8% |
-| Vườn Tóc Rong | 3 | 40 con bậc 3 | +30 | Cứu 15% số con chết sau mỗi trận |
-| Bụng Khổng Lồ | 4 | 72 con bậc 3 | +24 | Dưỡng +80% trong 16 mùa rồi hết |
-| Thành Xương | 4 | 90 con bậc 3 | +36 | Giáp +10% |
-| Vòm Cổ | 5 | 120 con bậc 3 | +64 | Thêm 1 điểm lệnh mỗi mùa |
+| Nơi | Vùng | Ai đang canh | Chỗ ở | Buff | Linh trí |
+| --- | --- | --- | --- | --- | --- |
+| Khe Đá | 1 | 10 đơn bào | +10 | Giáp +5% | 4, tính trong T1-5 |
+| Miệng Phun Cũ | 1 | 8 con bậc 1 | +16 | Đào khoáng +40% | 3 |
+| Rừng Tảo Già | 2 | 20 con bậc 1 | +30 | Dưỡng +25% | 3 |
+| Tổ Vỏ Vàng | 2 | 14 con bậc 2 | +22 | Sinh sản +15% | 4 |
+| Rạn Mẹ | 3 | 42 con bậc 2 | +40 | Sinh sản +25% | 3 |
+| Hang Kìm Vây | 3 | 44 con bậc 2 | +28 | Công +8% | 4 |
+| Vườn Tóc Rong | 3 | 40 con bậc 3 | +30 | Cứu 15% số con chết sau mỗi trận | 4 |
+| Bụng Khổng Lồ | 4 | 72 con bậc 3 | +24 | Dưỡng +80% trong 16 mùa rồi hết | 3 |
+| Thành Xương | 4 | 90 con bậc 3 | +36 | Giáp +10% | 4 |
+| Vòm Cổ | 5 | 120 con bậc 3 | +64 | Thêm 1 điểm lệnh mỗi mùa | 3 |
+
+Miệng Phun Cũ đã nguội nên ở được như một ô rạn. Ô miệng phun còn nóng nằm kề nó mới là vùng nhiệt.
 
 Di tích đánh chiếm được cũng là nơi cư trú đặc biệt: không thêm chỗ ở nhưng cho buff lạ, xem [Văn minh và di tích](../van-minh/design.md).
 
@@ -65,5 +67,5 @@ Lần đầu chơi chỉ đủ Khoáng cho chưa tới một nửa số lần n�
 
 ## History
 
-- 2026-12-24: chạy lại cột giữ hang theo chỉ số của chín phái.
+- 2026-12-24: chạy lại cột giữ hang theo chỉ số của chín phái, ghi linh trí của từng nơi.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

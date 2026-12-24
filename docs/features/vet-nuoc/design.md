@@ -14,16 +14,20 @@ Mỗi ô giữ vết theo mức từ 0 tới 6. Màn hình chỉ hiện ba nấc
 | --- | --- | --- | --- |
 | **Máu** | Trôi | Trận đánh: 1 cho mỗi 4 con chết. Săn thường: 1 | Kẻ săn đói, Rễ Xương |
 | **Mùi** | Trôi | Đàn ở yên: 1 cho mỗi 15 con. Đánh dấu: 3 | Tộc khác, dị loại, mồi để tránh |
-| **Độc** | Trôi | Nọc, xác thối, biến cố Rò độc | Ai cũng dính. Từ 3 mất 5% quân mỗi mùa, từ 5 mất 10% |
+| **Độc** | Trôi | Trận có Hoa Nọc hoặc Túi Nọc: 2. Ô có xác thối: 1 mỗi mùa. Rò độc: 5 | Ai cũng dính. Từ 3 mất 5% quân mỗi mùa, từ 5 mất 10% |
 | **Tiếng** | Lan | Đào: 1 cho mỗi 10 con. Xây: 3. Trận đánh: 4 | Kẻ săn mù, loài Âm |
-| **Sáng** | Lan | Hệ Lôi, Đốm Sáng, đèn của máy | Kẻ săn đêm, loài Quang |
+| **Sáng** | Lan | Hệ Lôi: 1. Đốm Sáng: 2. Đèn của máy: 4 | Kẻ săn đêm, loài Quang |
 | **Sợ** | Đọng | Đồng loại chết: 1 cho mỗi 5 con. Trùm đi qua: 3 | Đàn và mồi không chịu vào |
+
+Vết Máu, Mùi và Độc còn nhớ hai điều: của ai, và bắt đầu từ ô nào. Vết Mùi nhớ thêm trong đó có con non hay không, vì Gai Tảo chỉ theo mùi con non. Hai vết cùng loại gặp nhau thì giữ lý lịch của vết đậm hơn.
 
 ## Ba kiểu đi của vết
 
-- **Trôi:** cuối mùa, một nửa số vết chảy sang ô cuối dòng, rồi ở đâu cũng phai 1.
-- **Lan:** ô kề nhận ít hơn 2, ô kế nữa ít hơn 4. Hết mùa là tắt.
+- **Trôi:** cuối mùa, một nửa số vết chảy sang ô cuối dòng, rồi ở đâu cũng phai 1. Số lẻ thì phần dư ở lại.
+- **Lan:** ô kề nhận ít hơn 2, ô kế nữa ít hơn 4. Nhiều nguồn cùng tới một ô thì lấy số lớn nhất. Hết mùa là tắt.
 - **Đọng:** nằm yên, mỗi mùa phai 1.
+
+Không ô nào quá 6. Trong một mùa, thứ tự là: việc của đàn để lại vết, kẻ săn đi theo vết, rồi vết mới trôi và phai.
 
 Mỗi ô có một mũi tên cho biết nước chảy về ô nào. Hướng nước giữ nguyên cả ván, trừ khi gặp Kỷ Dung Nham hoặc biến cố Lở vực.
 
@@ -31,14 +35,14 @@ Mỗi ô có một mũi tên cho biết nước chảy về ô nào. Hướng n�
 | --- | --- |
 | Nở | Tổ có con non thêm 1 vết Mùi |
 | Ấm | Phai 2 thay vì 1 |
-| Dòng | Trôi hai lần |
+| Dòng | Trôi hai lần rồi mới phai |
 | Lạnh | Không phai |
 
 Ví dụ một trận 24 con chết ở đầu dòng: 6 vết Máu. Sau một mùa, ô đó còn 2 và ô dưới có 2. Sau hai mùa chỉ còn 1 ở ô dưới. Sau ba mùa thì sạch.
 
 ## Săn ở đâu mới là câu hỏi
 
-Máy chạy 3.000 bản đồ 16 ô, ba kẻ săn trong vùng, cứ hai mùa có một trận 12 con chết. Bảng là số lần kẻ săn tìm vào tổ trong 40 mùa.
+Máy chạy 3.000 bản đồ 16 ô, ba kẻ săn trong vùng, tầm 3 ô, cứ hai mùa có một trận 12 con chết. Bảng là số lần kẻ săn tìm vào tổ trong 40 mùa.
 
 | Nơi săn | Kẻ săn vào tổ |
 | --- | --- |
@@ -53,20 +57,28 @@ Hai điều người chơi sẽ tự nhận ra: máu ở đầu dòng thì trôi
 
 ## Kẻ săn đi theo vết
 
-Mỗi mùa, kẻ săn nào đói thì tìm vết mà loài nó theo, trong tầm 3 ô, từ mức 1 trở lên. Nó chọn chỗ đậm nhất rồi đi tối đa 2 ô về đó. Gặp đàn thì đánh. Ăn no thì nghỉ 3 mùa. Loài nào theo vết gì nằm ở [Quái và quần xã đối thủ](../quai-va-doi-thu/design.md), khi nào đói nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md).
+Mỗi mùa, kẻ săn nào đói thì làm theo thứ tự này:
+
+1. Tìm vết mà loài nó theo, trong tầm của loài đó, từ mức 1 trở lên.
+2. Chọn chỗ đậm nhất, bằng nhau thì chọn chỗ gần hơn, rồi đi tối đa 2 ô về đó.
+3. Không thấy vết nào thì một nửa số mùa nó đi bừa sang một ô kề.
+4. Gặp đàn thì đánh. Ăn no hoặc bị đuổi thì bỏ đi và nghỉ 3 mùa.
+
+Loài nào theo vết gì, tầm bao xa và mạnh cỡ nào nằm ở [Quái và quần xã đối thủ](../quai-va-doi-thu/design.md). Khi nào thì đói nằm ở [Lưới thức ăn](../luoi-thuc-an/design.md).
 
 ## Đàn dùng vết thế nào
 
 Mỗi mùa có một **việc nhỏ** miễn phí cho năm việc đầu, làm thêm thì tốn điểm lệnh, theo [Mùa và điểm lệnh](../thoi-gian/design.md).
 
-| Việc | Cách làm |
-| --- | --- |
-| Dắt | Thả 3 con mồi bị thương ở ô mình muốn kẻ săn tới: 3 vết Máu |
-| Đánh dấu | Để 3 vết Mùi. Tộc lạ biết đất có chủ, bước vào là họ mất 5 quan hệ với mình |
-| Dọa | Treo xác kẻ thù ở cửa: 3 vết Sợ, mồi và kẻ săn tránh cho tới khi phai |
-| Gõ | Đập đá gây 4 vết Tiếng để kéo kẻ mù đi chỗ khác |
-| Đổ sang nhà khác | Để máu ở thượng nguồn tổ địch rồi chờ |
-| Rửa | 8 con nhánh Rêu ở một ô thì ô đó bớt 2 vết Máu hoặc Độc mỗi mùa. Đây là phân việc, không tính là việc nhỏ |
+| Việc | Cách làm | Dùng được từ |
+| --- | --- | --- |
+| Gõ | Đập đá gây 4 vết Tiếng để kéo kẻ mù đi chỗ khác | Xong T1-4, khi biết nếm nước |
+| Dọa | Treo xác kẻ thù ở cửa: 3 vết Sợ, mồi và kẻ săn tránh cho tới khi phai | Vừa thắng một trận, còn xác |
+| Dắt | Thả 3 con mồi bị thương ở ô mình muốn kẻ săn tới: 3 vết Máu | Xong T2-4 |
+| Đánh dấu | Để 3 vết Mùi. Tộc lạ biết đất có chủ, bước vào là họ mất 5 quan hệ với mình | Xong T2-4 |
+| Đổ sang nhà khác | Để máu ở thượng nguồn tổ địch rồi chờ | Biết tổ của một tộc khác |
+
+**Rửa** không phải việc nhỏ mà tự xảy ra: 8 con nhánh Rêu ở một ô, dù ở tổ hay đi theo quân, thì ô đó bớt 2 vết Máu hoặc Độc mỗi mùa.
 
 **Sợ** cản cả quân mình. Ô có Sợ từ 3 thì đoàn quân không chịu vào nếu không có thủ lĩnh hoặc một con có tên gan dạ dẫn đầu. Từ 5 thì không ai vào.
 
@@ -101,7 +113,7 @@ Vòng thứ ba, người chơi sẽ nhìn bản đồ và thấy chính mình đ
 
 ## Vết cũ
 
-Sáu mẻ trước cũng để lại vết. Chúng không phai, không trôi, và chỉ hiện ra với đúng giác quan hoặc đúng hệ. Ghép chúng lại là một kiểu [câu đố](../cau-do/design.md). Ô Sét, nơi một kỷ đánh trúng, là vết cũ mới nhất.
+Sáu mẻ trước cũng để lại vết. Chúng không phai, không trôi, và chỉ hiện ra với đúng giác quan hoặc đúng hệ. Ghép chúng lại là một kiểu [câu đố](../cau-do/design.md). Ổ Sét, nơi một kỷ đánh trúng, là vết cũ mới nhất.
 
 ## Bốn lớp ký ức
 

@@ -25,6 +25,21 @@ Mỗi loài và mỗi thủ lĩnh có 8 chỉ số. Bốn chỉ số thân thể
 
 Lý trí ảnh hưởng rất mạnh: hai đàn bằng nhau, một bên kém 8 Lý trí thì chỉ còn thắng 32% thay vì 50%. Vì vậy đường Cực Đoan lớn nhanh nhưng đánh trận tốn quân hơn.
 
+## Cách cộng dồn
+
+Nhiều thứ cùng tác động lên một con thì tính theo đúng thứ tự này:
+
+1. Lấy chỉ số gốc của phái, nhân theo bậc.
+2. Cộng trừ các số cứng, như Giáp +8 của hệ Nham hay Tốc −1 của Vỏ Dày.
+3. Cộng các điểm hợp và kỵ lại với nhau, rồi nhân một lần.
+4. Mọi phần trăm còn lại nhân lần lượt, không cộng dồn với nhau.
+
+Ba chỗ có chặn:
+
+- **Giảm sát thương nhận** cũng nhân lần lượt, nhưng một đòn luôn còn ít nhất 25%.
+- **Con non sống qua mùa đầu** thì cộng thẳng các điểm phần trăm, nhiều nhất 98%.
+- **Tỉ lệ thu phục** lấy số cao nhất đang có, không cộng.
+
 ## Thủ lĩnh
 
 Thủ lĩnh là kẻ duy nhất mang trọn ký ức của đàn, nên không bao giờ tách bầy.
@@ -74,7 +89,7 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 | Nguồn | Điểm |
 | --- | --- |
 | Các việc đầu đời ở Hồi 1 | 20 tổng cộng |
-| Chiếm nơi cư trú, hạ trùm, giải di tích | 2–8 mỗi lần |
+| Chiếm [nơi cư trú](../noi-cu-tru/design.md), qua [trùm](../quai-va-doi-thu/design.md), giải [di tích](../van-minh/design.md) | 3–8 mỗi lần, số riêng ghi ở từng trang |
 | Có loài mới | 1 mỗi loài, tối đa 10 |
 | Truyền ngôi, sống sót qua một kỷ hoặc biến cố | 1 mỗi lần |
 
@@ -89,5 +104,5 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 
 ## History
 
-- 2026-12-24: nối với vòng có tên.
+- 2026-12-24: nối với vòng có tên, thêm cách cộng dồn.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

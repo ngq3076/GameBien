@@ -54,7 +54,7 @@ Từ đây Trục không cho linh trí riêng. Linh trí vẫn đến từ các 
 | T2-1 | Kẻ đầu tiên có tên | Chọn một con làm thủ lĩnh | Thủ lĩnh, hào quang |
 | T2-2 | Phái đầu tiên | Một phái có đủ 8 con | Trang Phái, nấc Luyện của phái đó |
 | T2-3 | Nếm để nhớ | Học được cơ quan đầu tiên | [Ghép cơ quan](../co-quan/design.md) |
-| T2-4 | Bẻ dòng nước | Dùng một vết để dắt một kẻ săn đi chỗ khác | Đặt mồi nhử và đánh dấu lãnh thổ |
+| T2-4 | Bẻ dòng nước | Dùng một vết để kéo một kẻ săn đi chỗ khác | Hai việc nhỏ: Dắt và Đánh dấu |
 | T2-5 | Kẻ Nuốt | Hạ nó, hoặc lừa nó rời cửa | Vùng 2 |
 | T2-6 | Hai phái một tổ | Hai phái cùng có từ 8 con | Oán của từng loài, đội hình nhiều phái |
 | T2-7 | Sống qua một kỷ | Còn con sống sót sau Kỷ Lôi | Hệ, bốn tư thế đón kỷ |
@@ -73,7 +73,7 @@ T2-1 luôn tới đầu tiên, T2-9 luôn tới cuối. Bảy việc ở giữa 
 | T3-4 | Qua một lần chia phe | Dị loại |
 | T3-5 | Qua Bão Mù Rạn | Vùng 4 |
 | T3-6 | Đọc được 12 chữ đầu ở Thành Xương | Sổ chữ, sang Hồi 4 khi linh trí đủ 80 |
-| T4-1 | Giải Trạm Nghe | Mã thật của mọi nhiệm vụ, Mệnh lệnh |
+| T4-1 | Giải Trạm Nghe | Vùng 5, mã thật của mọi nhiệm vụ, Mệnh lệnh |
 | T4-2 | Giải Kho Mẫu | Chuyện sáu mẻ trước |
 | T4-3 | Giải Xưởng Ấp | Biết chín phái là chín khuôn |
 | T4-4 | Qua Linh Canh | Vùng 6 |
@@ -97,7 +97,7 @@ Phái nào cũng đi qua bốn nấc, cộng một nấc ẩn.
 | --- | --- | --- | --- |
 | Hàm Cát | Một trong ba trận thắng là nằm chờ ở cát, hang hoặc rừng tảo | Phục kích thắng 3 lần ở cùng một ô | Giăng bẫy |
 | Rễ Xương | Bốn mùa đó ở ô có xác hoặc kề ô có xác | Rửa sạch vết Máu ở 5 ô | Rút xương |
-| Thợ Hang | 40 Khoáng đó đào trong hang hoặc dưới cát | Đào cạn một ô có Khoáng | Mở hầm |
+| Thợ Hang | 40 Khoáng đó đào trong hang hoặc dưới cát | Đào đủ 120 Khoáng trong cùng một hang | Mở hầm |
 | Hoa Nọc | Một trong ba trận thắng là địch tự tìm tới | Giữ một ô có vết Độc trong 3 mùa liền | Gieo nọc |
 | San Hô | Bốn mùa đó không dời tổ | Giữ một bãi ăn luôn trên nửa trữ lượng trong 8 mùa | Dựng rạn |
 | Mai Đá | Lần giữ tổ đó mất không quá 10% quân | Giữ một nơi cư trú 12 mùa không để mất | Khép tổ |

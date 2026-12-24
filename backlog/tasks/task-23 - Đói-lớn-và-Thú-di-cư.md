@@ -4,6 +4,9 @@ title: Đói lớn và Thú di cư
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-24T01:29:21Z'
+field_updated_at:
+  content: '2026-12-24T01:29:21.446Z'
 labels:
   - luật
 milestone: m-4
@@ -26,6 +29,6 @@ Hai biến cố nhỏ xen giữa các kỷ, một cái đánh vào bụng, một
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 Cứ 9 tới 16 mùa có một biến cố, luôn có điềm trước
-- [ ] #2 Đói lớn giảm một nửa thức ăn trong 2 mùa. Thú di cư tấn công một nơi cư trú
+- [ ] #2 Đói lớn giảm một nửa thức ăn trong 2 mùa. Thú di cư có Sức bằng 20–40% Sức cả đàn và nhắm nơi ít quân nhất
 - [ ] #3 Test: hai chuyện lớn không rơi vào cùng một mùa
 <!-- AC:END -->

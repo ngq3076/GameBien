@@ -4,8 +4,9 @@ title: 'Cổng 4: xuất bản demo và chơi thử lần hai'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-24T01:32:30Z'
 field_updated_at:
-  content: '2026-12-23T20:18:29.167Z'
+  content: '2026-12-24T01:32:30.363Z'
 labels:
   - cổng
 milestone: m-7
@@ -23,7 +24,7 @@ workflow_history:
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Số người ở tiêu chí thứ ba là đề xuất, người thiết kế đổi được.
+Số người ở tiêu chí cuối là đề xuất, người thiết kế đổi được. Theo mô phỏng, Kỷ Lôi ập tới quanh mùa 26.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

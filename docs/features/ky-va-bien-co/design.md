@@ -54,7 +54,7 @@ Từ lúc có điềm gần, người chơi đặt sẵn một tư thế cho t�
 | 2 | Nơi nào sẽ bị đánh trúng |
 | 3 | Nhẹ, Vừa hay Nặng |
 
-Mỗi thứ sau cho 1 bậc: con già từng sống qua một kỷ, giác quan Xúc, Đài Vọng, Di huấn Nghe Sấm, di tích Trạm Nghe.
+Mỗi thứ sau cho 1 bậc: con già từng sống qua một kỷ, giác quan Xúc, Đài Vọng, Di huấn Nghe Sấm, di tích Trạm Nghe, tục Nghe kẻ già. Luật Tự rời tổ bớt 1 bậc. Ghép xong [hiện trường](../cau-do/design.md) của một mẻ thì đọc riêng kỷ của mẻ đó rõ hơn 1 bậc.
 
 ## Sáu kỷ
 
@@ -91,7 +91,7 @@ Xen giữa các kỷ, cứ 9–16 mùa có một biến cố nhỏ hơn, cũng c
 | --- | --- | --- | --- |
 | Dịch | Con non bỏ ăn | Mất 4–16% đàn | Tách đàn ra hai nơi, tăng số Rêu đi ấp. Năm loại bệnh ở [Nước và bệnh](../nuoc-va-benh/design.md) |
 | Đói lớn | Bãi thức ăn bạc màu | Thức ăn giảm một nửa trong 2 mùa | Tích kho, đổi bãi, dấu Chịu đói |
-| Thú di cư | Nước đục từ xa | Một nơi cư trú bị tấn công | Đặt gác, rút vào hang, phục kích |
+| Thú di cư | Nước đục từ xa | Một bầy có Sức bằng 20–40% Sức cả đàn đánh nơi ít quân nhất | Đặt gác, dồn quân, phục kích |
 | Rò độc | Nước có vị kim loại | Mất 4–12% đàn và một bãi ăn | Dời đi, dấu Chịu độc |
 | Lở vực | Đá rơi lẻ tẻ | Một nơi cư trú tụt 1 cấp, lối đi bị chặn | Cho Càng sửa trước |
 | Kẻ bắt mẫu | Ánh đèn quét đều qua đáy | Mất 5 con mạnh nhất, loài đó +10 Oán | Giấu cá thể trội vào hang |

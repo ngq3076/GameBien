@@ -2,6 +2,7 @@
 
 Chạy:  python tools/tran_dau.py         so từng con số trong sổ thiết kế với số vừa chạy
        python tools/tran_dau.py phai    in bảng chín phái đấu nhau ở ba bậc
+       python tools/tran_dau.py quai    in Sức và màu của quái hai vùng đầu so với đàn
 Chỉ cần Python, không cần cài thêm gì. Tên trong code theo docs/tu-dien.md.
 """
 import math
@@ -28,6 +29,24 @@ LINEAGE = {
     "nautilus": ("glider", "claw", 24, 8, 5, 4, 14, 12, 10),
 }
 NAMES = dict(zip(LINEAGE, ("Hàm Cát", "Rễ Xương", "Thợ Hang", "Hoa Nọc", "San Hô", "Mai Đá", "Mũi Lao", "Vây Lụa", "Anh Vũ")))
+CELL = dict(health=6, attack=2, armor=0, speed=2, reason=6, guile=6, luck=10)  # bậc 0
+# Quái và trùm của Vùng 1, Vùng 2. (số con một nhóm, Máu, Công, Giáp, Tốc, Lý trí, Biến ảo)
+CREATURE = {
+    "drifter": (1, 2, 1, 0, 2, 4, 4),
+    "leech_pack": (6, 5, 2, 0, 3, 8, 10),
+    "sand_lurker": (1, 60, 14, 3, 1, 12, 14),
+    "leaf_fish": (4, 4, 1, 0, 6, 6, 14),
+    "kelp_spine": (6, 14, 4, 3, 2, 10, 8),
+    "strangler": (1, 110, 22, 4, 1, 12, 16),
+    "swallower": (1, 90, 24, 5, 3, 12, 8),
+    "scythe": (1, 500, 140, 5, 6, 12, 16),
+}
+CREATURE_NAMES = dict(zip(CREATURE, ("Hạt Trôi", "Bầy Mút", "Kẻ Rình Cát", "Cá Lá", "Gai Tảo", "Dây Thắt", "Kẻ Nuốt", "Lưỡi Hái")))
+CREATURE_MOVE = {  # đòn riêng
+    "sand_lurker": dict(ambush=True), "strangler": dict(ambush=True), "kelp_spine": dict(venom=0.015),
+    "swallower": dict(swallow=2), "scythe": dict(pounce=True),
+}
+LONE = 1.6  # kẻ đi một mình đánh đủ sức tới lúc chết, nên Sức nhân thêm chừng này
 TIER_UP = {3: 1.40, 4: 1.35}  # nhân dồn vào Máu, Công, Giáp khi lên bậc
 HOME = {"open_water": "glider", "stream": "glider", "reef": "dome", "cave": "crawler", "sand": "crawler", "kelp": None}
 FIT = 0.10  # hợp +10%, kỵ -10% vào Máu và Công: nhà, mùa, kỷ mỗi thứ tính một lần rồi cộng lại
@@ -54,6 +73,7 @@ CURRENT = 0.18  # nước thuận hay ngược đổi sát thương chừng này
 FORTUNE = 0.38  # Vận: sát thương mỗi nhịp từ 0,62 tới 1,38
 MORALE_LOSS = 290  # mất hết quân thì tụt chừng này Khí thế, trước khi trừ Lý trí
 FLANK, FLANK_REST = 1.30, 2
+FLOOR = 0.25  # giảm sát thương cộng dồn kiểu gì thì một đòn vẫn còn ít nhất chừng này
 PRESS = {1: (1.25, 1.00), 0: (1.12, 1.12), -1: (1.00, 1.30)}  # Dồn: (gây, nhận) theo nước thuận, đứng, ngược
 HOLD = {1: (0.70, 0.90), 0: (0.80, 0.80), -1: (0.85, 0.60)}  # Giữ
 
@@ -96,6 +116,26 @@ def species(lineage, tier=2, sense=None, aspect=None, fit=0, **extra):
     return dict(s, **effects, lineage=lineage, body=body, branch=branch, sense=sense, aspect=aspect)
 
 
+def plain(stats, body=None, **move):
+    """Con chưa thành phái: vi khuẩn, bậc 1 và quái."""
+    return dict(stats, **{**dict(thorns=0.0, venom=0.0, dodge=0.0, corrode=0.0, revive=0.0), **move}, lineage=None, body=body, branch=None, sense=None, aspect=None)
+
+
+def creature(name):
+    count, *numbers = CREATURE[name]
+    return plain(dict(zip(("health", "attack", "armor", "speed", "reason", "guile"), numbers), luck=10), **CREATURE_MOVE.get(name, {})), count
+
+
+def power(side, lone=False):
+    """Sức hiện trên bản đồ: số con × căn của Công × Máu, tính cả đánh trúng, chí mạng và Giáp."""
+    total = 0.0
+    for s, n in side:
+        attack = s["attack"] * (0.75 + 0.01 * (s["reason"] - 10)) * (1 + 0.75 * crit_chance(s))
+        health = s["health"] * (20 + s["armor"]) / 20 * (1 + 0.01 * (s["guile"] - 10))
+        total += n * math.sqrt(attack * health)
+    return total * (LONE if lone else 1)
+
+
 @dataclass
 class Row:
     """Một hàng quân. pool là tổng Máu còn lại của cả hàng."""
@@ -121,9 +161,9 @@ def after(ring, x):
 
 def edge(a, d):
     e = 1.0
-    if after(BRANCH_RING, a["branch"]) == d["branch"]:
+    if a["branch"] and after(BRANCH_RING, a["branch"]) == d["branch"]:
         e *= BRANCH_EDGE
-    if after(BODY_RING, a["body"]) == d["body"]:
+    if a["body"] and after(BODY_RING, a["body"]) == d["body"]:
         e *= BODY_EDGE
     if a["aspect"] and d["aspect"] and after(ASPECT_RING, a["aspect"]) == d["aspect"]:
         e *= ASPECT_EDGE
@@ -189,9 +229,10 @@ def settle(rows, target, hurt):
             rows[0].heal(TEND * r.alive() * r.s["health"])
 
 
-def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flank=True):
+def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flank=True, watch=True):
     """guard < 1 là sát thương nhận khi giữ đất nhà. order(nhịp, nước) trả về (gây, nhận).
-    flank: bên nhanh hơn tự vòng sườn, đánh hàng cuối của địch."""
+    flank: bên nhanh hơn tự vòng sườn, đánh hàng cuối của địch.
+    watch: có người gác hoặc giác quan Âm. Không có thì gặp kẻ phục kích là nhịp đầu không đánh trả được."""
     sides = (mine, foe)
     n = [sum(r.n for r in side) for side in sides]
     mean = lambda side, k: sum(r.s[k] * r.n for r in sides[side]) / n[side]
@@ -202,7 +243,8 @@ def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flan
     morale, rest = [100.0, 100.0], [0, 0]
     swing = rng.gauss(0, 0.13) * 0.5  # thế trận, tung một lần cho cả trận
     up = (aura * (1 + swing), 1 - swing)
-    beat = 0
+    surprised = not watch and any(r.s.get("ambush") for r in foe)
+    swallowed = beat = 0
     for beat in range(1, 11):
         live = [[r for r in side if r.alive()] for side in sides]
         if not live[0] or not live[1]:
@@ -218,11 +260,15 @@ def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flan
                 target, push = len(live[j]) - 1, PIERCE if quick else FLANK
                 rest[i] = (PIERCE_REST if quick else FLANK_REST) + 1
             rest[i] -= 1
+            if beat == 1 and any(r.s.get("pounce") for r in live[i]):
+                target = len(live[j]) - 1
             middle = live[j][1] if len(live[j]) > 1 and live[j][1].s["body"] != "dome" else None
             straight, grabbed = strike(live[i], live[j][target], middle, FIGHTERS[terrain], beat)
             k = up[i] / up[j] * fortune(mean(i, "luck"), rng) * (1 + CURRENT * (water if i == 0 else -water)) * push
-            k *= (deal if i == 0 else take * guard) * (trench[j] if beat == 1 else 1)
-            plan.append((target, straight * k * soften(live[j][target], morale[j]), grabbed * k * (soften(middle, morale[j]) if middle else 1), middle))
+            k *= (0 if surprised and beat == 1 else deal) if i == 0 else 1
+            shield = (take * guard if i == 1 else 1) * (trench[j] if beat == 1 else 1)
+            felt = lambda row: max(FLOOR, shield * soften(row, morale[j]))
+            plan.append((target, straight * k * felt(live[j][target]), grabbed * k * (felt(middle) if middle else 1), middle))
         before = [sum(r.alive() for r in rows) for rows in live]
         back = [0.0, 0.0]
         for i in (0, 1):  # nọc, phản đòn, bào giáp
@@ -247,6 +293,12 @@ def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flan
                 middle.pool -= taken
                 straight += grabbed - taken
             settle(live[j], target, straight + back[i])
+        gulp = max(r.s.get("swallow", 0) if r.alive() else 0 for r in live[1])
+        front = next((r for r in live[0] if r.alive()), None)
+        if gulp and beat % 2 == 0 and front:  # Kẻ Nuốt: cứ 2 nhịp nuốt sống vài con hàng trước
+            gulp = min(gulp, front.alive())
+            front.pool = max(0, front.pool - gulp * front.s["health"])
+            swallowed += gulp
         after_beat = [sum(r.alive() for r in rows) for rows in live]
         dead = [max(0, before[i] - after_beat[i]) for i in (0, 1)]
         corpses = sum(dead[i] * sides[i][0].s["health"] for i in (0, 1))
@@ -265,6 +317,8 @@ def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flan
         if morale[0] <= 0 or morale[1] <= 0:
             break
     lost = [1 - sum(r.alive() for r in sides[i]) / n[i] for i in (0, 1)]
+    if swallowed and lost[1] == 1:  # hạ được thì chúng thoát ra
+        lost[0] -= swallowed / n[0]
     won = morale[0] - 60 * lost[0] > morale[1] - 60 * lost[1]
     loser = 1 if won else 0
     if not has(loser, "nautilus"):  # có Anh Vũ thì rút lui không bị truy đuổi
@@ -327,7 +381,49 @@ def report():
     rows.append(("Hào quang 10%", (69,), mirror(aura=1.10)))
     for a, want in zip(ASPECT_RING, (78, 59, 76, 71, 54, 73)):
         rows.append((f"Hệ {a} gặp {after(ASPECT_RING, a)}", (want,), nine(lambda x: ([(species(x, 3, aspect=a), 40)], [(species(x, 3, aspect=after(ASPECT_RING, a)), 40)]))))
+    for name, tier, count, group, watch, want in (
+        ("drifter", 0, 1, 1, True, 100), ("drifter", 0, 1, 2, True, 99), ("drifter", 0, 1, 3, True, 51),
+        ("leech_pack", 0, 8, None, True, 80), ("sand_lurker", 1, 5, None, True, 58), ("sand_lurker", 1, 5, None, False, 28),
+        ("kelp_spine", 1, 5, None, True, 46), ("strangler", 1, 10, None, True, 74), ("strangler", 1, 10, None, False, 40),
+        ("swallower", 1, 10, None, True, 31), ("swallower", 1, 15, None, True, 98), ("scythe", 2, 30, None, True, 50), ("scythe", 2, 40, None, True, 95),
+    ):
+        label = f"{count} con bậc {tier} gặp {f'{group} ' if group else ''}{CREATURE_NAMES[name]}{'' if watch else ', không có gác'}"
+        rows.append((label, (want,), against(name, tier, count, group, watch=watch)[1:2]))
     return rows
+
+
+def herd(tier, count):
+    """Các đàn cùng số con ở một bậc: vi khuẩn, ba thân, hoặc chín phái."""
+    if tier == 0:
+        return [[(plain(CELL), count)]]
+    if tier == 1:
+        return [[(plain(BODY[b], b), count)] for b in BODY]
+    return [[(species(x, tier), count)] for x in LINEAGE]
+
+
+def against(name, tier, count, group=None, runs=1500, **k):
+    """Đàn gặp một nhóm quái. Trả về (tỉ số Sức, thắng, mình mất) trung bình của các đàn."""
+    s, size = creature(name)
+    foe = [(s, group or size)]
+    strength = power(foe, lone=foe[0][1] == 1 and name != "drifter")
+    rows = [[power(side) / strength, *trial(side, foe, runs, **k)[:2]] for side in herd(tier, count)]
+    return [sum(c) / len(rows) for c in zip(*rows)]
+
+
+def shade(ratio):
+    return "xanh" if ratio >= 1.5 else "vàng" if ratio >= 0.9 else "đỏ"
+
+
+def zoo():
+    squads = [(0, 1), (0, 4), (0, 12), (1, 5), (1, 10), (1, 20), (2, 5), (2, 10), (2, 20), (2, 30), (2, 40)]
+    print("Sức: " + ", ".join(f"{n} con bậc {t} {sum(power(h) for h in herd(t, n)) / len(herd(t, n)):.0f}" for t, n in squads))
+    for name in CREATURE:
+        s, size = creature(name)
+        print(f"\n{CREATURE_NAMES[name]}, {size} con, Sức {power([(s, size)], lone=size == 1 and name != 'drifter'):.0f}")
+        for t, n in squads:
+            ratio, won, lost = against(name, t, n, runs=300)
+            blind = f"   không có gác: thắng {against(name, t, n, runs=300, watch=False)[1]:3.0f}%" if s.get("ambush") else ""
+            print(f"  {n:3} con bậc {t}  {ratio:6.2f} lần {shade(ratio):5} thắng {won:3.0f}%, mất {lost:3.0f}%{blind}")
 
 
 def nine(pair, runs=600, **k):
@@ -345,8 +441,8 @@ def wheel():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    if sys.argv[1:] == ["phai"]:
-        wheel()
+    if sys.argv[1:] in (["phai"], ["quai"]):
+        wheel() if sys.argv[1] == "phai" else zoo()
         sys.exit()
     print(f"{'Thắng %, rồi mình mất %, địch mất %':44}{'sổ':>14}{'chạy':>16}")
     worst = 0

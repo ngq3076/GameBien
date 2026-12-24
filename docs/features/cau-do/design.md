@@ -34,9 +34,9 @@ Tám bài của hai vùng đầu, cũng là phần hướng dẫn chơi:
 
 | Nơi | Tình huống | Học được | Ít nhất hai lời giải |
 | --- | --- | --- | --- |
-| Khe Hẹp, Vùng 1 | Kẻ săn nằm chắn khe. Mồi bị thương trôi qua phía dưới | Kẻ săn theo Máu | Đợi nó đi. Hoặc đi vòng mất thêm 2 mùa |
-| Khe Thứ Hai, Vùng 1 | Lại một kẻ chắn khe, không có mồi nào | Tự đặt mồi | Thả mồi ở ô dưới. Săn ngay cạnh đó cho máu chảy ra. Hoặc đợi mùa Dòng kéo máu từ xa tới |
-| Hai Kẻ Nằm, Vùng 1 | Một kẻ theo Máu, một kẻ mù theo Tiếng | Hai vết, hai hướng | Dắt từng kẻ về hai phía. Hoặc cho chúng gặp nhau |
+| Khe Hẹp, Vùng 1 | Một đàn Bầy Mút nằm chắn khe. Mồi bị thương trôi qua phía dưới | Bầy Mút theo Máu | Đợi nó đi. Hoặc đi vòng mất thêm 2 mùa |
+| Khe Thứ Hai, Vùng 1 | Lại một đàn Bầy Mút chắn khe, không có mồi nào | Tự gây ra vết | Săn ngay cạnh đó cho máu chảy ra. Hoặc đợi mùa Dòng kéo máu từ xa tới. Đã biết Dắt thì thả mồi ở ô dưới |
+| Hai Kẻ Nằm, Vùng 1 | Bầy Mút theo Máu, Kẻ Rình Cát mù theo Tiếng | Hai vết, hai hướng | Dắt từng kẻ về hai phía. Hoặc cho chúng gặp nhau |
 | Cửa Kẻ Nuốt, Vùng 1 | Trùm ngồi trước cửa sang Vùng 2 | Chọn chỗ đánh | Đánh thẳng. Dắt nó vào hang hẹp rồi đánh. Hoặc dắt nó đi hẳn và chạy qua |
 | Bụi Câm, Vùng 2 | Một ô không loài nào dám vào | Vết Sợ | Có thủ lĩnh đi cùng thì vào được. Hoặc đợi Sợ phai. Bên trong là chỗ ấp an toàn nhất vùng |
 | Bụi Biết Siết, Vùng 2 | Dây Thắt nấp đâu đó trong ba ô | Vết Tiếng | Gõ đá cho nó tự siết vào chỗ trống. Hoặc dùng Bóng Nghe |
@@ -129,7 +129,7 @@ Bản demo cần hai dòng đầu: 13 câu đố nhỏ. Mười hai trang chữ,
 
 ## Làm lúc nào
 
-Bản chơi thử có bốn bài của Vùng 1, vì chúng cũng là phần dạy vết. Bốn bài của Vùng 2 và hai hiện trường đầu vào bản demo. Chữ và máy lớn làm ở Chặng 8.
+Bản chơi thử có bốn bài của Vùng 1, vì chúng cũng là phần dạy vết. Bốn bài của Vùng 2, hai hiện trường, hai trang chữ đầu và một cổng nước vào bản demo. Phần chữ còn lại và máy lớn làm ở Chặng 8.
 
 ## Lấy ý từ đâu
 

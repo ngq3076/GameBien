@@ -1,6 +1,6 @@
 # Ba lựa chọn và vòng lặp
 
-**Status:** designed · **Updated:** 2026-12-23 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Cả ba lựa chọn đều mở nhánh tiến hóa mạnh hơn, nhưng dẫn tới ba lối chơi khác hẳn nhau.
 
@@ -66,8 +66,9 @@ Quân Chủ đi thẳng. Với Tự Do và Cực Đoan, nút Đi tiếp mở t�
 
 ## Khi cả quần xã bị diệt
 
-Người chơi bắt đầu dòng dõi mới, giữ 1 Di huấn, 25% Khoáng và mọi nhiệm vụ tiến hóa đã biết. Không có điểm khởi đầu, nên cố tình thua không bao giờ lợi hơn thả tự do.
+Người chơi bắt đầu dòng dõi mới, giữ 1 Di huấn, 25% Khoáng và mọi nhiệm vụ tiến hóa đã biết. Không có điểm khởi đầu, nên cố tình thua không bao giờ lợi hơn thả tự do. Riêng ở Hồi 1 thì chưa tính là thua, xem [Hồi 1: phân đôi](../sinh-soi/design.md).
 
 ## History
 
+- 2026-12-24: Hồi 1 mất con cuối cùng thì chưa tính là thua.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

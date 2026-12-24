@@ -4,8 +4,9 @@ title: 'Hồi 1: một con vi khuẩn'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-24T01:29:20Z'
 field_updated_at:
-  content: '2026-12-23T20:18:24.658Z'
+  content: '2026-12-24T01:29:20.841Z'
 labels:
   - luật
 milestone: m-2
@@ -38,4 +39,5 @@ Phần mở đầu của cả game: ăn kẻ nhỏ hơn, né kẻ lớn hơn, đ
 - [ ] #3 Sống 3 mùa ở đáy cát, rạn hoặc nước mở thì mở thân Trườn, Vòm hoặc Lướt
 - [ ] #4 Linh trí chạm 20 thì sang Hồi 2
 - [ ] #5 Sáu việc Trục của Hồi 1 chạy bằng bộ nhiệm vụ, cộng lại đúng 20 linh trí
+- [ ] #6 Con cuối cùng chết ở Hồi 1 thì mùa sau nước trả lại đúng một con, không hiện màn hình thua
 <!-- AC:END -->

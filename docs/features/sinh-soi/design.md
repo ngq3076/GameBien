@@ -72,11 +72,13 @@ Tính với loài bậc 2, Sinh sản 10, nếp cân bằng.
 
 Vi khuẩn không ấp và không già. Ăn đủ 2 Dưỡng thì một con tách làm hai, tối đa 12 con trước khi có nơi cư trú. Tuổi già bắt đầu cùng lúc với cơ thể đa bào: đó là cái giá đầu tiên của tiến hóa.
 
+Ở Hồi 1, con cuối cùng chết thì chưa phải thua. Mùa sau, đúng một con mới nở ra từ chỗ nước đó và nhớ mọi điều đàn đã học. Game không giải thích, chỉ có máy ghi: “Suýt kết thúc sớm. Không can thiệp.” Đây là lần đầu tiên biển nhớ lại một thứ đã chết.
+
 ## Sức chứa
 
 Khởi đầu có 12 chỗ. Mỗi nơi cư trú cộng 10–64 chỗ, cả Giai đoạn 1 nuôi được khoảng 310 con khi chưa nâng cấp.
 
 ## History
 
-- 2026-12-24: con non mang mẫu thân cơ quan hiện tại.
+- 2026-12-24: con non mang mẫu thân cơ quan hiện tại. Hồi 1 mất con cuối cùng thì nước trả lại một con.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

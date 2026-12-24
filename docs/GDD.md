@@ -18,7 +18,7 @@ Lõi của game là chín phái tiến hóa, mỗi phái mạnh ở một chỗ 
 | Nền tảng | PC trước, điện thoại sau khi luật đã ổn |
 | Một ván | Giai đoạn 1 lần đầu khoảng 100 mùa, từ 8 giờ, mỗi mùa chừng 5 phút |
 | Công cụ | Godot 4.8, GDScript, hình render từ Blender |
-| Bản chơi thử | Hồi 1 và Hồi 2: khoảng 50 mùa, hơn 4 giờ. Nhờ người khác thử thì chỉ cần 20 mùa đầu |
+| Bản chơi thử | Hồi 1 và Hồi 2: khoảng 50 mùa, hơn 4 giờ. Nhờ người khác thử thì chỉ cần 25 mùa đầu |
 
 | Giai đoạn | Sinh vật | Nội dung chính |
 |---|---|---|
@@ -78,7 +78,7 @@ Cột Chặng cho biết tính năng được làm ở chặng nào. Trạng th�
 | Kiếm ăn và săn bắt | designed | 2, 3 | Bốn tài nguyên, năm việc, bãi ăn cạn và hồi, săn lấy Gene | [design](features/kiem-an/design.md) |
 | Quái và quần xã đối thủ | designed | 3, 8 | Quái nhỏ, năm trùm, bảy quần xã, loài nào theo vết gì | [design](features/quai-va-doi-thu/design.md) |
 | Lưới thức ăn | designed | 8 | Loài hoang có số con thật, săn quá tay thì cả vùng đói | [design](features/luoi-thuc-an/design.md) |
-| Nước và bệnh | designed | 4, 8 | Nóng, tối, sâu, thiếu khí. Năm bệnh, ba kẻ bám | [design](features/nuoc-va-benh/design.md) |
+| Nước và bệnh | designed | 3, 8 | Nóng, tối, sâu, thiếu khí. Năm bệnh, ba kẻ bám | [design](features/nuoc-va-benh/design.md) |
 | Kỷ, cơ duyên và biến cố | designed | 4, 8 | Sáu kỷ có điềm mơ hồ, mạnh yếu xoay vòng, sống sót thì thành hệ | [design](features/ky-va-bien-co/design.md) |
 
 ### Đàn
@@ -169,7 +169,12 @@ Những phần Claude tự thêm, người thiết kế chưa chốt. Không c�
 |---|---|---|
 | 1 | Mỗi ô có đúng một hướng nước chảy, vết trôi theo hướng đó. Vết lặp đủ 8 mùa thì hằn và theo sang vòng sau | [vet-nuoc](features/vet-nuoc/design.md) |
 | 1 | Chỉ viết năm bộ máy chung, nội dung nằm trong file dữ liệu | Mục Năm bộ máy ở trang này |
+| 1 | Đoàn nhiều loài đi theo con chậm nhất, gặp kẻ khác thì dừng lại hỏi | [ban-do](features/ban-do/design.md) |
+| 2 | Trữ lượng từng địa hình, con kiếm ăn chỉ làm ở ô có tổ và ô kề | [kiem-an](features/kiem-an/design.md) |
+| 2 | Ở Hồi 1, con cuối cùng chết thì mùa sau nước trả lại một con | [sinh-soi](features/sinh-soi/design.md) |
 | 2 | Con bậc 1 tới 4 sống 4, 6, 8, 10 năm. Hóa kén làm trẻ lại một nửa số tuổi | [sinh-soi](features/sinh-soi/design.md) |
+| 3 | Con số của sáu quái nhỏ và hai trùm đầu. Kẻ nằm chờ được đánh trước nếu đàn không có gác | [quai-va-doi-thu](features/quai-va-doi-thu/design.md) |
+| 3 | Luật về xác, và thứ tự cộng dồn chỉ số | [kiem-an](features/kiem-an/design.md), [thu-linh](features/thu-linh/design.md) |
 | 3 | Gene chỉ có từ săn và đánh, nên tắt game không kiếm được Gene | [kiem-an](features/kiem-an/design.md) |
 | 3 | Tên chín phái: Hàm Cát, Rễ Xương, Thợ Hang, Hoa Nọc, San Hô, Mai Đá, Mũi Lao, Vây Lụa, Anh Vũ | [phai-he](features/phai-he/design.md) |
 | 3 | Bảng chỉ số, bản năng, hai vòng khắc, và luật hợp +10%, kỵ −10% theo nhà, mùa, kỷ | [phai-he](features/phai-he/design.md) |
@@ -179,6 +184,7 @@ Những phần Claude tự thêm, người thiết kế chưa chốt. Không c�
 | 3 | Lối mòn: bậc nào đã có 20 con lên tới thì về sau rẻ hơn 30% | [tien-hoa](features/tien-hoa/design.md) |
 | 3 | Bản đầu có 4 Di huấn: Kho Chung, Thân Làm Khiên, Không Bỏ Con Non, Nghe Sấm | [thu-linh](features/thu-linh/design.md) |
 | 4 | Thanh Oán chỉ hiện trạng thái, không hiện con số | [tach-bay](features/tach-bay/design.md) |
+| 4 | Thú di cư có Sức bằng 20–40% Sức cả đàn, nhắm nơi ít quân nhất | [ky-va-bien-co](features/ky-va-bien-co/design.md) |
 | 4 | Sáu hệ khắc nhau một vòng, hệ nào cũng có một cái giá | [phai-he](features/phai-he/design.md) |
 | 4 | Xin nước nhớ lại: lùi đúng 1 mùa, đổi bằng một Di huấn hoặc một con có tên, nghỉ 12 mùa | [lua-chon-tan-nhan](features/lua-chon-tan-nhan/design.md) |
 | 6 | Trước đàn này có sáu mẻ thử, mỗi kỷ là một thảm họa từng xóa một mẻ. Mẹ Vực là con cuối cùng của mẻ 5 | [the-gioi-quan](features/the-gioi-quan/design.md) |
@@ -222,6 +228,6 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.2 (2026-12-24):** thêm 14 trang: phái hệ, nhiệm vụ, cơ quan, vết trong nước, lưới thức ăn, nước và bệnh, vòng có tên, luật và tục, lựa chọn tàn nhẫn, chuyện trong đàn, giọng kể, câu đố, ngăn tổ, ngoại giao. Chốt D-015 tới D-027. Cân lại trận đánh theo chín phái, mọi con số trong Chiến đấu đã chạy lại.
+**0.2 (2026-12-24):** thêm 14 trang: phái hệ, nhiệm vụ, cơ quan, vết trong nước, lưới thức ăn, nước và bệnh, vòng có tên, luật và tục, lựa chọn tàn nhẫn, chuyện trong đàn, giọng kể, câu đố, ngăn tổ, ngoại giao. Chốt D-015 tới D-027. Cân lại trận đánh theo chín phái, mọi con số trong Chiến đấu đã chạy lại. Điền các con số còn thiếu cho bản chơi thử: quái hai vùng đầu, trữ lượng bãi ăn, luật về xác, đi lại, cách cộng dồn.
 
 **0.1 (2026-12-23):** tách bản thiết kế thành 17 tính năng, chốt công cụ, kiểu map và nền tảng (D-012, D-013, D-014).

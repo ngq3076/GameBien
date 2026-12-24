@@ -6,7 +6,7 @@
 
 ## Luật
 
-- Mở từ Hồi 3. Linh trí 50 giữ được 2 luật, linh trí 80 giữ được 3 luật.
+- Mở ở Hồi 3, sau khi tục đầu tiên thành hình. Linh trí 50 giữ được 2 luật, linh trí 80 giữ được 3 luật.
 - Ban một luật tốn 1 điểm lệnh, có hiệu lực từ mùa sau, giữ ít nhất 8 mùa mới bỏ được, trừ khi nó chống một tục.
 - Mỗi chủ đề chỉ có một luật.
 - Lúc ban, phái ghét luật đó +10 Oán, phái thích −5 Oán.

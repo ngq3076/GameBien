@@ -4,6 +4,9 @@ title: 'Vết trong nước: thả, trôi, lan, đọng'
 status: To Do
 assignee: []
 created_date: '2026-12-23T13:50:00Z'
+updated_date: '2026-12-24T01:29:21Z'
+field_updated_at:
+  content: '2026-12-24T01:29:21.563Z'
 labels:
   - map
   - luật
@@ -26,7 +29,7 @@ Cơ chế nhỏ nhất của cả thế giới, và là một trong hai thứ b�
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Mỗi ô giữ vết Máu, Mùi, Độc, Tiếng, Sợ theo mức 0 tới 6
+- [ ] #1 Mỗi ô giữ vết Máu, Mùi, Độc, Tiếng, Sợ theo mức 0 tới 6, kèm của ai và bắt đầu từ ô nào
 - [ ] #2 Bấm thả một vết rồi qua mùa: vết trôi, lan, đọng và phai đúng bảng, khác nhau giữa bốn mùa
 - [ ] #3 Lớp phủ bật tắt bằng một phím, có ba nấc nhạt, rõ, đậm, và vẽ trước mùa sau vết sẽ ở đâu
 - [ ] #4 Đủ 8 điểm hằn thì ô có vết hằn, nhìn thấy được trên map

@@ -98,6 +98,17 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Nhiệt, Sáng (của nước), Sâu, Khí | `heat, light, depth, oxygen` |
 | Bệnh, kẻ bám | `disease, parasite` |
 
+## Quái
+
+| Trong game | Trong code |
+|---|---|
+| Hạt Trôi, Cá Lá | `drifter, leaf_fish` |
+| Bầy Mút, Gai Tảo | `leech_pack, kelp_spine` |
+| Kẻ Rình Cát, Dây Thắt | `sand_lurker, strangler` |
+| Kẻ Nuốt, Lưỡi Hái | `swallower, scythe` |
+| Phục kích | `ambush` |
+| Xác, ô có xác | `carcass` |
+
 ## Nhiệm vụ và chuyện
 
 | Trong game | Trong code |

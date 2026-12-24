@@ -39,6 +39,8 @@ Khi bước vào Hồi 3, game nhìn lại những gì người chơi đã làm 
 | Xưởng Ấp, Vùng 5 | 90 con bậc 4 | Hệ Lôi, loài mang điện | Tổ tiên của đàn được tạo ra ở đây | 10% con non sinh thẳng lên bậc 2 |
 | Phòng Điều Khiển, Vùng 6 | Mẹ Vực | Hệ Dạ, loài phát sáng | Hệ Thống đã thôi phát xung điện sau mẻ 6, và có người đang ngồi bên kia màn hình | Mở cảnh phản kháng |
 
+Giải xong mỗi di tích trong ba nơi đầu được 5 linh trí và 4 Mảnh cổ.
+
 **Không cửa nào bắt buộc phải có cơ duyên.** Ai chưa có loài phù hợp thì cho 10 con Càng phá cửa trong 4 mùa. Nhờ vậy không ván nào bị kẹt vì xui.
 
 Câu đố của bốn di tích, cùng ba kiểu câu đố còn lại của game, nằm ở [Câu đố](../cau-do/design.md).
@@ -51,5 +53,5 @@ Game tự ghi lại từng đời thủ lĩnh, trận lớn, lần bỏ mặc v�
 
 ## History
 
-- 2026-12-24: phần câu đố chuyển sang trang riêng, cửa di tích gọi theo hệ.
+- 2026-12-24: phần câu đố chuyển sang trang riêng, cửa di tích gọi theo hệ, ghi phần thưởng của di tích.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

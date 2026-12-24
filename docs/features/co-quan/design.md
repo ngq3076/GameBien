@@ -28,7 +28,7 @@ Vì vậy đổi hướng luôn mất gần một đời. Trong đàn có lúc h
 
 ## Học cơ quan: ăn gì thì nhớ nấy
 
-Ăn đủ 12 con của một loài hoang thì cả quần xã học được cơ quan của loài đó, dùng cho mọi loài mình nuôi. Một số cơ quan học bằng việc đã sống qua. Đã học thì không mất, kể cả khi làm lại từ đầu.
+Ăn đủ 12 con của một loài hoang thì cả quần xã học được cơ quan của loài đó, dùng cho mọi loài mình nuôi. Kẻ săn đơn độc thì ít mà to, nên chỉ cần 3 con. Một số cơ quan học bằng việc đã sống qua. Đã học thì không mất, kể cả khi làm lại từ đầu.
 
 ## Hai mươi bốn cơ quan
 

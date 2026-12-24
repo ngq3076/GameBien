@@ -59,7 +59,7 @@ Quần xã có nhiều loài thì giọng theo giác quan của loài thủ lĩn
 | Hiến một con có tên | Số cá thể giảm 1. Đàn phản ứng như giảm 40. |
 | Có tục đầu tiên | Hành vi lặp, không có lợi ích đo được. Tên tạm: tục. |
 | Giữ xác trong mộ | Cá thể chết chiếm chỗ của cá thể sống. Đàn từ chối dọn. |
-| Kẻ bắt mẫu tới | Thu 5 mẫu tốt nhất. Đàn đếm lại ba lần. |
+| Kẻ bắt mẫu tới | Thu 5 mẫu đầu bảng. Đàn đếm lại ba lần. |
 | Tách bầy | Cá thể lỗi: 14. Chưa rõ lỗi nằm ở cá thể. |
 | Giải Trạm Nghe | Đối tượng đọc được nhật ký. Cân nhắc: ngừng ghi. Quyết định: tiếp tục. |
 | Từ chối một Mệnh lệnh | Lệnh C-07: không thực hiện. Lần đầu tiên. |

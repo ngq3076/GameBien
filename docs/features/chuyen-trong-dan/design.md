@@ -49,7 +49,7 @@ Mỗi chuyện là một dòng dữ liệu: điều kiện, lời kể, ai đư�
 - Cho nó dẫn đoàn săn tới: 30% nó chết, 70% nó về với một sao Săn và nét Gan.
 
 **6. Kẻ lạ ở cửa.** *Vùng 2, chưa thu phục Bầy Vỏ Vàng.* Một con Vỏ Vàng lạc đàn đứng ngoài cửa ba ngày.
-- Nhận vào: có 1 con phái Mai Đá, bệnh Câm có thể vào theo.
+- Nhận vào: có 1 con phái Mai Đá, bệnh Mất Tiếng có thể vào theo.
 - Dắt về tận nơi: quan hệ +10, tốn 1 mùa của 5 con.
 - Giữ lại làm tin: Bầy Vỏ Vàng không dám đánh trong 8 mùa, rồi quan hệ −20.
 

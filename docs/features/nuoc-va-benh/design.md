@@ -6,27 +6,27 @@ Nước không chỉ là nền. Nóng, tối, sâu và thiếu khí quyết đ�
 
 ## Bốn thước của nước
 
-| Thước | Mức | Ô nào bị | Chịu bằng gì |
+| Thước | Lệch một mức | Lệch hai mức | Chịu được nhờ |
 | --- | --- | --- | --- |
-| Nhiệt | Thường, Nóng, Lạnh | Miệng phun và Kỷ Dung Nham thì Nóng. Vùng 5 và 6 thì Lạnh | Dấu Chịu nóng, hệ Nham, cơ quan Lớp Mỡ |
-| Sáng | Sáng, Mờ, Tối | Rừng tảo thì Mờ. Hang, Vùng 5 và 6, Kỷ Đêm Dài thì Tối | Giác quan Quang, dấu Chịu tối, hệ Dạ, Mắt Lớn, Đốm Sáng |
-| Sâu | Nấc 0 tới 4 | Vùng 1 và 2 là nấc 0, mỗi vùng sau thêm 1 nấc | Ở đủ lâu cho quen, Túi Khí, phái Anh Vũ |
-| Khí | Đủ, Thiếu, Cạn | Hang kín và chỗ nhiều xác thì Thiếu. Vùng chết và Kỷ Nước Chết thì Cạn | Mang Kép, Túi Khí, phái Anh Vũ |
+| Nhiệt | Lạnh: Vùng 5 và 6 | Nóng: vùng nhiệt, ô bị Kỷ Dung Nham đánh trúng | Dấu Chịu nóng và hệ Nham chịu Nóng. Lớp Mỡ chịu Lạnh |
+| Sâu | Sâu hơn nấc đã quen 1 nấc | Sâu hơn từ 2 nấc | Ở 4 mùa cho quen. Túi Khí bớt 1 nấc |
+| Khí | Thiếu: hang kín, ô kề nơi Kỷ Nước Chết đánh trúng | Cạn: vùng chết, ô bị Kỷ Nước Chết đánh trúng | Mang Kép chịu Thiếu. Dấu Chịu độc và hệ Kim chịu Cạn. Túi Khí nhịn được 2 mùa |
 
-Luật chung, dễ nhớ: **lệch một mức thì tính là kỵ, lệch hai mức thì −30% Máu, Công và mất 5% quân mỗi mùa.** Con số −30% và 5% đã có sẵn ở vùng nhiệt và vùng chết trong [Địa hình](../noi-cu-tru/design.md), trang này chỉ dùng lại cho cả bốn thước.
+Luật chung, dễ nhớ: **lệch một mức thì tính là kỵ, lệch hai mức thì −30% Máu, Công và mất 5% quân mỗi mùa.** Con số −30% và 5% là của vùng nhiệt và vùng chết trong [Địa hình](../noi-cu-tru/design.md), trang này chỉ dùng lại. Phái Anh Vũ luôn được tính nhẹ đi một mức ở Sâu và Khí.
+
+### Sáng
+
+Thước thứ tư khác ba thước kia, vì tối không giết ai. Rừng tảo là Mờ, vùng tối và Kỷ Đêm Dài là Tối. Cả hai chỉ trừ Lý trí, đúng như trong Địa hình. Hang cũng tối, nhưng chật tới mức không cần nhìn nên không tính. Nhìn được trong tối nhờ giác quan Quang, dấu Chịu tối, hệ Dạ, Mắt Lớn hoặc Đốm Sáng.
 
 ### Sâu
 
-- Loài nào cũng có một nấc đã quen, lúc đầu là 0.
-- Xuống hơn 1 nấc thì kỵ. Ở đó 4 mùa thì quen nấc mới.
-- Xuống hơn 2 nấc thì chịu mức nặng.
+- Vùng 1 và 2 là nấc 0, mỗi vùng sau thêm 1 nấc, nên Vùng 6 là nấc 4.
+- Loài nào cũng có một nấc đã quen, lúc đầu là 0. Ở nấc mới 4 mùa thì quen.
 - Con non sinh ở nấc nào thì quen sẵn nấc đó. Đời cháu của Vùng 1 có thể sống ở Vùng 6 mà chưa từng thấy ánh sáng.
 
 ### Khí
 
-- Thiếu: đào và kiếm ăn −20%, từ nhịp 4 trở đi Công −10%.
-- Cạn: như vùng chết.
-- Kỷ Nước Chết biến ô bị đánh trúng thành Cạn, các ô kề thành Thiếu.
+Ở ô Thiếu thì đào và kiếm ăn −20% thay vì −10%, vì đó là hai việc tốn sức nhất.
 
 ## Năm loại bệnh
 
@@ -34,8 +34,8 @@ Luật chung, dễ nhớ: **lệch một mức thì tính là kỵ, lệch hai m
 | --- | --- | --- | --- | --- |
 | Mốc Trắng | Một nơi cư trú đầy trên 90% trong 4 mùa | Con non bỏ ăn, vảy lốm đốm | Nhẹ | Giãn bớt sang tổ khác |
 | Sốt Đỏ | Tổ nằm trong ô có vết Máu từ 3 suốt 3 mùa | Nước quanh tổ âm ấm | Vừa | Rửa vết Máu |
-| Câm | Trao đổi với tộc đang bệnh | Con bệnh thôi đáp lại lời gọi | Vừa | Ngừng trao đổi 4 mùa |
-| Mù Biển | Ở ô Tối 8 mùa mà chưa quen | Đi va vào nhau | Không chết. Lý trí −10 trong 6 mùa | Đưa ra chỗ sáng |
+| Mất Tiếng | Trao đổi với tộc đang bệnh | Con bệnh thôi đáp lại lời gọi | Vừa | Ngừng trao đổi 4 mùa |
+| Mù Biển | Ở ô Tối 4 mùa mà không có gì giúp nhìn trong tối | Đi va vào nhau | Không chết. Lý trí −10 trong 6 mùa | Đưa ra chỗ sáng |
 | Thối Ruột | Ăn xác của con chết bệnh | Bụng trương, bơi nghiêng | Nặng | Rễ Xương và Dạ Dày Đá không mắc |
 
 Biến cố Dịch trong [Kỷ và biến cố](../ky-va-bien-co/design.md) là một trong năm bệnh này tới sớm hơn bình thường.
@@ -68,7 +68,7 @@ Có ba kẻ bám vào đàn mà không giết ai. Gỡ thì mất 1 điểm lệ
 
 ## Làm lúc nào
 
-Bản chơi thử chỉ có Nóng ở miệng phun và bệnh Mốc Trắng. Sâu và Khí vào cùng Vùng 3 trở đi ở Chặng 8, vì hai vùng đầu đều ở nấc 0 và đủ khí.
+Bản chơi thử chỉ có Nóng ở miệng phun. Sâu và Khí chờ tới Vùng 3 ở Chặng 8, vì hai vùng đầu đều ở nấc 0 và đủ khí. Năm loại bệnh cũng để Chặng 8, lúc đàn đã chia ra nhiều tổ.
 
 ## Lấy ý từ đâu
 

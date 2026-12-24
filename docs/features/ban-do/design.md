@@ -14,12 +14,14 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 | Vùng | Hồi | Địa hình chính | Cảm giác | Cửa sang vùng sau |
 | --- | --- | --- | --- | --- |
-| 1. Lòng Chảo Ấm | 1–2 | Rạn, nước mở, đồng cát, một miệng phun | Sáng, yên, nhỏ | Hạ Kẻ Nuốt |
-| 2. Rừng Tảo Trôi | 2 | Rừng tảo, dòng chảy | Xanh, rậm, luôn có kẻ rình | Hạ Lưỡi Hái |
-| 3. Rạn Nghìn Màu | 3 | Rạn, hang | Rực rỡ, đông đúc, tranh chấp | Hạ Bão Mù Rạn |
+| 1. Lòng Chảo Ấm | 1–2 | Rạn, nước mở, đồng cát, một miệng phun | Sáng, yên, nhỏ | Qua Kẻ Nuốt |
+| 2. Rừng Tảo Trôi | 2 | Rừng tảo, dòng chảy | Xanh, rậm, luôn có kẻ rình | Qua Lưỡi Hái |
+| 3. Rạn Nghìn Màu | 3 | Rạn, hang | Rực rỡ, đông đúc, tranh chấp | Qua Bão Mù Rạn |
 | 4. Đồng Xác | 3–4 | Đồng cát, nước mở, vùng nhiệt | Rộng, vắng, xương khổng lồ | Giải di tích thứ nhất |
-| 5. Thành Phố Câm | 4 | Hang, vùng chết, đường ống cũ | Thẳng hàng, lạnh, không giống tự nhiên | Hạ Linh Canh |
-| 6. Rãnh Tối | 4–5 | Vùng tối, hang | Đen đặc, chỉ còn ánh sáng của đàn | Hạ Mẹ Vực, giải di tích cuối |
+| 5. Thành Phố Câm | 4 | Hang, vùng chết, đường ống cũ | Thẳng hàng, lạnh, không giống tự nhiên | Qua Linh Canh |
+| 6. Rãnh Tối | 4–5 | Vùng tối, hang | Đen đặc, chỉ còn ánh sáng của đàn | Qua Mẹ Vực, giải di tích cuối |
+
+**Qua** một trùm là hạ nó, hoặc làm nó rời cửa bằng cách khác. Hai cách khác của Kẻ Nuốt và Lưỡi Hái nằm ở [Câu đố](../cau-do/design.md), ba trùm sau viết ở Chặng 8.
 
 ## Ô và tầm nhìn
 
@@ -29,6 +31,12 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 - Từ Vùng 3, mỗi ô có thêm mức sáng, nấc sâu và khí, xem [Nước và bệnh](../nuoc-va-benh/design.md).
 - Mỗi lần thám hiểm mở khoảng 3 ô. Năm lần là thấy hết lối đi chính của một vùng.
 - Ô chưa tới thì mù. Ô đã tới thì nhớ địa hình nhưng không thấy ai đang ở đó. Ô có quân gác thì thấy thật.
+
+## Đi lại
+
+- **Tốc** là số ô đoàn quân đi được mỗi mùa. Đoàn có nhiều loài thì đi theo con chậm nhất.
+- Mùa Dòng thêm 1 ô. Qua ô Dòng chảy thì xuôi dòng thêm 2 ô, ngược dòng thì mỗi ô tính bằng hai.
+- Đoàn dừng ở ô đầu tiên có kẻ khác. Lúc đó người chơi chọn đánh, đi vòng, hoặc lùi về ô vừa rời.
 
 ## Mỗi vòng một khác
 
@@ -49,5 +57,5 @@ Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn,
 
 ## History
 
-- 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố.
+- 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố, thêm luật đi lại.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

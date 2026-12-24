@@ -29,7 +29,33 @@ Mỗi con ăn 0,5 Dưỡng một mùa ở bậc 0, rồi 1, 1,3, 1,6 và 2,1 ở
 
 ## Bãi thức ăn
 
-Mỗi ô trên bản đồ có trữ lượng. Ăn dưới một nửa thì mùa sau đầy lại, vét cạn thì 8 mùa mới hồi. Đàn đông vì vậy phải mở rộng hoặc luân phiên bãi. Săn quá tay thì cả vùng đói theo, xem [Lưới thức ăn](../luoi-thuc-an/design.md).
+Con đi kiếm ăn làm ở ô có tổ và các ô kề. Máy tự chia chúng theo sức của từng bãi, người chơi chỉ chọn bao nhiêu con.
+
+| Địa hình | Trữ lượng mỗi ô | Số con kiếm ăn mà bãi vẫn đầy lại |
+| --- | --- | --- |
+| Rừng tảo | 40 Dưỡng | 6 |
+| Rạn | 30 | 5 |
+| Nước mở | 24 | 4 |
+| Đồng cát | 16 | 2 |
+| Dòng chảy | 12 | 2 |
+| Hang, vùng nhiệt, vùng tối | 8 | 1 |
+| Vùng chết | 0 | 0 |
+
+- Ăn dưới một nửa thì mùa sau đầy lại. Vét cạn thì 8 mùa mới hồi.
+- Trữ lượng và sức kiếm ăn cùng nhân với hệ số thức ăn của [mùa](../thoi-gian/design.md), nên cột cuối đúng cho cả bốn mùa. Cột này tính với con làm ở mức 100%.
+- Kéo thanh kiếm ăn quá sức của bãi thì vạch chuyển đỏ, trước khi bấm qua mùa.
+
+Máy thử 4.000 bản đồ: đàn 90 con ở đủ bốn tổ đầu tiên dùng khoảng 62% phần bãi tự hồi được. Tới mùa Lạnh thì vừa khít, nên phải tích kho. Nâng tổ lên hai cấp thì hết dư, nên đàn đông phải mở rộng hoặc luân phiên bãi. Săn quá tay thì cả vùng đói theo, xem [Lưới thức ăn](../luoi-thuc-an/design.md).
+
+Bảng này dùng cho Vùng 1 và 2. Vùng sau đông hơn nên bãi cũng dày hơn, hệ số từng vùng chốt ở Chặng 8.
+
+## Xác
+
+Trận nào có từ 10 con chết thì ô đó thành **ô có xác** trong 4 mùa. Trùm hoặc kẻ săn đơn độc chết cũng vậy. Đồng cát có sẵn vài ô xác chìm đã khô, nằm đó tới khi bị dọn và không thối.
+
+- **Mùa đầu xác còn tươi:** kiếm ăn ở ô đó được thêm 50%.
+- **Từ mùa thứ hai xác thối:** mỗi mùa thêm 1 [vết](../vet-nuoc/design.md) Độc. Chỉ Rễ Xương và loài mang Dạ Dày Đá còn ăn được.
+- **Dọn:** ngón Rút xương của Rễ Xương dọn sạch một ô ngay trong mùa.
 
 ## Săn bắt
 
@@ -39,8 +65,8 @@ Mỗi ô trên bản đồ có trữ lượng. Ăn dưới một nửa thì mùa
 | Vàng | 0,9 tới 1,5 lần | Ngang sức, cần đội hình và lệnh đúng |
 | Đỏ | Dưới 0,9 lần | Né, hoặc kéo thêm đồng minh |
 
-- **Săn thường:** chỉ nhắm mồi yếu hơn từ 10 lần, tự động, mất khoảng 1% số con đi săn. Mỗi con lấy 1 mồi, mang về 0,2 Gene, cộng 0,17 cho mỗi bậc. Ô đó thêm 1 vết Máu, nên [săn ở đâu](../vet-nuoc/design.md) quan trọng không kém săn cái gì.
-- **Săn lớn:** vào trận chỉ huy với quái hoặc trùm, được nhiều Gene, Mảnh cổ và linh trí.
+- **Săn thường:** chỉ nhắm mồi yếu hơn từ 10 lần, tự động, mất khoảng 1% số con đi săn. Mỗi con lấy 1 mồi, mang về 0,35 Dưỡng và 0,2 Gene, cộng 0,17 Gene cho mỗi bậc. Ô đó thêm 1 vết Máu, nên [săn ở đâu](../vet-nuoc/design.md) quan trọng không kém săn cái gì.
+- **Săn lớn:** vào trận chỉ huy với quái hoặc trùm, được nhiều Gene, Mảnh cổ và linh trí. Con số từng loài nằm ở [Quái và quần xã đối thủ](../quai-va-doi-thu/design.md).
 - **Phục kích:** nằm chờ ở rừng tảo hoặc hang, nhịp đầu địch không đánh trả.
 - **Cướp mồi:** chờ hai bên khác đánh nhau rồi đánh kẻ thắng đang yếu.
 
@@ -48,5 +74,5 @@ Mỗi ô trên bản đồ có trữ lượng. Ăn dưới một nửa thì mùa
 
 ## History
 
-- 2026-12-24: mức làm việc từ bậc 2 lấy theo phái, nối với vết và lưới thức ăn.
+- 2026-12-24: mức làm việc từ bậc 2 lấy theo phái, nối với vết và lưới thức ăn. Thêm trữ lượng từng địa hình và luật về xác.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.
