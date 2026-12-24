@@ -70,6 +70,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-4.3` | Mạch nuôi đàn và đội hình | [67e848f](https://github.com/ngq3076/GameBien/tree/67e848f0871135a5c6dfab7ccf28fb1a20bef297) |
 | `ban-4.4` | Nhạc từng phái | [1d068e3](https://github.com/ngq3076/GameBien/tree/1d068e37625aebca96a9dfea892699f8590c7fda) |
 | `ban-4.4.1` | File chơi nhẹ hơn | [4ac5188](https://github.com/ngq3076/GameBien/tree/4ac51884cde06b7d205cc9cc94f22ff89d714373) |
+| `ban-4.5` | Tối ưu | [f0952c2](https://github.com/ngq3076/GameBien/tree/f0952c21cb30c37b53b38a126312b33ef70065c2) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
