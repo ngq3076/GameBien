@@ -51,6 +51,9 @@ var auto_flank: Array[bool] = [true, true]
 var beat: int = 0
 ## Dòng nước của nhịp sắp đánh: 1 thuận, 0 đứng, -1 ngược. Có từ trước để người chơi đọc.
 var water: int = 0
+## Đòn trùm sắp ra ở nhịp này, và những đòn còn lại trong lượt xáo. Rỗng là địch không báo đòn.
+var move: String = ""
+var moves_left: Array[String] = []
 var morale: Array[float] = [100.0, 100.0]
 ## Còn mấy nhịp nữa mới vòng sườn lại được.
 var rest: Array[int] = [0, 0]
@@ -76,6 +79,10 @@ func roll_water() -> int:
 
 func roll_luck() -> float:
 	return rng.randf()
+
+
+func roll_index(size: int) -> int:
+	return rng.randi_range(0, size - 1)
 
 
 ## Những hàng còn quân, từ trước ra sau.
@@ -115,6 +122,8 @@ func copy() -> BattleState:
 	other.auto_flank = auto_flank.duplicate()
 	other.beat = beat
 	other.water = water
+	other.move = move
+	other.moves_left = moves_left.duplicate()
 	other.morale = morale.duplicate()
 	other.rest = rest.duplicate()
 	other.swing = swing

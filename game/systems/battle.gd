@@ -22,6 +22,8 @@ class Blow:
 	var middle: BattleState.Row
 	var grabbed: float = 0.0
 	var flanked: bool = false
+	## Đòn quét: sát thương riêng cho từng hàng còn đứng, thay cho hurt. Rỗng là đòn thường.
+	var spread: Array[float] = []
 
 
 var rules: Dictionary = DataFiles.read("battle")
@@ -48,6 +50,11 @@ func orders(state: BattleState) -> Array[String]:
 		found.append(LEADER_SKILL)
 	found.append(RETREAT)
 	return found
+
+
+## Quá nhịp này mà chưa ngã ngũ thì tính thắng thua theo Khí thế và số quân còn lại.
+func last_beat() -> int:
+	return int(rules.beats)
 
 
 func can_flank(state: BattleState, side: int) -> bool:
@@ -78,7 +85,7 @@ func play(state: BattleState, order: String = NONE) -> Dictionary:
 		back[1 - side] = _poison(blows[side], live[side], before[side])
 	for side in 2:
 		_land(blows[side], live[1 - side], back[side])
-	var gulped := _swallow(state, live)
+	var gulped := _swallow(state, live, order)
 
 	var dead: Array[int] = [maxi(0, before[0] - state.alive(0)), maxi(0, before[1] - state.alive(1))]
 	var corpses := 0.0
@@ -91,7 +98,7 @@ func play(state: BattleState, order: String = NONE) -> Dictionary:
 	var report := {"water": state.water, "swallowed": gulped, "dead": dead,
 		"flanked": [blows[0].flanked, blows[1].flanked],
 		"target": [state.sides[1].find(blows[0].target), state.sides[0].find(blows[1].target)]}
-	if state.morale[0] <= 0.0 or state.morale[1] <= 0.0 or state.beat >= int(rules.beats) \
+	if state.morale[0] <= 0.0 or state.morale[1] <= 0.0 or state.beat >= last_beat() \
 			or state.alive(0) == 0 or state.alive(1) == 0:
 		_finish(state)
 	else:
@@ -120,27 +127,41 @@ func _aim(state: BattleState, live: Array[Array], side: int, order: String) -> B
 		blow.middle = live[other][1]
 	_strike(state, blow, live[side])
 
-	var lifts: Array[float] = [state.aura * (1.0 + state.swing), 1.0 - state.swing]
-	var spread: float = rules.fortune
-	var luck := pow(state.roll_luck(), 10.0 / maxf(3.0, _mean(state, side, "luck")))
-	var water := state.water if side == 0 else -state.water
-	var power := lifts[side] / lifts[other] * (1.0 - spread + 2.0 * spread * luck) * (1.0 + float(rules.current) * water) * push
-	var stance: Array = rules[order][WATERS[state.water]] if order in [PRESS, HOLD] else [1.0, 1.0]
-	var shield := 1.0
-	if side == 0:
-		power *= float(stance[0])
-		if order == LEADER_SKILL:
-			power *= float(rules.leader_skill)
-		if state.beat == 1 and _surprised(state):
-			power = 0.0
-	else:
-		shield = float(stance[1]) * state.guard
-	if state.beat == 1 and _has(state, other, "cave_wright"):
-		shield *= float(_instincts.cave_wright.trench)
+	var power := _power(state, side, order) * push
+	var shield := _shield(state, other, order)
 	blow.hurt *= power * _felt(state, blow.target, other, shield)
 	if blow.middle:
 		blow.grabbed *= power * _felt(state, blow.middle, other, shield)
 	return blow
+
+
+## Đòn của một bên nặng nhẹ thế nào ở nhịp này: vận, dòng nước, hào quang và lệnh.
+func _power(state: BattleState, side: int, order: String) -> float:
+	var lifts: Array[float] = [state.aura * (1.0 + state.swing), 1.0 - state.swing]
+	var spread: float = rules.fortune
+	var luck := pow(state.roll_luck(), 10.0 / maxf(3.0, _mean(state, side, "luck")))
+	var water := state.water if side == 0 else -state.water
+	var power := lifts[side] / lifts[1 - side] * (1.0 - spread + 2.0 * spread * luck) * (1.0 + float(rules.current) * water)
+	if side == 1:
+		return power
+	if state.beat == 1 and _surprised(state):
+		return 0.0
+	if order == LEADER_SKILL:
+		power *= float(rules.leader_skill)
+	return power * _stance(state, order)[0]
+
+
+## Phần sát thương lọt qua lệnh Giữ, đất nhà và hào của bên đang đỡ.
+func _shield(state: BattleState, side: int, order: String) -> float:
+	var shield: float = _stance(state, order)[1] * state.guard if side == 0 else 1.0
+	if state.beat == 1 and _has(state, side, "cave_wright"):
+		shield *= float(_instincts.cave_wright.trench)
+	return shield
+
+
+## Dồn và Giữ đổi [phần gây ra, phần nhận vào] theo dòng nước.
+func _stance(state: BattleState, order: String) -> Array:
+	return rules[order][WATERS[state.water]] if order in [PRESS, HOLD] else [1.0, 1.0]
 
 
 ## Cộng sát thương của từng hàng. Hàng sau đánh yếu hơn, trừ giác quan Âm và Hoa Nọc.
@@ -220,6 +241,8 @@ func _land(blow: Blow, rows: Array, back: float) -> void:
 		blow.middle.pool -= taken
 		blow.hurt += blow.grabbed - taken
 	blow.target.pool -= blow.hurt + back
+	for i in blow.spread.size():
+		rows[i].pool -= blow.spread[i]
 	for i in rows.size():
 		var row: BattleState.Row = rows[i]
 		if row.pool < 0.0:
@@ -232,18 +255,22 @@ func _land(blow: Blow, rows: Array, back: float) -> void:
 
 
 ## Kẻ Nuốt: cứ hai nhịp nuốt sống vài con ở hàng trước.
-func _swallow(state: BattleState, live: Array[Array]) -> int:
+func _swallow(state: BattleState, live: Array[Array], _order: String) -> int:
 	var gulp := 0
 	for row: BattleState.Row in live[1]:
 		if row.alive() > 0:
 			gulp = maxi(gulp, int(row.stats.swallow))
+	return _gulp(state, gulp) if state.beat % int(rules.swallow_every) == 0 else 0
+
+
+func _gulp(state: BattleState, many: int) -> int:
 	var rows := state.standing(0)
-	if gulp == 0 or rows.is_empty() or state.beat % int(rules.swallow_every) != 0:
+	if many == 0 or rows.is_empty():
 		return 0
-	gulp = mini(gulp, rows[0].alive())
-	rows[0].pool = maxf(0.0, rows[0].pool - gulp * rows[0].stats.health)
-	state.swallowed += gulp
-	return gulp
+	many = mini(many, rows[0].alive())
+	rows[0].pool = maxf(0.0, rows[0].pool - many * rows[0].stats.health)
+	state.swallowed += many
+	return many
 
 
 ## Rễ Xương hút xác, San Hô liền thân, Tim Phụ dựng quân dậy.

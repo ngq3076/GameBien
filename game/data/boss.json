@@ -1,0 +1,13 @@
+{
+ "_source": "docs/features/chien-dau/design.md",
+ "beats": 12,
+ "row": 4,
+ "health": 430,
+ "missed": 0.2,
+ "opening": 1.25,
+ "moves": {
+  "gulp": {"row": "front", "answer": "press", "power": 1.0, "swallow": 3},
+  "sweep": {"row": "all", "answer": "hold", "power": 1.3, "swallow": 0},
+  "lunge": {"row": "back", "answer": "flank", "power": 3.0, "swallow": 0}
+ }
+}
