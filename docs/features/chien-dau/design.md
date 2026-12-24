@@ -1,6 +1,6 @@
 # Chiến đấu
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài khoảng 3 nhịp, nên mỗi lệnh đều nặng. Phái nào đánh kiểu gì, khắc ai, hợp lúc nào thì xem [Phái hệ](../phai-he/design.md).
 
@@ -39,7 +39,9 @@ Thủ lĩnh theo quân thì cả đội được hào quang, nhưng nếu thua t
 
 - **Vòng sườn:** đánh thẳng hàng cuối của địch, sát thương +30%. Cần Tốc cao hơn địch, dùng xong nghỉ 2 nhịp. Đội có Anh Vũ thì không bị vòng sườn.
 - **Kỹ năng thủ lĩnh:** một lần mỗi trận, nhịp đó sát thương +50%.
-- **Rút:** bỏ trận để giữ quân. Chậm hơn địch thì bị truy đuổi, mất thêm 12%.
+- **Rút:** bỏ trận để giữ quân. Chậm hơn địch thì bị truy đuổi, mất thêm 12%. Đội có Anh Vũ thì không bị đuổi.
+
+Mỗi nhịp chỉ ra một lệnh. Người chơi tự chỉ huy thì quân chỉ vòng sườn khi được bảo. Bảng dưới là khi quân vẫn tự vòng sườn mỗi lúc đủ nhanh.
 
 | Cách chỉ huy trong trận ngang sức | Tỉ lệ thắng |
 | --- | --- |
@@ -77,7 +79,7 @@ Mỗi dòng là trung bình của chín phái ở bậc 2, máy tự đánh, kh�
 6. Rêu đứng sau hồi cho hàng trước. Rễ Xương hút xác, San Hô liền thân, Tim Phụ dựng quân dậy.
 7. Trừ Khí thế. Về 0 thì hết trận.
 
-Bản viết thành code nằm ở `tools/tran_dau.py`. Game phải ra kết quả như nó.
+Luật chạy trong game nằm ở `game/systems/battle.gd`, số ở `game/data/battle.json`, `lineages.json` và `beasts.json`. `tools/tran_dau.py` là bản tính mẫu để thử số mới. Game đánh lại 1.000 trận của bản mẫu và phải ra đúng từng trận.
 
 ## Sau trận
 
@@ -92,5 +94,6 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
+- 2026-12-24: luật vào game, khớp bản tính mẫu. Chưa có màn hình và chưa có đòn báo trước.
 - 2026-12-24: chạy lại mọi con số với chín phái, thêm thứ tự tính trong một nhịp.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

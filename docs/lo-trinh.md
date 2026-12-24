@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 2.5, tới mốc 3.1: luật trận ba hàng.** Người thiết kế chơi Bản 2, thấy lời dẫn còn mông lung, bảo sửa rồi làm tiếp. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
+**Xong mốc 3.1, tới mốc 3.2: Kẻ Nuốt.** Luật trận đã chạy trong game nhưng chưa có màn hình, mở game lên chưa thấy gì khác bản 2.5. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
 
 Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
@@ -23,8 +23,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 2.4 Ba thế cờ | 54 | Mỗi thế giải được theo hai đường | `ban-2.4` |
 | ✓ | 2.5 Dẫn chơi cho rõ | 55 | Mục tiêu luôn trên màn hình, nút Gợi ý, mục Hướng dẫn chơi | `ban-2.5` |
 | ✓⛩ | Cổng Bản 2 | 55 | Người thiết kế kể được hai phái khác nhau chỗ nào | `ban-2` |
-| ▶ | 3.1 Luật trận ba hàng | 56 | Trận chạy trong game, khớp `tools/tran_dau.py` | `ban-3.1` |
-| ○ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.2` |
+| ✓ | 3.1 Luật trận ba hàng | 56 | Trận chạy trong game, khớp `tools/tran_dau.py` | `ban-3.1` |
+| ▶ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.2` |
 | ○ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
 | ○ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
 | ○⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |

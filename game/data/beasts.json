@@ -1,0 +1,11 @@
+{
+ "_source": "docs/features/quai-va-doi-thu/design.md",
+ "drifter": {"count": 1, "health": 2, "attack": 1, "armor": 0, "speed": 2, "reason": 4, "guile": 4, "luck": 10},
+ "leech_pack": {"count": 6, "health": 5, "attack": 2, "armor": 0, "speed": 3, "reason": 8, "guile": 10, "luck": 10},
+ "sand_lurker": {"count": 1, "health": 60, "attack": 14, "armor": 3, "speed": 1, "reason": 12, "guile": 14, "luck": 10, "ambush": true},
+ "leaf_fish": {"count": 4, "health": 4, "attack": 1, "armor": 0, "speed": 6, "reason": 6, "guile": 14, "luck": 10},
+ "kelp_spine": {"count": 6, "health": 14, "attack": 4, "armor": 3, "speed": 2, "reason": 10, "guile": 8, "luck": 10, "venom": 0.015},
+ "strangler": {"count": 1, "health": 110, "attack": 22, "armor": 4, "speed": 1, "reason": 12, "guile": 16, "luck": 10, "ambush": true},
+ "swallower": {"count": 1, "health": 90, "attack": 24, "armor": 5, "speed": 3, "reason": 12, "guile": 8, "luck": 10, "swallow": 2},
+ "scythe": {"count": 1, "health": 500, "attack": 140, "armor": 5, "speed": 6, "reason": 12, "guile": 16, "luck": 10, "pounce": true}
+}

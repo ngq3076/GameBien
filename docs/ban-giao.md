@@ -58,9 +58,16 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Câu trong nhóm `task` có `{place}` thì tên chỗ luôn lấy đúng ô mũi tên đang chỉ.
 - Hình của mục Hướng dẫn chơi ở `game/art/how_to/` cắt từ ảnh chụp game. Đổi giao diện nhiều thì chụp lại.
 
+## Mốc 3.1: luật trận ba hàng
+
+- `state/battle_state.gd` giữ trạng thái, `systems/battle.gd` là luật, `systems/fighters.gd` dựng chỉ số. Mỗi lần gọi `battle.play(state, lệnh)` là một nhịp, trả về chuyện đã xảy ra để diễn lại. `state.water` có trước khi ra lệnh, để người chơi đọc dòng nước.
+- Phép thử không so tỉ lệ mà đánh lại đúng 1.000 trận: Python ghi mọi lần tung vào `tests/battles.json`, game dùng lại các lần tung đó. Đổi luật ở `tran_dau.py` thì chạy `python tools/tran_dau.py mau`, `kiem_tra.py` sẽ nhắc nếu quên.
+- Người chơi cầm lệnh thì đặt `state.auto_flank[0] = false`, không thì quân tự vòng sườn dù đang bảo Giữ.
+- Giác quan và hệ đã có chỗ trong luật trận nhưng `fighters.gd` chưa dựng chỉ số cho chúng, vì tới Bản 5 mới dùng.
+
 ## Còn lại
 
-Mốc 3.1, việc 56: luật trận ba hàng, phải khớp `tools/tran_dau.py`.
+Mốc 3.2, việc 57: Kẻ Nuốt có ba đòn, báo trước một nhịp.
 
 ## Đã định trước đây, nay đổi
 

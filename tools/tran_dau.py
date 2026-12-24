@@ -3,12 +3,15 @@
 Chạy:  python tools/tran_dau.py         so từng con số trong sổ thiết kế với số vừa chạy
        python tools/tran_dau.py phai    in bảng chín phái đấu nhau ở ba bậc
        python tools/tran_dau.py quai    in Sức và màu của quái hai vùng đầu so với đàn
+       python tools/tran_dau.py mau     ghi lại 1.000 trận mẫu để test trong game đánh lại từng trận
 Chỉ cần Python, không cần cài thêm gì. Tên trong code theo docs/tu-dien.md.
 """
+import json
 import math
 import random
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 # Bậc 1: chỉ có thân, chưa thành phái.
 BODY = {
@@ -241,7 +244,7 @@ def battle(mine, foe, rng, terrain="kelp", aura=1.0, guard=1.0, order=None, flan
     calm = [1 - (1 - NERVE) * min(1, 1.5 * sum(r.n for r in side if r.s["lineage"] == "silk_fin") / n[i]) for i, side in enumerate(sides)]
     trench = [TRENCH if has(i, "cave_wright") else 1 for i in (0, 1)]
     morale, rest = [100.0, 100.0], [0, 0]
-    swing = rng.gauss(0, 0.13) * 0.5  # thế trận, tung một lần cho cả trận
+    swing = rng.gauss(0, 0.065)  # thế trận, tung một lần cho cả trận
     up = (aura * (1 + swing), 1 - swing)
     surprised = not watch and any(r.s.get("ambush") for r in foe)
     swallowed = beat = 0
@@ -439,8 +442,77 @@ def wheel():
             print(f"{NAMES[x]:10}" + "".join(f"{v:9.0f}" for v in got) + f"{(sum(got) - 50) / 8:9.1f}")
 
 
+SAMPLES = Path(__file__).resolve().parent.parent / "game" / "tests" / "battles.json"
+
+
+class Recorder:
+    """Ghi lại mọi lần tung, để game đánh lại đúng trận đó dù bộ ngẫu nhiên của hai bên khác nhau."""
+
+    def __init__(self, rng):
+        self.rng, self.swing, self.water, self.luck = rng, 0, [], []
+
+    def gauss(self, middle, spread):
+        self.swing = round(self.rng.gauss(middle, spread), 6)
+        return self.swing
+
+    def choice(self, options):
+        self.water.append(self.rng.choice(options))
+        return self.water[-1]
+
+    def random(self):
+        self.luck.append(round(self.rng.random(), 6))
+        return self.luck[-1]
+
+
+def draw_row(rng):
+    """Một hàng bất kỳ: [loại, tên, bậc, hợp, số con, chỉ số khác thường], kèm chỉ số thật."""
+    count, kind = rng.randint(3, 40), rng.random()
+    if kind < 0.08:
+        return ["cell", "", 0, 0, count, {}], plain(CELL)
+    if kind < 0.2:
+        name = rng.choice(list(BODY))
+        return ["body", name, 1, 0, count, {}], plain(BODY[name], name)
+    name, tier, fit, extra = rng.choice(list(LINEAGE)), rng.choice((2, 2, 3, 4)), rng.randint(-2, 2), {}
+    if rng.random() < 0.3:
+        extra = dict(aspect=rng.choice(ASPECT_RING), sense=rng.choice(("sight", "hearing", "touch")))
+    if rng.random() < 0.2:
+        extra |= rng.choice((dict(thorns=0.2), dict(venom=0.03), dict(dodge=15), dict(revive=0.15)))
+    usual, real = species(name, tier, fit=fit), species(name, tier, fit=fit, **extra)
+    return ["lineage", name, tier, fit, count, {k: v for k, v in real.items() if v != usual[k]}], real
+
+
+def samples(count=1000, seed=2024):
+    """Các trận mẫu, mỗi trận một dòng: hai bên, hoàn cảnh, mọi lần tung, lệnh từng nhịp, kết quả."""
+    rng, lines = random.Random(seed), []
+    for i in range(count):
+        mine = [draw_row(rng) for _ in range(rng.randint(1, 3))]
+        foe = [draw_row(rng) for _ in range(rng.randint(1, 3))]
+        if i % 4 == 0:
+            name = rng.choice(list(CREATURE))
+            stats, size = creature(name)
+            foe = [(["beast", name, 0, 0, size, {}], stats)]
+        orders = [rng.choice(("", "press", "hold")) for _ in range(10)]
+        if rng.random() < 0.5:
+            orders[rng.randint(0, 3)] = "leader_skill"
+        given = {"press": PRESS, "hold": HOLD}
+        order = lambda beat, water: (1.5, 1) if orders[beat - 1] == "leader_skill" else given[orders[beat - 1]][water] if orders[beat - 1] else (1, 1)
+        terrain, aura, guard = rng.choice(list(FIGHTERS)), rng.choice((1.0, 1.1)), rng.choice((1.0, 1.0, 0.8))
+        flank, watch, dice = rng.random() < 0.8, rng.random() < 0.7, Recorder(rng)
+        rows = lambda side: [Row(dict(s), r[4]) for r, s in side]
+        won, lost, killed, _ = battle(rows(mine), rows(foe), dice, terrain, aura, guard, order, flank, watch)
+        lines.append(json.dumps(dict(
+            mine=[r for r, _ in mine], foe=[r for r, _ in foe], terrain=terrain, aura=aura, guard=guard, flank=flank, watch=watch,
+            swing=dice.swing, water=dice.water, luck=dice.luck, orders=orders[:len(dice.water)],
+            won=won, lost=[round(lost, 6), round(killed, 6)]), separators=(",", ":")))
+    return "[\n" + ",\n".join(lines) + "\n]\n"
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["mau"]:
+        SAMPLES.write_text(samples(), encoding="utf-8", newline="\n")
+        print(f"Đã ghi {SAMPLES.name}")
+        sys.exit()
     if sys.argv[1:] in (["phai"], ["quai"]):
         wheel() if sys.argv[1] == "phai" else zoo()
         sys.exit()

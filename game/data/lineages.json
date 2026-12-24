@@ -1,0 +1,37 @@
+{
+ "_source": "docs/features/phai-he/design.md",
+ "cell": {"health": 6, "attack": 2, "armor": 0, "speed": 2, "reason": 6, "guile": 6, "luck": 10},
+ "tier_up": {"3": 1.4, "4": 1.35},
+ "fit": 0.1,
+ "bodies": {
+  "crawler": {"health": 16, "attack": 5, "armor": 2, "speed": 3, "reason": 12, "guile": 14, "luck": 10},
+  "dome": {"health": 20, "attack": 4, "armor": 4, "speed": 2, "reason": 14, "guile": 8, "luck": 10},
+  "glider": {"health": 13, "attack": 5, "armor": 1, "speed": 5, "reason": 12, "guile": 12, "luck": 10}
+ },
+ "lineages": {
+  "sand_maw": {"body": "crawler", "branch": "fang", "health": 27, "attack": 9, "armor": 2, "speed": 3, "reason": 12, "guile": 14, "luck": 10},
+  "bone_root": {"body": "crawler", "branch": "moss", "health": 34, "attack": 7, "armor": 3, "speed": 3, "reason": 10, "guile": 14, "luck": 10},
+  "cave_wright": {"body": "crawler", "branch": "claw", "health": 25, "attack": 8, "armor": 8, "speed": 2, "reason": 12, "guile": 12, "luck": 10},
+  "venom_bloom": {"body": "dome", "branch": "fang", "health": 25, "attack": 7, "armor": 4, "speed": 2, "reason": 14, "guile": 8, "luck": 12},
+  "coral": {"body": "dome", "branch": "moss", "health": 38, "attack": 6, "armor": 5, "speed": 2, "reason": 14, "guile": 8, "luck": 10},
+  "stone_shell": {"body": "dome", "branch": "claw", "health": 28, "attack": 6, "armor": 12, "speed": 1, "reason": 14, "guile": 6, "luck": 10},
+  "lance_fin": {"body": "glider", "branch": "fang", "health": 24, "attack": 10, "armor": 2, "speed": 6, "reason": 12, "guile": 12, "luck": 10},
+  "silk_fin": {"body": "glider", "branch": "moss", "health": 26, "attack": 7, "armor": 3, "speed": 5, "reason": 12, "guile": 18, "luck": 10},
+  "nautilus": {"body": "glider", "branch": "claw", "health": 24, "attack": 8, "armor": 5, "speed": 4, "reason": 14, "guile": 12, "luck": 10}
+ },
+ "edge": {"branch": 1.15, "body": 1.1, "aspect": 1.2},
+ "rings": {"branch": ["claw", "fang", "moss"], "body": ["crawler", "glider", "dome"], "aspect": ["storm", "metal", "magma", "night", "echo", "titan"]},
+ "instincts": {
+  "sand_maw": {"grab": 1.6, "fade": 0.8, "fade_beat": 4},
+  "bone_root": {"feed": 0.25, "cap": 0.1},
+  "cave_wright": {"trench": 0.7},
+  "venom_bloom": {"venom": 0.04, "stacks": 3},
+  "coral": {"regrow": 0.05},
+  "stone_shell": {"taken": 0.7, "below": 50},
+  "lance_fin": {"pierce": 1.45, "rest": 1},
+  "silk_fin": {"taken": 0.92, "nerve": 0.8},
+  "nautilus": {"taken": 0.9},
+  "moss": {"tend": 0.06},
+  "crowd": 1.5
+ }
+}

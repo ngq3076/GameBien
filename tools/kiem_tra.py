@@ -10,6 +10,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,6 +105,16 @@ def check_data():
     return f"{len(files)} file", bad
 
 
+def check_battles():
+    """Các trận mẫu trong game vẫn là của bản tính mẫu hiện giờ."""
+    done = subprocess.run([sys.executable, "-B", "-c", "import sys, tran_dau; sys.stdout.reconfigure(encoding='utf-8', newline='\\n'); sys.stdout.write(tran_dau.samples())"],
+                          cwd=ROOT / "tools", capture_output=True, timeout=120)
+    fresh = done.stdout.decode("utf-8", "replace")
+    file = ROOT / "game" / "tests" / "battles.json"
+    same = done.returncode == 0 and file.exists() and text(file) == fresh
+    return f"{fresh.count(chr(10)) - 2} trận", [] if same else ["Trận mẫu đã cũ so với tools/tran_dau.py. Chạy: python tools/tran_dau.py mau"]
+
+
 def find_godot():
     """Bản _console của Windows in được chữ ra cửa sổ lệnh nên thử trước."""
     for name in (os.environ.get("GODOT_BIN"), "godot_console", "godot", "godot4"):
@@ -119,7 +131,10 @@ def find_godot():
 
 
 def run_godot(godot, *args):
-    done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=300)
+    """Mỗi lần chạy có chỗ ghi riêng, để chạy cùng lúc không giẫm lên file lưu của nhau."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
+        done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=300,
+                              env={**os.environ, "XDG_DATA_HOME": home, "APPDATA": home})
     return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace")
 
 
@@ -129,17 +144,20 @@ def check_godot():
         return "chưa cài", ["Không thấy Godot. Cài bằng: winget install GodotEngine.GodotEngine, rồi mở lại cửa sổ lệnh"]
     try:
         _, log = run_godot(godot, "--import")
-        code, out = run_godot(godot, "--script", "res://tests/test_runner.gd")
-        _, play = run_godot(godot, "--quit-after", "120")
+        film = lambda name, *how: ("--fixed-fps", "20", "--script", f"res://tests/{name}.gd", "--", *how, "until=99999", "every=0")
+        runs = [("--script", "res://tests/test_runner.gd"), ("--quit-after", "120")]
         # Bấm bừa rồi so màn hình với luật sau mỗi mùa: mấy con, ở đâu, còn bao nhiêu mồi, máu ở ô nào
-        blind = [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film.gd", "--", f"steps=random:60:{seed}", "until=99999", "every=0")[1] for seed in (3, 9, 12)]
+        runs += [film("film", f"steps=random:60:{seed}") for seed in (3, 9, 12)]
         # Đi trọn ván bằng cách chạm như trên màn cảm ứng: lần đầu xem trước, lần hai mới đi
-        _, touch = run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film.gd", "--", "touch=yes", "until=99999", "every=0")
+        runs += [film("film", "touch=yes")]
         # Lượt hai: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
-        second = [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film_second.gd", "--", how, "gifts=2,1,2", "until=99999", "every=0")[1]
-                  for how in ("gifts=0,0,0", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
-        second += [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film_second.gd", "--", "level=" + level, "kin=" + kin, touch, "until=99999", "every=0")[1]
-                   for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
+        runs += [film("film_second", how, "gifts=2,1,2") for how in ("gifts=0,0,0", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
+        runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
+                 for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
+        with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+            (code, out), (_, play), *rest = pool.map(lambda args: run_godot(godot, *args), runs)
+        logs = [log_ for _, log_ in rest]
+        blind, touch, second = logs[:3], logs[3], logs[4:]
     except subprocess.TimeoutExpired:
         return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -169,7 +187,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     total = 0
-    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Godot", check_godot)):
+    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Trận mẫu", check_battles), ("Godot", check_godot)):
         try:
             size, bad = check()
         except (OSError, IndexError) as error:
