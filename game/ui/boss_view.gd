@@ -4,6 +4,8 @@ extends GiantView
 ##
 ## Dáng là bảy điểm từ đầu tới chót đuôi, tính từ giữa sân. Đổi dáng là kéo bảy điểm đó sang chỗ mới.
 
+const MAW := preload("res://ui/shaders/maw.gdshader")
+const MAW_SIZE := Vector2(980.0, 980.0)
 const POSES := {
 	"rest": [Vector2(330, 10), Vector2(640, 20), Vector2(960, 90), Vector2(1260, -60), Vector2(1240, -420), Vector2(860, -640), Vector2(420, -700)],
 	"gulp": [Vector2(170, 0), Vector2(500, 0), Vector2(860, 60), Vector2(1220, -40), Vector2(1250, -420), Vector2(900, -660), Vector2(460, -740)],
@@ -23,6 +25,8 @@ var flash: float = 0.0
 var _points: Array[Vector2] = []
 var _middle: Vector2
 var _moving: Tween
+var _maw := Node2D.new()
+var _jaws := ShaderMaterial.new()
 
 
 func place(middle: Vector2, noise: Texture2D) -> void:
@@ -36,6 +40,16 @@ func place(middle: Vector2, noise: Texture2D) -> void:
 	_skin.set_shader_parameter("rim_light", 1.0)
 	# Thêm một mái chèo ở chót đuôi, để cú quét nhìn ra được là cú quét
 	fins.append(Vector3(0.955, 300.0, 210.0))
+	_jaws.shader = MAW
+	_jaws.set_shader_parameter("noise_tex", noise)
+	_jaws.set_shader_parameter("size", MAW_SIZE)
+	var sheet := ColorRect.new()
+	sheet.size = MAW_SIZE
+	sheet.position = -MAW_SIZE * 0.5
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet.material = _jaws
+	_maw.add_child(sheet)
+	add_child(_maw)
 
 
 ## Đuôi to hơn lúc lướt qua ở Bản 1, vì ở đây cái đuôi cũng là một món vũ khí.
@@ -73,35 +87,13 @@ func _process(delta: float) -> void:
 		curve.add_point(_middle + _points[i] + breath, -way, way)
 	body.lie(curve, delta)
 	super(delta)
+	_place_maw()
 
 
-func _draw_eyes() -> void:
-	super()
-	if gape > 0.02:
-		_draw_mouth()
-
-
-## Nhìn từ trên xuống: hai hàm tách ra, giữa là họng đỏ sậm với một vòng răng nhợt.
-func _draw_mouth() -> void:
-	var at := body.point_at(0.028)
+## Miệng là một tấm vẽ riêng, đè lên đầu. Ngậm hay há đều do gape.
+func _place_maw() -> void:
 	var along := (body.point_at(0.0) - body.point_at(0.05)).normalized()
-	var wide := Vector2(150.0, 205.0) * gape
-	_eye_layer.draw_set_transform(at, along.angle())
-	var rim := PackedVector2Array()
-	for i in 40:
-		rim.append(Vector2.from_angle(TAU * i / 40.0) * wide)
-	_eye_layer.draw_colored_polygon(rim, Color(0.075, 0.004, 0.010, 0.97))
-	for ring in 5:
-		var inner := PackedVector2Array()
-		for point in rim:
-			inner.append(point * (0.86 - 0.15 * ring) + Vector2(-9.0 * ring * gape, 0.0))
-		inner.append(inner[0])
-		_eye_layer.draw_polyline(inner, Color(0.85, 0.13, 0.14, 0.42 - 0.07 * ring), 9.0 - ring, true)
-	for i in 22:
-		var spin := TAU * i / 22.0
-		var root := Vector2.from_angle(spin) * wide
-		var side := Vector2.from_angle(spin).orthogonal() * 12.0
-		_eye_layer.draw_colored_polygon(PackedVector2Array([root * 1.03 + side, root * 1.03 - side, root * (0.66 + 0.06 * sin(i * 5.0))]), Color(0.80, 0.90, 0.88, 0.95))
-	rim.append(rim[0])
-	_eye_layer.draw_polyline(rim, Color(0.32, 0.66, 0.74, 0.95), 7.0, true)
-	_eye_layer.draw_set_transform(Vector2.ZERO)
+	_maw.position = body.point_at(lerpf(0.017, 0.030, gape))
+	_maw.rotation = along.angle()
+	_jaws.set_shader_parameter("clock", _clock)
+	_jaws.set_shader_parameter("gape", gape)

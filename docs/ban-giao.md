@@ -79,6 +79,11 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Dáng mới vẽ bằng `crest.gdshader`, một tấm riêng sau lưng đầu đàn, do `CellGroupView.risen` điều khiển. Cảnh hóa hình ở `arena_view.rise()`.
 - `flock.title` vẫn là tên trần để so với luật. Danh hiệu chỉ ghép vào lúc hiện chữ.
 
+## Miệng Kẻ Nuốt (3.4.1)
+
+- Một shader riêng, `maw.gdshader`, mọi thứ theo `gape` từ 0 tới 1. Dưới 0,42 thì lộ hàng răng cài chéo của lúc ngậm.
+- Nó che đầu, nên miệng há to nhất chỉ dùng cho đòn Nuốt. Cú lao há nửa vời để không lẫn hai đòn.
+
 ## Còn lại
 
 Cổng Bản 3, việc 60. Qua cổng thì tới 4.1, việc 61: nối ba bản thành một mạch.

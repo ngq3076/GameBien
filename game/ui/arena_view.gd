@@ -126,7 +126,7 @@ func warn(state_move: String, targets: Array[int], flow: int) -> Signal:
 		"gulp": sound.play("current", 0.9, 0.62)
 		"sweep": sound.play("giant", 0.75, 1.35)
 		"lunge": sound.play("scent", 1.0, 0.5)
-	return boss.pose(move, 0.75, 1.0 if move == "gulp" else 0.0)
+	return boss.pose(move, 0.75, 1.0 if move == "gulp" else (0.18 if move == "lunge" else 0.0))
 
 
 ## Diễn một nhịp: đàn làm theo lệnh, rồi đòn rơi xuống.
@@ -151,7 +151,7 @@ func act(order: String, report: Dictionary) -> void:
 	if blocked and move == "gulp":
 		await boss.pose("choked", 0.30, 0.35)
 	else:
-		await boss.pose(move + "_hit", 0.34, 1.0 if move == "gulp" else 0.0)
+		await boss.pose(move + "_hit", 0.34, {"gulp": 1.0, "lunge": 0.55}.get(move, 0.0))
 	_fall(report)
 	landed.emit()
 	if not blocked:

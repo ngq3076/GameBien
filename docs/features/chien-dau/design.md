@@ -118,6 +118,7 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
+- 2026-12-24: người thiết kế muốn miệng Kẻ Nuốt chi tiết và rùng rợn hơn. Vẽ lại: bốn vòng răng móc lùi vào họng, môi thịt, râu cảm, nhớt, dưới đáy còn le lói đèn của những kẻ đã bị nuốt. Ngậm miệng răng vẫn chìa ra.
 - 2026-12-24: luật vào game, khớp bản tính mẫu. Kẻ Nuốt có ba đòn báo trước, đánh được trên màn riêng.
 - 2026-12-24: chạy lại mọi con số với chín phái, thêm thứ tự tính trong một nhịp.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.
