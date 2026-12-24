@@ -11,6 +11,7 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 | Game là gì, bản đầu gồm gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
 | Thứ để dành cho chương sau | `docs/kho.md` |
 | Việc phải làm, thứ tự, tiến độ | `backlog/`, chỉ sửa bằng lệnh `backlog` |
+| **Hình, shader, hiệu ứng, sinh vật, map, âm thanh có sẵn của người khác.** Mở trước khi tự làm từ đầu, hoặc khi người thiết kế nói "mở kho tài nguyên" | `docs/tai-nguyen.md` |
 | Tên dùng trong code | `docs/tu-dien.md` |
 | Skill nào đang có, lấy từ đâu | `docs/skill.md` |
 | Code | `game/` |
@@ -22,6 +23,7 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 
 1. Mỗi phiên một việc. Bắt đầu bằng skill `lam-tiep`, khép bằng `ket-phien`.
 2. Đọc `design.md` của tính năng trước khi viết code. Thiếu số hay thiếu luật thì đề xuất rồi hỏi, không tự điền.
+   Việc có phần nhìn hay nghe thì mở thêm `docs/tai-nguyen.md`, nói cho người thiết kế biết kho có món nào hợp, rồi mới làm.
 3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`.
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
 5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm.

@@ -29,6 +29,7 @@ Nói một câu cho người thiết kế biết việc này sẽ ra cái gì.
 
 - `backlog task view <số>`: mô tả và tiêu chí xong. Còn câu hỏi chưa trả lời thì hỏi luôn, rồi ghi lại bằng `backlog task answer <số> <câu thứ mấy> "..."`.
 - Mọi `design.md` mà việc đó trỏ tới.
+- Việc có hình, hiệu ứng, con vật, cảnh hay tiếng: mở `docs/tai-nguyen.md`, xem dòng của bản đang làm ở bảng Theo từng bản. Có món hợp thì dùng, không có thì mới tự làm.
 - Phần Chờ duyệt trong `docs/GDD.md`. Mục nào việc này đụng tới mà chưa chốt thì hỏi chốt luôn.
 - Phần code trong `game/` mà việc này đụng vào.
 
