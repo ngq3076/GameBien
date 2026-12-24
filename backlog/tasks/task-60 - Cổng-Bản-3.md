@@ -1,9 +1,12 @@
 ---
 id: TASK-60
 title: Cổng Bản 3
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-24T03:28:14Z'
+updated_date: '2026-12-24T16:46:10Z'
+field_updated_at:
+  status: '2026-12-24T16:46:10.892Z'
 labels:
   - cổng
 milestone: m-12
@@ -16,6 +19,9 @@ ordinal: 14000
 workflow_history:
   - at: '2026-12-24T03:28:14Z'
     status: To Do
+  - at: '2026-12-24T16:46:10Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

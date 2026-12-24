@@ -218,6 +218,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Hàng trước, giữa, sau | `front, middle, back` |
 | Nước thuận, đứng, ngược | `favorable, still, adverse` |
 | Dồn, Giữ, Vòng sườn, Rút | `press, hold, flank, retreat` |
+| Hóa hình, danh hiệu | `rise, honor` |
 | Kỹ năng thủ lĩnh | `leader_skill` |
 | Dòng nước | `water` |
 

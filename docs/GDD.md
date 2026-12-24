@@ -125,7 +125,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Phái hệ | in progress | 2, 5 | Năm phái, mỗi phái một chiêu, khắc nhau trong trận, hợp mùa hợp kỷ | [design](features/phai-he/design.md) |
 | Nhiệm vụ | designed | 2, 4, 6 | Việc để mở từng phái, và trục truyện rút gọn | [design](features/nhiem-vu/design.md) |
 | Cơ quan | designed | 5 | Tám cơ quan đầu, lắp cho đầu đàn | [design](features/co-quan/design.md) |
-| Tiến hóa | designed | 3, 5 | Đầu đàn lên bậc thì đổi hình thật | [design](features/tien-hoa/design.md) |
+| Tiến hóa | in progress | 3, 5 | Đầu đàn lên bậc thì đổi hình thật | [design](features/tien-hoa/design.md) |
 
 ### Đàn
 
@@ -209,9 +209,9 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-043 | 2026-12-24 | Mỗi con còn lại sau lượt đầu cho 1 điểm thuộc tính tự do, nhiều nhất 5, chia cho lượt sau | Lượt nào cũng bắt đầu như nhau | Người thiết kế đặt luật | [diem-thuoc-tinh](features/diem-thuoc-tinh/design.md) |
 | D-044 | 2026-12-24 | Hai phái đầu là Mũi Lao, đi hai ô một mùa, và Rễ Xương, xóa vết ở một ô | | Người thiết kế chốt | [phai-he](features/phai-he/design.md) |
 | D-045 | 2026-12-24 | Đầu đàn chết thì nhóm chờ 3 mùa mới có con kế thừa dùng được chiêu | | Người thiết kế chốt | [thu-linh](features/thu-linh/design.md) |
-| D-047 | 2026-12-24 | Mục tiêu luôn nằm trên màn hình, có nút Gợi ý chỉ nước đi an toàn, có mục Hướng dẫn chơi | Chỉ dẫn bằng lời, để người chơi tự mò | Người thiết kế góp ý: chơi vẫn mông lung | [giong-ke](features/giong-ke/design.md) |
 | D-046 | 2026-12-24 | Nhóm từ 4 con che được đầu đàn, ít hơn thì đầu đàn chết trước. Tên đến từ chuyện vừa xảy ra | Bầy bắt ngẫu nhiên một con | Người chơi phải biết trước và tự chọn mất ai | [thu-linh](features/thu-linh/design.md) |
 | D-047 | 2026-12-24 | Nhóm vào phái bằng việc đã làm: bơi liền 3 mùa thành Mũi Lao, 2 mùa đứng giữa máu thành Rễ Xương | Chọn phái từ một bảng | Cách chơi của mình quyết định mình là ai | [phai-he](features/phai-he/design.md) |
+| D-048 | 2026-12-24 | Mục tiêu luôn nằm trên màn hình, có nút Gợi ý chỉ nước đi an toàn, có mục Hướng dẫn chơi | Chỉ dẫn bằng lời, để người chơi tự mò | Người thiết kế góp ý: chơi vẫn mông lung | [giong-ke](features/giong-ke/design.md) |
 
 ## Chờ duyệt
 
@@ -219,6 +219,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
+| 3 | Hạ Kẻ Nuốt thì chọn một đầu đàn để hóa hình, danh hiệu là Mang Đèn, không cộng chỉ số. Đã làm vào game để chơi thử | [tien-hoa](features/tien-hoa/design.md) |
 | 3 | Ba đòn của Kẻ Nuốt và lệnh khắc từng đòn: Nuốt thì Dồn, Quét đuôi thì Giữ, Lao thì Vòng sườn. Đã làm vào game để chơi thử | [chien-dau](features/chien-dau/design.md) |
 | 4 | Biển nhớ ba thứ giữa các vòng: vết hằn, xương của đầu đàn, tên của chúng | [ba-lua-chon](features/ba-lua-chon/design.md) |
 | 5 | Ba phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |

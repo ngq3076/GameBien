@@ -66,6 +66,7 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	sea.setup(board)
 	_layer(nest, 1)
 	nest.position = board.position(board.data.nest)
+	nest.level = Progress.risen().size()
 	var light := Node2D.new()
 	_layer(light, 2)
 	sea.add_shafts(light, board.position("open_sky"), 1250.0, 1.0)
@@ -101,6 +102,8 @@ func _add_flock(index: int) -> void:
 	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
 	flock.title = group.leader
 	flock.kin = group.kin
+	if not alone and group.leader != "" and Progress.risen().get(index + 1, "") == group.leader:
+		flock.risen = 1.0
 	flocks.append(flock)
 
 
@@ -434,6 +437,8 @@ func _show_attack(one: Dictionary) -> void:
 		flock.answer()
 	if one.leader != "":
 		flock.title = ""
+	if one.leader != "":
+		flock.risen = 0.0
 	for spot in flock.lose(one.lost, one.leader != ""):
 		for i in 9:
 			blood.bleed(spot + Vector2(randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)))
@@ -670,7 +675,7 @@ func _light_up() -> void:
 	for id in packs:
 		var pack := packs[id]
 		sea.lamp(id, pack.middle(), 350.0, 0.26 + 0.42 * pack.alert, Water.RED)
-	sea.lamp("nest", nest.position, lerpf(270.0, 760.0, nest.bloom), lerpf(0.34, 0.40, nest.bloom), Water.GOLD)
+	sea.lamp("nest", nest.position, lerpf(270.0 + 70.0 * nest.level, 760.0, nest.bloom), lerpf(0.34 + 0.05 * nest.level, 0.40, nest.bloom), Water.GOLD)
 	# Đèn của vòng đá quanh vực: thứ duy nhất ở đây sáng đều như máy, nên mang màu lạnh riêng
 	var blink := pow(maxf(0.0, sin(_clock * 1.3)), 12.0)
 	sea.lamp("ring_a", Vector2(3545.0, 1493.0), 210.0, 0.30 + 0.9 * blink, Water.COLD)

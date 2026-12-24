@@ -1,12 +1,21 @@
 # Tiến hóa
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Tiến hóa tính theo nhóm con, không phải cả đàn cùng đổi. Người chơi chọn loài, chọn nhánh, rồi kéo thanh để quyết định bao nhiêu con.
 
 ![Cây tiến hóa bốn bậc](cay-tien-hoa.png)
 
 Nhánh nào mở ra tùy vào việc quần xã đã làm. Trang này giữ điều kiện chung của từng bậc. Việc riêng của từng phái nằm ở [Nhiệm vụ](../nhiem-vu/design.md), ưu nhược và chỉ số của từng phái nằm ở [Phái hệ](../phai-he/design.md).
+
+## Bản đầu: đầu đàn hóa hình
+
+- Hạ Kẻ Nuốt thì đèn trên mình nó rời ra. Người chơi chọn một đầu đàn còn sống để nhận lấy.
+- Con được chọn to hơn 30%, mọc thêm những dải vây mang đèn: con thoi có bốn cánh, ba thùy có ba quạt, sao gai có bảy tia dài. Tô đen vẫn khác hẳn dáng cũ.
+- Nó mang danh hiệu **Mang Đèn** cạnh tên, và quay lại dẫn đúng nhóm của nó ở lượt hai. Mỗi con hóa hình thì tổ ở Khe Đá sáng thêm một nấc.
+- Hạ Kẻ Nuốt lần nữa thì tới lượt đầu đàn khác, đủ ba con là hết.
+- Đây chỉ là phần nhìn thấy, chưa cộng chỉ số nào.
+- Đầu đàn chết giữa ván thì con kế thừa không có dáng này. Chơi lại từ đầu thì con cũ trở về.
 
 ## Bậc 1: nơi sống tạo ra thân
 
@@ -115,5 +124,6 @@ Quân Chủ không mở loài lẻ mà mở binh chủng đánh theo đội hìn
 
 ## History
 
+- 2026-12-24: đầu đàn hóa hình sau khi hạ Kẻ Nuốt chạy trong game.
 - 2026-12-24: con số của ba nhánh bậc 2 chuyển sang Phái hệ. Rình Rập từ một nửa còn 30% vì trận chỉ dài khoảng 3 nhịp. Loài lai mang bản năng của hai phái.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

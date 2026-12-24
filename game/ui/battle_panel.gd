@@ -79,7 +79,7 @@ func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
 
 func hide_all() -> void:
 	_row.visible = false
-	_bars.visible = false
+	fighting = false
 
 
 func _process(delta: float) -> void:
@@ -103,7 +103,7 @@ func _draw_bars() -> void:
 	for one in names:
 		var tint := Water.RED.lightened(0.45) if one.hot else Water.GOLD.lightened(0.3)
 		# Chữ to thì khung lời dẫn cao lên, chỉ còn chỗ cho một dòng
-		if big_text:
+		if big_text and fighting:
 			one.lines = ["%s, %s" % [one.lines[0], (one.lines[1] as String).get_slice(", ", 1)]]
 		for i in one.lines.size():
 			var size := int(16 * (1.15 if big_text else 1.0))

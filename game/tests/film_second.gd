@@ -5,6 +5,7 @@ extends "res://tests/film.gd"
 ## steps=random:60:7  đặt lệnh bừa 60 mùa, thỉnh thoảng lùi lại, rồi so màn hình với luật
 ## touch=yes          đặt mọi lệnh và bấm Qua mùa bằng ngón tay
 ## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí
+## risen=1            đầu đàn của nhóm 1 đã hóa hình từ trước
 ## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án, thay cho lượt hai
 
 const Puzzles := preload("res://tests/test_puzzles.gd")
@@ -28,10 +29,12 @@ var _run: SecondRun
 
 
 func _initialize() -> void:
-	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": ""}, true)
+	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "risen": ""}, true)
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
 	Progress.earn(5)
+	if _args.risen != "":
+		Progress.rise(int(_args.risen), "Trôi")
 	SecondRun.level = _args.level
 	SecondRun.kin = _args.kin
 	_run = (load("res://second_run.tscn") as PackedScene).instantiate()

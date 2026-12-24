@@ -115,6 +115,11 @@ func _apply_choices() -> void:
 func begin(gifts: Dictionary) -> void:
 	points.queue_free()
 	state = turn.start(gifts, 7 if scripted else randi())
+	if not turn.board.is_puzzle():
+		var risen := Progress.risen()
+		for form: int in risen:
+			if form <= state.groups.size():
+				turn.leaders.bring_back(state, form - 1, risen[form])
 	add_child(stage)
 	add_child(_hud)
 	stage.eaten = 2
@@ -498,10 +503,16 @@ func _number_groups() -> void:
 	var tags: Array[Dictionary] = []
 	for i in state.groups.size():
 		if state.active(i) and not stage.over:
-			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "name": stage.flocks[i].title, "lit": i == lead and not busy, "ghost": false})
+			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "name": _full_name(i), "lit": i == lead and not busy, "ghost": false})
 			if not busy and goals[i] != state.groups[i].at:
 				tags.append({"at": turn.board.position(goals[i]), "text": str(i + 1), "name": "", "lit": false, "ghost": true})
 	stage.preview.tags = tags
+
+
+## Đầu đàn đã hóa hình thì có danh hiệu cạnh tên.
+func _full_name(index: int) -> String:
+	var flock := stage.flocks[index]
+	return flock.title + (" " + Words.of("battle", "honor") if flock.risen > 0.0 and flock.title != "" else "")
 
 
 func _area_under(at: Vector2) -> String:

@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 3.3, tới mốc 3.4: đầu đàn đổi hình.** Kẻ Nuốt đánh được từ nút Đánh thử Kẻ Nuốt ở màn đầu. Nối vào mạch chơi chính là việc của mốc 4.1. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
+**Xong mốc 3.4, đang ở cổng Bản 3.** Chờ người thiết kế đánh Kẻ Nuốt, thua ít nhất một lần và nói được vì sao. Kẻ Nuốt đánh được từ nút Đánh thử Kẻ Nuốt ở màn đầu. Nối vào mạch chơi chính là việc của mốc 4.1. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
 
 Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
@@ -26,8 +26,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 3.1 Luật trận ba hàng | 56 | Trận chạy trong game, khớp `tools/tran_dau.py` | `ban-3.1` |
 | ✓ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.3` |
 | ✓ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
-| ▶ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
-| ○⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
+| ✓ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
+| ▶⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
 | ○ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
 | ○ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
 | ○ | 4.3 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ | `ban-4.3` |
@@ -79,5 +79,6 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Cổng Bản 2 | Ba câu của Bản 1: lúc nào thấy khôn, dừng lại nhìn, muốn tắt |
 | Cổng Bản 2 | Lượt đầu ngồi ăn mãi ở Vũng Ấm cũng đủ 5 điểm. Có cần siết lại không |
 | Cổng Bản 2 | Hai phái Mũi Lao và Rễ Xương chơi khác nhau chỗ nào |
+| Cổng Bản 3 | Nhìn dáng Kẻ Nuốt có đoán ra đòn không, trận dễ hay khó quá, thua có biết vì sao không |
 | 4.3 | Có thêm nút chỉnh riêng nhạc và tiếng động không. Kế hoạch cũ có, kế hoạch mới bị rơi |
 | 4, cổng | Có giữ tiêu chí 60 hình mỗi giây trên laptop không. Cũng bị rơi như trên |

@@ -151,7 +151,7 @@ def check_godot():
         # Đi trọn ván bằng cách chạm như trên màn cảm ứng: lần đầu xem trước, lần hai mới đi
         runs += [film("film", "touch=yes")]
         # Lượt hai: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
-        runs += [film("film_second", how, "gifts=2,1,2") for how in ("gifts=0,0,0", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
+        runs += [film("film_second", how, "gifts=2,1,2") for how in ("risen=2", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
         runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
                  for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
         # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, bấm bừa thì ít ra cũng đánh tới cuối

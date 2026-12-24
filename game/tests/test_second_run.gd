@@ -217,3 +217,16 @@ func test_first_run_has_no_kin() -> bool:
 		first.play(state, state.group_at)
 	equal(state.groups[0].kin, "", "lượt đầu chưa có phái")
 	return true
+
+
+## Đầu đàn đã hóa hình thì lượt sau quay lại dẫn đúng nhóm của nó, không nhóm nào trùng tên.
+func test_the_risen_leader_comes_back() -> bool:
+	for seed_ in 12:
+		var turn := Turn.new("zone_1", "second_run")
+		var state := turn.start({}, seed_)
+		var taken: String = state.groups[2].leader
+		turn.leaders.bring_back(state, 0, taken)
+		equal(state.groups[0].leader, taken, "Tên đầu đàn cũ")
+		var names := state.groups.map(func(group: Dictionary) -> String: return group.leader)
+		ok(names[0] != names[1] and names[1] != names[2] and names[0] != names[2], "Ba tên phải khác nhau: %s" % [names])
+	return true

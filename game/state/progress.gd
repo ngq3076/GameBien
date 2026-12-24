@@ -35,6 +35,21 @@ static func remember(names: Array[Dictionary]) -> void:
 	saved.save(file)
 
 
+## Đầu đàn đã hóa hình nhờ hạ Kẻ Nuốt: {dáng: tên}, dáng là 1, 2 hoặc 3 như trong cell.gdshader.
+static func risen() -> Dictionary:
+	var saved := ConfigFile.new()
+	return saved.get_value("hoa_hinh", "risen", {}) if saved.load(file) == OK else {}
+
+
+static func rise(form: int, name_: String) -> void:
+	var all := risen()
+	all[form] = name_
+	var saved := ConfigFile.new()
+	saved.load(file)
+	saved.set_value("hoa_hinh", "risen", all)
+	saved.save(file)
+
+
 ## Thế cờ đã giải, mỗi thế ghi riêng từng phái, ví dụ "puzzle_1:lance_fin".
 static func solved() -> Array:
 	var saved := ConfigFile.new()

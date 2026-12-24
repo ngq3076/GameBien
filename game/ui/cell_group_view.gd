@@ -3,6 +3,9 @@ extends Node2D
 ## Nhóm của người chơi. Con dẫn đầu to và sáng hơn, những con khác bám quanh nó bằng lò xo mềm.
 
 const SIZE := 236.0
+const CREST := preload("res://ui/shaders/crest.gdshader")
+const CREST_SIZE := 640.0
+const BELOW_NAMES := 2
 const SHADER := preload("res://ui/shaders/cell.gdshader")
 
 var center: Vector2
@@ -17,6 +20,10 @@ var kin: String = ""
 ## Lớn hơn 0 thì cả nhóm đứng thành một hàng dọc, cách nhau chừng này. Bằng 0 là quây quanh đầu đàn.
 var rank_gap: float = 0.0
 var cells: Array[Dictionary] = []
+## Đầu đàn đã hóa hình sau khi hạ Kẻ Nuốt: 0 là chưa, 1 là dáng mới đã xòe hết.
+var risen: float = 0.0
+var flare: float = 0.0
+var _crest: ColorRect
 var _noise: Texture2D
 var _clock: float = 0.0
 var _speed: float = 0.0
@@ -61,6 +68,35 @@ func crown() -> void:
 		return
 	cells[0].crown_to = 1.0
 	cells[0].pulse = 1.0
+
+
+## Vẽ thêm dáng mới sau lưng đầu đàn. Đầu đàn chết thì dáng đó mất theo.
+func _show_crest() -> void:
+	var on: bool = risen > 0.0 and not cells.is_empty() and cells[0].crown > 0.5
+	if on and _crest == null:
+		_crest = ColorRect.new()
+		_crest.size = Vector2(CREST_SIZE, CREST_SIZE)
+		_crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var skin := ShaderMaterial.new()
+		skin.shader = CREST
+		skin.set_shader_parameter("noise_tex", _noise)
+		skin.set_shader_parameter("form", form)
+		_crest.material = skin
+		add_child(_crest)
+		move_child(_crest, 0)
+		# Nằm dưới lớp đường đi, để vây không che số và tên của nhóm
+		if z_index > BELOW_NAMES:
+			_crest.z_index = BELOW_NAMES - z_index
+	if _crest == null:
+		return
+	_crest.visible = on
+	if on:
+		_crest.position = cells[0].at - _crest.size * 0.5
+		var skin: ShaderMaterial = _crest.material
+		skin.set_shader_parameter("clock", _clock)
+		skin.set_shader_parameter("grown", risen)
+		skin.set_shader_parameter("flare", flare)
+		skin.set_shader_parameter("heading", cells[0].turn)
 
 
 ## Bơi theo đường, chậm lúc bắt đầu và lúc tới nơi.
@@ -155,7 +191,7 @@ func _process(delta: float) -> void:
 			cell.turn = (cell.turn as Vector2).slerp(Vector2.RIGHT, 1.0 - exp(-6.0 * delta)).normalized()
 		cell.crown = move_toward(cell.crown, cell.crown_to, delta * 0.7)
 		cell.kin = move_toward(cell.kin, float(kin != ""), delta * 0.8)
-		var big: float = lerpf(0.70, 1.0 if form == 0 else 1.18, smoothstep(0.0, 1.0, cell.crown)) * cell.grown * (1.0 + 0.10 * cell.pulse)
+		var big: float = lerpf(0.70, 1.0 if form == 0 else 1.18, smoothstep(0.0, 1.0, cell.crown)) * (1.0 + 0.30 * risen * cell.crown) * cell.grown * (1.0 + 0.10 * cell.pulse)
 		var node: ColorRect = cell.node
 		node.position = cell.at - node.size * 0.5
 		node.scale = Vector2(big, big)
@@ -169,4 +205,5 @@ func _process(delta: float) -> void:
 		skin.set_shader_parameter("leader", cell.crown)
 		skin.set_shader_parameter("lance", cell.kin if kin == Kins.LANCE else 0.0)
 		skin.set_shader_parameter("root", cell.kin if kin == Kins.ROOT else 0.0)
+	_show_crest()
 	_speed = before.distance_to(center) / maxf(delta, 0.001)

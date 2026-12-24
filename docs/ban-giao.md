@@ -73,9 +73,15 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Tiếng của ba đòn đang mượn tiếng có sẵn, đổi cao độ. Chưa ai nghe bằng tai.
 - Đội hình chọn tay ở đầu trận. Tới 4.1 thì lấy từ ba nhóm của lượt hai.
 
+## Mốc 3.4: đầu đàn hóa hình
+
+- `Progress.risen()` giữ {dáng: tên}. Dáng 1, 2, 3 cũng là hàng trước, giữa, sau trong trận và nhóm 1, 2, 3 ở lượt hai.
+- Dáng mới vẽ bằng `crest.gdshader`, một tấm riêng sau lưng đầu đàn, do `CellGroupView.risen` điều khiển. Cảnh hóa hình ở `arena_view.rise()`.
+- `flock.title` vẫn là tên trần để so với luật. Danh hiệu chỉ ghép vào lúc hiện chữ.
+
 ## Còn lại
 
-Mốc 3.4, việc 59: đầu đàn đổi hình sau khi thắng.
+Cổng Bản 3, việc 60. Qua cổng thì tới 4.1, việc 61: nối ba bản thành một mạch.
 
 ## Đã định trước đây, nay đổi
 

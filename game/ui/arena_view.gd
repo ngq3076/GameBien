@@ -8,6 +8,7 @@ extends Node2D
 signal landed
 
 const NOISE := preload("res://art/water/noise.png")
+const HALO := preload("res://art/water/halo.png")
 const PUFF := preload("res://art/water/puff.png")
 const GRADE := preload("res://ui/shaders/grade.gdshader")
 const MIDDLE := Vector2(2560.0, 1370.0)
@@ -29,6 +30,13 @@ var motion: bool = true
 var dark: float = 1.0
 ## Hàng đang rê chuột vào lúc xếp đội, -1 là không.
 var picked: int = -1
+## Những hàng được chọn một, viền vàng chờ bấm.
+var offered: Array[int] = []
+var _lights := Node2D.new()
+var _motes: Array[Dictionary] = []
+var _ring: float = 0.0
+var _ring_at: Vector2
+var _glare := ColorRect.new()
 var _sea := SeaView.new()
 var _marks := Node2D.new()
 var _grade := ShaderMaterial.new()
@@ -50,6 +58,12 @@ func _ready() -> void:
 	_marks.draw.connect(_draw_marks)
 	boss.place(MIDDLE, NOISE)
 	add_child(boss)
+	add_child(_lights)
+	_lights.z_index = 4
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_lights.material = add
+	_lights.draw.connect(_draw_lights)
 	add_child(sound)
 	var near := Node2D.new()
 	near.z_index = 5
@@ -64,6 +78,10 @@ func _ready() -> void:
 	rect.material = _grade
 	canvas.add_child(rect)
 	add_child(canvas)
+	_glare.color = Color(1.0, 0.90, 0.68, 0.0)
+	_glare.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_glare.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(_glare)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	for i in STREAKS:
@@ -182,10 +200,92 @@ func die(freed: int) -> void:
 		rows[row].join(boss.mouth())
 		sound.play("reborn", 0.5, 1.0 + 0.1 * i)
 		await _wait(0.22)
+	_shed_lights()
 	boss.pose("dead", 3.2, 0.25)
 	create_tween().tween_property(boss, "modulate:a", 0.0, 3.4)
 	await _wait(1.6)
 	sound.play("nest", 1.0)
+
+
+## Đèn trên mình Kẻ Nuốt rời ra, trôi lơ lửng giữa sân.
+func _shed_lights() -> void:
+	for i in 42:
+		var from := boss.body.point_at(0.06 + 0.5 * fposmod(i * 0.618, 1.0)) + Vector2.from_angle(i * 2.4) * 90.0
+		_motes.append({"at": from, "to": MIDDLE + Vector2.from_angle(i * 2.399) * Vector2(420.0, 300.0) * sqrt(i / 42.0) + Vector2(260.0, 0.0), "pull": 0.9, "wait": 0.0})
+
+
+## Khoảnh khắc lớn nhất của bản này: mọi thứ tối và lặng đi, đèn dồn vào một con, rồi nó xòe ra dáng mới.
+func rise(row: int) -> void:
+	offered = []
+	picked = -1
+	var flock := rows[row]
+	var hero: Dictionary = flock.cells[0]
+	sound.layer("deep", 0.15)
+	sound.play("wait", 0.8, 0.6)
+	create_tween().tween_property(_sea, "ambient", 0.16, 1.2)
+	for i in rows.size():
+		if i != row:
+			create_tween().tween_property(rows[i], "modulate:a", 0.28, 1.2)
+	_sea.look = hero.at + Vector2(0.0, 60.0)
+	_sea.zoom = 1.05
+	await _wait(1.0)
+	for i in _motes.size():
+		_motes[i].hero = hero
+		_motes[i].wait = i * 0.045
+		_motes[i].pull = 3.2
+	for i in 9:
+		sound.play("eat_%d" % (i % 3 + 1), 0.35 + 0.05 * i, 0.8 + 0.09 * i)
+		hero.pulse = 1.0
+		await _wait(0.27)
+	_motes.clear()
+	flock.fear = 1.0
+	sound.layer("deep", 0.0)
+	await _wait(0.45)
+	flock.fear = 0.0
+	sound.play("reborn", 1.0, 0.8)
+	sound.play("giant", 1.0, 1.6)
+	sound.play("nest", 1.0)
+	sound.layer("deep", 0.6)
+	sound.layer("sky", 0.7)
+	_ring_at = hero.at
+	flock.flare = 1.0
+	hero.pulse = 1.0
+	if motion:
+		_sea.shake = 1.0
+		_glare.color.a = 0.80
+	create_tween().tween_property(_glare, "color:a", 0.0, 0.9)
+	create_tween().tween_property(self, "_ring", 1.0, 1.8).from(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	create_tween().tween_property(flock, "risen", 1.0, 1.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	create_tween().tween_property(flock, "flare", 0.0, 3.0)
+	create_tween().tween_property(_sea, "ambient", 0.62, 3.0)
+	for flock_ in rows:
+		create_tween().tween_property(flock_, "modulate:a", 1.0, 2.5)
+	await _wait(3.6)
+
+
+func look_back() -> void:
+	_sea.look = MIDDLE + Vector2(0.0, 95.0)
+	_sea.zoom = ZOOM
+
+
+func _draw_lights() -> void:
+	for mote in _motes:
+		var size := 46.0 + 14.0 * sin(_clock * 4.0 + (mote.to as Vector2).x)
+		_lights.draw_texture_rect(HALO, Rect2(mote.at - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(1.0, 0.86, 0.60, 0.95))
+		_lights.draw_circle(mote.at, 6.0, Color(1.0, 0.95, 0.82), true, -1.0, true)
+	if _ring > 0.0 and _ring < 1.0:
+		for i in 4:
+			_lights.draw_arc(_ring_at, 1100.0 * _ring - 34.0 * i, 0.0, TAU, 96, Color(Water.GOLD, (0.75 - 0.17 * i) * (1.0 - _ring)), 16.0 - 3.0 * i, true)
+
+
+func _move_lights(delta: float) -> void:
+	for mote in _motes:
+		mote.wait -= delta
+		if mote.wait > 0.0:
+			continue
+		var goal: Vector2 = mote.hero.at if mote.has("hero") else mote.to + Vector2(sin(_clock + mote.to.y), cos(_clock * 0.8 + mote.to.x)) * 22.0
+		mote.at = (mote.at as Vector2).lerp(goal, 1.0 - exp(-float(mote.pull) * delta))
+	_lights.queue_redraw()
 
 
 func flee() -> void:
@@ -253,6 +353,7 @@ func _process(delta: float) -> void:
 	_sea.lamp("boss", boss.body.point_at(0.12), 900.0, 0.55, Water.PALE)
 	_sea.lamp("boss_tail", boss.body.point_at(0.85), 520.0, 0.35, Water.PALE)
 	sound.layer("danger", 0.6 * _warn)
+	_move_lights(delta)
 	_marks.queue_redraw()
 
 
@@ -264,7 +365,9 @@ func _draw_marks() -> void:
 		var long := 10.0 + 150.0 * absf(_push) * streak.z
 		var fade := smoothstep(1300.0, 1000.0, absf(x))
 		_marks.draw_line(at, at - Vector2(long * signf(_push), 0.0), Color(0.62, 0.90, 0.96, (0.12 + 0.16 * absf(_push)) * fade), 4.0, true)
-	if picked >= 0:
+	for row in offered:
+		_frame(row, Water.GOLD, (1.0 if row == picked else 0.45) * (0.75 + 0.25 * sin(_clock * 3.0)))
+	if picked >= 0 and offered.is_empty():
 		_frame(picked, Water.GOLD, 0.8)
 	if _warn < 0.02 or threatened.is_empty():
 		return

@@ -5,9 +5,12 @@ extends Node2D
 ## Luật nằm ở systems/boss_battle.gd, cách diễn ở arena_view.gd, lời dẫn ở battle_coach.gd.
 
 signal ready_for_input
+signal _picked(row: int)
 
 ## Đội vừa đánh được nhớ lại, để đánh lại khỏi phải xếp từ đầu.
 static var team: Array[String] = ["bone_root", "lance_fin", "bone_root"]
+## Tên ba đầu đàn. Con nào đã hóa hình thì giữ tên cũ, còn lại đặt mới mỗi lần mở game.
+static var names: Array[String] = []
 ## Đánh lại ngay thì bỏ qua bước xếp đội.
 static var straight_in: bool = false
 
@@ -43,7 +46,10 @@ func _ready() -> void:
 		else:
 			_again(key == "again"))
 	_apply_choices()
+	_name_leaders()
 	arena.line_up(team, int(battle.boss.row))
+	for form: int in Progress.risen():
+		arena.rows[form - 1].risen = 1.0
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
@@ -59,6 +65,48 @@ func _apply_choices() -> void:
 	arena.motion = _menu.motion
 	panel.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
+
+
+func _name_leaders() -> void:
+	var risen := Progress.risen()
+	var pool: Array = DataFiles.read("names").wave.filter(func(one: String) -> bool: return not one in risen.values())
+	if names.is_empty():
+		pool.shuffle()
+		names.assign(pool.slice(0, 3))
+	for form: int in risen:
+		names[form - 1] = risen[form]
+
+
+func _full_name(row: int) -> String:
+	return names[row] + (" " + Words.of("battle", "honor") if arena.rows[row].risen > 0.0 else "")
+
+
+## Hạ được Kẻ Nuốt thì chọn một đầu đàn còn sống, chưa hóa hình, để nhận đèn của nó.
+func _reward() -> String:
+	var open: Array[int] = []
+	for i in arena.rows.size():
+		var flock := arena.rows[i]
+		if flock.risen == 0.0 and not flock.cells.is_empty() and flock.cells[0].crown > 0.5:
+			open.append(i)
+	if open.is_empty():
+		return ""
+	arena.offered = open
+	_hud.tell(Words.of("battle", "rise"), Words.of("battle", "rise_do"))
+	ready_for_input.emit()
+	var row: int = await _picked
+	_hud.quiet()
+	await arena.rise(row)
+	Progress.rise(row + 1, names[row])
+	_hud.say(_full_name(row), 2.6)
+	await get_tree().create_timer(2.8, false).timeout
+	arena.look_back()
+	return Words.of("battle", "risen").replace("{name}", _full_name(row)).replace("{n}", str(row + 1))
+
+
+## Chọn đầu đàn để hóa hình.
+func choose(row: int) -> void:
+	if row in arena.offered:
+		_picked.emit(row)
 
 
 ## Bước xếp đội: bấm một hàng thì hàng đó đổi phái.
@@ -149,11 +197,12 @@ func _finish() -> void:
 	var lines: Array[String] = []
 	if state.won:
 		await arena.die(state.swallowed)
+		var told := await _reward()
 		var left := mini(state.brought(0), state.alive(0) + state.swallowed)
 		lines = [Words.of("battle", "won"), Words.of("battle", "won_line").replace("{beats}", str(state.beat)).replace("{left}", str(left)).replace("{all}", str(state.brought(0)))]
 		if state.swallowed > 0:
 			lines.append(Words.of("battle", "won_freed").replace("{n}", str(state.swallowed)))
-		lines.append(Words.of("battle", "won_next"))
+		lines.append(told if told != "" else Words.of("battle", "won_next"))
 	else:
 		await arena.flee()
 		var title := "lost_retreat" if state.retreated else ("lost" if state.morale[0] <= 0.0 or state.alive(0) == 0 else "lost_time")
@@ -203,8 +252,9 @@ func _process(_delta: float) -> void:
 	panel.names.clear()
 	for i in arena.rows.size():
 		var many := arena.rows[i].cells.size()
-		if many > 0:
-			panel.names.append({"lines": [Words.of("battle", BattlePanel.PLACES[i]), "%s, %s" % [_kins[team[i]].name, Words.of("run", "size") % many]],
+		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
+		if many > 0 and (state == null or not state.over or i in arena.offered):
+			panel.names.append({"lines": [Words.of("battle", BattlePanel.PLACES[i]), _full_name(i) if i in arena.offered else "%s, %s" % [_kins[team[i]].name, Words.of("run", "size") % many]],
 				"at": arena.label_at(i), "hot": i in arena.threatened})
 
 
@@ -212,8 +262,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		var row := arena.row_at((event as InputEventMouseButton).position)
 		if row >= 0:
+			choose(row)
 			swap(row)
-	elif event is InputEventMouseMotion and state == null:
+	elif event is InputEventMouseMotion and (state == null or not arena.offered.is_empty()):
 		arena.picked = arena.row_at((event as InputEventMouseMotion).position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
@@ -221,5 +272,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			ask_tip()
 		elif event.keycode in [KEY_SPACE, KEY_ENTER] and state == null and not _busy:
 			fight()
+		elif index >= 0 and not arena.offered.is_empty():
+			choose(index)
 		elif index >= 0 and index < BattlePanel.ORDERS.size():
 			give(BattlePanel.ORDERS[index])

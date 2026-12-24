@@ -4,10 +4,12 @@ extends SceneTree
 ## orders=read        đáp đúng từng đòn (read, guess, press, hold)
 ## team=bone_root,lance_fin,bone_root
 ## touch=yes          chạm vào nút thay vì gọi thẳng
+## risen=2           đầu đàn thứ hai đã hóa hình từ trước
+## rise=1            thắng thì cho hàng này hóa hình, đếm từ 0
 ## big=yes           bật chữ to
 ## out=<thư mục> every=0.5 until=60 seed=3
 
-var _args := {"orders": "read", "team": "bone_root,lance_fin,bone_root", "touch": "", "big": "", "out": "", "every": "0.5", "until": "90", "seed": "3"}
+var _args := {"orders": "read", "team": "bone_root,lance_fin,bone_root", "touch": "", "big": "", "risen": "", "rise": "1", "out": "", "every": "0.5", "until": "90", "seed": "3"}
 var _screen: BattleScreen
 var _time: float = 0.0
 var _next: float = 0.0
@@ -18,6 +20,10 @@ func _initialize() -> void:
 	for one in OS.get_cmdline_user_args():
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	_dice.seed = int(_args.seed)
+	Progress.file = "user://tien-do-tran.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progress.file))
+	if _args.risen != "":
+		Progress.rise(int(_args.risen), "Dạt")
 	BattleScreen.team.assign((_args.team as String).split(","))
 	_screen = (load("res://battle.tscn") as PackedScene).instantiate()
 	_screen.seed_ = int(_args.seed)
@@ -51,7 +57,15 @@ func _play() -> void:
 			print("LỆCH: bấm %s mà không ra lệnh" % order)
 			break
 		_screen.give(Battle.HOLD)  # bấm thêm lúc đang diễn thì phải bị bỏ qua
-	await create_timer(8.0).timeout
+	if _screen.state.won:
+		while _screen.arena.offered.is_empty():
+			await process_frame
+		await create_timer(2.0).timeout
+		_screen.choose(int(_args.rise))
+		await create_timer(12.0).timeout
+		if not Progress.risen().has(int(_args.rise) + 1):
+			print("LỆCH: hóa hình xong mà không ghi lại")
+	await create_timer(4.0).timeout
 	print("trận xong: %s sau %d nhịp" % ["thắng" if _screen.state.won else "thua", _screen.state.beat])
 	quit()
 
