@@ -77,6 +77,14 @@ func raise(area: String, from: Vector2, level: int) -> void:
 		puff.anchor = from.lerp(_board.position(area), 0.45)
 
 
+## Lùi lại một mùa: xóa hết rồi đặt lại đúng như luật nhớ.
+func reset(blood: Dictionary[String, int]) -> void:
+	for puff in _puffs:
+		puff.target = 0.0
+	for area in blood:
+		raise(area, _board.position(area), blood[area])
+
+
 ## Cả đám trôi theo dòng tới ô kế. after là số vết luật tính cho mùa sau, trên màn hình phải đúng bằng vậy.
 func drift(moves: Array[Dictionary], seconds: float, after: Dictionary[String, int]) -> void:
 	# Chia đám trước rồi mới dời. Vừa chia vừa dời thì đám ở trên trôi xuống lại bị đám dưới cuốn đi tiếp

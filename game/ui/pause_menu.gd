@@ -80,25 +80,8 @@ func _line(text: String, size: int, color: Color) -> Label:
 
 
 func _button(text: String, act: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(300.0, 46.0)
+	var button := Buttons.make(text)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.add_theme_font_override("font", PLAIN)
-	button.add_theme_font_size_override("font_size", 18)
-	button.add_theme_color_override("font_color", Color(0.86, 0.95, 0.96))
-	button.add_theme_color_override("font_hover_color", Water.GOLD)
-	button.add_theme_color_override("font_focus_color", Water.GOLD)
-	var plain := StyleBoxFlat.new()
-	plain.bg_color = Color(0.03, 0.09, 0.12, 0.85)
-	plain.set_corner_radius_all(6)
-	var lit: StyleBoxFlat = plain.duplicate()
-	lit.border_color = Color(Water.GOLD, 0.8)
-	lit.set_border_width_all(2)
-	for state in ["normal", "pressed", "disabled"]:
-		button.add_theme_stylebox_override(state, plain)
-	for state in ["hover", "focus"]:
-		button.add_theme_stylebox_override(state, lit)
 	button.pressed.connect(act)
 	_box.add_child(button)
 	return button

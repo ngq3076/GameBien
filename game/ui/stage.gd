@@ -18,7 +18,12 @@ var sea := SeaView.new()
 var preview := PreviewView.new()
 var drifters := DrifterView.new()
 var blood := BloodView.new()
-var cells := CellGroupView.new()
+## Mỗi nhóm một hình. Lượt đầu chỉ có một.
+var flocks: Array[CellGroupView] = []
+## Nhóm đang được chọn, máy quay và lời dẫn đi theo nhóm này.
+var lead: int = 0
+var cells: CellGroupView:
+	get: return flocks[lead]
 var school := SchoolView.new()
 var nest := NestView.new()
 var sound := SoundBoard.new()
@@ -77,8 +82,8 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 		_layer(pack, 6)
 		pack.setup(hunter, board.position(hunter.at), NOISE)
 		packs[hunter.id] = pack
-	_layer(cells, 7)
-	cells.setup(board.position(state.group_at), NOISE)
+	for i in state.groups.size():
+		_add_flock(i)
 	_layer(school, 8)
 	school.setup(board.position("open_sky"))
 	var near := Node2D.new()
@@ -86,6 +91,40 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	sea.add_snow(near)
 	add_child(sound)
 	_add_grade()
+
+
+func _add_flock(index: int) -> void:
+	var flock := CellGroupView.new()
+	_layer(flock, 7)
+	flock.setup(turn.board.position(state.groups[index].at), NOISE, state.groups[index].size)
+	flocks.append(flock)
+
+
+func many() -> bool:
+	return flocks.size() > 1
+
+
+## Đặt lại mọi thứ trên màn hình cho đúng bằng một trạng thái khác, dùng khi lùi lại một mùa.
+func resync(to: RunState) -> void:
+	state = to
+	for flock in flocks:
+		flock.queue_free()
+	flocks.clear()
+	for i in state.groups.size():
+		_add_flock(i)
+	for hunter in state.hunters:
+		packs[hunter.id].set_mood(hunter.mood)
+		packs[hunter.id].travel(PackedVector2Array([packs[hunter.id].center, turn.board.position(hunter.at)]), 0.5)
+	if is_instance_valid(fish):
+		fish.queue_free()
+	if not state.fish.is_empty():
+		for entry: Dictionary in turn.board.data.wounded_fish:
+			if entry.id == state.fish.id:
+				fish = FishView.new()
+				fish.setup(turn.board.position(entry.path[state.fish.step]), 0.0, NOISE)
+				_layer(fish, 6)
+	drifters.sync(state.prey)
+	blood.reset(state.blood)
 
 
 func _layer(node: Node2D, height: int) -> void:
@@ -124,7 +163,7 @@ func open_eyes() -> void:
 ## Diễn xong, trả màn hình lại cho người chơi.
 func rest(choices: Array[String]) -> void:
 	drifters.sync(state.prey)
-	preview.offer(state.group_at, choices)
+	preview.offer(state.groups[lead].at, choices)
 	hold_camera = false
 	sea.zoom = NORMAL_ZOOM if eaten >= 2 else CLOSE_ZOOM
 	playing = false
@@ -132,6 +171,8 @@ func rest(choices: Array[String]) -> void:
 
 ## Mỗi chuyện mới một câu, chỉ nói một lần, nói ngay lúc vừa tới nơi.
 func _words_on_arrival(here: String) -> void:
+	if many():
+		return
 	if here in ["gravel_flat", "open_sky"] and once("at_" + here):
 		hud.say(Words.of("voice", here), 2.6)
 	elif packs.values().any(func(pack: LeechPackView) -> bool: return pack.mood != "fed" and pack.middle().distance_to(cells.center) < 620.0) and once("near_hunter"):
@@ -146,23 +187,27 @@ func once(key: String) -> bool:
 
 
 
-## 1 là có bầy còn đói ngay ô kề bên, nửa là cách hai ô.
-func threat() -> float:
+## 1 là có bầy còn đói ngay ô kề bên nhóm này, nửa là cách hai ô.
+func threat(index: int) -> float:
 	var worst := 0.0
 	for hunter in state.hunters:
 		if hunter.mood != "fed":
-			worst = maxf(worst, {0: 1.0, 1: 1.0, 2: 0.45}.get(turn.board.distance(state.group_at, hunter.at), 0.0))
-	return worst
+			worst = maxf(worst, {0: 1.0, 1: 1.0, 2: 0.45}.get(turn.board.distance(state.groups[index].at, hunter.at), 0.0))
+	return worst if state.active(index) else 0.0
 
 
 # --- Diễn lại một mùa ---------------------------------------------------------
 
 func perform(report: Array[Dictionary]) -> void:
 	var drifts: Array[Dictionary] = []
+	if many():
+		_watch_everything(report)
+		await _show_moves(report.filter(func(one: Dictionary) -> bool: return one.type == "move"))
 	for one in report:
 		match one.type:
 			"move":
-				await _show_move(one)
+				if not many():
+					await _show_move(one)
 			"eat":
 				await _show_eat(one)
 			"split":
@@ -181,6 +226,40 @@ func perform(report: Array[Dictionary]) -> void:
 				drifts.append(one)
 	if not drifts.is_empty():
 		await _show_drift(drifts)
+
+
+## Lùi máy ra để thấy mọi nhóm và mọi bầy có đi trong mùa này.
+func _watch_everything(report: Array[Dictionary]) -> void:
+	var points: Array[Vector2] = []
+	for one in report:
+		match one.type:
+			"move":
+				if one.to != turn.board.data.nest or one.from != one.to:
+					points.append_array([turn.board.position(one.from), turn.board.position(one.to)])
+			"hunter":
+				points.append(turn.board.position(one.from))
+				for id: String in one.path:
+					points.append(turn.board.position(id))
+			"fish":
+				points.append(turn.board.position(one.at))
+	_look_at(points, 0.36)
+
+
+## Cả ba nhóm bơi cùng lúc, đúng như luật tính.
+func _show_moves(moves: Array[Dictionary]) -> void:
+	var swimming := moves.filter(func(one: Dictionary) -> bool: return one.from != one.to)
+	if swimming.is_empty():
+		sound.play("wait")
+		await _wait(0.5)
+		return
+	sound.play("move", 0.9, randf_range(0.94, 1.06))
+	for one: Dictionary in swimming:
+		var way := Water.path(turn.board, one.from, one.to)
+		if one.to == turn.board.data.nest:
+			# Tổ chứa được cả ba nhóm, mỗi nhóm nép một góc cho khỏi chồng lên nhau
+			way[-1] += Vector2.from_angle(one.group * TAU / flocks.size() - 0.5) * 105.0
+		flocks[one.group].travel(way, SWIM_SECONDS)
+	await _wait(SWIM_SECONDS + 0.05)
 
 
 func _show_move(one: Dictionary) -> void:
@@ -203,18 +282,22 @@ func _show_move(one: Dictionary) -> void:
 
 
 func _show_eat(one: Dictionary) -> void:
-	var prey := drifters.take(one.at, aim if aim != Vector2.INF else cells.center)
+	var flock := flocks[one.group]
+	var prey := drifters.take(one.at, aim if aim != Vector2.INF else flock.center)
 	if prey.is_empty():
 		return
 	var spot := drifters.place(one.at, prey)
-	var back := cells.center
+	var back := flock.center
 	drifters.swallow(prey, spot)
-	await cells.travel(PackedVector2Array([back, back.lerp(spot, 0.86)]), 0.55)
+	await flock.travel(PackedVector2Array([back, back.lerp(spot, 0.86)]), 0.55)
 	eaten += 1
-	cells.gulp()
+	flock.gulp()
 	sound.play("eat_%d" % (1 + (eaten - 1) % 3))
 	sound.play("blood", 0.5)
 	blood.raise(one.at, spot, one.blood)
+	if many():
+		await _wait(0.25)
+		return
 	hud.food = mini(state.food if eaten % 2 == 1 else 2, 2)
 	create_tween().tween_property(hud, "shown", 1.0, 1.2)
 	if eaten == 1:
@@ -224,7 +307,9 @@ func _show_eat(one: Dictionary) -> void:
 
 func _show_split(one: Dictionary) -> void:
 	sound.play("split")
-	await cells.split()
+	await flocks[one.group].split()
+	if many():
+		return
 	hud.cells = one.size
 	hud.food = state.food
 	if once("split"):
@@ -273,7 +358,7 @@ func _show_hunter(one: Dictionary) -> void:
 		return
 	var stops: Array = [one.from]
 	stops.append_array(one.path)
-	if _near(stops):
+	if _near(stops) and not many():
 		_look_at([cells.center, turn.board.position(stops[stops.size() - 1])])
 	var seconds := 0.95 + 0.55 * (one.path as Array).size()
 	if _near(stops):
@@ -281,7 +366,7 @@ func _show_hunter(one: Dictionary) -> void:
 	else:
 		pack.travel(Water.route(turn.board, stops), seconds)
 		await _wait(0.25)
-	if one.from == "narrow_gap" and once("gap_open"):
+	if not many() and one.from == "narrow_gap" and once("gap_open"):
 		hud.say(Words.of("voice", "gap_open"), 1.8)
 
 
@@ -298,24 +383,27 @@ func _show_feast(one: Dictionary) -> void:
 
 func _show_attack(one: Dictionary) -> void:
 	var pack := packs[one.id]
+	var flock := flocks[one.group]
 	pack.set_mood("follow")
-	pack.lunge(cells.center)
+	pack.lunge(flock.center)
 	await _wait(0.28)
 	sound.play("bite")
 	sea.shake = 0.72
 	_hurt = 1.0
-	for spot in cells.lose(one.lost):
+	if one.blocked:
+		flock.answer()
+	for spot in flock.lose(one.lost):
 		for i in 9:
 			blood.bleed(spot + Vector2(randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)))
 	hud.cells = one.left
 	await _wait(0.55)
 	pack.set_mood("fed")
 	if int(one.left) > 0:
-		hud.say(Words.of("voice", "bitten"), 1.4)
+		hud.say(Words.of("voice", "shielded" if one.blocked else "bitten"), 1.4)
 		sound.play("move", 0.8, 1.2)
 		var way := Water.route(turn.board, [one.at] + turn.board.path(one.at, one.refuge))
-		way[0] = cells.center
-		await cells.travel(way, 1.1)
+		way[0] = flock.center
+		await flock.travel(way, 1.1)
 	else:
 		await _wait(0.7)
 
@@ -341,6 +429,21 @@ func _show_drift(moves: Array[Dictionary]) -> void:
 	tween.tween_property(sea, "rush", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(sea, "rush", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
 	await _wait(1.05 if close else 0.15)
+
+
+## Cả đàn về tổ: tổ sáng lên, rồi mới hiện kết quả.
+func homecoming() -> void:
+	over = true
+	preview.clear()
+	sound.layer("danger", 0.0)
+	sound.play("nest")
+	hold_camera = true
+	sea.look = nest.position
+	sea.zoom = 1.0
+	hud.say(Words.of("voice", "nest"), 2.6)
+	await create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE).finished
+	await _wait(1.2)
+	await create_tween().tween_property(self, "dark", 0.80, 1.8).finished
 
 
 # --- Đoạn kết ----------------------------------------------------------------
@@ -381,7 +484,8 @@ func ending() -> void:
 	hud.quiet()
 	sound.layer("deep", 0.35)
 	await create_tween().tween_property(self, "dark", 0.88, 3.4).finished
-	hud.title([Words.of("screen", "end_title"), Words.of("screen", "end_line") % [state.season, state.group_size], Words.of("screen", "end_next")])
+	hud.title([Words.of("screen", "end_title"), Words.of("screen", "end_line") % [state.season, state.group_size], Words.of("screen", "end_points") % Reward.points(state.group_size)],
+		{"onward": Words.of("screen", "onward"), "replay": Words.of("screen", "again")})
 
 
 func _curve(points: Array[Vector2]) -> PackedVector2Array:
@@ -406,9 +510,12 @@ func _process(delta: float) -> void:
 	preview.zoom = sea.camera.zoom.x
 	_point()
 	_light_up()
-	school.scare.assign([cells.center])
-	var danger := 0.0 if over else threat()
-	cells.fear = lerpf(cells.fear, danger, 1.0 - exp(-2.0 * delta))
+	school.scare.assign(flocks.map(func(flock: CellGroupView) -> Vector2: return flock.center))
+	var danger := 0.0
+	for i in flocks.size():
+		var near := 0.0 if over else threat(i)
+		danger = maxf(danger, near)
+		flocks[i].fear = lerpf(flocks[i].fear, near, 1.0 - exp(-2.0 * delta))
 	sound.layer("danger", 0.75 * danger if eaten >= 2 else 0.0)
 
 
@@ -425,7 +532,7 @@ func _point() -> void:
 			preview.pointer = near[0]
 			preview.pointer_reach = 58.0
 	else:
-		preview.pointer = turn.board.position(point_at) if point_at != state.group_at else cells.center
+		preview.pointer = turn.board.position(point_at) if point_at != state.groups[lead].at else cells.center
 		preview.pointer_reach = 58.0
 
 
@@ -455,7 +562,11 @@ func _keep_pointer_in_view(at: Vector2) -> Vector2:
 
 
 ## Lùi máy ra cho thấy đủ mọi chỗ cần thấy.
-func _look_at(points: Array) -> void:
+func _look_at(points: Array, widest: float = 0.60) -> void:
+	if many() and widest > 0.5:
+		return
+	if points.is_empty():
+		return
 	var box := Rect2(points[0], Vector2.ZERO)
 	for point: Vector2 in points:
 		box = box.expand(point)
@@ -463,7 +574,7 @@ func _look_at(points: Array) -> void:
 	var view := get_viewport_rect().size
 	hold_camera = true
 	sea.look = box.get_center()
-	sea.zoom = clampf(minf(view.x / box.size.x, view.y / box.size.y), 0.60, NORMAL_ZOOM)
+	sea.zoom = clampf(minf(view.x / box.size.x, view.y / box.size.y), widest, NORMAL_ZOOM)
 
 
 func _sees(at: Vector2) -> bool:
@@ -472,12 +583,15 @@ func _sees(at: Vector2) -> bool:
 
 
 func _near(stops: Array) -> bool:
-	return stops.any(func(id: String) -> bool: return turn.board.distance(state.group_at, id) <= 2)
+	return stops.any(func(id: String) -> bool: return many() or turn.board.distance(state.group_at, id) <= 2)
 
 
 func _light_up() -> void:
 	# Tổ sáng lên thì đèn riêng của đàn nhường chỗ, không thì vàng nằm trên vàng, không thấy đàn đâu
-	sea.lamp("me", cells.center, 470.0 + 18.0 * cells.cells.size(), lerpf(0.50, 0.10, nest.bloom), Water.GOLD)
+	for i in flocks.size():
+		var count := flocks[i].cells.size()
+		var power := lerpf(0.50, 0.10, nest.bloom) * (1.0 if i == lead or playing else 0.62)
+		sea.lamp("me_%d" % i, flocks[i].center, 470.0 + 18.0 * count, power if count > 0 else 0.0, Water.GOLD)
 	for id in packs:
 		var pack := packs[id]
 		sea.lamp(id, pack.middle(), 350.0, 0.26 + 0.42 * pack.alert, Water.RED)
@@ -490,19 +604,24 @@ func _light_up() -> void:
 		sea.lamp("fish", fish.body.head, 240.0, 0.55, Water.PALE)
 	else:
 		sea.drop_lamp("fish")
-	var spots := drifters.spots(sea.camera.get_screen_center_position(), 6)
-	for i in 6:
+	# Nền chỉ nhận mười bốn đèn, nhiều nhóm thì bớt đèn của mồi
+	var most := 7 - flocks.size()
+	var spots := drifters.spots(sea.camera.get_screen_center_position(), most)
+	for i in most:
 		if i < spots.size():
 			sea.lamp("prey_%d" % i, spots[i], 210.0, 0.30, Water.MINT)
 		else:
 			sea.drop_lamp("prey_%d" % i)
 	if playing or eaten < 2:
 		return
-	for id: String in turn.board.links(state.group_at):
-		var why := turn.refusal(state, id)
+	var here: String = state.groups[lead].at
+	if not state.active(lead):
+		return
+	for id: String in turn.board.links(here):
+		var why := turn.refusal(state, id, lead)
 		var tint := Water.PALE if why == "" else Water.RED
 		sea.outline(id, tint, 1.0 if id == hover else 0.45)
-	if hover == state.group_at:
+	if hover == here:
 		sea.outline(hover, Water.GOLD, 0.9)
 
 func _wait(seconds: float) -> Signal:

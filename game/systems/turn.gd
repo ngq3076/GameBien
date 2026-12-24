@@ -1,6 +1,6 @@
 class_name Turn
 extends RefCounted
-## Một mùa: người chơi đi một nước, rồi biển đi một nước.
+## Một mùa: mỗi nhóm đi một nước cùng lúc, rồi biển đi một nước.
 ##
 ## Muốn xem trước thì gọi play() trên bản chép của trạng thái. Xem trước và chơi thật
 ## dùng chung một đường code, nên game nói trước điều gì thì điều đó phải xảy ra.
@@ -10,16 +10,25 @@ var traces: Traces
 var hunters: Hunters
 
 
-func _init(zone: String = "zone_1") -> void:
-	board = Board.new(zone)
+func _init(zone: String = "zone_1", level: String = "") -> void:
+	board = Board.new(zone, level)
 	traces = Traces.new()
 	hunters = Hunters.new()
 
 
-func start() -> RunState:
+## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Lượt đầu thì chưa có gì.
+func start(gifts: Dictionary = {}) -> RunState:
 	var state := RunState.new()
 	state.group_at = board.data.start
 	state.safe_at = board.data.start
+	if board.data.has("groups"):
+		state.groups.clear()
+		for entry: Dictionary in board.data.groups:
+			state.groups.append({"at": entry.at, "size": int(entry.size), "food": 0, "safe_at": entry.at, "home": false})
+	for i in int(gifts.get("brood", 0)):
+		state.groups[i % state.groups.size()].size += 1
+	state.armor = int(gifts.get("armor", 0))
+	state.recall = int(gifts.get("recall", 0))
 	for id in board.areas:
 		state.prey[id] = int(board.areas[id].prey)
 	for entry: Dictionary in board.data.hunters:
@@ -27,11 +36,12 @@ func start() -> RunState:
 	return state
 
 
-## Vì sao không bơi tới ô đó được. Rỗng là đi được. Đứng yên thì luôn được.
-func refusal(state: RunState, target: String) -> String:
-	if target == state.group_at:
+## Vì sao nhóm này không bơi tới ô đó được. Rỗng là đi được. Đứng yên thì luôn được.
+func refusal(state: RunState, target: String, index: int = 0) -> String:
+	var here: String = state.groups[index].at
+	if target == here:
 		return ""
-	if not target in board.links(state.group_at):
+	if not target in board.links(here):
 		return "far"
 	if board.is_locked(target):
 		return "locked"
@@ -39,51 +49,98 @@ func refusal(state: RunState, target: String) -> String:
 	return "" if hunter.is_empty() or hunter.mood == "fed" else "hunter"
 
 
-## Chơi một mùa ngay trên state. Trả về các chuyện đã xảy ra, đúng thứ tự, để màn hình diễn lại.
+## Ô mỗi nhóm sẽ tới. Nhóm nào chưa có lệnh thì đứng yên.
+func targets(state: RunState, orders: Dictionary) -> Array[String]:
+	var found: Array[String] = []
+	for i in state.groups.size():
+		found.append(orders.get(i, state.groups[i].at) if state.active(i) else "")
+	return found
+
+
+## Lý do cả bộ lệnh chưa đi được: một ô chỉ chứa một nhóm, trừ tổ. Rỗng là đi được.
+func clash(state: RunState, orders: Dictionary) -> String:
+	var taken := {}
+	var goals := targets(state, orders)
+	for i in goals.size():
+		if goals[i] == "":
+			continue
+		var why := refusal(state, goals[i], i)
+		if why != "":
+			return why
+		if goals[i] != board.data.nest and taken.has(goals[i]):
+			return "crowded"
+		taken[goals[i]] = true
+	return ""
+
+
+## Lượt một nhóm: chơi một mùa ngay trên state. Trả về các chuyện đã xảy ra, đúng thứ tự.
 func play(state: RunState, target: String) -> Array[Dictionary]:
+	return play_all(state, {0: target})
+
+
+## Chơi một mùa với lệnh của mọi nhóm, orders là {số thứ tự nhóm: ô}.
+func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	var report: Array[Dictionary] = []
-	if state.reached_nest or refusal(state, target) != "":
+	if state.reached_nest or state.lost or clash(state, orders) != "":
 		return report
 	state.season += 1
-	var from := state.group_at
-	state.group_at = target
-	report.append({"type": "move", "from": from, "to": target})
-	_eat(state, report)
+	var came_from: Array[String] = []
+	var goals := targets(state, orders)
+	for i in state.groups.size():
+		var from: String = state.groups[i].at
+		came_from.append(from)
+		if state.active(i):
+			state.groups[i].at = goals[i]
+			report.append({"type": "move", "group": i, "from": from, "to": goals[i]})
+	for i in state.groups.size():
+		if state.active(i):
+			_eat(state, i, report)
 	_drift_fish(state, report)
 	for hunter in state.hunters:
-		_hunt(state, hunter, from, report)
+		_hunt(state, hunter, came_from, report)
 	for move in traces.drift(state, board):
 		move.type = "drift"
 		report.append(move)
 	_regrow(state)
-	if state.group_at == board.data.nest:
-		state.reached_nest = true
-		report.append({"type": "nest"})
-	elif state.hunter_in(state.group_at).is_empty():
-		state.safe_at = state.group_at
+	for i in state.groups.size():
+		if not state.active(i):
+			continue
+		if state.groups[i].at == board.data.nest:
+			state.groups[i].home = true
+			report.append({"type": "nest", "group": i})
+		elif state.hunter_in(state.groups[i].at).is_empty():
+			state.groups[i].safe_at = state.groups[i].at
+	if not range(state.groups.size()).any(func(i: int) -> bool: return state.active(i)):
+		state.reached_nest = state.total() > 0
+		state.lost = not state.reached_nest
 	return report
 
 
 func forecast(state: RunState, target: String) -> Dictionary:
+	return forecast_all(state, {0: target})
+
+
+func forecast_all(state: RunState, orders: Dictionary) -> Dictionary:
 	var later := state.copy()
-	return {"report": play(later, target), "state": later}
+	return {"report": play_all(later, orders), "state": later}
 
 
-func _eat(state: RunState, report: Array[Dictionary]) -> void:
-	var here := state.group_at
+func _eat(state: RunState, index: int, report: Array[Dictionary]) -> void:
+	var group := state.groups[index]
+	var here: String = group.at
 	if state.prey.get(here, 0) <= 0:
 		return
 	var drifter: Dictionary = hunters.kinds.drifter
 	var cell: Dictionary = hunters.kinds.first_cell
 	state.prey[here] -= 1
 	state.eaten_season[here] = state.season
-	state.food += int(drifter.food)
+	group.food += int(drifter.food)
 	traces.leave(state, here, int(drifter.blood))
-	report.append({"type": "eat", "at": here, "blood": state.blood[here], "left": state.prey[here]})
-	if state.food >= int(cell.split_food) and state.group_size < int(cell.max):
-		state.food -= int(cell.split_food)
-		state.group_size += 1
-		report.append({"type": "split", "size": state.group_size})
+	report.append({"type": "eat", "group": index, "at": here, "blood": state.blood[here], "left": state.prey[here]})
+	if group.food >= int(cell.split_food) and group.size < int(cell.max):
+		group.food -= int(cell.split_food)
+		group.size += 1
+		report.append({"type": "split", "group": index, "size": group.size})
 
 
 func _drift_fish(state: RunState, report: Array[Dictionary]) -> void:
@@ -100,8 +157,8 @@ func _drift_fish(state: RunState, report: Array[Dictionary]) -> void:
 
 func _fish_due(state: RunState, entry: Dictionary) -> bool:
 	if entry.has("enter"):
-		return state.group_at == entry.enter and not state.seen.has(entry.id)
-	if state.group_at == entry.after and not state.seen.has(entry.after):
+		return state.group_in(entry.enter) >= 0 and not state.seen.has(entry.id)
+	if state.group_in(entry.after) >= 0 and not state.seen.has(entry.after):
 		state.seen[entry.after] = state.season
 	if not state.seen.has(entry.after):
 		return false
@@ -127,39 +184,59 @@ func _step_fish(state: RunState, report: Array[Dictionary]) -> void:
 		state.seen["fish_at_" + at] = state.season
 
 
-func _hunt(state: RunState, hunter: Dictionary, came_from: String, report: Array[Dictionary]) -> void:
+func _hunt(state: RunState, hunter: Dictionary, came_from: Array[String], report: Array[Dictionary]) -> void:
 	var from: String = hunter.at
 	var mood: String = hunter.mood
 	var walked := hunters.act(state, board, hunter)
 	if not walked.is_empty() or hunter.mood != mood:
 		report.append({"type": "hunter", "id": hunter.id, "from": from, "path": walked, "mood": hunter.mood})
+	var met := state.group_in(hunter.at)
 	# Ăn hết con cá bị thương thì no tới hết đoạn này.
 	if state.seen.get("fish_at_" + str(hunter.at), -1) == state.season:
 		hunter.mood = "fed"
 		hunter.rest = 99
 		report.append({"type": "feast", "id": hunter.id, "at": hunter.at})
-	elif hunter.at == state.group_at and hunter.mood != "fed":
-		_attack(state, hunter, came_from, report)
+	elif met >= 0 and hunter.mood != "fed":
+		_attack(state, hunter, met, came_from[met], report)
 
 
-func _attack(state: RunState, hunter: Dictionary, came_from: String, report: Array[Dictionary]) -> void:
-	var lost := ceili(state.group_size / 2.0)
-	state.group_size -= lost
+func _attack(state: RunState, hunter: Dictionary, index: int, came_from: String, report: Array[Dictionary]) -> void:
+	var group := state.groups[index]
+	var blocked := state.armor > 0
+	var lost := 0 if blocked else ceili(group.size / 2.0)
+	state.armor -= int(blocked)
+	group.size -= lost
 	hunter.mood = "fed"
 	hunter.rest = int(hunters.kinds[hunter.kind].fed_rest)
-	var refuge := came_from
-	if refuge == hunter.at or not state.hunter_in(refuge).is_empty():
-		refuge = state.safe_at
-	if refuge == hunter.at or not state.hunter_in(refuge).is_empty():
-		refuge = board.data.start
-	report.append({"type": "attack", "id": hunter.id, "at": hunter.at, "lost": lost,
-		"left": state.group_size, "refuge": refuge})
-	state.group_at = refuge
-	if state.group_size <= 0:
+	var refuge := _refuge(state, hunter, index, came_from)
+	report.append({"type": "attack", "id": hunter.id, "group": index, "at": hunter.at, "lost": lost,
+		"left": group.size, "refuge": refuge, "blocked": blocked})
+	group.at = refuge
+	if group.size <= 0 and state.groups.size() == 1:
 		# Hồi 1 chưa tính là thua: nước trả lại đúng một con ở chỗ yên gần nhất.
-		state.group_size = 1
-		state.food = 0
-		report.append({"type": "reborn", "at": refuge})
+		group.size = 1
+		group.food = 0
+		report.append({"type": "reborn", "group": index, "at": refuge})
+
+
+## Chỗ nhóm bị cắn chạy về: ô vừa rời, rồi chỗ yên gần nhất, rồi ô trống gần nhất.
+func _refuge(state: RunState, hunter: Dictionary, index: int, came_from: String) -> String:
+	for area: String in [came_from, state.groups[index].safe_at]:
+		if _free(state, hunter, index, area):
+			return area
+	if state.groups.size() == 1:
+		return board.data.start
+	var best: String = board.data.start
+	for area in board.areas:
+		if area != board.data.nest and not board.is_locked(area) and _free(state, hunter, index, area) \
+				and board.distance(hunter.at, area) < board.distance(hunter.at, best):
+			best = area
+	return best
+
+
+func _free(state: RunState, hunter: Dictionary, index: int, area: String) -> bool:
+	var other := state.group_in(area)
+	return area != hunter.at and state.hunter_in(area).is_empty() and (other < 0 or other == index)
 
 
 func _regrow(state: RunState) -> void:

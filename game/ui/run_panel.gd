@@ -1,0 +1,92 @@
+class_name RunPanel
+extends CanvasLayer
+## Bảng của lượt nhiều nhóm: mỗi nhóm một dòng, và các nút Qua mùa, Nhớ lại, Toàn cảnh.
+
+signal picked(index: int)
+signal next
+signal recalled
+signal looked_wide
+
+var _rows: Array[Button] = []
+var _list := VBoxContainer.new()
+var _side := VBoxContainer.new()
+var _note := Label.new()
+var _next: Button
+var _recall: Button
+var _wide: Button
+
+
+func setup(count: int) -> void:
+	layer = 62
+	visible = false
+	_list.position = Vector2(24.0, 22.0)
+	_list.add_theme_constant_override("separation", 6)
+	add_child(_list)
+	for i in count:
+		var row := Buttons.make("", Vector2(296.0, 40.0), 17)
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.focus_mode = Control.FOCUS_NONE
+		row.pressed.connect(func() -> void: picked.emit(i))
+		_list.add_child(row)
+		_rows.append(row)
+	_note.add_theme_font_override("font", Buttons.PLAIN)
+	_note.add_theme_font_size_override("font_size", 16)
+	_note.add_theme_color_override("font_color", Color(0.80, 0.90, 0.92))
+	_note.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	_note.add_theme_constant_override("shadow_outline_size", 8)
+	_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(_note)
+	_side.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_side.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_side.offset_right = -24.0
+	_side.offset_bottom = -26.0
+	_side.offset_left = -24.0
+	_side.offset_top = -26.0
+	_side.add_theme_constant_override("separation", 8)
+	add_child(_side)
+	_wide = _add(Words.of("run", "wide"), Vector2(190.0, 40.0), func() -> void: looked_wide.emit())
+	_recall = _add("", Vector2(190.0, 40.0), func() -> void: recalled.emit())
+	_next = _add(Words.of("run", "next"), Vector2(190.0, 58.0), func() -> void: next.emit())
+	_next.add_theme_font_size_override("font_size", 22)
+
+
+func _add(text: String, least: Vector2, act: Callable) -> Button:
+	var button := Buttons.make(text, least, 17)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(act)
+	_side.add_child(button)
+	return button
+
+
+## bitten là số thứ tự các nhóm sẽ bị cắn nếu qua mùa bây giờ.
+func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Array[int], can_recall: bool, wide: bool) -> void:
+	for i in _rows.size():
+		var group := state.groups[i]
+		var doing := Words.of("run", "unset")
+		if group.home:
+			doing = Words.of("run", "home")
+		elif group.size <= 0:
+			doing = Words.of("run", "gone")
+		elif orders.has(i):
+			doing = Words.of("run", "stay") if orders[i] == group.at else Words.of("run", "going") % turn.board.areas[orders[i]].name
+		if i in bitten:
+			doing += "   " + Words.of("run", "danger")
+		_rows[i].text = "%d    %s    %s" % [i + 1, Words.of("run", "size") % int(group.size), doing]
+		_rows[i].disabled = not state.active(i)
+		var tone := Water.RED.lightened(0.35) if i in bitten else (Water.GOLD if i == lead else Color(0.86, 0.95, 0.96))
+		_rows[i].add_theme_color_override("font_color", tone)
+		_rows[i].modulate.a = 1.0 if i == lead or not orders.has(i) else 0.72
+	_note.text = Words.of("screen", "season") % (state.season + 1)
+	if state.armor > 0:
+		_note.text += "     " + Words.of("run", "armor") % state.armor
+	_recall.visible = state.recall > 0
+	_recall.disabled = not can_recall
+	_recall.text = Words.of("run", "recall") % state.recall
+	_wide.text = Words.of("run", "near" if wide else "wide")
+	var ready := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
+	_next.add_theme_color_override("font_color", Water.GOLD if ready else Color(0.86, 0.95, 0.96))
+
+
+func busy(on: bool) -> void:
+	_side.modulate.a = 0.35 if on else 1.0

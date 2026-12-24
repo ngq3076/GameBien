@@ -1,0 +1,425 @@
+class_name SecondRun
+extends Node2D
+## Lượt hai: ba nhóm trên một bàn cờ. Nhận lệnh cho từng nhóm, xem trước cả ba, rồi mới qua mùa.
+##
+## Cũng như Năm phút đầu, file này không quyết định luật. Luật ở game/systems, cách diễn ở stage.gd.
+
+signal ready_for_input
+signal read_on
+
+const FAST := 2.6
+const NEAR_ZOOM := 0.62
+const WIDE_ZOOM := 0.34
+
+var turn := Turn.new("zone_1", "second_run")
+var state: RunState
+var stage := Stage.new()
+var guide := RunGuide.new()
+var points := PointsScreen.new()
+## Lệnh đã đặt: {số thứ tự nhóm: ô}.
+var orders: Dictionary = {}
+var lead: int = 0
+var follow_mouse: bool = true
+var scripted: bool = false
+var busy: bool = true
+
+var _hud := Hud.new()
+var _panel := RunPanel.new()
+var _menu := PauseMenu.new()
+var _past: Array[RunState] = []
+var _hover: String = ""
+var _touched: String = ""
+var _by_touch: bool = false
+var _reading: bool = false
+var _wide: bool = false
+var _bites: int = 0
+
+
+func _ready() -> void:
+	_hud.chosen.connect(_on_chosen)
+	_menu.changed.connect(_apply_choices)
+	_menu.replay.connect(_restart)
+	add_child(points)
+	points.setup(Progress.points())
+	points.done.connect(begin)
+
+
+func _restart() -> void:
+	get_tree().reload_current_scene()
+
+
+func _on_chosen(key: String) -> void:
+	match key:
+		"recall":
+			_recall()
+		"first":
+			get_tree().change_scene_to_file("res://main.tscn")
+		_:
+			_restart()
+
+
+func _apply_choices() -> void:
+	stage.sound.muted = not _menu.sound
+	stage.motion = _menu.motion
+	stage.preview.big_text = _menu.big_text
+	_hud.big_text = _menu.big_text
+	if stage.guided != _menu.guide:
+		stage.guided = _menu.guide
+		if _reading:
+			read_on.emit()
+		elif not busy:
+			_refresh()
+
+
+func begin(gifts: Dictionary) -> void:
+	points.queue_free()
+	state = turn.start(gifts)
+	add_child(stage)
+	add_child(_hud)
+	stage.eaten = 2
+	stage.setup(turn, state, _hud)
+	_panel.setup(state.groups.size())
+	add_child(_panel)
+	add_child(_menu)
+	_panel.picked.connect(pick)
+	_panel.next.connect(end_season)
+	_panel.recalled.connect(_recall)
+	_panel.looked_wide.connect(look_wide)
+	stage.warm_up()
+	stage.sound.wake()
+	stage.sound.play("page")
+	stage.sound.layer("deep", 0.55)
+	await _wait(0.6)
+	create_tween().tween_property(stage, "dark", 0.0, 2.6).set_trans(Tween.TRANS_SINE)
+	await _wait(1.6)
+	for card: String in ["intro_1", "intro_2"]:
+		if stage.guided:
+			await _read(card)
+	_panel.visible = true
+	_settle()
+
+
+## Hai lời mở đầu hiện lúc máy quay còn lùi xa, để thấy ba nhóm nằm ở ba nơi.
+func _read(card: String) -> void:
+	_hud.tell(Words.of("run_guide", card), Words.by_hand("guide", "next", _by_touch))
+	_reading = true
+	if scripted:
+		get_tree().create_timer(2.6, false).timeout.connect(func() -> void: read_on.emit(), CONNECT_ONE_SHOT)
+	await read_on
+	_reading = false
+	stage.sound.play("page", 0.6)
+	_hud.tell("", "")
+
+
+# --- Ra lệnh -------------------------------------------------------------------
+
+func pick(index: int) -> void:
+	if busy or not state.active(index):
+		return
+	lead = index
+	stage.lead = index
+	stage.sound.play("hover", 0.7)
+	stage.flocks[index].answer()
+	_look_away()
+	_refresh()
+
+
+## Bấm vào một ô kề bên: đặt nước đi cho nhóm đang chọn. Bấm vào nhóm ở xa thì chuyển sang nhóm đó.
+func press(area: String) -> void:
+	if stage.over:
+		return
+	if busy:
+		Engine.time_scale = FAST
+		return
+	if area == "":
+		return
+	if not _in_reach(area):
+		if state.group_in(area) >= 0:
+			pick(state.group_in(area))
+		return
+	var why := _refusal(area)
+	if why != "":
+		stage.sound.play("refuse")
+		_hud.say(Words.of("voice", "refused"), 1.0)
+		_hud.hint(Words.of("hint", why))
+		return
+	orders[lead] = area
+	stage.sound.play("move", 0.45, 1.25)
+	stage.flocks[lead].answer()
+	stage.preview.tap(turn.board.position(area) if area != state.groups[lead].at else stage.cells.center)
+	_make_way(area)
+	lead = _next_to_order()
+	stage.lead = lead
+	_look_away()
+	_refresh()
+
+
+func _in_reach(area: String) -> bool:
+	return area == state.groups[lead].at or area in turn.board.links(state.groups[lead].at)
+
+
+## Hai nhóm không cùng tới một ô. Nhóm kia mới chỉ đang đứng ở đó thì được, vì nó còn đi chỗ khác được.
+func _refusal(area: String) -> String:
+	var why := turn.refusal(state, area, lead)
+	if why != "" or area == turn.board.data.nest or area == state.groups[lead].at:
+		return why
+	for i: int in orders:
+		if i != lead and orders[i] == area and state.groups[i].at != area:
+			return "crowded"
+	return ""
+
+
+## Nhóm kia đang định ở lại ô này, hay đang định vào chỗ nhóm này ở lại, thì phải đặt lại nước đi.
+func _make_way(area: String) -> void:
+	for i: int in orders.keys():
+		if i != lead and orders[i] == area and area != turn.board.data.nest:
+			orders.erase(i)
+
+
+## Nhóm phải nhường chỗ đứng trước, rồi tới nhóm chưa có lệnh, rồi thì giữ nguyên.
+func _next_to_order() -> int:
+	if _in_the_way(orders) >= 0:
+		return _in_the_way(orders)
+	for step in range(1, state.groups.size()):
+		var next := (lead + step) % state.groups.size()
+		if state.active(next) and not orders.has(next):
+			return next
+	return lead
+
+
+## Nhóm chưa có lệnh mà đang đứng ở ô một nhóm khác định tới. -1 là không có.
+func _in_the_way(tried: Dictionary) -> int:
+	var goals := turn.targets(state, tried)
+	for i in goals.size():
+		if goals[i] != "" and not tried.has(i) and goals.count(goals[i]) > 1:
+			return i
+	return -1
+
+
+func end_season() -> void:
+	if busy or stage.over:
+		return
+	if _in_the_way(orders) >= 0:
+		stage.sound.play("refuse")
+		pick(_in_the_way(orders))
+		return
+	busy = true
+	_past.append(state.copy())
+	_look_away()
+	_wide = false
+	stage.playing = true
+	stage.point_at = ""
+	stage.show_at = ""
+	stage.preview.clear()
+	stage.preview.routes = []
+	_hud.tell("", "")
+	_panel.busy(true)
+	for i in state.groups.size():
+		if state.active(i):
+			stage.flocks[i].answer()
+	var report := turn.play_all(state, orders)
+	orders = {}
+	_bites += report.filter(func(one: Dictionary) -> bool: return one.type == "attack" and not one.blocked).size()
+	guide.note(turn, state, report)
+	await stage.perform(report)
+	Engine.time_scale = 1.0
+	if state.reached_nest:
+		await _finish()
+	elif state.lost:
+		_lose()
+	else:
+		_settle()
+
+
+func _recall() -> void:
+	if state.recall <= 0 or _past.is_empty() or (busy and not state.lost):
+		return
+	var left := state.recall - 1
+	state = _past.pop_back()
+	state.recall = left
+	orders = {}
+	stage.over = false
+	stage.sound.play("reborn")
+	stage.dark = 0.9
+	stage.resync(state)
+	_hud.clear_title()
+	create_tween().tween_property(stage, "dark", 0.0, 1.0)
+	_settle()
+
+
+func _settle() -> void:
+	if not state.active(lead):
+		for i in state.groups.size():
+			if state.active(i):
+				lead = i
+				break
+	stage.lead = lead
+	_panel.busy(false)
+	stage.rest([] as Array[String])
+	busy = false
+	_refresh()
+	ready_for_input.emit()
+
+
+func _finish() -> void:
+	_panel.visible = false
+	await stage.homecoming()
+	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites")] as Array[String],
+		{"again": Words.of("run", "again"), "first": Words.of("run", "first")})
+
+
+func _lose() -> void:
+	stage.over = true
+	create_tween().tween_property(stage, "dark", 0.80, 1.4)
+	var choices := {"again": Words.of("run", "again")}
+	if state.recall > 0:
+		choices = {"recall": Words.of("run", "recall") % state.recall, "again": Words.of("run", "again")}
+	_hud.title([Words.of("run", "lost"), Words.of("run", "lost_line"), ""] as Array[String], choices)
+
+
+# --- Xem trước -----------------------------------------------------------------
+
+## Rê chuột vào một ô: thấy kết quả của cả ba nước, với nhóm đang chọn đi tới ô đó.
+func point_at(area: String) -> void:
+	if area == _hover:
+		return
+	_hover = area
+	stage.hover = area
+	if area != "":
+		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
+		stage.sound.play("hover", 0.5)
+	else:
+		_look_away()
+	_refresh()
+
+
+func _look_away() -> void:
+	_hover = ""
+	stage.hover = ""
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
+
+
+## Lệnh đang đặt, cộng với nước đang rê chuột vào nếu đi được.
+func plan() -> Dictionary:
+	var tried := orders.duplicate()
+	if _hover != "" and _in_reach(_hover) and _refusal(_hover) == "":
+		tried[lead] = _hover
+		for i: int in orders:
+			if i != lead and orders[i] == _hover and _hover != turn.board.data.nest:
+				tried.erase(i)
+	return tried
+
+
+func _refresh() -> void:
+	var tried := plan()
+	var why := _refusal(_hover) if _hover != "" and _in_reach(_hover) else ""
+	var jam := _in_the_way(tried)
+	var seen := turn.forecast_all(state, tried)
+	var bitten: Array[int] = []
+	for one: Dictionary in seen.report:
+		if one.type == "attack" and not one.blocked:
+			bitten.append(one.group)
+	stage.preview.show_forecast(_hover, seen, why)
+	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary: return {"from": state.groups[i].at, "to": tried[i]}))
+	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded"] else "")
+	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
+	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
+	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return tried.has(i) or not state.active(i))
+	bitten.assign(bitten.filter(func(i: int) -> bool: return tried.has(i) or all_set))
+	guide.by_touch = _by_touch
+	var now := guide.advise(turn, state, orders, lead, bitten, jam) if stage.guided else {}
+	stage.point_at = now.get("at", "")
+	stage.show_at = stage.point_at if stage.point_at != "" else state.groups[lead].at
+	if now.is_empty():
+		_hud.tell("", "")
+	elif why == "":
+		_hud.tell(now.line, now.task)
+
+
+func look_wide() -> void:
+	if not busy:
+		_wide = not _wide
+		_refresh()
+
+
+func _process(_delta: float) -> void:
+	if state == null:
+		return
+	_number_groups()
+	if busy or stage.over:
+		return
+	stage.hold_camera = _wide
+	if _wide:
+		stage.sea.look = Vector2(1920.0, 1080.0)
+	stage.sea.zoom = WIDE_ZOOM if _wide else NEAR_ZOOM
+	stage.glance = get_global_mouse_position() if follow_mouse else Vector2.INF
+	if follow_mouse:
+		point_at(_area_under(get_global_mouse_position()))
+
+
+func _number_groups() -> void:
+	var tags: Array[Dictionary] = []
+	for i in state.groups.size():
+		if state.active(i) and not stage.over:
+			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "lit": i == lead and not busy, "ghost": false})
+			if not busy and orders.get(i, state.groups[i].at) != state.groups[i].at:
+				tags.append({"at": turn.board.position(orders[i]), "text": str(i + 1), "lit": false, "ghost": true})
+	stage.preview.tags = tags
+
+
+func _area_under(at: Vector2) -> String:
+	var places: Array = [state.groups[lead].at] + turn.board.links(state.groups[lead].at)
+	for i in state.groups.size():
+		if state.active(i) and not state.groups[i].at in places:
+			places.append(state.groups[i].at)
+	var best := ""
+	var nearest := 34.0
+	for id: String in places:
+		var off := at.distance_to(turn.board.position(id)) - float(turn.board.areas[id].radius)
+		if off < nearest:
+			nearest = off
+			best = id
+	return best
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if state == null:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
+		if _reading:
+			read_on.emit()
+		else:
+			_clicked(get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position)
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
+		follow_mouse = not scripted
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if _reading:
+			read_on.emit()
+		elif event.keycode in [KEY_1, KEY_2, KEY_3] and event.keycode - KEY_1 < state.groups.size():
+			pick(event.keycode - KEY_1)
+		elif event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+			end_season()
+		elif event.keycode == KEY_TAB:
+			look_wide()
+			get_viewport().set_input_as_handled()
+
+
+## Màn cảm ứng: chạm lần đầu là xem trước, chạm lại mới đặt nước đi. Chạm vào nhóm khác thì chọn luôn.
+func _clicked(at: Vector2) -> void:
+	var area := _area_under(at)
+	if _by_touch and not busy and area != "" and area != _touched and _in_reach(area):
+		_touched = area
+		follow_mouse = false
+		point_at(area)
+		return
+	_touched = ""
+	press(area)
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0

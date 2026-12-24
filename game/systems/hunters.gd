@@ -59,7 +59,7 @@ func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) ->
 			break
 		walked.append(step)
 		hunter.at = step
-		if step == state.group_at:
+		if state.group_in(step) >= 0:
 			break
 	return walked
 

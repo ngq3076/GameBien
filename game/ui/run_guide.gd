@@ -1,0 +1,79 @@
+class_name RunGuide
+extends RefCounted
+## Người dẫn đường của lượt hai: dạy cách ra lệnh cho ba nhóm, rồi nói tới cái khó của nhóm đang chọn.
+##
+## Chỉ đọc trạng thái. Chữ nằm ở nhóm "run_guide" trong text_vi.json, {n} là số của nhóm.
+
+const LOW_GAP := "narrow_gap"
+const HIGH_GAP := "second_gap"
+const PATIENCE := 4
+
+## Đã mấy mùa mà cả đàn không gần tổ thêm được chút nào.
+var stalled: int = 0
+var by_touch: bool = false
+var _best: int = 9999
+var _bitten: String = ""
+
+
+func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
+	var far := 0
+	for i in state.groups.size():
+		if state.active(i):
+			far += turn.board.distance(state.groups[i].at, turn.board.data.nest)
+	stalled = 0 if far < _best else stalled + 1
+	_best = mini(_best, far)
+	_bitten = ""
+	for one in report:
+		if one.type == "attack":
+			_bitten = "shielded" if one.blocked else "bitten"
+			if int(one.left) <= 0:
+				_bitten = "group_gone"
+
+
+## orders là lệnh đã đặt. bitten là các nhóm đã có lệnh mà sẽ bị cắn, jam là nhóm đang đứng chắn chỗ nhóm khác định tới.
+func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: Array[int], jam: int) -> Dictionary:
+	if jam >= 0:
+		return _say("jam", "make_way", "", jam)
+	var waiting := range(state.groups.size()).filter(func(i: int) -> bool: return state.active(i) and not orders.has(i))
+	if not bitten.is_empty():
+		return _say("danger", "change", "", bitten[0])
+	if state.season == 0:
+		if waiting.is_empty():
+			return _say("together", "next", "")
+		if orders.is_empty():
+			return _say("order", "order_first", "gravel_flat" if lead == 0 else "", lead)
+		return _say("more", "order_next", "", lead)
+	if waiting.is_empty():
+		return _say("ready", "next", "")
+	if _bitten != "" and orders.is_empty():
+		return _say(_bitten, "order_next", "", lead)
+	var here: String = state.groups[lead].at
+	if here == HIGH_GAP:
+		return _say("last", "order_next", turn.board.data.nest, lead)
+	# Phía sau Khe Hẹp thì mọi đường tới tổ đều phải qua đó
+	var gap := LOW_GAP if LOW_GAP in turn.board.path(here, turn.board.data.nest) else HIGH_GAP
+	var side := "low" if gap == LOW_GAP else "high"
+	if here == LOW_GAP or turn.refusal(state, gap, lead) in ["", "far"] and _open(state, gap):
+		var step := turn.board.path(here, turn.board.data.nest)[0]
+		var safe := _harmless(turn, state, orders, lead, step)
+		return _say("open_" + side if here != LOW_GAP else "through", "order_next", step if safe else "", lead)
+	return _say(side + ("_help" if stalled >= PATIENCE else "_goal"), "order_next", "", lead)
+
+
+func _say(line: String, task: String, at: String, index: int = 0) -> Dictionary:
+	var number := str(index + 1)
+	return {"line": Words.by_hand("run_guide", line, by_touch).replace("{n}", number), "task": Words.by_hand("run_guide", task, by_touch).replace("{n}", number), "at": at}
+
+
+func _open(state: RunState, gap: String) -> bool:
+	var pack := state.hunter_in(gap)
+	return pack.is_empty() or pack.mood == "fed"
+
+
+## Không chỉ vào chỗ đi không được, chỗ đã có nhóm khác, hay chỗ bước vào là có nhóm bị cắn.
+func _harmless(turn: Turn, state: RunState, orders: Dictionary, lead: int, step: String) -> bool:
+	var tried := orders.duplicate()
+	tried[lead] = step
+	if turn.clash(state, tried) != "":
+		return false
+	return not turn.forecast_all(state, tried).report.any(func(one: Dictionary) -> bool: return one.type == "attack")

@@ -11,7 +11,8 @@
   "refused": "Không.",
   "bitten": "Thiếu.",
   "nest": "Ở đây.",
-  "giant": "Lạ."
+  "giant": "Lạ.",
+  "shielded": "Cứng."
  },
  "machine": {
   "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
@@ -28,13 +29,13 @@
   "lure": "Bầy Mút không thấy bạn. Chúng chỉ đi theo máu",
   "upstream": "Máu trôi theo dòng. Ăn ở chỗ nào nước chảy về phía chúng",
   "hunter": "Bầy Mút đang chắn khe này",
-  "locked": "Sâu quá. Chưa xuống được"
+  "locked": "Sâu quá. Chưa xuống được",
+  "crowded": "Có nhóm khác định tới ô này rồi. Mỗi ô chỉ chứa một nhóm"
  },
  "screen": {
   "season": "Mùa %d",
   "end_title": "Năm phút đầu",
   "end_line": "Tới Khe Đá sau %d mùa. Đàn còn %d con.",
-  "end_next": "Bản sau: đầu đàn có tên, và hai phái đầu tiên.",
   "again": "Chơi lại",
   "menu": "Tạm dừng",
   "sound": "Tiếng",
@@ -46,7 +47,9 @@
   "keys": "Chuột trái: đi, ăn, chờ    ·    Dấu cách: chờ một mùa    ·    Esc: tạm dừng",
   "start_title": "Năm phút đầu",
   "start": "Bấm để bắt đầu",
-  "guide": "Người dẫn đường"
+  "guide": "Người dẫn đường",
+  "end_points": "Mỗi con cho 1 điểm thuộc tính, nhiều nhất 5. Bạn được %d điểm cho lượt hai.",
+  "onward": "Vào lượt hai"
  },
  "guide": {
   "intro_1": "Đây là một con vi khuẩn, sống một mình giữa biển tối. Bạn là người dẫn đường cho nó.",
@@ -90,5 +93,70 @@
   "wait": "Bấm vào đàn để chờ một mùa",
   "through_gap": "Bơi vào Khe Thứ Hai",
   "to_nest": "Bơi vào Khe Đá"
+ },
+ "points": {
+  "title": "Chia điểm thuộc tính",
+  "why": "Lượt một về đích bao nhiêu con thì có bấy nhiêu điểm, nhiều nhất là 5.",
+  "left": "Còn %d trên %d điểm",
+  "armor": "Giáp",
+  "armor_does": "Mỗi điểm đỡ trọn một lần bị cắn, không mất con nào.",
+  "brood": "Sinh sản",
+  "brood_does": "Mỗi điểm thêm một con ngay từ đầu, chia lần lượt cho các nhóm.",
+  "recall": "Lý trí",
+  "recall_does": "Mỗi điểm lùi lại được một mùa để đi lại.",
+  "go": "Bắt đầu lượt hai",
+  "go_early": "Bắt đầu, bỏ điểm thừa"
+ },
+ "run": {
+  "size": "%d con",
+  "unset": "chưa có lệnh",
+  "stay": "ở lại",
+  "home": "đã về tổ",
+  "gone": "không còn",
+  "danger": "sẽ bị cắn",
+  "armor": "Giáp %d",
+  "next": "Qua mùa",
+  "recall": "Nhớ lại (%d)",
+  "wide": "Toàn cảnh",
+  "near": "Nhìn gần",
+  "won": "Cả đàn đã về",
+  "won_line": "Về tới Khe Đá sau %d mùa, còn %d con.",
+  "bites": "Bị cắn %d lần.",
+  "no_bites": "Không bị cắn lần nào.",
+  "lost": "Biển yên lại",
+  "lost_line": "Không còn con nào để về tổ.",
+  "again": "Chơi lại lượt hai",
+  "first": "Chơi lại từ đầu",
+  "going": "tới %s"
+ },
+ "run_guide": {
+  "intro_1": "Kẻ Nuốt đi qua, sóng của nó đánh đàn tan làm ba nhóm, mỗi nhóm một nơi.",
+  "intro_2": "Hãy gom cả ba về Khe Đá. Mỗi mùa, mỗi nhóm được đi một nước.",
+  "order": "Nhóm đang chọn có vòng vàng. Bấm vào một ô kề bên để đặt nước đi cho nhóm {n}.",
+  "order_first": "Đặt nước đi cho nhóm {n}",
+  "more": "Mới đặt thôi, chưa đi đâu cả. Bấm số ở góc trên hoặc bấm vào nhóm để đổi lại.",
+  "order_next": "Đặt nước đi cho nhóm {n}",
+  "together": "Ba nhóm sẽ đi cùng một lúc, rồi tới lượt biển. Vết đỏ là chỗ máu và bầy săn sẽ tới.",
+  "next": "Bấm Qua mùa",
+  "ready": "Đã đủ lệnh. Ưng rồi thì qua mùa.",
+  "danger": "Đi như vậy thì nhóm {n} sẽ bị cắn.",
+  "change": "Đổi nước đi, hoặc chấp nhận mất vài con rồi bấm Qua mùa",
+  "bitten": "Có nhóm vừa bị cắn. Bầy săn no rồi, nó sẽ ngủ vài mùa và không chắn đường nữa.",
+  "shielded": "Giáp vừa đỡ trọn một lần cắn. Bầy săn tưởng đã no, nó sẽ ngủ vài mùa.",
+  "group_gone": "Một nhóm đã mất hẳn. Những nhóm còn lại vẫn phải về tới tổ.",
+  "low_goal": "Nhóm {n} kẹt sau Khe Hẹp vì bầy đỏ chắn ở đó. Phải có thứ gì kéo bầy ấy đi.",
+  "low_help": "Một nhóm ăn ở Khoảng Trời thì bầy bỏ khe tìm tới đó. Không thì cứ đợi, lâu lâu có cá bị thương trôi qua kéo nó đi.",
+  "high_goal": "Khe Thứ Hai là lối duy nhất về tổ, và có bầy đỏ chắn. Một nhóm dụ, nhóm khác lẻn qua.",
+  "high_help": "Một nhóm ăn ở Thềm Rêu, máu sẽ trôi xuống dưới Khe Thứ Hai. Lúc bầy đi khỏi thì nhóm khác vào.",
+  "open_low": "Khe Hẹp đang trống. Đưa nhóm {n} qua đi.",
+  "open_high": "Khe Thứ Hai đang trống. Đưa nhóm {n} tới đó.",
+  "through": "Nhóm {n} qua được Khe Hẹp rồi. Đi tiếp lên Khoảng Trời.",
+  "last": "Khe Đá ở ngay cạnh nhóm {n}.",
+  "jam": "Nhóm {n} đang đứng ở ô mà nhóm khác định tới. Mỗi ô chỉ chứa một nhóm.",
+  "make_way": "Cho nhóm {n} đi chỗ khác",
+  "order_touch": "Nhóm đang chọn có vòng vàng. Chạm một ô kề bên để xem trước, chạm lại lần nữa là đặt nước đi.",
+  "more_touch": "Mới đặt thôi, chưa đi đâu cả. Chạm số ở góc trên hoặc chạm vào nhóm để đổi lại.",
+  "next_touch": "Chạm Qua mùa",
+  "change_touch": "Đổi nước đi, hoặc chấp nhận mất vài con rồi chạm Qua mùa"
  }
 }

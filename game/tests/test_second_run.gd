@@ -1,0 +1,115 @@
+extends TestCase
+## Lượt hai: ba nhóm đi cùng lúc, và ba loại điểm thuộc tính.
+
+const Film := preload("res://tests/film_second.gd")
+
+## Đường về của từng nhóm khi chỉ còn mình nó, máy tìm ra.
+const LONE: Array[String] = [
+	"gravel_flat,before_gap,gravel_flat,before_gap,gravel_flat,warm_pool,gravel_flat,before_gap,narrow_gap,open_sky,slant,moss_shelf,slant,stone_door,second_gap,rock_cleft",
+	"slant,moss_shelf,slant,stone_door,second_gap,rock_cleft",
+	"moss_shelf,slant,stone_door,second_gap,rock_cleft",
+]
+
+var turn := Turn.new("zone_1", "second_run")
+
+
+func test_solution_brings_everyone_home() -> bool:
+	var state := turn.start()
+	for season: String in Film.SOLUTION.split("/"):
+		var orders := {}
+		for order in season.split(","):
+			orders[int(order.get_slice(":", 0))] = order.get_slice(":", 1)
+		var report := turn.play_all(state, orders)
+		ok(not report.is_empty(), "mùa %d không đi được: %s" % [state.season + 1, turn.clash(state, orders)])
+		ok(not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "mùa %d có nhóm bị cắn" % state.season)
+	ok(state.reached_nest, "đi đúng lời giải mà chưa về tổ")
+	return true
+
+
+## Còn đúng một nhóm thì vẫn về được mà không bị cắn, nhưng nhóm ở xa nhất chậm hơn cả ba nhóm đi cùng.
+func test_nobody_is_ever_stuck() -> bool:
+	for who in 3:
+		var state := turn.start()
+		for i in 3:
+			if i != who:
+				state.groups[i].size = 0
+		var bitten := false
+		for area: String in LONE[who].split(","):
+			bitten = bitten or turn.play_all(state, {who: area}).any(func(one: Dictionary) -> bool: return one.type == "attack")
+		ok(state.reached_nest and not bitten, "nhóm %d đi một mình thì kẹt" % (who + 1))
+	ok(Film.SOLUTION.split("/").size() < LONE[0].split(",").size(), "ba nhóm giúp nhau phải nhanh hơn đi một mình")
+	return true
+
+
+## 200 ván bừa: xem trước phải đúng y như lúc chơi thật, không ô nào có hai nhóm, không ai kẹt.
+func test_forecast_matches_play() -> bool:
+	for seed_ in 200:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_
+		var state := turn.start({"armor": seed_ % 3, "brood": seed_ % 4})
+		for season in 40:
+			var orders := {}
+			for i in 3:
+				var choices: Array = turn.board.links(state.groups[i].at) + [state.groups[i].at]
+				orders[i] = choices[rng.randi() % choices.size()]
+				if turn.clash(state, orders) != "":
+					orders.erase(i)
+			if turn.clash(state, orders) != "":
+				orders = {}
+			var seen := turn.forecast_all(state, orders)
+			var report := turn.play_all(state, orders)
+			ok(str(seen.report) == str(report) and str(seen.state.groups) == str(state.groups), "seed %d mùa %d: xem trước khác lúc chơi" % [seed_, season])
+			var places := range(3).filter(func(i: int) -> bool: return state.active(i)).map(func(i: int) -> String: return state.groups[i].at)
+			ok(places.all(func(at: String) -> bool: return places.count(at) == 1), "seed %d mùa %d: hai nhóm chung một ô" % [seed_, season])
+			for i in 3:
+				if state.active(i):
+					ok(state.hunter_in(state.groups[i].at).get("mood", "fed") == "fed", "seed %d mùa %d: nhóm %d đứng cùng bầy còn đói" % [seed_, season, i + 1])
+			if state.reached_nest or state.lost:
+				break
+	return true
+
+
+func test_one_area_holds_one_group() -> bool:
+	var state := turn.start()
+	ok(turn.clash(state, {1: "slant", 2: "slant"}) == "crowded", "hai nhóm tới cùng một ô mà không báo")
+	ok(turn.clash(state, {1: "slant", 2: "moss_shelf"}) == "", "hai ô khác nhau thì phải đi được")
+	ok(turn.play_all(state, {1: "slant", 2: "slant"}).is_empty() and state.season == 0, "lệnh không đi được mà mùa vẫn qua")
+	return true
+
+
+## Đi vào ô có máu loang tới khi bị cắn, có Giáp thì không mất con nào.
+func test_armor_takes_one_bite() -> bool:
+	for armor in [0, 1]:
+		var state := turn.start({"armor": armor})
+		var bite := {}
+		for season in 8:
+			var found := turn.play_all(state, {1: "open_sky"}).filter(func(one: Dictionary) -> bool: return one.type == "attack" and one.group == 1)
+			if not found.is_empty():
+				bite = found[0]
+				break
+		ok(not bite.is_empty(), "ăn mãi ở Khoảng Trời mà bầy không tới")
+		ok(bite.get("blocked", false) == (armor == 1) and (int(bite.get("lost", 0)) == 0) == (armor == 1), "Giáp %d đỡ sai" % armor)
+		ok(state.armor == 0, "Giáp dùng rồi phải hết")
+	return true
+
+
+func test_points() -> bool:
+	ok(Reward.points(1) == 1 and Reward.points(4) == 4 and Reward.points(5) == 5, "mỗi con một điểm")
+	ok(Reward.points(8) == 5, "nhiều nhất năm điểm")
+	var sizes := turn.start({"brood": 4}).groups.map(func(group: Dictionary) -> int: return group.size)
+	ok(sizes == [4, 3, 3], "Sinh sản chia lần lượt cho các nhóm, đang là %s" % str(sizes))
+	ok(turn.start({"recall": 2}).recall == 2, "Lý trí vào trạng thái")
+	return true
+
+
+## Mất sạch ba nhóm thì thua, còn một con về tổ thì vẫn là về.
+func test_lost_and_home() -> bool:
+	var state := turn.start()
+	for i in 3:
+		state.groups[i].size = 0
+	state.groups[0].size = 1
+	state.groups[0].at = "second_gap"
+	state.hunters.clear()
+	turn.play_all(state, {0: turn.board.data.nest})
+	ok(state.reached_nest and not state.lost, "một con về tổ là về")
+	return true

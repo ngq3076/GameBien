@@ -48,6 +48,8 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 Vị trí, bán kính và lối đi giữa các ô nằm trong `game/data/zone_1.json`. Đáy biển được dựng từ chính file đó, nên dời một ô thì chạy lại `art/zone_1/build_sea_floor.py` là hình khớp theo.
 
+Lượt hai dùng lại Vùng 1. Chỗ khác nằm ở `game/data/second_run.json`: ba nhóm đứng ở đâu, và hai con cá bị thương trôi qua lúc nào.
+
 ## Ô và tầm nhìn
 
 - Mỗi vùng là một bức tranh liền, chia thành khoảng 16 ô có hình dạng tự do. Viền ô chỉ hiện khi trỏ vào.

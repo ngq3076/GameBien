@@ -1,6 +1,6 @@
 # Mùa và điểm lệnh
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần xã vẫn kiếm ăn chậm ở nhà.
 
@@ -10,6 +10,15 @@ Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần x
 - Mỗi mùa mỗi nhóm đi **một nước**, rồi biển đi một nước. Không có bảng phân việc, không có điểm lệnh: số nhóm chính là số nước đi.
 - Game luôn cho thấy trước mùa sau: máu trôi tới đâu, kẻ săn đi tới đâu, ai bị cắn.
 - Trong Bản 1 mỗi cú bấm là một mùa, vì mới có một nhóm.
+
+## Ba nhóm trên một bàn cờ
+
+- Đặt nước đi cho từng nhóm trước, đổi bao nhiêu lần cũng được, bấm **Qua mùa** thì cả ba bơi cùng lúc. Nhóm không có lệnh thì ở yên.
+- Chọn nhóm bằng cách bấm vào nhóm, bấm dòng của nó ở góc trên, hoặc phím 1, 2, 3. Nhóm đang chọn có vòng vàng, nhóm đã có lệnh thì dòng của nó dịu đi.
+- Mỗi ô chỉ chứa một nhóm, trừ tổ. Hai nhóm đổi chỗ cho nhau thì được. Định vào ô nhóm khác đang đứng thì nhóm đó được chọn ngay để đi chỗ khác.
+- Rê chuột vào ô nào thì thấy kết quả của cả ba nước, không chỉ nước đó. Dòng của nhóm nào sắp bị cắn thì đỏ lên.
+- Nhóm hết con thì mất hẳn. Mất cả ba thì thua, chơi lại, hoặc dùng [Lý trí](../diem-thuoc-tinh/design.md) để lùi một mùa.
+- Màn đầu có ba nhóm hai con ở Vũng Ấm, Khoảng Trời và Thềm Rêu. Máy đã tìm được cách về đủ sau 14 mùa mà không bị cắn. Nhóm nào còn lại một mình cũng vẫn có đường về, vì lâu lâu có cá bị thương trôi qua kéo bầy săn đi. Nhóm ở Vũng Ấm mà đi một mình thì mất 16 mùa.
 
 Phần dưới là nhịp của bản lớn, nằm trong [Kho](../../kho.md) trừ bảng bốn mùa.
 
@@ -70,6 +79,7 @@ Mùa nào hợp phái nào thì xem [Phái hệ](../phai-he/design.md).
 
 ## History
 
+- 2026-12-24: ba nhóm trên một bàn cờ chạy được (`game/ui/second_run.gd`).
 - 2026-12-24: bản đầu rút còn 60 tới 90 phút một vòng, mỗi nhóm một nước mỗi mùa (D-029, D-030).
 - 2026-12-24: mỗi mùa từ 1,5 phút thành khoảng 5 phút, thêm việc nhỏ dành cho vết và mùa yên.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

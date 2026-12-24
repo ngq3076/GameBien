@@ -18,6 +18,10 @@ var big_text: bool = false
 ## Chỗ người dẫn đường đang chỉ vào. INF là không chỉ.
 var pointer: Vector2 = Vector2.INF
 var pointer_reach: float = 60.0
+## Lượt nhiều nhóm: đường của mọi nước đã đặt, mỗi cái {from, to}.
+var routes: Array[Dictionary] = []
+## Số của từng nhóm: {at, text, lit (đang chọn), ghost (chỗ sẽ tới)}.
+var tags: Array[Dictionary] = []
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
@@ -67,14 +71,17 @@ func _draw() -> void:
 	for id in _choices:
 		if id != _target:
 			_beckon(_board.position(id))
-	if _target == "":
-		return
-	_name(_target)
-	_flow(_target)
-	if _refused != "":
+	for route in routes:
+		if route.from != route.to:
+			_dots(Water.path(_board, route.from, route.to), Water.GOLD, 0.12, 1.0)
+	for tag in tags:
+		_tag(tag)
+	if _target != "":
+		_name(_target)
+		_flow(_target)
+	if _target != "" and _refused != "":
 		_no_way(_board.position(_target))
-		return
-	if _target != _from:
+	elif _target != "" and routes.is_empty() and _target != _from:
 		_dots(Water.path(_board, _from, _target), Water.GOLD, 0.20, 1.0)
 	for one: Dictionary in _forecast.get("report", []):
 		match one.type:
@@ -83,7 +90,25 @@ func _draw() -> void:
 			"hunter":
 				_hunter_step(one)
 			"attack":
-				_jaws(_board.position(one.at))
+				_jaws(_board.position(one.at), one.blocked)
+
+
+## Số của nhóm trong một vòng tròn nhỏ. Nhóm đang chọn thì có thêm vòng lớn quanh cả nhóm.
+func _tag(tag: Dictionary) -> void:
+	var k := 1.0 / zoom
+	var at: Vector2 = tag.at
+	if tag.lit:
+		for i in 16:
+			var a := i * TAU / 16.0 + _clock * 0.25
+			draw_arc(at, 132.0, a, a + 0.24, 6, Color(Water.GOLD, 0.95), 3.2 * k, true)
+	if not tag.ghost:
+		at += Vector2(0.0, -96.0 - 22.0 * k)
+	var tone := Color(Water.GOLD, 0.6 if tag.ghost else 1.0)
+	draw_circle(at, 15.0 * k, Color(0.0, 0.05, 0.08, 0.85), true, -1.0, true)
+	draw_arc(at, 15.0 * k, 0.0, TAU, 32, tone, 2.0 * k, true)
+	draw_set_transform(at, 0.0, Vector2(k, k))
+	draw_string(PLAIN, Vector2(-14.0, 7.0), tag.text, HORIZONTAL_ALIGNMENT_CENTER, 28.0, 19, tone)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Tên ô, đặt ở mép trên của ô đang rê chuột vào.
@@ -92,6 +117,8 @@ func _name(id: String) -> void:
 	var size := 24 if big_text else 17
 	var wide := PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var at := _board.position(id) + Vector2(0.0, -minf(float(_board.areas[id].radius) * 0.62, 150.0))
+	if tags.any(func(tag: Dictionary) -> bool: return tag.at.distance_to(at) < 220.0):
+		at.y = minf(at.y, _board.position(id).y - 150.0 - 34.0 / zoom)
 	draw_set_transform(at, 0.0, Vector2.ONE / zoom)
 	draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.75 * _shown))
 	draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.90, 0.97, 0.98, 0.95 * _shown))
@@ -185,7 +212,10 @@ func _hunter_step(one: Dictionary) -> void:
 
 
 ## Hàm răng khép lại: chỗ này sẽ có con bị cắn.
-func _jaws(at: Vector2) -> void:
+func _jaws(at: Vector2, blocked: bool) -> void:
+	if blocked:
+		# Còn Giáp thì có một vòng vàng đứng giữa hàm răng và đàn
+		draw_arc(at, 60.0, 0.0, TAU, 60, Color(Water.GOLD, 0.95 * _shown), 7.0, true)
 	var bite := 0.5 + 0.5 * sin(_clock * 6.5)
 	draw_circle(at, 74.0, Color(0.6, 0.0, 0.03, 0.20 * _shown), true, -1.0, true)
 	draw_arc(at, 74.0, 0.0, TAU, 60, Color(Water.RED, _shown), 4.0, true)

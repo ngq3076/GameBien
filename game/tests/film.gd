@@ -13,20 +13,27 @@ const STEPS := "warm_pool,warm_pool,gravel_flat,before_gap,narrow_gap,open_sky,s
 
 var _args: Dictionary = {"out": "", "every": "1.0", "until": "400", "steps": STEPS, "think": "1.3", "skip": "0", "title": "1.6", "touch": ""}
 var _game: FirstMinutes
+var _stage: Stage
 var _time: float = 0.0
 var _next: float = 0.0
 var _count: int = 0
 
 
-func _initialize() -> void:
+func _read_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if "=" in arg:
 			_args[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
 	if _args.out != "":
 		DirAccess.make_dir_recursive_absolute(_args.out)
+
+
+func _initialize() -> void:
+	_read_args()
+	Progress.file = "user://tien-do-thu.cfg"
 	_game = (load("res://main.tscn") as PackedScene).instantiate()
 	_game.follow_mouse = false
 	_game.scripted = true
+	_stage = _game.stage
 	root.add_child(_game)
 	_play()
 
@@ -105,11 +112,15 @@ func _play_blindly(how: PackedStringArray) -> void:
 
 ## Trên màn hình có đúng bằng trong luật không: mấy con, đứng ở đâu, bầy săn ở đâu, còn bao nhiêu mồi, máu ở ô nào.
 func _compare() -> void:
-	var state := _game.state
-	var stage := _game.stage
-	var board := _game.turn.board
-	_same("số con", stage.cells.cells.size(), state.group_size)
-	_same("đàn lệch chỗ", int(stage.cells.center.distance_to(board.position(state.group_at)) > 190.0), 0)
+	compare(_stage, _game.state)
+
+
+func compare(stage: Stage, state: RunState) -> void:
+	var board := stage.turn.board
+	for i in state.groups.size():
+		_same("số con nhóm %d" % (i + 1), stage.flocks[i].cells.size(), state.groups[i].size)
+		if state.active(i):
+			_same("nhóm %d lệch chỗ" % (i + 1), int(stage.flocks[i].center.distance_to(board.position(state.groups[i].at)) > 190.0), 0)
 	for hunter in state.hunters:
 		var pack := stage.packs[hunter.id]
 		_same("bầy %s lệch chỗ" % hunter.id, int(pack._progress >= 1.0 and pack.center.distance_to(board.position(hunter.at)) > 5.0), 0)
@@ -122,7 +133,7 @@ func _compare() -> void:
 
 func _same(what: String, shown: int, real: int) -> void:
 	if shown != real:
-		print("LỆCH mùa %d: %s, trên màn hình %d, trong luật %d" % [_game.state.season, what, shown, real])
+		print("LỆCH mùa %d: %s, trên màn hình %d, trong luật %d" % [_stage.state.season, what, shown, real])
 
 
 func _process(delta: float) -> bool:
@@ -148,14 +159,18 @@ func _shoot() -> void:
 
 func _who_is_where() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for cell: Dictionary in _game.stage.cells.cells:
-		_note(found, "me", cell.at, 46.0 * cell.grown)
-	for spot in _game.stage.drifters.spots(_game.stage.cells.center, 20):
+	# Màn chữ ở cuối cố ý làm biển tối đi, không đo độ rõ ở đó
+	if _stage.flocks.is_empty() or (_stage.over and _stage.dark > 0.7):
+		return found
+	for flock in _stage.flocks:
+		for cell: Dictionary in flock.cells:
+			_note(found, "me", cell.at, 46.0 * cell.grown)
+	for spot in _stage.drifters.spots(_stage.cells.center, 20):
 		_note(found, "prey", spot, 34.0)
-	for pack: LeechPackView in _game.stage.packs.values():
+	for pack: LeechPackView in _stage.packs.values():
 		_note(found, "hunter", pack.middle(), 95.0)
 	var clouds: Dictionary[String, Vector3] = {}
-	for puff in _game.stage.blood._puffs:
+	for puff in _stage.blood._puffs:
 		if puff.target > 0.0 and puff.area != "trail":
 			var sum: Vector3 = clouds.get(puff.area, Vector3.ZERO)
 			clouds[puff.area] = sum + Vector3(puff.at.x, puff.at.y, 1.0)
@@ -166,7 +181,7 @@ func _who_is_where() -> Array[Dictionary]:
 
 
 func _note(found: Array[Dictionary], kind: String, at: Vector2, radius: float) -> void:
-	var camera := _game.stage.sea.camera
+	var camera := _stage.sea.camera
 	var view := Vector2(root.get_visible_rect().size)
 	var screen := (at - camera.get_screen_center_position()) * camera.zoom.x + view * 0.5
 	var size := radius * camera.zoom.x

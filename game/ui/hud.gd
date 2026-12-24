@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Chữ trên màn hình. Đàn nói bằng chữ mềm ở giữa, máy ghi bằng chữ đều nét ở góc.
 
-signal replay
+signal chosen(key: String)
 
 const VOICE := preload("res://art/fonts/Literata-Italic.ttf")
 const MACHINE := preload("res://art/fonts/JetBrainsMono.ttf")
@@ -32,6 +32,7 @@ var _voice_tween: Tween
 var _log_tween: Tween
 var _panel_on: bool = false
 var _opening: VBoxContainer
+var _ending: VBoxContainer
 var _clock: float = 0.0
 
 
@@ -172,8 +173,13 @@ func _draw_marks() -> void:
 
 
 ## Màn mở đầu: tên bản chơi và một dòng mời bấm. Bấm xong thì tan đi.
-func opening(name_: String, invite: String, keys: String) -> void:
+func opening(name_: String, invite: String, keys: String, onward: String = "") -> void:
 	_opening = _stack([name_, invite, keys], [60, 20, 14])
+	if onward != "":
+		var button := Buttons.make(onward)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.pressed.connect(func() -> void: chosen.emit("onward"))
+		_opening.add_child(button)
 	(_opening.get_child(1) as Label).add_theme_color_override("font_color", Water.GOLD)
 	create_tween().tween_property(_opening, "modulate:a", 1.0, 0.9)
 
@@ -204,16 +210,18 @@ func _stack(lines: Array, sizes: Array) -> VBoxContainer:
 	return box
 
 
-func title(lines: Array[String]) -> void:
+## Màn kết. choices là {tên lựa chọn: chữ trên nút}, bấm nút nào thì báo tên đó qua tín hiệu chosen.
+func title(lines: Array[String], choices: Dictionary) -> void:
 	var box := _stack(lines, [60, 18, 18])
-	var again := Button.new()
-	again.text = Words.of("screen", "again")
-	again.flat = true
-	again.add_theme_font_override("font", PLAIN)
-	again.add_theme_font_size_override("font_size", 18)
-	again.add_theme_color_override("font_color", Water.GOLD)
-	again.add_theme_color_override("font_hover_color", Color(1.0, 0.92, 0.75))
-	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	again.pressed.connect(func() -> void: replay.emit())
-	box.add_child(again)
+	_ending = box
+	for key: String in choices:
+		var button := Buttons.make(choices[key])
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.pressed.connect(func() -> void: chosen.emit(key))
+		box.add_child(button)
 	create_tween().tween_property(box, "modulate:a", 1.0, 1.8)
+
+
+func clear_title() -> void:
+	if is_instance_valid(_ending):
+		_ending.queue_free()

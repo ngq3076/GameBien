@@ -37,11 +37,16 @@ func _ready() -> void:
 	add_child(_hud)
 	stage.setup(turn, state, _hud)
 	stage.warm_up()
-	_hud.replay.connect(_restart)
+	_hud.chosen.connect(func(key: String) -> void:
+		if key == "onward":
+			get_tree().change_scene_to_file("res://second_run.tscn")
+		else:
+			_restart())
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_restart)
 	add_child(_menu)
-	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "start"), Words.of("screen", "keys"))
+	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "start"), Words.of("screen", "keys"),
+		Words.of("screen", "onward") if Progress.points() > 0 else "")
 
 
 func _restart() -> void:
@@ -137,6 +142,7 @@ func press(area: String) -> void:
 	_hud.cells = state.group_size
 	_hud.food = state.food
 	if state.reached_nest:
+		Progress.earn(Reward.points(state.group_size))
 		stage.ending()
 	else:
 		_settle()

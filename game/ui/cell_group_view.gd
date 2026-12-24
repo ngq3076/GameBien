@@ -14,10 +14,11 @@ var _clock: float = 0.0
 var _speed: float = 0.0
 
 
-func setup(at: Vector2, noise: Texture2D) -> void:
+func setup(at: Vector2, noise: Texture2D, count: int = 1) -> void:
 	center = at
 	_noise = noise
-	_add_cell(at, 1.0)
+	for i in count:
+		_add_cell(at + Vector2.from_angle(i * 2.39) * 60.0 * float(i > 0), 1.0)
 
 
 func _add_cell(at: Vector2, grown: float) -> Dictionary:

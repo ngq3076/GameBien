@@ -4,7 +4,9 @@
 
 ## Đang ở đây
 
-**Bản 1 đã xong phần của máy. Đang chờ cổng 50:** người thiết kế chơi rồi trả lời ba câu. Góp ý đầu tiên, 24/12: "cần một sự dẫn dắt rõ ràng hoặc hướng dẫn vì ban đầu không biết nên làm gì. thêm thoại dẫn dắn". Đã thêm người dẫn đường (`ban-1.1`), đang chờ chơi lại.
+**Xong mốc 2.1, tới mốc 2.2: đầu đàn có tên.** Lượt hai chơi được: ba nhóm, điểm thuộc tính, người dẫn đường riêng. Hai điều cần chốt cho 2.2 và 2.3 thì người thiết kế đã chốt ngày 24/12.
+
+Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
 ## Đường chính
 
@@ -14,9 +16,9 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 |---|---|---|---|---|
 | ✓ | Bản 1. Năm phút đầu | 49 | Chơi trọn từ vi khuẩn tới Khe Đá, chuột hoặc cảm ứng | `ban-1` |
 | ✓ | Bản 1.1 Người dẫn đường | 50 | Lời dẫn, việc cần làm, mũi tên chỉ chỗ | `ban-1.1` |
-| ▶⛩ | Cổng Bản 1 | 50 | Ba câu trả lời: lúc nào thấy khôn, dừng lại nhìn, muốn tắt | |
-| ○ | 2.1 Ba nhóm trên một bàn cờ | 51 | Mỗi mùa ba nước đi, xem trước cả ba cùng lúc | `ban-2.1` |
-| ○ | 2.2 Đầu đàn có tên | 52 | Ba con khác dáng, chết thì mất chiêu, có con kế thừa | `ban-2.2` |
+| ✓ | Cổng Bản 1 | 50 | Người thiết kế quyết đi tiếp, ba câu hỏi lại ở cổng Bản 2 | |
+| ✓ | 2.1 Ba nhóm trên một bàn cờ | 51 | Mỗi mùa ba nước đi, xem trước cả ba cùng lúc. Thêm điểm thuộc tính | `ban-2.1` |
+| ▶ | 2.2 Đầu đàn có tên | 52 | Ba con khác dáng, chết thì mất chiêu, có con kế thừa | `ban-2.2` |
 | ○ | 2.3 Hai phái đầu | 53 | Đột kích và Rút xương | `ban-2.3` |
 | ○ | 2.4 Ba thế cờ | 54 | Mỗi thế giải được theo hai đường | `ban-2.4` |
 | ○⛩ | Cổng Bản 2 | 55 | Người thiết kế kể được hai phái khác nhau chỗ nào | `ban-2` |
@@ -57,8 +59,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 
 | Trước mốc | Câu hỏi |
 |---|---|
-| 2.1 | Ba câu của cổng Bản 1, và đi tiếp hay sửa lõi |
-| 2.2 | Đầu đàn chết thì 3 mùa sau mới có con kế thừa, được không |
-| 2.3 | Hai phái đầu là Mũi Lao và Rễ Xương, được không |
+| Cổng Bản 2 | Ba câu của Bản 1: lúc nào thấy khôn, dừng lại nhìn, muốn tắt |
+| Cổng Bản 2 | Lượt đầu ngồi ăn mãi ở Vũng Ấm cũng đủ 5 điểm. Có cần siết lại không |
 | 4.3 | Có thêm nút chỉnh riêng nhạc và tiếng động không. Kế hoạch cũ có, kế hoạch mới bị rơi |
 | 4, cổng | Có giữ tiêu chí 60 hình mỗi giây trên laptop không. Cũng bị rơi như trên |

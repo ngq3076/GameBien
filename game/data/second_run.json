@@ -1,0 +1,43 @@
+{
+ "_source": "docs/features/ban-do/design.md",
+ "groups": [
+  {
+   "at": "warm_pool",
+   "size": 2
+  },
+  {
+   "at": "open_sky",
+   "size": 2
+  },
+  {
+   "at": "moss_shelf",
+   "size": 2
+  }
+ ],
+ "wounded_fish": [
+  {
+   "id": "mercy_low",
+   "after": "before_gap",
+   "seasons": 6,
+   "every": 9,
+   "path": [
+    "lower_run",
+    "whirl_pit"
+   ],
+   "blood": 3,
+   "last_blood": 4
+  },
+  {
+   "id": "mercy_high",
+   "after": "open_sky",
+   "seasons": 18,
+   "every": 9,
+   "path": [
+    "deep_run",
+    "blind_hollow"
+   ],
+   "blood": 3,
+   "last_blood": 3
+  }
+ ]
+}

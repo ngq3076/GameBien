@@ -18,7 +18,7 @@ Lõi của game là một **bàn cờ nước**. Việc gì đàn làm cũng đ�
 | Nền tảng | PC trước, điện thoại sau khi luật đã ổn |
 | Một vòng | 60 tới 90 phút, khoảng 30 mùa. Chơi nhiều vòng, biển nhớ những gì vòng trước để lại |
 | Công cụ | Godot 4.8, GDScript, nền dựng bằng Blender, sinh vật vẽ bằng shader |
-| Đang chơi được | Bản 1, [Năm phút đầu](features/nam-phut-dau/design.md) |
+| Đang chơi được | Bản 1, [Năm phút đầu](features/nam-phut-dau/design.md), và lượt hai của Bản 2: ba nhóm một bàn cờ |
 
 | Giai đoạn | Sinh vật | Nội dung chính |
 |---|---|---|
@@ -121,6 +121,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
+| Điểm thuộc tính | implemented | 2 | Mỗi con còn lại ở lượt đầu cho 1 điểm, nhiều nhất 5, chia cho lượt hai | [design](features/diem-thuoc-tinh/design.md) |
 | Phái hệ | designed | 2, 5 | Năm phái, mỗi phái một chiêu, khắc nhau trong trận, hợp mùa hợp kỷ | [design](features/phai-he/design.md) |
 | Nhiệm vụ | designed | 2, 4, 6 | Việc để mở từng phái, và trục truyện rút gọn | [design](features/nhiem-vu/design.md) |
 | Cơ quan | designed | 5 | Tám cơ quan đầu, lắp cho đầu đàn | [design](features/co-quan/design.md) |
@@ -130,7 +131,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
-| Mùa và điểm lệnh | designed | 2 | Mỗi nhóm một nước mỗi mùa. Mùa 2 tới 3 phút | [design](features/thoi-gian/design.md) |
+| Mùa và điểm lệnh | in progress | 2 | Mỗi nhóm một nước mỗi mùa. Mùa 2 tới 3 phút | [design](features/thoi-gian/design.md) |
 | Chỉ số và thủ lĩnh | designed | 2, 3 | Đầu đàn có tên của từng nhóm, truyền ngôi | [design](features/thu-linh/design.md) |
 | Chiến đấu | designed | 3 | Màn riêng, ba hàng, đọc đòn sắp ra rồi đổi lệnh | [design](features/chien-dau/design.md) |
 | Kiếm ăn và săn bắt | designed | 1, 2 | Ăn để tách đôi. Không có bảng phân việc | [design](features/kiem-an/design.md) |
@@ -205,6 +206,9 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-040 | 2026-12-24 | Trước khi nói một bản là xong thì phải qua mười hai câu của `soi-game` | Tin cảm giác của người vừa làm | Người thiết kế giao cho Claude chọn | [skill](skill.md) |
 | D-041 | 2026-12-24 | Trong bản đang chơi, cả vết xuôi một ô rồi phai 1 | Một nửa trôi, một nửa ở lại | Nhìn một đám máu là đoán được mùa sau nó ở đâu | [vet-nuoc](features/vet-nuoc/design.md) |
 | D-042 | 2026-12-24 | Có người dẫn đường nói thẳng với người chơi: câu dẫn, việc cần làm, mũi tên. Tắt được | Chỉ dạy bằng hình, không dùng lời | Người thiết kế chơi thử, lúc đầu không biết nên làm gì | [giong-ke](features/giong-ke/design.md), [nam-phut-dau](features/nam-phut-dau/design.md) |
+| D-043 | 2026-12-24 | Mỗi con còn lại sau lượt đầu cho 1 điểm thuộc tính tự do, nhiều nhất 5, chia cho lượt sau | Lượt nào cũng bắt đầu như nhau | Người thiết kế đặt luật | [diem-thuoc-tinh](features/diem-thuoc-tinh/design.md) |
+| D-044 | 2026-12-24 | Hai phái đầu là Mũi Lao, đi hai ô một mùa, và Rễ Xương, xóa vết ở một ô | | Người thiết kế chốt | [phai-he](features/phai-he/design.md) |
+| D-045 | 2026-12-24 | Đầu đàn chết thì nhóm chờ 3 mùa mới có con kế thừa dùng được chiêu | | Người thiết kế chốt | [thu-linh](features/thu-linh/design.md) |
 
 ## Chờ duyệt
 
@@ -212,8 +216,6 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
-| 2 | Tên và chiêu của hai phái đầu: Mũi Lao đi hai ô một mùa, Rễ Xương xóa vết ở một ô | [phai-he](features/phai-he/design.md) |
-| 2 | Đầu đàn chết thì nhóm chờ 3 mùa mới có con kế thừa dùng được chiêu | [thu-linh](features/thu-linh/design.md) |
 | 3 | Kẻ Nuốt báo đòn trước một nhịp bằng dáng, bằng tiếng và bằng hàng sắp trúng | [chien-dau](features/chien-dau/design.md) |
 | 4 | Biển nhớ ba thứ giữa các vòng: vết hằn, xương của đầu đàn, tên của chúng | [ba-lua-chon](features/ba-lua-chon/design.md) |
 | 5 | Ba phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |

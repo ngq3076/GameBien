@@ -3,11 +3,26 @@ extends RefCounted
 ## Trạng thái một ván. Đây cũng là thứ sẽ được lưu, nên chỉ chứa số, chữ, mảng và từ điển.
 
 var season: int = 0
-## Nhóm của người chơi: đang ở đâu, còn mấy con, đã ăn bao nhiêu mà chưa tách.
-var group_at: String = ""
-var group_size: int = 1
-var food: int = 0
-var safe_at: String = ""
+## Các nhóm của người chơi. Mỗi nhóm: at (đang ở đâu), size (còn mấy con, 0 là mất cả nhóm),
+## food (đã ăn bao nhiêu mà chưa tách), safe_at (chỗ yên gần nhất), home (đã vào tổ).
+var groups: Array[Dictionary] = [{"at": "", "size": 1, "food": 0, "safe_at": "", "home": false}]
+## Lượt đầu chỉ có một nhóm. Bốn tên dưới là lối gọi tắt tới nhóm đó.
+var group_at: String:
+	get: return groups[0].at
+	set(value): groups[0].at = value
+var group_size: int:
+	get: return groups[0].size
+	set(value): groups[0].size = value
+var food: int:
+	get: return groups[0].food
+	set(value): groups[0].food = value
+var safe_at: String:
+	get: return groups[0].safe_at
+	set(value): groups[0].safe_at = value
+## Điểm Giáp còn lại: mỗi điểm đỡ trọn một lần bị cắn.
+var armor: int = 0
+## Điểm Lý trí còn lại: mỗi điểm lùi lại được một mùa.
+var recall: int = 0
 ## Mồi còn trong từng ô, và mùa mà ô đó bị ăn lần cuối.
 var prey: Dictionary[String, int] = {}
 var eaten_season: Dictionary[String, int] = {}
@@ -19,15 +34,16 @@ var hunters: Array[Dictionary] = []
 var fish: Dictionary = {}
 var seen: Dictionary[String, int] = {}
 var reached_nest: bool = false
+## Không còn nhóm nào sống để đi tiếp.
+var lost: bool = false
 
 
 func copy() -> RunState:
 	var other := RunState.new()
 	other.season = season
-	other.group_at = group_at
-	other.group_size = group_size
-	other.food = food
-	other.safe_at = safe_at
+	other.groups = groups.duplicate(true)
+	other.armor = armor
+	other.recall = recall
 	other.prey = prey.duplicate()
 	other.eaten_season = eaten_season.duplicate()
 	other.blood = blood.duplicate()
@@ -35,6 +51,7 @@ func copy() -> RunState:
 	other.fish = fish.duplicate(true)
 	other.seen = seen.duplicate()
 	other.reached_nest = reached_nest
+	other.lost = lost
 	return other
 
 
@@ -43,3 +60,20 @@ func hunter_in(area: String) -> Dictionary:
 		if hunter.at == area:
 			return hunter
 	return {}
+
+
+## Nhóm còn sống và chưa vào tổ, tức là còn phải lo.
+func active(index: int) -> bool:
+	return groups[index].size > 0 and not groups[index].home
+
+
+## Nhóm đang đứng ở ô này, -1 là không có.
+func group_in(area: String) -> int:
+	for i in groups.size():
+		if active(i) and groups[i].at == area:
+			return i
+	return -1
+
+
+func total() -> int:
+	return groups.reduce(func(sum: int, group: Dictionary) -> int: return sum + int(group.size), 0)

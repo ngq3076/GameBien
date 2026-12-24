@@ -62,6 +62,9 @@ func sync(prey: Dictionary[String, int]) -> void:
 	for area in prey:
 		while _by_area.get(area, []).size() < prey[area]:
 			_spawn(area)
+		# Lùi lại một mùa thì có khi phải bớt đi
+		while _by_area.get(area, []).size() > prey[area]:
+			(_by_area[area].pop_back().node as ColorRect).queue_free()
 
 
 func count(area: String) -> int:

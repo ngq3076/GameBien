@@ -226,6 +226,15 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Dấu ấn | `imprint` |
 | Tự Do, Quân Chủ, Cực Đoan | `freedom, monarchy, extreme` |
 
+## Lượt hai
+
+| Trong game | Trong code |
+|---|---|
+| Nhóm, nước đi đã đặt | `group, order` |
+| Qua mùa | `end_season` |
+| Điểm thuộc tính đã chia | `gifts` |
+| Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
+
 ## Dễ nhầm
 
 - **Vết** nằm trong nước (`trace`), **vết lòng** nằm trong một con có tên (`heartwound`), **vết hằn** nằm trên bản đồ (`scar`).

@@ -1,0 +1,10 @@
+{
+ "_source": "docs/features/diem-thuoc-tinh/design.md",
+ "per_cell": 1,
+ "cap": 5,
+ "order": [
+  "armor",
+  "brood",
+  "recall"
+ ]
+}

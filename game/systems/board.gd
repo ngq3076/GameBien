@@ -7,8 +7,11 @@ var areas: Dictionary[String, Dictionary] = {}
 var _distance: Dictionary[String, Dictionary] = {}
 
 
-func _init(zone: String = "zone_1") -> void:
+## level là file ghi đè lên vùng: bầy săn, mồi, chỗ bắt đầu của một lượt chơi khác trên cùng bản đồ.
+func _init(zone: String = "zone_1", level: String = "") -> void:
 	data = DataFiles.read(zone)
+	if level != "":
+		data.merge(DataFiles.read(level), true)
 	for area: Dictionary in data.get("areas", []):
 		areas[area.id] = area
 	for id in areas:

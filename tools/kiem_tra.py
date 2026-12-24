@@ -135,6 +135,9 @@ def check_godot():
         blind = [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film.gd", "--", f"steps=random:60:{seed}", "until=99999", "every=0")[1] for seed in (3, 9, 12)]
         # Đi trọn ván bằng cách chạm như trên màn cảm ứng: lần đầu xem trước, lần hai mới đi
         _, touch = run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film.gd", "--", "touch=yes", "until=99999", "every=0")
+        # Lượt hai: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
+        second = [run_godot(godot, "--fixed-fps", "20", "--script", "res://tests/film_second.gd", "--", how, "gifts=2,1,2", "until=99999", "every=0")[1]
+                  for how in ("gifts=0,0,0", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
     except subprocess.TimeoutExpired:
         return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -150,6 +153,10 @@ def check_godot():
     bad += [line for line in touch.splitlines() if line.startswith("LỆCH")][:3]
     if "chạm: tới Khe Đá" not in touch:
         bad.append("Đi bằng cách chạm thì không tới được Khe Đá")
+    for chunk, wanted in zip(second, ("cả đàn về tổ", "cả đàn về tổ", "bấm bừa seed", "bấm bừa seed")):
+        bad += ["Lượt hai: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
+        if wanted not in chunk:
+            bad.append("Lượt hai không chạy tới cuối")
     for name, chunk in (("nạp hình", log), ("mở game", play)):
         errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
         bad += [f"Lúc {name}: {e}" for e in errors[:5]]

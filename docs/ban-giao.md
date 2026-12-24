@@ -22,10 +22,17 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 
 - Người dẫn đường (`game/ui/guide.gd`): thêm sau góp ý đầu tiên của người thiết kế. Có phép thử: chỉ làm theo lời dẫn thì tới được Khe Đá mà không bị cắn.
 
+## Mốc 2.1: ba nhóm và điểm thuộc tính
+
+- Luật nằm chung một chỗ với lượt đầu: `turn.gd` nhận lệnh của mọi nhóm, lượt đầu là trường hợp có một nhóm. Sửa luật thì cả hai lượt cùng đổi.
+- Lượt hai là `game/second_run.tscn`, vào từ màn kết của lượt đầu, hoặc nút ở màn mở đầu khi đã có điểm. Dùng chung `Stage` và `Hud`. `Stage.many()` là chỗ tách cách diễn.
+- `film_second.gd` tự chơi lượt hai, có lời giải mẫu, bấm bừa và chạm. `kiem_tra.py` chạy cả ba.
+- Điểm lưu ở `user://tien-do.cfg`. Phần tự kiểm dùng file khác.
+- Chọn: bấm ô có nhóm khác đang đứng thì vẫn đặt lệnh rồi chuyển sang nhóm kia. Từng thử coi đó là chọn nhóm, nhưng hai nhóm không đổi chỗ được cho nhau và lời giải của máy không bấm ra nổi.
+
 ## Còn lại
 
-1. Cổng 50: người thiết kế chơi và trả lời ba câu, cộng câu 6 và 9 của `soi-game`. **Chưa có câu trả lời thì chưa làm Bản 2.**
-2. Rồi tới mốc 2.1. Hỏi hai mục của Bản 2 trong bảng Chờ duyệt của [GDD](GDD.md) trước khi tới mốc 2.2.
+Mốc 2.2, việc 52. Người thiết kế đã chốt: đầu đàn chết thì 3 mùa sau mới có con kế thừa.
 
 ## Đã định trước đây, nay đổi
 
