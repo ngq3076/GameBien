@@ -160,7 +160,7 @@ func _restart() -> void:
 
 
 func _apply_choices() -> void:
-	stage.sound.muted = not _menu.sound
+	stage.sound.set_levels(_menu.music, _menu.sound)
 	stage.motion = _menu.motion
 	stage.preview.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text

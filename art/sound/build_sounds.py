@@ -1,4 +1,4 @@
-"""Tạo toàn bộ âm thanh của Năm phút đầu bằng công thức, không dùng mẫu của ai.
+"""Tạo tiếng động và ba vòng nền bằng công thức, không dùng mẫu của ai. Nhạc của từng phái nằm ở build_music.py.
 
     python art/sound/build_sounds.py [thư mục xuất]
 
@@ -73,12 +73,6 @@ for f, a, k, ph in [(41.2, .50, 2, 0), (61.7, .30, 3, 1.1), (82.4, .20, 5, 2.0),
 for lo, hi, a, k in [(60, 260, .85, 3), (260, 900, .20, 5), (1200, 4200, .020, 7)]:
     hiss = band(rng.standard_normal((2, n)), lo, hi); hiss /= hiss.std()
     bed += hiss * a * .30 * (.30 + .70 * lfo(k, k * 1.3) * lfo(k + 4, k))
-calls = np.zeros((2, n))
-for at, f0, f1, sec, pan in [(6.0, 233, 175, 3.6, -.7), (11.5, 196, 220, 2.6, -.4), (27.0, 156, 117, 4.4, .75), (39.0, 262, 208, 2.2, .3)]:
-    s = t_of(sec); m = len(s); bend = f0 + (f1 - f0) * (s / sec) ** 1.6 + 3.0 * np.sin(TAU * 4.6 * s) * (s / sec)
-    v = (np.sin(sweep(bend)) + .32 * np.sin(sweep(bend * 2.01)) + .12 * np.sin(sweep(bend * 3.02))) * np.sin(np.pi * s / sec) ** 1.4
-    i = int(at * SR); calls[:, i:i + m] += stereo(v, pan)
-bed += band(wet(calls * .05, HALL, 1.7, True), 0, 900)
 drops = np.zeros((2, n))
 for i in range(26):
     s = t_of(rng.uniform(.03, .08)); f = rng.uniform(420, 1100); v = np.sin(sweep(f * (1 + 1.4 * s / s[-1]))) * np.exp(-s * 45)

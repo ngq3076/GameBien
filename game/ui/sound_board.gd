@@ -1,16 +1,17 @@
 class_name SoundBoard
 extends Node
-## Phát tiếng. Ba lớp vòng (nước, nắng, nguy) chạy suốt ván, chỉ lên xuống âm lượng.
+## Phát tiếng động và các lớp vòng. Lớp vòng chạy suốt ván, chỉ lên xuống âm lượng.
+## Câu nhạc của từng phái do Music lo.
 
-const LOOPS: Array[String] = ["deep", "sky", "danger"]
+const LOOPS: Array[String] = ["deep", "sky", "danger", "music/hunt", "music/war_low", "music/war_high"]
+const MUSIC_BUS := &"Nhac"
+const SOUND_BUS := &"TiengDong"
+## Mức tắt, nhỏ, vừa, to.
+const VOLUMES: Array[float] = [0.0, 0.3, 0.6, 1.0]
 const SHORT: Array[String] = ["eat_1", "eat_2", "eat_3", "split", "move", "wait", "current", "blood", "scent",
 	"bite", "refuse", "hover", "nest", "giant", "reborn", "page"]
 
-var muted: bool = false:
-	set(value):
-		muted = value
-		AudioServer.set_bus_mute(0, value)
-
+var music := Music.new()
 var _loops: Dictionary[String, AudioStreamPlayer] = {}
 var _goal: Dictionary[String, float] = {}
 var _sounds: Dictionary[String, AudioStream] = {}
@@ -19,12 +20,21 @@ var _next: int = 0
 
 
 func _ready() -> void:
+	for bus in [MUSIC_BUS, SOUND_BUS]:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	# Chừa chỗ cho lúc nhiều tiếng dồn vào nhau, khỏi vỡ tiếng
+	AudioServer.set_bus_volume_linear(0, 0.6)
+	add_child(music)
 	for name_ in LOOPS:
 		var stream: AudioStreamOggVorbis = load("res://art/sound/%s.ogg" % name_)
 		stream.loop = true
 		var player := AudioStreamPlayer.new()
 		player.stream = stream
 		player.volume_linear = 0.0
+		# Nhịp tim báo nguy nằm bên tiếng động, để tắt nhạc vẫn nghe được
+		player.bus = SOUND_BUS if name_ == "danger" else MUSIC_BUS
 		add_child(player)
 		_loops[name_] = player
 		_goal[name_] = 0.0
@@ -32,14 +42,24 @@ func _ready() -> void:
 		_sounds[name_] = load("res://art/sound/%s.ogg" % name_)
 	for i in 10:
 		var player := AudioStreamPlayer.new()
+		player.bus = SOUND_BUS
 		add_child(player)
 		_voices.append(player)
 
 
-## Bật ba lớp vòng. Gọi sau cú bấm đầu tiên, vì trình duyệt không cho phát tiếng trước lúc đó.
+func set_levels(music_level: int, sound_level: int) -> void:
+	for one: Array in [[MUSIC_BUS, music_level], [SOUND_BUS, sound_level]]:
+		var bus := AudioServer.get_bus_index(one[0])
+		AudioServer.set_bus_mute(bus, one[1] == 0)
+		if one[1] > 0:
+			AudioServer.set_bus_volume_linear(bus, VOLUMES[one[1]])
+
+
+## Bật các lớp vòng. Gọi sau cú bấm đầu tiên, vì trình duyệt không cho phát tiếng trước lúc đó.
 func wake() -> void:
 	for player: AudioStreamPlayer in _loops.values():
 		player.play()
+	music.awake = true
 
 
 func play(name_: String, volume: float = 1.0, pitch: float = 1.0) -> void:

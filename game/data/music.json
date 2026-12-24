@@ -1,0 +1,12 @@
+{
+ "_source": "docs/features/am-thanh/design.md",
+ "phrases": 6,
+ "calls": 2,
+ "volume": 1.15,
+ "gap": [4.0, 10.0],
+ "breath": {"after": 5, "rest": [16.0, 30.0]},
+ "far": {"count": 4, "every": [35.0, 90.0], "volume": 0.8},
+ "settle": 1.2,
+ "orders": {"press": "bone_root", "hold": "stone_shell", "flank": "lance_fin"},
+ "war": {"low": 0.9, "high": 0.8, "high_below": 0.5, "drill": 0.5}
+}

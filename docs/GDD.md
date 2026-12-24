@@ -113,6 +113,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 |---|---|---|---|---|
 | Năm phút đầu | implemented | 1 | Bản chơi đầu tiên, bảy nhịp, hai bài đố | [design](features/nam-phut-dau/design.md) |
 | Nuôi đàn | implemented | 4 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp | [design](features/nuoi-dan/design.md) |
+| Âm thanh | implemented | 4 | Mỗi phái một nhạc cụ, nghe thấy nguy trước khi nhìn thấy, chỉnh riêng nhạc và tiếng động | [design](features/am-thanh/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu. Thêm Độc cho Hoa Nọc, vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
 | Quái và quần xã đối thủ | in progress | 1, 3, 5 | Hạt Trôi, Bầy Mút. Sáu loài nhỏ và hai trùm đầu | [design](features/quai-va-doi-thu/design.md) |
@@ -226,6 +227,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
 | 4 | Mọi con số của chặng nuôi đàn: 3 mùa ở đúng nhà thì mọc thân, 3 con mới lên phái, mỗi thân một nhóm, mồi mọc lại sau 2 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
+| 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
 | 3 | Hạ Kẻ Nuốt thì chọn một đầu đàn để hóa hình, danh hiệu là Mang Đèn, không cộng chỉ số. Đã làm vào game để chơi thử | [tien-hoa](features/tien-hoa/design.md) |
@@ -257,7 +259,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.4 (2026-12-24):** nối các bản thành một mạch nuôi đàn thật, trang mới [Nuôi đàn](features/nuoi-dan/design.md). Năm đội hình, trận thật không chờ. Chốt D-049 tới D-053.
+**0.4 (2026-12-24):** nối các bản thành một mạch nuôi đàn thật, trang mới [Nuôi đàn](features/nuoi-dan/design.md). Năm đội hình, trận thật không chờ. Chốt D-049 tới D-053. Bản 4.4 thêm trang [Âm thanh](features/am-thanh/design.md).
 
 **0.3 (2026-12-24):** có bản chơi thật đầu tiên, Năm phút đầu. Gọt bản đầu còn 2 vùng, 5 phái, 60 tới 90 phút một vòng, phần còn lại chuyển sang trang Kho. Thay các chặng bằng bảy bản. Chốt D-028 tới D-041, thay D-026 và D-027. Trụ 3 đổi từ "Mạnh ăn yếu" sang "Thấy trước, rồi mới quyết".
 

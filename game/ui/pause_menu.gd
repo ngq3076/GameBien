@@ -8,10 +8,14 @@ signal left
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 const FILE := "user://lua-chon.cfg"
-const KEYS: Array[String] = ["guide", "sound", "motion", "big_text", "calm"]
+const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm"]
+## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
+const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 
 var guide: bool = true
-var sound: bool = true
+## Từ 0 là tắt tới 3 là to.
+var music: int = 3
+var sound: int = 3
 var motion: bool = true
 var big_text: bool = false
 ## Trận thật cho nhiều thời gian đáp đòn hơn.
@@ -117,22 +121,34 @@ func _button(text: String, act: Callable) -> Button:
 
 
 func _toggle(key: String) -> void:
-	set(key, not get(key))
+	if get(key) is int:
+		set(key, posmod(int(get(key)) - 1, LEVELS.size()))
+	else:
+		set(key, not get(key))
 	_refresh()
 	_save()
 
 
 func _refresh() -> void:
 	for key in KEYS:
-		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("screen", "on" if get(key) else "off")]
+		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("screen", _state_of(key))]
 	changed.emit()
+
+
+func _state_of(key: String) -> String:
+	return LEVELS[get(key)] if get(key) is int else ("on" if get(key) else "off")
 
 
 func _load() -> void:
 	var file := ConfigFile.new()
 	if file.load(FILE) == OK:
 		for key in KEYS:
-			set(key, file.get_value("lua_chon", key, get(key)))
+			var kept: Variant = file.get_value("lua_chon", key, get(key))
+			if get(key) is int and kept is bool:
+				# Bản 4.3 trở về trước chỉ có một nút bật tắt chung
+				kept = 3 if kept else 0
+				music = kept
+			set(key, clampi(kept, 0, 3) if get(key) is int else kept)
 
 
 func _save() -> void:

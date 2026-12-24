@@ -105,7 +105,7 @@ func _on_chosen(key: String) -> void:
 
 
 func _apply_choices() -> void:
-	arena.sound.muted = not _menu.sound
+	arena.sound.set_levels(_menu.music, _menu.sound)
 	arena.motion = _menu.motion
 	panel.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
@@ -184,6 +184,7 @@ func swap(row: int) -> void:
 	if _busy or state != null:
 		return
 	arena.sound.play("hover", 0.8)
+	arena.sound.music.call_kin(crew[row].kin, 0.5)
 	if _held < 0:
 		_held = row
 	else:
@@ -353,7 +354,22 @@ func give(order: String) -> void:
 		_next()
 
 
+## Trước trận thì ba nhạc cụ luân phiên. Vào trận thì nhường chỗ cho trống, nó yếu đi thì cả đàn dâng lên.
+func _set_music() -> void:
+	var war: Dictionary = arena.sound.music.rules.war
+	var fighting := state != null and not state.over
+	arena.sound.music.voices.clear()
+	if state == null:
+		for one in crew:
+			arena.sound.music.voices.append(one.kin)
+	var strength := float(war.drill) if drill else 1.0
+	arena.sound.layer("music/war_low", float(war.low) * strength if fighting else 0.0)
+	var weak := fighting and panel.health < float(war.high_below)
+	arena.sound.layer("music/war_high", float(war.high) * strength if weak or (fighting and state.fired_up) else 0.0)
+
+
 func _process(delta: float) -> void:
+	_set_music()
 	if _left > 0.0:
 		_left -= delta
 		panel.left = maxf(0.0, _left / _whole)

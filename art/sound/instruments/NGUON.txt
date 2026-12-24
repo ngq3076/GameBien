@@ -1,0 +1,5 @@
+Tiếng nhạc cụ thu thật: kalimba, đàn ống, đàn hạc, ly thủy tinh, vibraphone kéo vĩ.
+Thu bởi Versilian Studios, Versilian Community Sample Library: https://github.com/sgossner/VCSL
+Cắt gọn và đo cao độ bởi hush-engine: https://github.com/charlfourie/hush-engine (a2603a6)
+Giấy phép tiếng: CC0, dùng tự do, không bắt buộc ghi tên. Ghi ở đây để cảm ơn.
+tuning.json: mỗi nốt lệch bao nhiêu cent so với đàn piano chuẩn.

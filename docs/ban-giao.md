@@ -117,7 +117,14 @@ Nguyên văn: "cần tiến hóa nhiều dạng hơn để đánh và phải đ�
 
 ## Còn lại
 
-Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài bao lâu, không đoạn nào quá 3 phút mà không có chuyện mới. Kế tiếp là 4.4, việc 63: nhạc từng phái.
+Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài bao lâu, không đoạn nào quá 3 phút mà không có chuyện mới.
+
+## Mốc 4.4: nhạc từng phái
+
+- Luật và lý do ở [Âm thanh](features/am-thanh/design.md). Nhạc cụ thu thật lấy từ kho mở, câu nhạc soạn bằng `art/sound/build_music.py`.
+- Bài học: bản thu đầu cho thấy ván nào cũng căng suốt, vì lấy bầy săn gần bất kỳ nhóm nào. Giờ tính theo nhóm đang chọn, nhóm khác chỉ nghe thoáng qua.
+- Nghe thử không cần loa: chạy `film_second.gd` với `--write-movie x.avi` thì Godot ghi cả tiếng, rồi soi phổ bằng ffmpeg.
+- Kế tiếp là cổng Bản 4, việc 64: năm người lạ chơi thử. Việc này cần người thật.
 
 ## Đã định trước đây, nay đổi
 

@@ -43,7 +43,7 @@ Mỗi màu dưới đây chỉ có một nghĩa, không dùng để trang trí:
 | Xanh nhạt | Đi được, và hướng nước chảy | Ba đốm quay, viền chấm, mũi tên trôi |
 | Trắng tím lạnh | Máy. Chỉ có ở vòng đá quanh Cửa Vực | Nháy đều |
 
-Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader trong `game/ui/shaders/`, âm thanh tạo bằng công thức ở `art/sound/`. Không dùng hình hay tiếng của ai.
+Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader trong `game/ui/shaders/`, tiếng động tạo bằng công thức ở `art/sound/`. Nhạc thì từ Bản 4.4 dùng nhạc cụ thu thật, xem [Âm thanh](../am-thanh/design.md).
 
 ## Cách kiểm
 

@@ -252,6 +252,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Kiểu đòn: cắn, quét, lao | `kind: bite, sweep, charge` |
 | Dốc sức | `fire_up` |
 | Buổi tập | `drill` |
+| Câu nhạc, tiếng gọi của phái | `phrase, call` |
+| Mức căng của nhạc | `tense` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
 ## Dễ nhầm

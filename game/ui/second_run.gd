@@ -122,7 +122,7 @@ func _other_kin() -> String:
 
 
 func _apply_choices() -> void:
-	stage.sound.muted = not _menu.sound
+	stage.sound.set_levels(_menu.music, _menu.sound)
 	stage.motion = _menu.motion
 	stage.preview.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
@@ -207,6 +207,7 @@ func pick(index: int) -> void:
 	lead = index
 	stage.lead = index
 	stage.sound.play("hover", 0.7)
+	stage.sound.music.call_kin(state.groups[index].kin, 0.4)
 	stage.flocks[index].answer()
 	_look_away()
 	_refresh()

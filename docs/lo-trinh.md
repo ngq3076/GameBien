@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 4.3, tiếp theo là 4.4 (nhạc). Cổng Bản 3 vẫn mở.** Đàn có gì là do tự nuôi: ba thân, ba phái, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
+**Xong mốc 4.4, tiếp theo là cổng Bản 4: năm người lạ chơi thử. Cổng Bản 3 vẫn mở.** Đàn có gì là do tự nuôi: ba thân, ba phái, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
 
 Còn chờ người thiết kế chơi thẳng một lần để biết hết mấy phút. Màn cuối tự báo.
 
@@ -35,7 +35,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
 | ✓ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
 | ✓ | 4.3 Mạch nuôi đàn và đội hình | 65 | Sáu dạng, đủ 12 con mới gặp trùm, năm đội hình, trận thật không chờ | `ban-4.3` |
-| ○ | 4.4 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ | `ban-4.4` |
+| ✓ | 4.4 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ, nhạc báo nguy trước, nút chỉnh riêng nhạc và tiếng động | `ban-4.4` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ○ | Bản 5, 6, 7 | nháp 12, 13, 14 | Chia việc nhỏ sau cổng Bản 4 | |
 
@@ -92,5 +92,5 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Cổng Bản 3 | Nhìn dáng Kẻ Nuốt có đoán ra đòn không, trận dễ hay khó quá, thua có biết vì sao không |
 | Cổng Bản 4 | Nuôi đủ 12 con có lâu quá không, và 3,2 giây chọn lệnh có kịp không |
 | Cổng Bản 4 | Câu kết: sáu chiếc vỏ trống và một chỗ chừa lại, "Ai đã chừa sẵn chỗ đó?" có làm muốn chơi tiếp không |
-| 4.4 | Có thêm nút chỉnh riêng nhạc và tiếng động không. Kế hoạch cũ có, kế hoạch mới bị rơi |
+| 4.4 | Nhạc cụ của ba phái nghe có hợp không, có muốn đổi kiểu nhạc không |
 | 4, cổng | Có giữ tiêu chí 60 hình mỗi giây trên laptop không. Cũng bị rơi như trên |

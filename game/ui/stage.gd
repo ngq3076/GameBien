@@ -273,6 +273,7 @@ func _show_moves(moves: Array[Dictionary]) -> void:
 		var way := Water.route(turn.board, [one.from, one.to] if one.via == "" else [one.from, one.via, one.to])
 		if one.via != "":
 			flocks[one.group].answer()
+			sound.music.call_kin(Kins.LANCE)
 		if one.to == turn.board.data.nest:
 			# Tổ chứa được cả ba nhóm, mỗi nhóm nép một góc cho khỏi chồng lên nhau
 			way[-1] += Vector2.from_angle(one.group * TAU / flocks.size() - 0.5) * 105.0
@@ -401,7 +402,8 @@ func _show_feast(one: Dictionary) -> void:
 
 func _show_clean(one: Dictionary) -> void:
 	var flock := flocks[one.group]
-	sound.play("reborn", 0.7)
+	sound.play("reborn", 0.4)
+	sound.music.call_kin(Kins.ROOT)
 	flock.answer()
 	blood.drain(one.at, flock.center)
 	preview.tap(flock.center)
@@ -412,6 +414,7 @@ func _show_clean(one: Dictionary) -> void:
 ## Mai Đá khép lại: một vòng đá dựng lên quanh ô, máu và bầy săn dừng ở ngoài.
 func _show_seal(one: Dictionary) -> void:
 	sound.play("wait", 1.0, 0.7)
+	sound.music.call_kin(Kins.SHELL)
 	flocks[one.group].answer()
 	preview.wall(turn.board.position(one.at), float(turn.board.areas[one.at].radius))
 	hud.say(Words.of("voice", "seal"), 1.2)
@@ -443,6 +446,7 @@ func _show_founded(one: Dictionary) -> void:
 ## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ hoặc mọc mai.
 func _show_kin(one: Dictionary) -> void:
 	sound.play("split")
+	sound.music.call_kin(one.kin)
 	flocks[one.group].wear(flocks[one.group].body, one.kin)
 	flocks[one.group].answer()
 	hud.say(Words.of("voice", one.kin), 2.0)
@@ -616,12 +620,25 @@ func _process(delta: float) -> void:
 	_write_names()
 	_light_up()
 	school.scare.assign(flocks.map(func(flock: CellGroupView) -> Vector2: return flock.center))
-	var danger := 0.0
+	# Nhóm đang chọn nghe rõ nhất. Nhóm khác bị kề bên thì chỉ nghe thoáng qua, không thì cả ván lúc nào cũng căng
+	var alert := 0.0
 	for i in flocks.size():
 		var near := 0.0 if over else threat(i)
-		danger = maxf(danger, near)
+		alert = maxf(alert, smoothstep(0.2, 1.0, near) * (1.0 if i == lead else 0.2))
 		flocks[i].fear = lerpf(flocks[i].fear, near, 1.0 - exp(-2.0 * delta))
-	sound.layer("danger", 0.75 * danger if eaten >= 2 else 0.0)
+	if eaten < 2:
+		alert = 0.0
+	sound.layer("danger", 0.75 * smoothstep(0.2, 1.0, alert))
+	# Nghe thấy trước khi nhìn thấy: luật tính xong mùa là nhạc đổi, lúc đó cả đàn còn chưa bơi
+	sound.layer("music/hunt", alert)
+	sound.music.tense = alert
+	sound.music.voices = [voice_of(lead)] as Array[String]
+
+
+## Nhóm này nghe bằng nhạc cụ nào. Mới mọc thân thì đã mượn nhạc cụ của phái mình sẽ thành.
+func voice_of(index: int) -> String:
+	var group := state.groups[index]
+	return group.kin if group.kin != "" else turn.kins.next_kin(group)
 
 
 ## Tên các chỗ bơi tới được, tên tổ và tên bầy săn. Đang diễn một mùa thì cất bớt đi cho dễ nhìn.

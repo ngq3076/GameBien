@@ -154,9 +154,9 @@ func warn(state_move: String, targets: Array[int], flow: int) -> Signal:
 	water = flow
 	# Mỗi đòn một tiếng: hút nước, quật, và im bặt trước cú lao
 	match move:
-		"gulp": sound.play("current", 0.9, 0.62)
-		"sweep": sound.play("giant", 0.75, 1.35)
-		"lunge": sound.play("scent", 1.0, 0.5)
+		"gulp": sound.play("current", 0.7, 0.62)
+		"sweep": sound.play("giant", 0.5, 1.35)
+		"lunge": sound.play("scent", 0.8, 0.5)
 	return boss.pose(move, 0.75, 1.0 if move == "gulp" else (0.18 if move == "lunge" else 0.0))
 
 
@@ -168,6 +168,7 @@ func act(order: String, report: Dictionary) -> void:
 		for flock in rows:
 			flock.answer()
 			flock.flare = 1.0 if report.fired else 0.0
+		_lead_call(order)
 	match order:
 		Battle.NONE:
 			# Không kịp ra lệnh thì cả đàn khựng lại, co rúm
@@ -196,7 +197,7 @@ func act(order: String, report: Dictionary) -> void:
 	if report.hurt > 0.0:
 		boss.flash = clampf(report.hurt * 5.0, 0.35, 1.0) * (1.0 if motion else 0.25)
 		_burst(boss.body.point_at(0.09), Water.PALE, 6)
-		sound.play("eat_2", 0.8, 0.6)
+		sound.play("eat_2", 0.5, 0.6)
 	await _wait(0.45)
 	_brace(0.0)
 	for i in rows.size():
@@ -204,6 +205,13 @@ func act(order: String, report: Dictionary) -> void:
 		_stand(i)
 		_send(i, spot(i), 0.7)
 	await boss.pose("rest", 0.6)
+
+
+## Mỗi lệnh có một phái xướng lên trước: Dồn là Rễ Xương, Giữ là Mai Đá, Vòng sườn là Mũi Lao.
+func _lead_call(order: String) -> void:
+	var kin: String = sound.music.rules.orders.get(order, "")
+	if rows.any(func(flock: CellGroupView) -> bool: return flock.kin == kin and not flock.cells.is_empty()):
+		sound.music.call_kin(kin)
 
 
 ## Những con ngã ở từng hàng. Bị nuốt thì bay vào miệng, trúng đòn thì tan ra thành máu.
