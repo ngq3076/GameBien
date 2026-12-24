@@ -73,7 +73,7 @@ func _draw() -> void:
 			_beckon(_board.position(id))
 	for route in routes:
 		if route.from != route.to:
-			_dots(Water.path(_board, route.from, route.to), Water.GOLD, 0.12, 1.0)
+			_dots(Water.route(_board, [route.from, route.to] if route.via == "" else [route.from, route.via, route.to]), Water.GOLD, 0.12, 1.0)
 	for tag in tags:
 		_tag(tag)
 	if _target != "":
@@ -89,6 +89,10 @@ func _draw() -> void:
 				_blood_step(one)
 			"hunter":
 				_hunter_step(one)
+			"clean":
+				for tag in tags:
+					if tag.text == str(one.group + 1) and not tag.ghost:
+						_drain(tag.at)
 			"attack":
 				_jaws(_board.position(one.at), one.blocked)
 
@@ -215,6 +219,13 @@ func _hunter_step(one: Dictionary) -> void:
 
 
 ## Hàm răng khép lại: chỗ này sẽ có con bị cắn.
+## Ô này sẽ sạch máu: ba vòng nhạt co vào giữa.
+func _drain(at: Vector2) -> void:
+	for i in 3:
+		var t := fposmod(_clock * 0.45 + i / 3.0, 1.0)
+		draw_arc(at, lerpf(150.0, 40.0, t), 0.0, TAU, 60, Color(Water.PALE, sin(PI * t) * 0.8 * _shown), 3.0 / zoom, true)
+
+
 func _jaws(at: Vector2, blocked: bool) -> void:
 	if blocked:
 		# Còn Giáp thì có một vòng vàng đứng giữa hàm răng và đàn

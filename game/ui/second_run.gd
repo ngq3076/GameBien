@@ -102,6 +102,7 @@ func begin(gifts: Dictionary) -> void:
 	_panel.next.connect(end_season)
 	_panel.recalled.connect(_recall)
 	_panel.looked_wide.connect(look_wide)
+	_panel.cleaned.connect(press.bind(Turn.CLEAN))
 	stage.warm_up()
 	stage.sound.wake()
 	stage.sound.play("page")
@@ -163,8 +164,9 @@ func press(area: String) -> void:
 	orders[lead] = area
 	stage.sound.play("move", 0.45, 1.25)
 	stage.flocks[lead].answer()
-	stage.preview.tap(turn.board.position(area) if area != state.groups[lead].at else stage.cells.center)
-	_make_way(area)
+	var goal := turn.targets(state, orders)[lead]
+	stage.preview.tap(turn.board.position(goal) if goal != state.groups[lead].at else stage.cells.center)
+	_make_way(goal)
 	lead = _next_to_order()
 	stage.lead = lead
 	_look_away()
@@ -172,13 +174,13 @@ func press(area: String) -> void:
 
 
 func _in_reach(area: String) -> bool:
-	return area == state.groups[lead].at or area in turn.board.links(state.groups[lead].at)
+	return area in [state.groups[lead].at, Turn.CLEAN] or area in turn.reach(state, lead)
 
 
 ## Hai nhóm không cùng tới một ô. Nhóm kia mới chỉ đang đứng ở đó thì được, vì nó còn đi chỗ khác được.
 func _refusal(area: String) -> String:
 	var why := turn.refusal(state, area, lead)
-	if why != "" or area == turn.board.data.nest or area == state.groups[lead].at:
+	if why != "" or area in [turn.board.data.nest, state.groups[lead].at, Turn.CLEAN]:
 		return why
 	for i: int in orders:
 		if i != lead and orders[i] == area and state.groups[i].at != area:
@@ -188,8 +190,9 @@ func _refusal(area: String) -> String:
 
 ## Nhóm kia đang định ở lại ô này, hay đang định vào chỗ nhóm này ở lại, thì phải đặt lại nước đi.
 func _make_way(area: String) -> void:
+	var goals := turn.targets(state, orders)
 	for i: int in orders.keys():
-		if i != lead and orders[i] == area and area != turn.board.data.nest:
+		if i != lead and goals[i] == area and area != turn.board.data.nest:
 			orders.erase(i)
 
 
@@ -301,7 +304,7 @@ func point_at(area: String) -> void:
 	if area == _hover:
 		return
 	_hover = area
-	stage.hover = area
+	stage.hover = area if area != Turn.CLEAN else ""
 	if area != "":
 		Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND)
 		stage.sound.play("hover", 0.5)
@@ -321,8 +324,9 @@ func plan() -> Dictionary:
 	var tried := orders.duplicate()
 	if _hover != "" and _in_reach(_hover) and _refusal(_hover) == "":
 		tried[lead] = _hover
+		var goals := turn.targets(state, tried)
 		for i: int in orders:
-			if i != lead and orders[i] == _hover and _hover != turn.board.data.nest:
+			if i != lead and goals[i] == goals[lead] and goals[i] != turn.board.data.nest:
 				tried.erase(i)
 	return tried
 
@@ -336,8 +340,10 @@ func _refresh() -> void:
 	for one: Dictionary in seen.report:
 		if one.type == "attack" and not one.blocked:
 			bitten[one.group] = one.leader
-	stage.preview.show_forecast(_hover, seen, why)
-	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary: return {"from": state.groups[i].at, "to": tried[i]}))
+	stage.preview.show_forecast(stage.hover, seen, why)
+	var goals := turn.targets(state, tried)
+	stage.preview.routes.assign(tried.keys().map(func(i: int) -> Dictionary:
+		return {"from": state.groups[i].at, "to": goals[i], "via": turn.dash_via(state, i, goals[i])}))
 	_hud.hint(Words.of("hint", why) if why in ["hunter", "locked", "crowded"] else "")
 	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
 	# Nhóm chưa có lệnh thì khoan dọa: người chơi còn đang đặt dở
@@ -373,21 +379,27 @@ func _process(_delta: float) -> void:
 	stage.sea.zoom = WIDE_ZOOM if _wide else NEAR_ZOOM
 	stage.glance = get_global_mouse_position() if follow_mouse else Vector2.INF
 	if follow_mouse:
-		point_at(_area_under(get_global_mouse_position()))
+		# Chuột đang ở trên nút thì ô nằm dưới nút không tính
+		var over := get_viewport().gui_get_hovered_control()
+		if over is Button:
+			point_at(Turn.CLEAN if over == _panel.clean and not _panel.clean.disabled else "")
+		else:
+			point_at(_area_under(get_global_mouse_position()))
 
 
 func _number_groups() -> void:
+	var goals := turn.targets(state, orders)
 	var tags: Array[Dictionary] = []
 	for i in state.groups.size():
 		if state.active(i) and not stage.over:
 			tags.append({"at": stage.flocks[i].center, "text": str(i + 1), "name": stage.flocks[i].title, "lit": i == lead and not busy, "ghost": false})
-			if not busy and orders.get(i, state.groups[i].at) != state.groups[i].at:
-				tags.append({"at": turn.board.position(orders[i]), "text": str(i + 1), "name": "", "lit": false, "ghost": true})
+			if not busy and goals[i] != state.groups[i].at:
+				tags.append({"at": turn.board.position(goals[i]), "text": str(i + 1), "name": "", "lit": false, "ghost": true})
 	stage.preview.tags = tags
 
 
 func _area_under(at: Vector2) -> String:
-	var places: Array = [state.groups[lead].at] + turn.board.links(state.groups[lead].at)
+	var places: Array = [state.groups[lead].at] + turn.reach(state, lead)
 	for i in state.groups.size():
 		if state.active(i) and not state.groups[i].at in places:
 			places.append(state.groups[i].at)
@@ -419,6 +431,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			pick(event.keycode - KEY_1)
 		elif event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			end_season()
+		elif event.keycode == KEY_Q and state.groups[lead].kin == Kins.ROOT:
+			press(Turn.CLEAN)
 		elif event.keycode == KEY_TAB:
 			look_wide()
 			get_viewport().set_input_as_handled()

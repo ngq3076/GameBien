@@ -234,6 +234,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Qua mùa | `end_season` |
 | Điểm thuộc tính đã chia | `gifts` |
 | Đầu đàn, con kế thừa, đầu đàn đã chết | `leader, heir, fallen` |
+| Phái của nhóm, đang nghỉ chiêu | `kin, tired` |
+| Đột kích, Rút xương | `dash, clean` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
 ## Dễ nhầm

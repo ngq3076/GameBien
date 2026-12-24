@@ -1,0 +1,12 @@
+{
+ "_source": "docs/features/phai-he/design.md",
+ "rest": 2,
+ "lance_fin": {
+  "name": "Mũi Lao",
+  "swims": 3
+ },
+ "bone_root": {
+  "name": "Rễ Xương",
+  "in_blood": 2
+ }
+}

@@ -34,12 +34,17 @@ Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra 
 
 - Luật ở `game/systems/leaders.gd`, số ở `leaders.json`, tên ở `names.json`. Dáng nằm trong `cell.gdshader`, tham số `form`.
 - Lượt đầu không có đầu đàn: nhóm có `leader` rỗng và `heir` bằng 0.
-- Mất đầu đàn mới chỉ thấy tiếc, chưa mất gì trên bàn cờ. Mốc 2.3 nối chiêu vào `groups[i].leader`: rỗng thì không dùng được chiêu.
+- `groups[i].leader` rỗng thì nhóm không dùng được chiêu.
 - Tên trên màn hình lấy từ `flock.title`, không lấy thẳng từ luật, vì luật tính xong cả mùa trước khi diễn.
+
+## Mốc 2.3: hai phái đầu
+
+- Mũi Lao không cần nút: `turn.reach()` trả thêm những ô cách hai ô, bấm vào là lao. Rễ Xương dùng lệnh `Turn.CLEAN` thay cho tên ô.
+- Chỗ nào cần biết nhóm sẽ đứng ở đâu thì hỏi `turn.targets()`, đừng đọc thẳng `orders`, vì lệnh có thể là `CLEAN`.
 
 ## Còn lại
 
-Mốc 2.3, việc 53: hai chiêu của Mũi Lao và Rễ Xương. Tiêu chí 4 đòi chọn phái bằng việc đàn đã làm, không qua bảng số.
+Mốc 2.4, việc 54: ba thế cờ trên Vùng 1. Mỗi thế máy phải giải được bằng từng phái, không dùng chiêu thì không giải được, và hai đường giải khác nhau ít nhất một nửa.
 
 ## Đã định trước đây, nay đổi
 

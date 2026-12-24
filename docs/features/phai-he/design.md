@@ -1,6 +1,6 @@
 # Phái hệ
 
-**Status:** designed · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
 
 Đây là lõi của game. Một con thuộc **phái** nào là do thân và cách sống của nó. Nó mang **hệ** nào là do nó sống sót qua kỷ nào. Không phái nào mạnh ở mọi nơi, mọi lúc, nên thắng thua nằm ở việc đưa đúng phái tới đúng chỗ, đúng thời.
 
@@ -20,7 +20,20 @@ Mỗi phái có một chiêu mà phái khác không làm thay được. Chiêu n
 | Mai Đá | **Khép tổ:** bịt ô đang đứng 1 mùa, nước và kẻ săn không qua được | 5 |
 | Hoa Nọc | **Gieo nọc:** thả vết Độc ở ô kề, kẻ săn phải tránh | 5 |
 
-Con số trên là đề xuất, chốt trước Bản 2. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Bốn phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
+### Vào phái bằng việc đã làm
+
+Không có bảng chọn. Nhóm làm đủ việc trước thì vào phái đó, và ở lại phái đó tới hết vòng:
+
+| Phái | Việc | Vì sao |
+| --- | --- | --- |
+| Mũi Lao | Bơi liền 3 mùa, không dừng | Ai hay chạy thì chạy giỏi hơn |
+| Rễ Xương | 2 mùa đứng giữa máu, kể cả máu do mình ăn | Ai hay ăn tại chỗ thì học cách giấu mùi |
+
+- **Đột kích:** bấm thẳng vào ô cách hai ô. Không lao xuyên qua bầy săn còn đói.
+- **Rút xương:** nút riêng hoặc phím Q. Nhóm ở lại, ăn xong thì rút sạch, nên bầy săn không ngửi thấy gì trong mùa đó.
+- Phải còn đầu đàn mới dùng được chiêu. Số ở `game/data/kins.json`, luật ở `game/systems/kins.gd`.
+
+Hai chiêu đầu đã được người thiết kế chốt (D-044). Việc để vào phái và số mùa nghỉ là Claude đặt, chưa chơi thử với người. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Bốn phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
 
 ## Chín phái
 

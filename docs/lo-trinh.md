@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 2.2, tới mốc 2.3: hai phái đầu.** Mỗi nhóm trong lượt hai có một đầu đàn có tên và dáng riêng. Mũi Lao và Rễ Xương đã được người thiết kế chốt ngày 24/12.
+**Xong mốc 2.3, tới mốc 2.4: ba thế cờ.** Hai phái Mũi Lao và Rễ Xương dùng được chiêu trong lượt hai. Sau 2.4 là cổng Bản 2, cần người thiết kế.
 
 Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
@@ -19,8 +19,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | Cổng Bản 1 | 50 | Người thiết kế quyết đi tiếp, ba câu hỏi lại ở cổng Bản 2 | |
 | ✓ | 2.1 Ba nhóm trên một bàn cờ | 51 | Mỗi mùa ba nước đi, xem trước cả ba cùng lúc. Thêm điểm thuộc tính | `ban-2.1` |
 | ✓ | 2.2 Đầu đàn có tên | 52 | Ba con khác dáng, chết thì mất chiêu, có con kế thừa | `ban-2.2` |
-| ▶ | 2.3 Hai phái đầu | 53 | Đột kích và Rút xương | `ban-2.3` |
-| ○ | 2.4 Ba thế cờ | 54 | Mỗi thế giải được theo hai đường | `ban-2.4` |
+| ✓ | 2.3 Hai phái đầu | 53 | Đột kích và Rút xương | `ban-2.3` |
+| ▶ | 2.4 Ba thế cờ | 54 | Mỗi thế giải được theo hai đường | `ban-2.4` |
 | ○⛩ | Cổng Bản 2 | 55 | Người thiết kế kể được hai phái khác nhau chỗ nào | `ban-2` |
 | ○ | 3.1 Luật trận ba hàng | 56 | Trận chạy trong game, khớp `tools/tran_dau.py` | `ban-3.1` |
 | ○ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.2` |

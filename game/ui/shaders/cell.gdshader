@@ -11,6 +11,8 @@ uniform float pinch = 0.0;      // 0 một con, 1 vừa tách xong
 uniform float pulse = 0.0;      // chớp sáng khi ăn
 uniform float fear = 0.0;       // co lại khi có kẻ săn kề bên
 uniform float leader = 0.0;
+uniform float lance = 0.0;      // phái Mũi Lao: ngọn lao dài trước đầu
+uniform float root = 0.0;       // phái Rễ Xương: chùm rễ trắng ngà sau thân
 uniform int form = 0;           // dáng của đầu đàn: 1 con thoi có đuôi, 2 ba thùy, 3 sao gai
 
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
@@ -102,6 +104,29 @@ void fragment() {
 		float lash = smoothstep(0.030 * (1.15 - back), 0.004, strand) * smoothstep(0.46, 0.50, -tail.x) * smoothstep(1.0, 0.86, back) * thoi;
 		col += mix(vec3(0.22, 0.62, 0.70), pale, sun) * lash * 0.95;
 		a = max(a, lash * 0.6);
+	}
+
+	// Ngọn lao, nhọn dần, có một sống sáng ở giữa
+	if (lance > 0.0) {
+		float along = (tail.x - 0.36) / (0.54 * lance);
+		float wide = 0.062 * (1.0 - clamp(along, 0.0, 1.0));
+		float blade = smoothstep(wide + 0.010, wide - 0.006, abs(tail.y)) * step(0.0, along) * step(along, 1.0);
+		vec3 steel = mix(vec3(0.55, 0.86, 0.92), vec3(1.0, 0.94, 0.78), smoothstep(wide, 0.0, abs(tail.y)));
+		col = mix(col, steel, blade * 0.92);
+		a = max(a, blade * 0.9);
+	}
+	// Chùm rễ: sáu sợi xòe ra phía sau, uốn chậm
+	if (root > 0.0) {
+		for (int i = 0; i < 6; i++) {
+			float way = 3.14159 + (float(i) - 2.5) * 0.43;
+			vec2 out_dir = vec2(cos(way), sin(way));
+			float along = (dot(tail, out_dir) - 0.34) / (0.52 * root);
+			float bend = 0.060 * along * sin(along * 6.0 - clock * 1.5 + float(i) * 1.9);
+			float off = abs(dot(tail, vec2(-out_dir.y, out_dir.x)) - bend);
+			float strand = smoothstep(0.034 * (1.12 - clamp(along, 0.0, 1.0)), 0.004, off) * step(0.0, along) * step(along, 1.0);
+			col = mix(col, vec3(0.98, 0.93, 0.80), strand * 0.85);
+			a = max(a, strand * 0.85);
+		}
 	}
 
 	// Quầng sáng ra nước

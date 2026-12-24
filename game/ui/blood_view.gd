@@ -77,6 +77,18 @@ func raise(area: String, from: Vector2, level: int) -> void:
 		puff.anchor = from.lerp(_board.position(area), 0.45)
 
 
+## Rễ Xương rút máu: cả đám bị hút về một chỗ rồi tan.
+func drain(area: String, to: Vector2) -> void:
+	for puff in _puffs:
+		if puff.area == area and puff.target > 0.0:
+			puff.path = PackedVector2Array([puff.at, to])
+			puff.offset *= 0.12
+			puff.t = 0.0
+			puff.pace = 1.0 / 0.9
+			puff.lag = _rng.randf() * 0.4
+			puff.target = 0.0
+
+
 ## Lùi lại một mùa: xóa hết rồi đặt lại đúng như luật nhớ.
 func reset(blood: Dictionary[String, int]) -> void:
 	for puff in _puffs:

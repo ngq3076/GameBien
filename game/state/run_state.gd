@@ -5,8 +5,10 @@ extends RefCounted
 var season: int = 0
 ## Các nhóm của người chơi. Mỗi nhóm: at (đang ở đâu), size (còn mấy con, 0 là mất cả nhóm),
 ## food (đã ăn bao nhiêu mà chưa tách), safe_at (chỗ yên gần nhất), home (đã vào tổ),
+## kin (phái, rỗng là chưa có), tired (còn mấy mùa nữa mới dùng lại được chiêu),
+## swims (đã bơi liền mấy mùa), in_blood (đã mấy mùa đứng giữa máu),
 ## leader (tên đầu đàn, rỗng là không có), heir (còn mấy mùa nữa thì con kế thừa lên, 0 là không đợi).
-var groups: Array[Dictionary] = [{"at": "", "size": 1, "food": 0, "safe_at": "", "home": false, "leader": "", "heir": 0}]
+var groups: Array[Dictionary] = [new_group("", 1)]
 ## Lượt đầu chỉ có một nhóm. Bốn tên dưới là lối gọi tắt tới nhóm đó.
 var group_at: String:
 	get: return groups[0].at
@@ -42,6 +44,12 @@ var seen: Dictionary[String, int] = {}
 var reached_nest: bool = false
 ## Không còn nhóm nào sống để đi tiếp.
 var lost: bool = false
+
+
+
+static func new_group(at: String, size: int) -> Dictionary:
+	return {"at": at, "size": size, "food": 0, "safe_at": at, "home": false, "leader": "", "heir": 0,
+		"kin": "", "tired": 0, "swims": 0, "in_blood": 0}
 
 
 func copy() -> RunState:

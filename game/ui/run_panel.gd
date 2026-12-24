@@ -6,6 +6,7 @@ signal picked(index: int)
 signal next
 signal recalled
 signal looked_wide
+signal cleaned
 
 var _rows: Array[Button] = []
 var _list := VBoxContainer.new()
@@ -14,6 +15,8 @@ var _note := Label.new()
 var _next: Button
 var _recall: Button
 var _wide: Button
+## Nút của Rễ Xương, chỉ hiện khi nhóm đang chọn thuộc phái đó.
+var clean: Button
 
 
 func setup(count: int) -> void:
@@ -47,6 +50,7 @@ func setup(count: int) -> void:
 	add_child(_side)
 	_wide = _add(Words.of("run", "wide"), Vector2(190.0, 40.0), func() -> void: looked_wide.emit())
 	_recall = _add("", Vector2(190.0, 40.0), func() -> void: recalled.emit())
+	clean = _add("", Vector2(190.0, 40.0), func() -> void: cleaned.emit())
 	_next = _add(Words.of("run", "next"), Vector2(190.0, 58.0), func() -> void: next.emit())
 	_next.add_theme_font_size_override("font_size", 22)
 
@@ -69,7 +73,12 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 		elif group.size <= 0:
 			doing = Words.of("run", "gone")
 		elif orders.has(i):
-			doing = Words.of("run", "stay") if orders[i] == group.at else Words.of("run", "going") % turn.board.areas[orders[i]].name
+			if orders[i] == Turn.CLEAN:
+				doing = Words.of("run", "clean")
+			elif orders[i] == group.at:
+				doing = Words.of("run", "stay")
+			else:
+				doing = Words.of("run", "going" if turn.dash_via(state, i, orders[i]) == "" else "dash") % turn.board.areas[orders[i]].name
 		if group.size > 0 and group.leader == "" and not group.home:
 			doing += "   " + Words.of("run", "no_leader") % int(group.heir)
 		if i in bitten:
@@ -82,6 +91,15 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 	_note.text = Words.of("screen", "season") % (state.season + 1)
 	if state.armor > 0:
 		_note.text += "     " + Words.of("run", "armor") % state.armor
+	for i in state.groups.size():
+		var group := state.groups[i]
+		if state.active(i) and group.kin != "":
+			var how := "kin_ready" if turn.kins.ready(group, group.kin) else ("kin_lost" if group.leader == "" else "kin_tired")
+			var line := Words.of("run", how).replace("{n}", str(i + 1)).replace("{kin}", turn.kins.rules[group.kin].name)
+			_note.text += "\n" + line.replace("{rest}", str(int(group.tired))).replace("{skill}", Words.of("run", "skill_" + str(group.kin)))
+	clean.visible = state.groups[lead].kin == Kins.ROOT
+	clean.disabled = not turn.kins.ready(state.groups[lead], Kins.ROOT)
+	clean.text = Words.of("run", "clean_button")
 	_recall.visible = state.recall > 0
 	_recall.disabled = not can_recall
 	_recall.text = Words.of("run", "recall") % state.recall

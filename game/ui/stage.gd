@@ -100,6 +100,7 @@ func _add_flock(index: int) -> void:
 	var alone := state.groups.size() == 1
 	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
 	flock.title = group.leader
+	flock.kin = group.kin
 	flocks.append(flock)
 
 
@@ -227,6 +228,10 @@ func perform(report: Array[Dictionary]) -> void:
 				await _show_reborn(one)
 			"heir":
 				await _show_heir(one)
+			"clean":
+				await _show_clean(one)
+			"kin":
+				await _show_kin(one)
 			"drift":
 				drifts.append(one)
 	if not drifts.is_empty():
@@ -259,7 +264,9 @@ func _show_moves(moves: Array[Dictionary]) -> void:
 		return
 	sound.play("move", 0.9, randf_range(0.94, 1.06))
 	for one: Dictionary in swimming:
-		var way := Water.path(turn.board, one.from, one.to)
+		var way := Water.route(turn.board, [one.from, one.to] if one.via == "" else [one.from, one.via, one.to])
+		if one.via != "":
+			flocks[one.group].answer()
 		if one.to == turn.board.data.nest:
 			# Tổ chứa được cả ba nhóm, mỗi nhóm nép một góc cho khỏi chồng lên nhau
 			way[-1] += Vector2.from_angle(one.group * TAU / flocks.size() - 0.5) * 105.0
@@ -384,6 +391,25 @@ func _show_feast(one: Dictionary) -> void:
 		fish.vanish()
 	pack.set_mood("fed")
 	await _wait(0.4)
+
+
+func _show_clean(one: Dictionary) -> void:
+	var flock := flocks[one.group]
+	sound.play("reborn", 0.7)
+	flock.answer()
+	blood.drain(one.at, flock.center)
+	preview.tap(flock.center)
+	hud.say(Words.of("voice", "clean"), 1.2)
+	await _wait(1.0)
+
+
+## Làm đủ việc rồi thì cả nhóm mọc lao hoặc mọc rễ.
+func _show_kin(one: Dictionary) -> void:
+	sound.play("split")
+	flocks[one.group].kin = one.kin
+	flocks[one.group].answer()
+	hud.say(Words.of("voice", one.kin), 2.0)
+	await _wait(1.5)
 
 
 ## Con lên thay lớn lên và đổi dáng, rồi cả đàn gọi tên nó.
@@ -633,7 +659,7 @@ func _light_up() -> void:
 	var here: String = state.groups[lead].at
 	if not state.active(lead):
 		return
-	for id: String in turn.board.links(here):
+	for id: String in turn.reach(state, lead):
 		var why := turn.refusal(state, id, lead)
 		var tint := Water.PALE if why == "" else Water.RED
 		sea.outline(id, tint, 1.0 if id == hover else 0.45)

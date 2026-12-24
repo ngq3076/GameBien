@@ -50,7 +50,7 @@ func test_forecast_matches_play() -> bool:
 		for season in 40:
 			var orders := {}
 			for i in 3:
-				var choices: Array = turn.board.links(state.groups[i].at) + [state.groups[i].at]
+				var choices: Array = turn.reach(state, i) + [state.groups[i].at] + ([Turn.CLEAN] if turn.kins.ready(state.groups[i], Kins.ROOT) else [])
 				orders[i] = choices[rng.randi() % choices.size()]
 				if turn.clash(state, orders) != "":
 					orders.erase(i)
@@ -166,4 +166,54 @@ func test_fallen_are_remembered() -> bool:
 	equal(Progress.fallen().size(), 1, "số tên biển nhớ")
 	equal(Progress.fallen()[0].name, "Lì", "tên biển nhớ")
 	DirAccess.remove_absolute(Progress.file)
+	return true
+
+
+## Bơi liền ba mùa thì vào phái Mũi Lao, lao hai ô một mùa rồi nghỉ đúng hai mùa.
+func test_lance_fin() -> bool:
+	var state := turn.start()
+	for orders: Dictionary in [{1: "slant"}, {1: "stone_door"}, {1: "slant"}]:
+		equal(turn.dash_via(state, 1, "second_gap"), "", "chưa vào phái mà đã lao được")
+		turn.play_all(state, orders)
+	equal(state.groups[1].kin, Kins.LANCE, "bơi ba mùa liền thì phái")
+	state.hunters.clear()
+	ok("second_gap" in turn.reach(state, 1), "từ Sườn Nghiêng phải lao được tới Khe Thứ Hai")
+	var move: Dictionary = turn.play_all(state, {1: "second_gap"})[1]
+	equal([move.to, move.via, state.groups[1].at], ["second_gap", "stone_door", "second_gap"], "đường lao")
+	for wait in 2:
+		ok(not turn.kins.ready(state.groups[1], Kins.LANCE), "còn đang nghỉ mà đã lao được")
+		turn.play_all(state, {})
+	ok(turn.kins.ready(state.groups[1], Kins.LANCE), "nghỉ hai mùa rồi thì phải lao được")
+	state.groups[1].leader = ""
+	ok(not turn.kins.ready(state.groups[1], Kins.LANCE), "mất đầu đàn thì mất chiêu")
+	return true
+
+
+## Ăn rồi rút xương ngay thì không để lại vết nào, và nghỉ đúng hai mùa.
+func test_bone_root() -> bool:
+	var state := turn.start()
+	equal(turn.refusal(state, Turn.CLEAN, 2), "tired", "chưa vào phái mà đã rút xương được, lý do")
+	for i in 2:
+		turn.play_all(state, {})
+	equal(state.groups[2].kin, Kins.ROOT, "hai mùa giữa máu thì phái")
+	state.hunters.clear()
+	state.blood.clear()
+	state.prey["moss_shelf"] = 2
+	var seen := turn.forecast_all(state, {2: Turn.CLEAN})
+	turn.play_all(state, {2: Turn.CLEAN})
+	equal(str(seen.state.blood), str(state.blood), "xem trước vết máu")
+	equal(int(state.blood.get(turn.board.flows_to("moss_shelf"), 0)), 0, "ăn xong rút xương mà máu vẫn trôi đi")
+	for wait in 2:
+		equal(turn.refusal(state, Turn.CLEAN, 2), "tired", "còn nghỉ, lý do")
+		turn.play_all(state, {})
+	equal(turn.refusal(state, Turn.CLEAN, 2), "", "nghỉ đủ rồi, lý do")
+	return true
+
+
+func test_first_run_has_no_kin() -> bool:
+	var first := Turn.new()
+	var state := first.start()
+	for i in 8:
+		first.play(state, state.group_at)
+	equal(state.groups[0].kin, "", "lượt đầu chưa có phái")
 	return true

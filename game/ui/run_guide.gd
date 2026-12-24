@@ -12,7 +12,7 @@ const PATIENCE := 4
 var stalled: int = 0
 var by_touch: bool = false
 var _best: int = 9999
-var _bitten: String = ""
+var _news: String = ""
 var _who: int = 0
 var _name: String = ""
 
@@ -24,18 +24,22 @@ func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 			far += turn.board.distance(state.groups[i].at, turn.board.data.nest)
 	stalled = 0 if far < _best else stalled + 1
 	_best = mini(_best, far)
-	_bitten = ""
+	_news = ""
 	for one in report:
 		if one.type == "attack":
 			_who = one.group
 			_name = one.leader
-			_bitten = "shielded" if one.blocked else ("bitten" if _name == "" else "leader_gone")
+			_news = "shielded" if one.blocked else ("bitten" if _name == "" else "leader_gone")
 			if int(one.left) <= 0:
-				_bitten = "group_gone"
-		elif one.type == "heir" and _bitten != "leader_gone":
+				_news = "group_gone"
+		elif one.type == "heir" and _news != "leader_gone":
 			_who = one.group
 			_name = one.name
-			_bitten = "heir_" + one.why
+			_news = "heir_" + one.why
+		elif one.type == "kin" and _news != "leader_gone":
+			_who = one.group
+			_name = one.name
+			_news = one.kin
 
 
 ## orders là lệnh đã đặt. bitten là các nhóm đã có lệnh mà sẽ bị cắn, jam là nhóm đang đứng chắn chỗ nhóm khác định tới.
@@ -57,10 +61,12 @@ func advise(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitten: 
 		return _say("more", "order_next", "", lead)
 	if waiting.is_empty():
 		return _say("ready", "next", "")
-	if _bitten != "" and orders.is_empty():
-		var told := _say(_bitten, "order_next", "", _who)
-		told.task = _say(_bitten, "order_next", "", lead).task
+	if _news != "" and orders.is_empty():
+		var told := _say(_news, "order_next", "", _who)
+		told.task = _say(_news, "order_next", "", lead).task
 		return told
+	if state.season == 1:
+		return _say("kin_hint", "order_next", "", lead)
 	var here: String = state.groups[lead].at
 	if here == HIGH_GAP:
 		return _say("last", "order_next", turn.board.data.nest, lead)

@@ -83,6 +83,9 @@ func _order_by_touch(index: int, area: String) -> void:
 		_same("chạm vào dòng nhóm %d mà không chọn" % (index + 1), _run.lead, index)
 	# Đợi máy quay dừng hẳn, ngón tay thật cũng phải thấy ô rồi mới chạm
 	await create_timer(1.8).timeout
+	if area == Turn.CLEAN:
+		await _touch(_run._panel.clean.get_global_rect().get_center())
+		return
 	var at := _run.turn.board.position(area) if area != _run.state.groups[index].at else _stage.cells.center
 	await _touch(_run.get_canvas_transform() * at)
 	_same("chạm lần đầu mà đã đặt lệnh", int(_run.orders.has(index)), 0)
@@ -117,7 +120,9 @@ func _play_blindly(how: PackedStringArray) -> void:
 		compare(_stage, _run.state)
 		for i in 5:
 			_run.pick(rng.randi() % 3)
-			var choices: Array = _run.turn.board.links(_run.state.groups[_run.lead].at).duplicate()
+			var choices: Array = _run.turn.reach(_run.state, _run.lead)
+			if _run.state.groups[_run.lead].kin == Kins.ROOT:
+				choices.append(Turn.CLEAN)
 			choices.append(_run.state.groups[_run.lead].at)
 			var area: String = choices[rng.randi() % choices.size()]
 			_run.point_at(area)

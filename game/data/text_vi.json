@@ -14,7 +14,10 @@
   "giant": "Lạ.",
   "shielded": "Cứng.",
   "missing": "Thiếu %s.",
-  "named": "%s."
+  "named": "%s.",
+  "clean": "Sạch.",
+  "lance_fin": "Nhanh.",
+  "bone_root": "Bám."
  },
  "machine": {
   "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
@@ -32,7 +35,8 @@
   "upstream": "Máu trôi theo dòng. Ăn ở chỗ nào nước chảy về phía chúng",
   "hunter": "Bầy Mút đang chắn khe này",
   "locked": "Sâu quá. Chưa xuống được",
-  "crowded": "Có nhóm khác định tới ô này rồi. Mỗi ô chỉ chứa một nhóm"
+  "crowded": "Có nhóm khác định tới ô này rồi. Mỗi ô chỉ chứa một nhóm",
+  "tired": "Chiêu này còn đang nghỉ, hoặc nhóm chưa có đầu đàn"
  },
  "screen": {
   "season": "Mùa %d",
@@ -134,7 +138,15 @@
   "dies": "%s sẽ chết",
   "graves": "Nằm lại: %s.",
   "grave": "%s ở %s, mùa %d",
-  "no_graves": "Không đầu đàn nào nằm lại."
+  "no_graves": "Không đầu đàn nào nằm lại.",
+  "clean": "ở lại, rút xương",
+  "dash": "lao tới %s",
+  "clean_button": "Rút xương (Q)",
+  "skill_lance_fin": "lao được hai ô",
+  "skill_bone_root": "rút sạch máu được",
+  "kin_ready": "Nhóm {n}, {kin}: {skill}",
+  "kin_tired": "Nhóm {n}, {kin}: nghỉ {rest} mùa",
+  "kin_lost": "Nhóm {n}, {kin}: mất chiêu, chưa có đầu đàn"
  },
  "run_guide": {
   "intro_1": "Kẻ Nuốt đi qua, sóng của nó đánh đàn tan làm ba nhóm, mỗi nhóm một nơi.",
@@ -170,6 +182,9 @@
   "leader_gone": "{name} chết rồi. Phải đợi 3 mùa, nhóm {n} mới có con khác đứng lên thay.",
   "heir_alone": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó là con duy nhất còn lại.",
   "heir_blood": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó lớn lên giữa đám máu.",
-  "heir_grown": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó lớn nhanh hơn những con khác."
+  "heir_grown": "Nhóm {n} có đầu đàn mới, tên là {name}, vì nó lớn nhanh hơn những con khác.",
+  "kin_hint": "Nhóm bơi liền 3 mùa sẽ thành Mũi Lao, lao được hai ô. Nhóm đứng giữa máu 2 mùa sẽ thành Rễ Xương, xóa được máu.",
+  "lance_fin": "Nhóm {n} bơi không nghỉ nên thành Mũi Lao. Bấm được cả ô cách hai ô để lao tới, xong thì nghỉ 2 mùa.",
+  "bone_root": "Nhóm {n} quen đứng giữa máu nên thành Rễ Xương. Ăn xong bấm Rút xương thì ô đó sạch, bầy săn không ngửi thấy. Xong thì nghỉ 2 mùa."
  }
 }

@@ -5,10 +5,14 @@ extends RefCounted
 ## Muốn xem trước thì gọi play() trên bản chép của trạng thái. Xem trước và chơi thật
 ## dùng chung một đường code, nên game nói trước điều gì thì điều đó phải xảy ra.
 
+## Lệnh đặc biệt của Rễ Xương: ở lại và rút sạch máu trong ô.
+const CLEAN := "clean"
+
 var board: Board
 var traces: Traces
 var hunters: Hunters
 var leaders: Leaders
+var kins: Kins
 
 
 func _init(zone: String = "zone_1", level: String = "") -> void:
@@ -16,6 +20,7 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 	traces = Traces.new()
 	hunters = Hunters.new()
 	leaders = Leaders.new()
+	kins = Kins.new()
 
 
 ## gifts là điểm thuộc tính đã chia, ví dụ {"armor": 2, "brood": 1}. Lượt đầu thì chưa có gì.
@@ -27,7 +32,7 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	if board.data.has("groups"):
 		state.groups.clear()
 		for entry: Dictionary in board.data.groups:
-			state.groups.append({"at": entry.at, "size": int(entry.size), "food": 0, "safe_at": entry.at, "home": false, "leader": "", "heir": 0})
+			state.groups.append(RunState.new_group(entry.at, int(entry.size)))
 			leaders.crown(state, state.groups.size() - 1, "wave")
 	for i in int(gifts.get("brood", 0)):
 		state.groups[i % state.groups.size()].size += 1
@@ -43,9 +48,11 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 ## Vì sao nhóm này không bơi tới ô đó được. Rỗng là đi được. Đứng yên thì luôn được.
 func refusal(state: RunState, target: String, index: int = 0) -> String:
 	var here: String = state.groups[index].at
+	if target == CLEAN:
+		return "" if kins.ready(state.groups[index], Kins.ROOT) else "tired"
 	if target == here:
 		return ""
-	if not target in board.links(here):
+	if not target in board.links(here) and dash_via(state, index, target) == "":
 		return "far"
 	if board.is_locked(target):
 		return "locked"
@@ -53,11 +60,38 @@ func refusal(state: RunState, target: String, index: int = 0) -> String:
 	return "" if hunter.is_empty() or hunter.mood == "fed" else "hunter"
 
 
+## Mũi Lao lao tới ô cách hai ô thì đi ngang ô nào. Rỗng là không lao tới đó được.
+func dash_via(state: RunState, index: int, target: String) -> String:
+	var here: String = state.groups[index].at
+	if target == here or target in board.links(here) or not kins.ready(state.groups[index], Kins.LANCE):
+		return ""
+	for middle: String in board.links(here):
+		if target in board.links(middle) and not board.is_locked(middle):
+			var hunter := state.hunter_in(middle)
+			if hunter.is_empty() or hunter.mood == "fed":
+				return middle
+	return ""
+
+
+## Mọi ô bấm vào được: các ô kề, và các ô cách hai ô nếu lao được.
+func reach(state: RunState, index: int) -> Array[String]:
+	var found: Array[String] = []
+	found.assign(board.links(state.groups[index].at))
+	if kins.ready(state.groups[index], Kins.LANCE):
+		for id in board.areas:
+			if dash_via(state, index, id) != "":
+				found.append(id)
+	return found
+
+
 ## Ô mỗi nhóm sẽ tới. Nhóm nào chưa có lệnh thì đứng yên.
 func targets(state: RunState, orders: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	for i in state.groups.size():
-		found.append(orders.get(i, state.groups[i].at) if state.active(i) else "")
+		var goal: String = orders.get(i, state.groups[i].at)
+		if goal == CLEAN:
+			goal = state.groups[i].at
+		found.append(goal if state.active(i) else "")
 	return found
 
 
@@ -68,7 +102,7 @@ func clash(state: RunState, orders: Dictionary) -> String:
 	for i in goals.size():
 		if goals[i] == "":
 			continue
-		var why := refusal(state, goals[i], i)
+		var why := refusal(state, orders.get(i, goals[i]), i)
 		if why != "":
 			return why
 		if goals[i] != board.data.nest and taken.has(goals[i]):
@@ -94,11 +128,20 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 		var from: String = state.groups[i].at
 		came_from.append(from)
 		if state.active(i):
+			var via := dash_via(state, i, goals[i])
+			if via != "":
+				kins.spend(state.groups[i])
 			state.groups[i].at = goals[i]
-			report.append({"type": "move", "group": i, "from": from, "to": goals[i]})
+			report.append({"type": "move", "group": i, "from": from, "to": goals[i], "via": via})
 	for i in state.groups.size():
 		if state.active(i):
 			_eat(state, i, report)
+			if state.groups.size() > 1:
+				kins.watch(state, state.groups[i], came_from[i] != goals[i])
+			if orders.get(i, "") == CLEAN:
+				kins.spend(state.groups[i])
+				state.blood.erase(goals[i])
+				report.append({"type": "clean", "group": i, "at": goals[i]})
 	_drift_fish(state, report)
 	for hunter in state.hunters:
 		_hunt(state, hunter, came_from, report)
@@ -107,6 +150,7 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 		report.append(move)
 	_regrow(state)
 	leaders.grow(state, report)
+	kins.settle(state, report)
 	for i in state.groups.size():
 		if not state.active(i):
 			continue
