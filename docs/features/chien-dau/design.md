@@ -10,6 +10,30 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 - Kẻ địch **báo đòn trước một nhịp** bằng dáng, bằng tiếng và bằng hàng sắp trúng. Đổi lệnh đúng nhịp thì đòn trượt hoặc nhẹ hẳn.
 - Thắng nhờ hai thứ: đọc đòn rồi đổi lệnh đúng lúc, và mang đúng phái, xếp đúng hàng. Đông hơn chỉ giúp được một phần.
 
+### Kẻ Nuốt
+
+Mỗi hàng bốn con, vì Cửa Vực hẹp, đông hơn cũng không chen vào được. Trước mỗi nhịp nó vào dáng của đòn sắp ra và giữ nguyên dáng cho tới khi người chơi ra lệnh. Mỗi đòn có đúng một lệnh khắc:
+
+| Đòn | Dáng báo trước | Trúng hàng | Lệnh khắc | Đáp sai thì |
+| --- | --- | --- | --- | --- |
+| Nuốt | Há miệng, nước bị hút vào | Trước | Dồn | Mất thêm 3 con vào bụng nó |
+| Quét đuôi | Đuôi vung lên trên | Cả ba | Giữ | Cả ba hàng cùng đau |
+| Lao | Thu mình, nhìn về hàng sau | Sau | Vòng sườn | Hàng sau chịu trọn |
+
+- Đáp đúng thì đòn chỉ còn 20% sức và đàn mình đánh mạnh thêm 25% trong nhịp đó.
+- Ba đòn xáo lên rồi ra lần lượt, không đòn nào ra hai nhịp liền. Đánh tối đa 12 nhịp.
+- Đội không có Mũi Lao thì chậm quá, không vòng sườn được, gặp cú lao chỉ còn cách Giữ.
+- Hạ được nó thì những con bị nuốt thoát ra. Lúc thua, màn kết nói đòn nào lấy nhiều quân nhất và lúc đó nên bấm gì.
+
+| Cách đánh, 300 trận | Rễ Xương, Mũi Lao, Rễ Xương | Ba hàng Rễ Xương |
+| --- | --- | --- |
+| Đọc đòn rồi đáp đúng | 100% | 81% |
+| Đáp đúng 8 trên 10 nhịp | 91% | 51% |
+| Bấm bừa | 12% | 7% |
+| Chỉ bấm Dồn | 23% | 19% |
+
+Số nằm ở `game/data/boss.json`. Trong trận này Kẻ Nuốt có 430 Máu, khác với con ở bảng quái, vì bảng đó tính cho máy tự đánh.
+
 ## Trước trận: đội hình ba hàng
 
 - **Hàng trước** nhận hết đòn cho tới khi vỡ.
@@ -94,6 +118,6 @@ Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự �
 
 ## History
 
-- 2026-12-24: luật vào game, khớp bản tính mẫu. Chưa có màn hình và chưa có đòn báo trước.
+- 2026-12-24: luật vào game, khớp bản tính mẫu. Kẻ Nuốt có ba đòn báo trước, đánh được trên màn riêng.
 - 2026-12-24: chạy lại mọi con số với chín phái, thêm thứ tự tính trong một nhịp.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

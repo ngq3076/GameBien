@@ -58,7 +58,12 @@ func last_beat() -> int:
 
 
 func can_flank(state: BattleState, side: int) -> bool:
-	return state.rest[side] <= 0 and not _has(state, 1 - side, "nautilus") \
+	return state.rest[side] <= 0 and fast_enough(state, side)
+
+
+## Đủ nhanh để vòng ra sau lưng địch, chưa kể còn đang nghỉ hay không. Địch có Anh Vũ thì không vòng được.
+func fast_enough(state: BattleState, side: int) -> bool:
+	return not _has(state, 1 - side, "nautilus") \
 		and _mean(state, side, "speed") > _mean(state, 1 - side, "speed") + float(rules.flank.faster)
 
 

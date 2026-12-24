@@ -5,6 +5,7 @@ render_mode unshaded, blend_premul_alpha;
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform int look = 0;          // 0 bầy mút, 1 cá, 2 khổng lồ, 3 vây khổng lồ
 uniform float clock = 0.0;
+uniform float rim_light = 0.0;   // con đứng gần thì viền thân sáng hơn, để tách khỏi nền tối
 uniform vec2 body = vec2(260.0, 16.0);   // dài và nửa bề ngang, để đốm sáng luôn tròn
 varying flat float seed;
 varying flat float alert;
@@ -58,6 +59,7 @@ void fragment() {
 		float ridge = exp(-v * v * 260.0) * (0.5 + 0.5 * sin(u * body.x / 9.0));
 		col = mix(vec3(0.006, 0.016, 0.024), vec3(0.125, 0.270, 0.325), round_ * smoothstep(0.28, 0.82, skin) * (0.30 + 0.70 * sun));
 		col += vec3(0.10, 0.30, 0.37) * pow(1.0 - round_, 2.2) * (0.22 + 0.95 * sun * sun) + vec3(0.05, 0.13, 0.16) * ridge;
+		col += vec3(0.16, 0.44, 0.52) * smoothstep(0.80, 0.97, abs(v)) * rim_light + vec3(0.030, 0.070, 0.085) * round_ * rim_light;
 		float beat = 0.45 + 0.55 * sin(clock * 0.9 - u * 16.0);
 		float rows = max(lights(vec2(u, v), 34.0, 0.60, 10.5), lights(vec2(u, v), 34.0, -0.60, 10.5));
 		rows = max(rows, max(lights(vec2(u + 0.0147, v), 34.0, 0.34, 5.5), lights(vec2(u + 0.0147, v), 34.0, -0.34, 5.5)) * 0.75);

@@ -1,0 +1,124 @@
+class_name BattlePanel
+extends CanvasLayer
+## Chữ và nút của màn trận: hai thanh ở trên, tên ba hàng, và hàng nút ra lệnh ở dưới.
+
+signal ordered(order: String)
+signal asked
+signal started
+
+const ORDERS: Array[String] = [Battle.PRESS, Battle.HOLD, Battle.FLANK, Battle.LEADER_SKILL, Battle.RETREAT]
+const PLACES: Array[String] = ["front", "middle", "back"]
+
+var big_text: bool = false
+var morale: float = 1.0
+var health: float = 1.0
+var beat: String = ""
+var flow: String = ""
+## Tên và chỗ của từng hàng, {lines, at, hot}. Màn trận tính sẵn mỗi khung hình.
+var names: Array[Dictionary] = []
+var fighting: bool = false
+## Nút mà lời dẫn đang bảo bấm.
+var wanted: String = ""
+var _shown_morale: float = 1.0
+var _shown_health: float = 1.0
+var _clock: float = 0.0
+var _bars := Control.new()
+var _row := HBoxContainer.new()
+var _buttons: Dictionary[String, Button] = {}
+var _ask: Button
+var _plain: StyleBox
+var _start: Button
+
+
+func _ready() -> void:
+	layer = 62
+	_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bars.draw.connect(_draw_bars)
+	add_child(_bars)
+	_row.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_row.offset_bottom = -20.0
+	_row.offset_top = -20.0
+	_row.add_theme_constant_override("separation", 10)
+	add_child(_row)
+	for order in ORDERS:
+		_buttons[order] = _add("", func() -> void: ordered.emit(order))
+	_plain = _buttons[Battle.PRESS].get_theme_stylebox("normal")
+	_ask = _add(Words.of("tip", "button"), func() -> void: asked.emit())
+	_start = _add(Words.of("battle", "fight"), func() -> void: started.emit())
+	_start.custom_minimum_size = Vector2(280.0, 64.0)
+	_start.add_theme_font_size_override("font_size", 22)
+	_start.add_theme_color_override("font_color", Water.GOLD)
+
+
+func _add(text: String, act: Callable) -> Button:
+	var button := Buttons.make(text, Vector2(186.0, 70.0), 16)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(act)
+	_row.add_child(button)
+	return button
+
+
+## notes là {lệnh: lý do không bấm được}, lệnh vắng mặt là bấm được.
+func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
+	for order in ORDERS:
+		var button := _buttons[order]
+		button.visible = fighting
+		button.disabled = not on or not order in open
+		# Màn cảm ứng: chạm xong thì nút khỏi giữ viền sáng, kẻo tưởng lời dẫn đang chỉ vào nó
+		button.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+		var note: String = notes.get(order, order + "_note")
+		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, Words.of("battle", order), Words.of("battle", note)]
+	_ask.visible = fighting
+	_ask.disabled = not on
+	_start.visible = not fighting
+	_row.reset_size()
+
+
+func hide_all() -> void:
+	_row.visible = false
+	_bars.visible = false
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_shown_morale = lerpf(_shown_morale, morale, 1.0 - exp(-4.0 * delta))
+	_shown_health = lerpf(_shown_health, health, 1.0 - exp(-4.0 * delta))
+	for order in ORDERS:
+		var lit := order == wanted and not _buttons[order].disabled
+		_buttons[order].add_theme_stylebox_override("normal", _buttons[order].get_theme_stylebox("hover") if lit else _plain)
+		_buttons[order].modulate = Color.WHITE.lerp(Color(1.5, 1.25, 0.8), 0.5 + 0.5 * sin(_clock * 4.0)) if lit else Color.WHITE
+	_bars.queue_redraw()
+
+
+func _draw_bars() -> void:
+	var view := _bars.size
+	if fighting:
+		_bar(Vector2(28.0, 58.0), 300.0, _shown_morale, Water.GOLD, Words.of("battle", "morale"))
+		_bar(Vector2(view.x - 328.0, 84.0), 300.0, _shown_health, Water.RED, Words.of("battle", "health"))
+		_say(Vector2(28.0, 100.0), beat, Color(0.80, 0.92, 0.94), 16)
+		_say(Vector2(28.0, 124.0), flow, Water.PALE, 16)
+	for one in names:
+		var tint := Water.RED.lightened(0.45) if one.hot else Water.GOLD.lightened(0.3)
+		# Chữ to thì khung lời dẫn cao lên, chỉ còn chỗ cho một dòng
+		if big_text:
+			one.lines = ["%s, %s" % [one.lines[0], (one.lines[1] as String).get_slice(", ", 1)]]
+		for i in one.lines.size():
+			var size := int(16 * (1.15 if big_text else 1.0))
+			var wide := Buttons.PLAIN.get_string_size(one.lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			_say(one.at + Vector2(-wide * 0.5, i * size * 1.25), one.lines[i], tint, 14 if big_text else 16)
+
+
+func _bar(at: Vector2, wide: float, part: float, tint: Color, title: String) -> void:
+	_say(at + Vector2(0.0, -10.0), title, Color(0.90, 0.96, 0.97), 16)
+	_bars.draw_rect(Rect2(at, Vector2(wide, 14.0)), Color(0.0, 0.03, 0.05, 0.82))
+	_bars.draw_rect(Rect2(at + Vector2(2.0, 2.0), Vector2((wide - 4.0) * clampf(part, 0.0, 1.0), 10.0)), tint)
+	_bars.draw_rect(Rect2(at, Vector2(wide, 14.0)), Color(tint, 0.55), false, 1.5)
+
+
+func _say(at: Vector2, text: String, tint: Color, size: int) -> void:
+	size = int(size * (1.3 if big_text else 1.0))
+	_bars.draw_string_outline(Buttons.PLAIN, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.85))
+	_bars.draw_string(Buttons.PLAIN, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tint)

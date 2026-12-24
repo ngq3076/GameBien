@@ -6,9 +6,11 @@ const SHADER := preload("res://ui/shaders/strand.gdshader")
 const LENGTH := 3300.0
 const WIDTH := 232.0
 ## Chỗ gốc vây dọc theo thân, độ dài vây, và độ rộng gốc vây.
-const FINS: Array[Vector3] = [Vector3(0.235, 640.0, 250.0), Vector3(0.52, 330.0, 170.0)]
+var fins: Array[Vector3] = [Vector3(0.235, 640.0, 250.0), Vector3(0.52, 330.0, 170.0)]
 
 var body: Swimmer
+## Bề rộng thân từ đầu tới đuôi.
+var shape: Callable = _profile
 var _skin: ShaderMaterial
 var _fins: Node2D
 var _clock: float = 0.0
@@ -57,7 +59,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	body.draw_on(get_canvas_item(), 96, _profile)
+	body.draw_on(get_canvas_item(), 96, shape)
 	# Hai mắt to như cả đàn của người chơi, đặt hai bên đầu
 	var show := body.shown_at(0.045)
 	var along := (body.point_at(0.030) - body.point_at(0.060)).normalized()
@@ -75,7 +77,7 @@ static func _profile(u: float) -> float:
 
 
 func _draw_fins() -> void:
-	for fin in FINS:
+	for fin in fins:
 		var root := body.point_at(fin.x)
 		var show := body.shown_at(fin.x)
 		if show <= 0.01:

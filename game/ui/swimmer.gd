@@ -56,6 +56,16 @@ func _advance(to: Vector2, delta: float) -> void:
 		_trail.remove_at(_trail.size() - 1)
 
 
+## Nằm đúng theo một đường cong từ đầu tới đuôi, dùng cho con đứng tạo dáng thay vì bơi.
+func lie(along: Curve2D, delta: float) -> void:
+	_phase += delta * beat
+	var total := along.get_baked_length()
+	for i in _trail.size():
+		_trail[i] = along.sample_baked(total * i / (_trail.size() - 1))
+	angle = (_trail[0] - _trail[3]).angle()
+	head = _trail[0]
+
+
 ## Điểm trên thân tại u, 0 là đầu, 1 là chót đuôi.
 func point_at(u: float) -> Vector2:
 	var place := clampf(u, 0.0, 1.0) * length / STEP

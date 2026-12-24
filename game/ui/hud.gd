@@ -113,6 +113,14 @@ func _add_goal() -> void:
 	add_child(_goal_box)
 
 
+## Dưới đáy có hàng nút thì nâng khung lời dẫn lên cho khỏi che, và nới ngang ra cho nó thấp lại.
+func make_room_below(by: float, wide: float) -> void:
+	_line.custom_minimum_size.x = wide
+	_hint.custom_minimum_size.x = wide
+	_panel.offset_bottom = -by
+	_panel.offset_top = -by
+
+
 ## Bên trái có bảng các nhóm thì dời dòng mục tiêu sang phải một chút.
 func make_room_left(by: float) -> void:
 	_goal_box.offset_left = by

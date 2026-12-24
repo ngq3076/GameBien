@@ -14,6 +14,8 @@ var form: int = 0
 var title: String = ""
 ## Phái của nhóm. Cả nhóm mọc lao hoặc mọc rễ dần dần.
 var kin: String = ""
+## Lớn hơn 0 thì cả nhóm đứng thành một hàng dọc, cách nhau chừng này. Bằng 0 là quây quanh đầu đàn.
+var rank_gap: float = 0.0
 var cells: Array[Dictionary] = []
 var _noise: Texture2D
 var _clock: float = 0.0
@@ -102,7 +104,8 @@ func split() -> void:
 
 
 ## Bớt đi mấy con, nếu mất đầu đàn thì nó đi trước. Trả về chỗ chúng vừa ở để máu loang ra từ đó.
-func lose(count: int, leader_first: bool = false) -> Array[Vector2]:
+## into là miệng kẻ nuốt chúng, INF là tan ra tại chỗ.
+func lose(count: int, leader_first: bool = false, into: Vector2 = Vector2.INF) -> Array[Vector2]:
 	var places: Array[Vector2] = []
 	for i in count:
 		if cells.is_empty():
@@ -110,9 +113,16 @@ func lose(count: int, leader_first: bool = false) -> Array[Vector2]:
 		var cell: Dictionary = cells.pop_front() if leader_first and i == 0 else cells.pop_back()
 		places.append(cell.at)
 		var tween := create_tween()
+		if into != Vector2.INF:
+			tween.tween_property(cell.node, "position", into - cell.node.size * 0.5, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		tween.tween_property(cell.node, "modulate:a", 0.0, 1.5 if leader_first and i == 0 else 0.35)
 		tween.tween_callback(cell.node.queue_free)
 	return places
+
+
+## Thêm một con từ một chỗ khác bơi về với nhóm.
+func join(at: Vector2) -> void:
+	_add_cell(at, 0.6).pulse = 1.0
 
 
 func reborn(at: Vector2) -> void:
@@ -131,14 +141,18 @@ func _process(delta: float) -> void:
 		var spin := _clock * 0.16 + i * 2.39
 		var place := center + Vector2.from_angle(spin) * ring * (1.0 - 0.28 * fear)
 		place += Vector2(sin(_clock * 0.9 + i * 1.7), cos(_clock * 0.7 + i * 2.3)) * 7.0
+		if rank_gap > 0.0:
+			place = center + Vector2(sin(_clock * 0.9 + i * 1.7) * 9.0, (i - (cells.size() - 1) * 0.5) * rank_gap * (1.0 - 0.22 * fear))
 		cell.speed += (place - cell.at) * (34.0 if i == 0 else 15.0 - i) * delta
 		cell.speed *= exp(-(9.0 if i == 0 else 5.2) * delta)
 		cell.at += cell.speed * delta * 3.2
 		cell.grown = lerpf(cell.grown, 1.0, 1.0 - exp(-0.9 * delta))
 		cell.pulse = move_toward(cell.pulse, 0.0, delta * 1.5)
 		var fast := clampf(cell.speed.length() / 150.0, 0.0, 1.0)
-		if cell.speed.length() > 6.0:
+		if cell.speed.length() > (60.0 if rank_gap > 0.0 else 6.0):
 			cell.turn = (cell.turn as Vector2).slerp(cell.speed.normalized(), 1.0 - exp(-5.0 * delta)).normalized()
+		elif rank_gap > 0.0:
+			cell.turn = (cell.turn as Vector2).slerp(Vector2.RIGHT, 1.0 - exp(-6.0 * delta)).normalized()
 		cell.crown = move_toward(cell.crown, cell.crown_to, delta * 0.7)
 		cell.kin = move_toward(cell.kin, float(kin != ""), delta * 0.8)
 		var big: float = lerpf(0.70, 1.0 if form == 0 else 1.18, smoothstep(0.0, 1.0, cell.crown)) * cell.grown * (1.0 + 0.10 * cell.pulse)

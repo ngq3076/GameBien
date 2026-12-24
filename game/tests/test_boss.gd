@@ -91,3 +91,22 @@ func _wins(team: Array[String], order: Callable) -> int:
 
 func _pool(state: BattleState) -> float:
 	return state.sides[0].reduce(func(sum: float, row: BattleState.Row) -> float: return sum + row.pool, 0.0)
+
+
+## Làm theo nút Gợi ý thì phải thắng, và lời dẫn luôn chỉ vào nút bấm được.
+func test_the_coach_wins() -> bool:
+	for team: Array[String] in [RIGHT, SLOW]:
+		var won := _wins(team, func(state: BattleState) -> String: return BattleCoach.best(battle, state))
+		ok(won > (80 if team == RIGHT else 60), "Theo gợi ý phải thắng là chính, đang là %d" % won)
+	for seed_ in 30:
+		var state := battle.line_up(SLOW if seed_ % 2 else RIGHT, seed_)
+		var coach := BattleCoach.new()
+		while not state.over:
+			var words := coach.before(battle, state, true)
+			ok(words[2] in battle.orders(state), "Nút được chỉ phải bấm được")
+			ok(not "[" in words[0] + words[1], "Lời dẫn không được thiếu chữ: " + words[0])
+			var told := coach.after(battle, state, battle.play(state, Battle.PRESS))
+			ok(not "[" in told and not "{" in told, "Lời sau nhịp không được thiếu chữ: " + told)
+		var reason := coach.why(battle, state)
+		ok(not "[" in reason and not "{" in reason, "Lý do thua không được thiếu chữ: " + reason)
+	return true

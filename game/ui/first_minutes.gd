@@ -47,6 +47,8 @@ func _ready() -> void:
 			begin()
 		elif key == "book":
 			_menu.open_book()
+		elif key == "battle":
+			get_tree().change_scene_to_file("res://battle.tscn")
 		elif key == "puzzles":
 			get_tree().change_scene_to_file("res://puzzles.tscn")
 		else:
@@ -59,6 +61,7 @@ func _ready() -> void:
 	var doors := {"start": Words.of("screen", "start")}
 	if Progress.points() > 0:
 		doors.merge({"onward": Words.of("screen", "onward"), "puzzles": Words.of("puzzle", "title")})
+	doors["battle"] = Words.of("battle", "door")
 	doors["book"] = Words.of("how_to", "title")
 	_hud.opening(Words.of("screen", "start_title"), Words.of("screen", "about"), Words.of("screen", "keys"), doors)
 

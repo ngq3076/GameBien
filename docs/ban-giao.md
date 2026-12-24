@@ -65,9 +65,17 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Người chơi cầm lệnh thì đặt `state.auto_flank[0] = false`, không thì quân tự vòng sườn dù đang bảo Giữ.
 - Giác quan và hệ đã có chỗ trong luật trận nhưng `fighters.gd` chưa dựng chỉ số cho chúng, vì tới Bản 5 mới dùng.
 
+## Mốc 3.2 và 3.3: Kẻ Nuốt
+
+- `systems/boss_battle.gd` nối thêm vào `battle.gd`: `state.move` là đòn sắp ra, `answer()` là lệnh khắc, `threatened()` là hàng sắp trúng. Số ở `boss.json`.
+- `ui/battle_screen.gd` giữ nhịp trận, `arena_view.gd` diễn, `battle_panel.gd` là nút và thanh, `battle_coach.gd` là lời dẫn và Gợi ý. Con trùm là `boss_view.gd`: mỗi dáng là bảy điểm từ đầu tới đuôi trong `POSES`, muốn dáng mới thì thêm một dòng.
+- `film_battle.gd` tự đánh bằng nút trên màn hình, `kiem_tra.py` chạy ba trận.
+- Tiếng của ba đòn đang mượn tiếng có sẵn, đổi cao độ. Chưa ai nghe bằng tai.
+- Đội hình chọn tay ở đầu trận. Tới 4.1 thì lấy từ ba nhóm của lượt hai.
+
 ## Còn lại
 
-Mốc 3.2, việc 57: Kẻ Nuốt có ba đòn, báo trước một nhịp.
+Mốc 3.4, việc 59: đầu đàn đổi hình sau khi thắng.
 
 ## Đã định trước đây, nay đổi
 

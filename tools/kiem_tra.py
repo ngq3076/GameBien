@@ -154,10 +154,12 @@ def check_godot():
         runs += [film("film_second", how, "gifts=2,1,2") for how in ("gifts=0,0,0", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
         runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
                  for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
+        # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, bấm bừa thì ít ra cũng đánh tới cuối
+        runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes"), ("orders=guess", "seed=8"), ("orders=press", "team=bone_root,bone_root,bone_root"))]
         with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
             (code, out), (_, play), *rest = pool.map(lambda args: run_godot(godot, *args), runs)
         logs = [log_ for _, log_ in rest]
-        blind, touch, second = logs[:3], logs[3], logs[4:]
+        blind, touch, second, fights = logs[:3], logs[3], logs[4:11], logs[11:]
     except subprocess.TimeoutExpired:
         return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -177,6 +179,10 @@ def check_godot():
         bad += ["Lượt hai: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Lượt hai hoặc thế cờ không chạy tới cuối")
+    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong", "trận xong")):
+        bad += ["Trận Kẻ Nuốt: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
+        if wanted not in chunk:
+            bad.append("Trận Kẻ Nuốt không ra kết quả đáng ra phải có")
     for name, chunk in (("nạp hình", log), ("mở game", play)):
         errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
         bad += [f"Lúc {name}: {e}" for e in errors[:5]]

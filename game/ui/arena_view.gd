@@ -1,0 +1,330 @@
+class_name ArenaView
+extends Node2D
+## Sân đánh nhau: ba hàng quân bên trái, Kẻ Nuốt bên phải, dòng nước và chỗ sắp trúng đòn.
+##
+## Chỉ diễn lại những gì luật trận báo về, không tự tính gì.
+
+## Đòn vừa chạm vào, lúc này mới nên đổi số và chữ trên màn hình.
+signal landed
+
+const NOISE := preload("res://art/water/noise.png")
+const PUFF := preload("res://art/water/puff.png")
+const GRADE := preload("res://ui/shaders/grade.gdshader")
+const MIDDLE := Vector2(2560.0, 1370.0)
+## Hàng trước, giữa, sau đứng cách giữa sân bao xa.
+const ROWS: Array[float] = [-190.0, -510.0, -830.0]
+const ZOOM := 0.55
+const GAP := 150.0
+const STREAKS := 46
+
+var boss := BossView.new()
+var rows: Array[CellGroupView] = []
+var sound := SoundBoard.new()
+## Hàng nào sắp trúng, và bằng đòn gì. Rỗng là không báo.
+var threatened: Array[int] = []
+var move: String = ""
+## 1 nước đẩy về phía địch, -1 đẩy ngược lại, 0 đứng yên.
+var water: int = 0
+var motion: bool = true
+var dark: float = 1.0
+## Hàng đang rê chuột vào lúc xếp đội, -1 là không.
+var picked: int = -1
+var _sea := SeaView.new()
+var _marks := Node2D.new()
+var _grade := ShaderMaterial.new()
+var _clock: float = 0.0
+var _warn: float = 0.0
+var _push: float = 0.0
+var _carried: float = 0.0
+var _streaks: Array[Vector3] = []
+
+
+func _ready() -> void:
+	add_child(_sea)
+	_sea.setup(Board.new())
+	_sea.look = MIDDLE + Vector2(0.0, 95.0)
+	_sea.zoom = ZOOM
+	_sea.ambient = 0.62
+	_sea.snap_camera()
+	add_child(_marks)
+	_marks.draw.connect(_draw_marks)
+	boss.place(MIDDLE, NOISE)
+	add_child(boss)
+	add_child(sound)
+	var near := Node2D.new()
+	near.z_index = 5
+	add_child(near)
+	_sea.add_snow(near)
+	var canvas := CanvasLayer.new()
+	canvas.layer = 50
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grade.shader = GRADE
+	rect.material = _grade
+	canvas.add_child(rect)
+	add_child(canvas)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for i in STREAKS:
+		_streaks.append(Vector3(rng.randf_range(-1300.0, 1300.0), rng.randf_range(-560.0, 620.0), rng.randf_range(0.6, 1.4)))
+
+
+## Dựng lại ba hàng quân theo phái đã chọn.
+func line_up(lineages: Array[String], size: int) -> void:
+	for flock in rows:
+		flock.queue_free()
+	rows.clear()
+	for i in lineages.size():
+		var flock := CellGroupView.new()
+		add_child(flock)
+		move_child(flock, boss.get_index())
+		flock.rank_gap = GAP
+		flock.setup(spot(i), NOISE, size, i + 1)
+		for j in size:
+			flock.cells[j].at = spot(i) + Vector2(0.0, (j - (size - 1) * 0.5) * GAP)
+		flock.kin = lineages[i]
+		rows.append(flock)
+
+
+func spot(row: int) -> Vector2:
+	return MIDDLE + Vector2(ROWS[row], 0.0)
+
+
+func set_kin(row: int, lineage: String) -> void:
+	rows[row].kin = lineage
+	for cell in rows[row].cells:
+		cell.kin = 0.0
+		cell.pulse = 1.0
+
+
+## Kẻ Nuốt vào dáng của đòn sắp ra, những hàng sắp trúng đỏ lên.
+func warn(state_move: String, targets: Array[int], flow: int) -> Signal:
+	move = state_move
+	threatened = targets
+	water = flow
+	# Mỗi đòn một tiếng: hút nước, quật, và im bặt trước cú lao
+	match move:
+		"gulp": sound.play("current", 0.9, 0.62)
+		"sweep": sound.play("giant", 0.75, 1.35)
+		"lunge": sound.play("scent", 1.0, 0.5)
+	return boss.pose(move, 0.75, 1.0 if move == "gulp" else 0.0)
+
+
+## Diễn một nhịp: đàn làm theo lệnh, rồi đòn rơi xuống.
+func act(order: String, report: Dictionary) -> void:
+	var blocked: bool = report.countered
+	threatened = []
+	for flock in rows:
+		flock.answer()
+	match order:
+		Battle.PRESS, Battle.LEADER_SKILL:
+			_shift(Vector2(120.0, 0.0), 0.35)
+			sound.play("move", 0.9, 1.0)
+		Battle.HOLD:
+			_brace(1.0)
+			sound.play("wait", 0.9)
+		Battle.FLANK:
+			for i in rows.size():
+				_send(i, spot(i) + Vector2(150.0 - 60.0 * i, -265.0 if i % 2 == 0 else 285.0), 0.4)
+				rows[i].rank_gap = GAP * 0.45
+			sound.play("move", 1.0, 1.3)
+	await _wait(0.40)
+	if blocked and move == "gulp":
+		await boss.pose("choked", 0.30, 0.35)
+	else:
+		await boss.pose(move + "_hit", 0.34, 1.0 if move == "gulp" else 0.0)
+	_fall(report)
+	landed.emit()
+	if not blocked:
+		_sea.shake = 0.9 if motion else 0.0
+		sound.play("bite", 0.9, 0.7)
+	if report.hurt > 0.0:
+		boss.flash = clampf(report.hurt * 5.0, 0.35, 1.0) * (1.0 if motion else 0.25)
+		_burst(boss.body.point_at(0.09), Water.PALE, 6)
+		sound.play("eat_2", 0.8, 0.6)
+	await _wait(0.45)
+	_brace(0.0)
+	for i in rows.size():
+		_send(i, spot(i), 0.7)
+		rows[i].rank_gap = GAP
+	await boss.pose("rest", 0.6)
+
+
+## Những con ngã ở từng hàng. Bị nuốt thì bay vào miệng, trúng đòn thì tan ra thành máu.
+func _fall(report: Dictionary) -> void:
+	var eaten: int = report.swallowed
+	for i in rows.size():
+		var gone := mini(int(report.lost[i]), rows[i].cells.size())
+		var inside := mini(eaten, gone)
+		eaten -= inside
+		if inside > 0:
+			rows[i].lose(inside, false, boss.mouth())
+		for at in rows[i].lose(gone - inside):
+			_burst(at, Water.RED, 5)
+
+
+## Số con trên màn hình phải khớp với luật. Hồi Máu có thể làm một con gượng dậy.
+func match_counts(counts: Array[int]) -> void:
+	for i in rows.size():
+		while rows[i].cells.size() < counts[i]:
+			rows[i].join(spot(i))
+		if rows[i].cells.size() > counts[i]:
+			rows[i].lose(rows[i].cells.size() - counts[i])
+
+
+func die(freed: int) -> void:
+	sound.play("giant", 1.0, 0.7)
+	boss.flash = 1.0 if motion else 0.25
+	await boss.pose("choked", 0.4, 1.0)
+	for i in freed:
+		var row := i % rows.size()
+		rows[row].join(boss.mouth())
+		sound.play("reborn", 0.5, 1.0 + 0.1 * i)
+		await _wait(0.22)
+	boss.pose("dead", 3.2, 0.25)
+	create_tween().tween_property(boss, "modulate:a", 0.0, 3.4)
+	await _wait(1.6)
+	sound.play("nest", 1.0)
+
+
+func flee() -> void:
+	for i in rows.size():
+		_send(i, spot(i) + Vector2(-1300.0, 160.0 * (i - 1)), 1.8)
+	await _wait(1.5)
+
+
+func _shift(by: Vector2, seconds: float) -> void:
+	for i in rows.size():
+		_send(i, spot(i) + by, seconds)
+
+
+func _send(row: int, to: Vector2, seconds: float) -> void:
+	rows[row].travel(PackedVector2Array([rows[row].center, to]), seconds)
+
+
+func _brace(much: float) -> void:
+	for flock in rows:
+		create_tween().tween_property(flock, "fear", much, 0.25)
+
+
+func _burst(at: Vector2, tint: Color, count: int) -> void:
+	for i in count:
+		var puff := Sprite2D.new()
+		puff.texture = PUFF
+		puff.position = at + Vector2.from_angle(i * 2.4) * 22.0
+		puff.modulate = Color(tint, 0.55)
+		puff.scale = Vector2.ONE * 0.25
+		puff.rotation = i * 1.3
+		puff.z_index = 3
+		add_child(puff)
+		var tween := create_tween().set_parallel()
+		tween.tween_property(puff, "position", puff.position + Vector2.from_angle(i * 2.4) * 95.0 + Vector2(70.0 * water, 0.0), 1.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tween.tween_property(puff, "scale", Vector2.ONE * 0.9, 1.5)
+		tween.tween_property(puff, "modulate:a", 0.0, 1.5)
+		tween.chain().tween_callback(puff.queue_free)
+
+
+## Hàng nằm dưới một điểm trên màn hình, -1 là không trúng hàng nào.
+func row_at(screen: Vector2) -> int:
+	var at := get_canvas_transform().affine_inverse() * screen
+	for i in rows.size():
+		if absf(at.x - spot(i).x) < 150.0 and absf(at.y - MIDDLE.y) < 430.0:
+			return i
+	return -1
+
+
+## Chỗ đặt tên một hàng, tính trên màn hình.
+func label_at(row: int) -> Vector2:
+	return get_canvas_transform() * (spot(row) + Vector2(0.0, 352.0))
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_sea.motion = motion
+	_warn = lerpf(_warn, float(not threatened.is_empty()), 1.0 - exp(-6.0 * delta))
+	_push = lerpf(_push, float(water), 1.0 - exp(-3.0 * delta))
+	_carried += _push * delta * 520.0
+	_grade.set_shader_parameter("clock", _clock)
+	_grade.set_shader_parameter("dark", dark)
+	_grade.set_shader_parameter("hurt", Vector3.ZERO)
+	for i in rows.size():
+		_sea.lamp("row_%d" % i, rows[i].center, 560.0, 0.36 if not rows[i].cells.is_empty() else 0.0, Water.GOLD)
+	_sea.lamp("boss", boss.body.point_at(0.12), 900.0, 0.55, Water.PALE)
+	_sea.lamp("boss_tail", boss.body.point_at(0.85), 520.0, 0.35, Water.PALE)
+	sound.layer("danger", 0.6 * _warn)
+	_marks.queue_redraw()
+
+
+func _draw_marks() -> void:
+	# Dòng nước: những vệt nhạt trôi theo một chiều. Nước đứng thì chỉ còn đốm nhỏ
+	for streak in _streaks:
+		var x := fposmod(streak.x + 1300.0 + _carried * streak.z, 2600.0) - 1300.0
+		var at := MIDDLE + Vector2(x, streak.y + 12.0 * sin(_clock * 0.8 + streak.x))
+		var long := 10.0 + 150.0 * absf(_push) * streak.z
+		var fade := smoothstep(1300.0, 1000.0, absf(x))
+		_marks.draw_line(at, at - Vector2(long * signf(_push), 0.0), Color(0.62, 0.90, 0.96, (0.12 + 0.16 * absf(_push)) * fade), 4.0, true)
+	if picked >= 0:
+		_frame(picked, Water.GOLD, 0.8)
+	if _warn < 0.02 or threatened.is_empty():
+		return
+	var beat := 0.62 + 0.38 * sin(_clock * 5.0)
+	for row in threatened:
+		_frame(row, Water.RED, _warn * beat)
+	match move:
+		"gulp": _draw_suction(beat)
+		"sweep": _draw_arc(beat)
+		"lunge": _draw_aim(beat)
+
+
+## Khung quanh một hàng, có góc vuông để người mù màu cũng nhận ra.
+func _frame(row: int, tint: Color, power: float) -> void:
+	var half := Vector2(135.0, 318.0)
+	var at := spot(row)
+	_marks.draw_rect(Rect2(at - half, half * 2.0), Color(tint, 0.10 * power))
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var point := at + half * corner
+		_marks.draw_line(point, point - Vector2(70.0 * corner.x, 0.0), Color(tint, power), 9.0, true)
+		_marks.draw_line(point, point - Vector2(0.0, 70.0 * corner.y), Color(tint, power), 9.0, true)
+
+
+## Nước bị hút từ hàng trước vào miệng.
+func _draw_suction(beat: float) -> void:
+	var to := boss.mouth()
+	for i in 14:
+		var from := spot(threatened[0]) + Vector2(60.0, (i - 6.5) * 56.0)
+		var t := fposmod(_clock * 0.9 + i * 0.37, 1.0)
+		var a := from.lerp(to, t * t)
+		var b := from.lerp(to, minf(1.0, (t + 0.14) * (t + 0.14)))
+		_marks.draw_line(a, b, Color(Water.RED.lightened(0.3), 0.75 * _warn * beat * sin(t * PI)), 7.0, true)
+
+
+## Vệt cong từ chót đuôi quét xuống qua cả ba hàng.
+func _draw_arc(beat: float) -> void:
+	for lane in 3:
+		var points := PackedVector2Array()
+		for i in 25:
+			var t := i / 24.0
+			points.append(MIDDLE + Vector2(lerpf(60.0, -840.0, t) + 190.0 * sin(t * PI) - 60.0 * lane, lerpf(-150.0, 250.0, t) + 70.0 * lane))
+		_marks.draw_polyline(points, Color(Water.RED, (0.50 - 0.12 * lane) * _warn * beat), 12.0, true)
+		_arrow(points[24], points[24] - points[21], 34.0, Color(Water.RED, (0.8 - 0.2 * lane) * _warn * beat))
+
+
+## Đường thẳng từ mõm nó tới hàng sau.
+func _draw_aim(beat: float) -> void:
+	var to := spot(threatened[-1]) + Vector2(150.0, 0.0)
+	var from := boss.mouth()
+	var way := to - from
+	for i in 16:
+		var t := fposmod(i / 16.0 + _clock * 0.35, 1.0)
+		_marks.draw_line(from + way * t, from + way * minf(1.0, t + 0.035), Color(Water.RED, 0.9 * _warn * beat), 12.0, true)
+	_arrow(to, way, 52.0, Color(Water.RED, 0.95 * _warn))
+
+
+func _arrow(at: Vector2, way: Vector2, size: float, tint: Color) -> void:
+	var on := way.normalized()
+	_marks.draw_colored_polygon(PackedVector2Array([at + on * size * 0.4, at - on * size * 0.7 + on.orthogonal() * size * 0.6, at - on * size * 0.7 - on.orthogonal() * size * 0.6]), tint)
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout

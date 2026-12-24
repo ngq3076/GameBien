@@ -219,7 +219,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
-| 3 | Kẻ Nuốt báo đòn trước một nhịp bằng dáng, bằng tiếng và bằng hàng sắp trúng | [chien-dau](features/chien-dau/design.md) |
+| 3 | Ba đòn của Kẻ Nuốt và lệnh khắc từng đòn: Nuốt thì Dồn, Quét đuôi thì Giữ, Lao thì Vòng sườn. Đã làm vào game để chơi thử | [chien-dau](features/chien-dau/design.md) |
 | 4 | Biển nhớ ba thứ giữa các vòng: vết hằn, xương của đầu đàn, tên của chúng | [ba-lua-chon](features/ba-lua-chon/design.md) |
 | 5 | Ba phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |
 | 6 | Trước đàn này có sáu mẻ thử, mỗi kỷ là một thảm họa từng xóa một mẻ. Hệ Thống ngừng phát xung sau mẻ 6 vì mẻ đó biết buồn | [the-gioi-quan](features/the-gioi-quan/design.md) |

@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 3.1, tới mốc 3.2: Kẻ Nuốt.** Luật trận đã chạy trong game nhưng chưa có màn hình, mở game lên chưa thấy gì khác bản 2.5. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
+**Xong mốc 3.3, tới mốc 3.4: đầu đàn đổi hình.** Kẻ Nuốt đánh được từ nút Đánh thử Kẻ Nuốt ở màn đầu. Nối vào mạch chơi chính là việc của mốc 4.1. Các câu của cổng Bản 2 chưa được trả lời, vẫn nằm ở bảng cuối trang.
 
 Cổng Bản 1: người thiết kế chơi xong thì bảo đi tiếp, chưa trả lời ba câu. Hỏi lại ở cổng Bản 2.
 
@@ -24,9 +24,9 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 2.5 Dẫn chơi cho rõ | 55 | Mục tiêu luôn trên màn hình, nút Gợi ý, mục Hướng dẫn chơi | `ban-2.5` |
 | ✓⛩ | Cổng Bản 2 | 55 | Người thiết kế kể được hai phái khác nhau chỗ nào | `ban-2` |
 | ✓ | 3.1 Luật trận ba hàng | 56 | Trận chạy trong game, khớp `tools/tran_dau.py` | `ban-3.1` |
-| ▶ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.2` |
-| ○ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
-| ○ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
+| ✓ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.3` |
+| ✓ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
+| ▶ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
 | ○⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
 | ○ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
 | ○ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
