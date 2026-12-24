@@ -124,6 +124,7 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 - Luật và lý do ở [Âm thanh](features/am-thanh/design.md). Nhạc cụ thu thật lấy từ kho mở, câu nhạc soạn bằng `art/sound/build_music.py`.
 - Bài học: bản thu đầu cho thấy ván nào cũng căng suốt, vì lấy bầy săn gần bất kỳ nhóm nào. Giờ tính theo nhóm đang chọn, nhóm khác chỉ nghe thoáng qua.
 - Nghe thử không cần loa: chạy `film_second.gd` với `--write-movie x.avi` thì Godot ghi cả tiếng, rồi soi phổ bằng ffmpeg.
+- File chơi phải dưới 25 MB thì mới chép được từ máy mây sang máy người thiết kế. Bản 4.4 lên 27 MB, nên 4.4.1 đổi cách nhét dữ liệu (7 bit một chữ thay cho base64), còn 23,8 MB. Bản 5 thêm một vùng nữa thì phải tính tiếp: bớt hình nền hoặc hạ chất lượng nhạc.
 - Kế tiếp là cổng Bản 4, việc 64: năm người lạ chơi thử. Việc này cần người thật.
 
 ## Đã định trước đây, nay đổi

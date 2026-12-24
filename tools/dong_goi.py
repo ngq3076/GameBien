@@ -6,7 +6,7 @@ Cần Godot 4.8 và bộ mẫu xuất Web của nó. Godot tìm theo biến môi
 Cách làm: xuất bản web, nén mã máy và dữ liệu rồi nhét hết vào trang. Trình duyệt mở file trên máy thì không cho
 tải file khác, nên trang tự trả lời những lần tải đó từ phần đã nhét sẵn.
 """
-import base64, gzip, json, os, pathlib, shutil, subprocess, sys
+import gzip, json, os, pathlib, shutil, subprocess, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -22,7 +22,32 @@ done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), "--exp
 if not (WEB / "index.wasm").exists() or not (WEB / "index.pck").exists():
     sys.exit("Xuất bản web không được:\n" + (done.stdout + done.stderr)[-3000:])
 
-pack = lambda p: base64.b64encode(gzip.compress(p.read_bytes(), 9)).decode()
+
+def septets(data):
+    """Viết dữ liệu thành chữ, mỗi chữ giữ 7 bit. Base64 chỉ giữ 6 nên file to hơn chừng một phần bảy.
+
+    Cứ 7 byte thành 8 chữ. Tính cả cột một lần bằng số nguyên lớn cho nhanh. Ba mã trang web hiểu sai là
+    0, xuống dòng kiểu cũ và dấu < thì cộng thêm 128, phía đọc chỉ lấy 7 bit cuối nên không cần biết.
+    """
+    data += bytes(-len(data) % 7)
+    rows = len(data) // 7
+    every = int.from_bytes(b"\1" * rows, "big")
+    column = [int.from_bytes(data[i::7], "big") for i in range(7)]
+    text = bytearray(rows * 8)
+    for i in range(8):
+        high = ((column[i - 1] & every * ((1 << i) - 1)) << (7 - i)) if i else 0
+        low = (column[i] >> (i + 1)) & every * (127 >> i) if i < 7 else 0
+        text[i::8] = (high | low).to_bytes(rows, "big")
+    for bad in b"\0\r<":
+        text = text.replace(bytes([bad]), chr(128 + bad).encode())
+    return bytes(text)
+
+
+def pack(path):
+    small = gzip.compress(path.read_bytes(), 9)
+    return len(small), septets(small)
+
+
 files = {p.name: pack(p) for p in sorted(WEB.iterdir()) if p.name in ("index.wasm", "index.pck") or p.name.endswith("worklet.js")}
 sizes = {n: (WEB / n).stat().st_size for n in ("index.wasm", "index.pck")}
 engine = (WEB / "index.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
@@ -39,17 +64,24 @@ canvas{display:block;position:absolute;inset:0;outline:none;touch-action:none}
 </style></head><body>
 <canvas id="canvas" tabindex="-1"></canvas>
 <div id="wait"><div id="say">Đang mở nước</div><div id="bar"><div id="fill"></div></div></div>
-<script>/*ENGINE*/</script>
+/*DATA*/<script>/*ENGINE*/</script>
 <script>
-const PACKED = /*FILES*/;
+const PACKED = /*FILES*/;   // tên file và số byte sau khi nén
 const SIZES = /*SIZES*/;
 const say = (t) => { document.getElementById('say').textContent = t; };
 const fill = (x) => { document.getElementById('fill').style.width = (100 * x).toFixed(1) + '%'; };
 const type = (n) => n.endsWith('.wasm') ? 'application/wasm' : n.endsWith('.js') ? 'text/javascript' : 'application/octet-stream';
 const ready = {}, sound = {};
 async function unpack(n) {
-  const raw = Uint8Array.from(atob(PACKED[n]), (c) => c.charCodeAt(0)); PACKED[n] = null;
-  const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const box = document.getElementById(n), text = box.textContent, raw = new Uint8Array(text.length / 8 * 7); box.remove();
+  for (let i = 0, k = 0; i < text.length; i += 8) {
+    let left = text.charCodeAt(i) & 127;
+    for (let j = 1; j < 8; j++) {
+      const next = text.charCodeAt(i + j) & 127;
+      raw[k++] = (left << j) | (next >> (7 - j)); left = next;
+    }
+  }
+  const stream = new Blob([raw.subarray(0, PACKED[n])]).stream().pipeThrough(new DecompressionStream('gzip'));
   ready[n] = new Blob([await new Response(stream).arrayBuffer()], { type: type(n) });
   if (n.endsWith('.js')) sound[n] = 'data:text/javascript;charset=utf-8,' + encodeURIComponent(await ready[n].text());
 }
@@ -74,5 +106,8 @@ if (window.AudioWorklet) {
 </script></body></html>
 """
 out = BUILD / f"{name}.html"
-out.write_text(page.replace("/*FILES*/", json.dumps(files)).replace("/*SIZES*/", json.dumps(sizes)).replace("/*ENGINE*/", engine), encoding="utf-8")
+data = b"".join(b'<script type="text/plain" id="' + n.encode() + b'">' + text + b"</script>\n" for n, (_, text) in files.items())
+page = page.replace("/*FILES*/", json.dumps({n: size for n, (size, _) in files.items()})).replace("/*SIZES*/", json.dumps(sizes)).replace("/*ENGINE*/", engine)
+# Ghi từng byte, vì Windows tự đổi dấu xuống dòng thì hỏng dữ liệu
+out.write_bytes(page.encode().replace(b"/*DATA*/", data, 1))
 print(f"Xong: {out.relative_to(ROOT)}  {out.stat().st_size / 1e6:.1f} MB  (mã máy {sizes['index.wasm'] / 1e6:.1f} MB, dữ liệu {sizes['index.pck'] / 1e6:.1f} MB)")
