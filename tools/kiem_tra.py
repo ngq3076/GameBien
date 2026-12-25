@@ -128,6 +128,8 @@ def check_code():
         for call, allowed in owners.items():
             if call in code and file.name not in allowed:
                 bad.append(f"{name}: dùng {call.strip(' =')}, chỉ {', '.join(sorted(allowed))} được dùng (L-001, L-002)")
+        if file.name not in ("helm.gd", "stage.gd", "sea_view.gd", "arena_view.gd") and re.search(r"sea\.(look|zoom|stiff) = ", code):
+            bad.append(f"{name}: tự dời máy quay. Góc nhìn là của người chơi, muốn tới đâu thì gọi stage.go_to (L-008)")
         for held in re.findall(r"^var (\w+) := \w+\.new\(\)", code, re.M):
             if re.search(rf"^\t+{held} = ", code, re.M):
                 bad.append(f"{name}: {held} tạo sẵn rồi lại bị thay, cái đầu nằm lại trong máy mãi (L-004)")
@@ -225,15 +227,19 @@ def check_godot():
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
         wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "points", "second:12", "battle:3")]
         wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fallen")]
+        # Lia map như tay người, đo xem máy có mượt và có tự đi không
+        wild += [("--fixed-fps", "60", "--script", "res://tests/steer.gd")]
         runs += wild
         with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
             done = list(pool.map(lambda args: run_godot(godot, *args), runs))
+        # Engine tự sập thì nói rõ lệnh nào, đừng để nó núp dưới câu "không chạy tới cuối"
+        crashed = ["Engine sập khi chạy: " + " ".join(args[1:]) for args, (_, log_) in zip(runs, done) if "Program crashed" in log_]
         out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
         play, *logs = [log_ for _, log_ in done[PARTS:]]
         blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:11], logs[11:15], logs[15:-len(wild)]
     except subprocess.TimeoutExpired as stuck:
         return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
-    bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
+    bad = crashed + [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
     passed = [int(many) for many in re.findall(r"Results: (\d+) passed", out)]
     if len(passed) < PARTS:
         bad.append("Test không chạy tới cuối")

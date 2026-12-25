@@ -10,6 +10,7 @@ uniform sampler2D caustics_tex : filter_linear, repeat_enable;
 uniform sampler2D dust_tex : filter_linear, repeat_enable;
 uniform sampler2D flow_tex : filter_linear;
 uniform vec2 world = vec2(3840.0, 2160.0);
+uniform float skirt = 0.0;    // phần đáy biển vẽ thêm ra ngoài bản đồ
 uniform vec4 lamps[14];       // x, y, tầm, độ mạnh
 uniform vec3 lamp_tint[14];
 uniform int lamp_count = 0;
@@ -22,14 +23,17 @@ uniform bool lit = false;     // có ô nào đang sáng viền không
 uniform float ambient = 1.0;
 varying vec2 at;
 
-void vertex() { at = VERTEX; }
+void vertex() { at = VERTEX - skirt; }
 
 float dust(vec2 p, float size) { return texture(dust_tex, p / size).r; }
 
 void fragment() {
-	vec2 uv = at / world;
+	// Ngoài bản đồ thì soi gương phần trong rồi tối dần, để lia sát mép không thấy một vạch cắt
+	vec2 uv = 1.0 - abs(1.0 - mod(at / world, 2.0));
+	float past = length(max(max(-at, at - world), 0.0));
+	float inside_map = 1.0 - 0.94 * smoothstep(0.0, 300.0, past);
 	vec2 wob = texture(noise_tex, at / 1100.0 + vec2(clock * 0.011, clock * -0.008)).rg - 0.5;
-	vec2 suv = uv + wob * 7.0 / world;
+	vec2 suv = uv + wob * (7.0 + min(past, 200.0) * 1.6) / world;
 	vec3 shape = texture(floor_shape, suv).rgb;
 	vec3 normal = vec3(shape.rg * 2.0 - 1.0, 0.0);
 	normal.z = sqrt(max(0.05, 1.0 - dot(normal.xy, normal.xy)));
@@ -89,5 +93,5 @@ void fragment() {
 			col += area_tint[who] * areas[who].w * (inside * 0.045 + rim * 0.42 * dash);
 		}
 	}
-	COLOR = vec4(col, 1.0);
+	COLOR = vec4(col * inside_map, 1.0);
 }

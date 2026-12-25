@@ -13,6 +13,8 @@ var ears := Ears.new()
 var _busy_for: float = 0.0
 ## Nhóm lựa chọn đang hiện, để biết lúc nào có nhóm mới.
 var _choices: Array = []
+## Phao đã lệch khỏi biển bao nhiêu lần soi liền.
+var _late: int = 0
 
 
 ## Nghe mọi lỗi engine và lỗi code, kể cả lỗi mà game vẫn chạy tiếp được.
@@ -53,10 +55,13 @@ func look(tree: SceneTree, delta: float) -> Array[String]:
 			buttons.append(one)
 		if one is Label or one is Button:
 			wrong.append_array(_read(one, one.text))
+		if one is Label and one.text != "" and (one.global_position.y < -2.0 or one.global_position.y + one.size.y > tree.root.get_visible_rect().size.y + 2.0):
+			wrong.append("chữ \"%s\" lòi ra ngoài màn hình" % one.text.left(40))
 	wrong.append_array(_space(tree, buttons))
 	wrong.append_array(_one_of_each(tree, scene))
 	if scene is SecondRun and scene.state != null:
 		wrong.append_array(_second(scene))
+	wrong.append_array(_camera(scene))
 	wrong.append_array(_fresh_choices(tree, scene))
 	wrong.append_array(_clock(tree, scene, buttons, delta))
 	return wrong
@@ -124,6 +129,28 @@ static func _shown_choices(scene: Node) -> Array:
 		if is_instance_valid(one) and one.is_inside_tree() and not one.is_queued_for_deletion():
 			now.append(one.get_instance_id())
 	return now
+
+
+## Góc nhìn không bao giờ được ra ngoài bản đồ, và chữ trên biển phải đi cùng biển (L-008, L-009).
+func _camera(scene: Node) -> Array[String]:
+	var wrong: Array[String] = []
+	var stage: Stage = scene.get("stage")
+	if stage == null or not stage.is_inside_tree() or not stage.sea.is_inside_tree():
+		return wrong
+	var camera := stage.sea.camera
+	if not camera.position.is_finite() or stage.sea.fit(camera.position, camera.zoom.x).distance_to(camera.position) > 2.0:
+		wrong.append("góc nhìn ra ngoài bản đồ, đang ở %s, phóng %.2f" % [camera.position, camera.zoom.x])
+	var middle := stage.get_viewport_rect().size * 0.5
+	if stage.sea.shake <= 0.0 and not stage.get_tree().paused and (stage.get_canvas_transform() * camera.position).distance_to(middle) > 1.5:
+		wrong.append("chữ và chuột lệch khỏi biển %.1f điểm" % (stage.get_canvas_transform() * camera.position).distance_to(middle))
+	var late := 0.0
+	for one in stage.hud.beacons if stage.sea.shake <= 0.0 and not stage.get_tree().paused else [] as Array[Dictionary]:
+		late = maxf(late, (one.spot as Vector2).distance_to(stage.get_canvas_transform() * (one.at as Vector2)))
+	# Vừa đổi cửa sổ hay vừa bỏ tạm dừng thì lệch đúng một hình là phải, lệch hoài mới là lỗi
+	_late = _late + 1 if late > 1.5 else 0
+	if _late > 2:
+		wrong.append("phao tên chỗ đi sau biển %.1f điểm" % late)
+	return wrong
 
 
 func _second(run: SecondRun) -> Array[String]:

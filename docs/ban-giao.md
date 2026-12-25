@@ -145,6 +145,15 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 - Node tạo sẵn trong biến mà gắn vào màn sau thì màn đó phải gọi `Tidy.sweep` lúc rời đi.
 - Đổi số bản ở `config/version` trong `project.godot`, màn đầu và báo lỗi F8 lấy số từ đó.
 
+## Mốc 4.7: góc nhìn
+
+- Luật ở [Góc nhìn](features/goc-nhin/design.md): góc nhìn là của người chơi. Game chỉ mượn cho cảnh truyện và chuyện lớn ngoài khung, xong thì trả đúng khung cũ.
+- Tay lái là `game/ui/helm.gd`, máy quay là `sea_view.gd`, bản đồ nhỏ là `mini_map.gd`. File khác mà ghi vào `sea.look` hay `sea.zoom` thì `kiem_tra.py` báo hỏng.
+- `sea.stiff` là tay người đang cầm, máy đi đúng theo tay. Buông ra thì lò xo `glide` lo phần còn lại.
+- Đặt mới lớp nào đọc vị trí biển ngay trong hình thì phải chạy sau `SeaView` (thứ tự -10), nếu không chữ đi sau biển một hình.
+- `mini.webp` chụp từ game. Dựng lại nền vùng 1 thì chụp lại.
+- Kiểm lúc được lúc không thì đừng chạy lại cho qua. Lần này dấu vết chỉ ra engine sập ở luồng tiếng (L-010).
+
 ## Đã định trước đây, nay đổi
 
 | Từng định | Nay | Vì sao |

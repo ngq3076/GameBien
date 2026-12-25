@@ -113,6 +113,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 |---|---|---|---|---|
 | Năm phút đầu | implemented | 1 | Bản chơi đầu tiên, bảy nhịp, hai bài đố | [design](features/nam-phut-dau/design.md) |
 | Nuôi đàn | implemented | 4 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp | [design](features/nuoi-dan/design.md) |
+| Góc nhìn | implemented | 4 | Lia map bằng đẩy mép, kéo, lăn chuột, phím và bản đồ nhỏ. Máy không bao giờ tự đi | [design](features/goc-nhin/design.md) |
 | Âm thanh | implemented | 4 | Mỗi phái một nhạc cụ, nghe thấy nguy trước khi nhìn thấy, chỉnh riêng nhạc và tiếng động | [design](features/am-thanh/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu. Thêm Độc cho Hoa Nọc, vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
@@ -219,6 +220,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-051 | 2026-12-24 | Đánh thử mở ngay từ đầu, chỉ để dạy cách đánh. Trận thật trùm không đứng chờ, thấy dấu hiệu là phải chọn lệnh ngay | Trùm luôn đợi người chơi bấm | Người thiết kế đặt luật | [chien-dau](features/chien-dau/design.md) |
 | D-052 | 2026-12-24 | Thua Kẻ Nuốt thì về nuôi tiếp với số con còn sống, mỗi nhóm ít nhất 1 con | Đánh lại ngay, hoặc nuôi lại từ đầu | Người thiết kế chọn | [nuoi-dan](features/nuoi-dan/design.md) |
 | D-053 | 2026-12-24 | Đội hình có nhiều hình dạng, chọn tùy đối thủ. Sửa phần "xếp ba hàng" của D-033 | Chỉ ba hàng trước, giữa, sau | Người thiết kế đặt luật | [chien-dau](features/chien-dau/design.md) |
+| D-054 | 2026-12-25 | Góc nhìn là của người chơi. Game chỉ mượn máy quay cho cảnh truyện hoặc chuyện lớn ngoài khung, mượn xong trả đúng chỗ cũ | Máy tự bay theo nhóm đang chọn | Người thiết kế muốn lia như Liên Minh Huyền Thoại | [goc-nhin](features/goc-nhin/design.md) |
 
 ## Chờ duyệt
 

@@ -14,6 +14,7 @@ const FAST := 2.6
 var turn := Turn.new()
 var state: RunState
 var stage := Stage.new()
+var helm := Helm.new()
 var guide := Guide.new()
 var tip := Tip.new()
 var follow_mouse: bool = true
@@ -48,6 +49,13 @@ func _ready() -> void:
 	add_child(_hud)
 	stage.setup(turn, state, _hud)
 	stage.warm_up()
+	add_child(helm)
+	helm.setup(stage)
+	helm.clicked.connect(_on_clicked)
+	var small := MiniMap.new()
+	small.setup(stage)
+	_hud.add_child(small)
+	_hud.crowded.assign([small, _ask])
 	_hud.chosen.connect(func(key: String) -> void:
 		if key == "onward":
 			SaveGame.waiting = {}
@@ -171,6 +179,7 @@ func _restart() -> void:
 func _apply_choices() -> void:
 	stage.sound.set_levels(_menu.music, _menu.sound)
 	stage.motion = _menu.motion
+	helm.push_edges = _menu.edges
 	stage.preview.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
 	if stage.guided != _menu.guide:
@@ -278,11 +287,9 @@ func press(area: String) -> void:
 	_busy = true
 	_idle = 0.0
 	_look_away()
-	stage.playing = true
-	stage.preview.clear()
+	stage.open_season()
 	stage.preview.tap(turn.board.position(area) if area != state.group_at else stage.cells.center)
 	stage.cells.answer()
-	stage.point_at = ""
 	_hud.tell("", "")
 	_ask.visible = false
 	tip.played({0: area})
@@ -352,15 +359,13 @@ func _look_away() -> void:
 
 
 func _process(delta: float) -> void:
-	if follow_mouse:
-		stage.glance = stage.under(get_viewport().get_mouse_position())
-	else:
-		stage.glance = Vector2.INF if _hover == "" else turn.board.position(_hover)
 	if tip.think() and not _busy:
 		_advise()
 	if _busy:
 		return
-	if follow_mouse:
+	if helm.moving():
+		point_at("")
+	elif follow_mouse:
 		point_at("" if get_viewport().gui_get_hovered_control() is Button else _area_under(stage.under(get_viewport().get_mouse_position())))
 	_idle += delta
 	if _idle > IDLE_SECONDS and _hover == "" and not stage.guided:
@@ -391,18 +396,16 @@ func _area_under(at: Vector2) -> String:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
-		if _waiting:
-			_enter()
-		elif _reading:
-			read_on.emit()
-		else:
-			_clicked(stage.under((event as InputEventMouseButton).position), event.device == InputEvent.DEVICE_ID_EMULATION)
-	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
 		follow_mouse = not scripted
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_H:
 		ask_tip()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F, KEY_TAB] and not _waiting:
+		if event.keycode == KEY_F:
+			stage.look_home()
+		else:
+			stage.toggle_wide()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
 		if _waiting:
 			_enter()
@@ -410,6 +413,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			read_on.emit()
 		else:
 			press(state.group_at)
+
+
+func _on_clicked(at: Vector2, by_touch: bool) -> void:
+	_by_touch = by_touch
+	if _waiting:
+		_enter()
+	elif _reading:
+		read_on.emit()
+	elif _hud.beacon_under(at) != Vector2.INF:
+		stage.go_to(_hud.beacon_under(at))
+	else:
+		_clicked(stage.under(at), by_touch)
 
 
 ## Màn cảm ứng không rê được: chạm lần đầu là xem trước, chạm lại mới đi.

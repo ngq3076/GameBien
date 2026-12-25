@@ -6,6 +6,12 @@ const FLOOR := preload("res://ui/shaders/sea_floor.gdshader")
 const SHAFTS := preload("res://ui/shaders/shafts.gdshader")
 const SNOW := preload("res://ui/shaders/snow.gdshader")
 const MAX_LAMPS := 14
+## Đáy biển vẽ dư ra ngoài bản đồ chừng này, tính theo biển.
+const SKIRT := 520.0
+const SLOW_GLIDE := 0.46
+const QUICK_GLIDE := 0.25
+## Đích cũng được dời từ từ trong chừng này giây, để lúc khởi hành không có cú giật.
+const SOFT_START := 0.07
 
 var board: Board
 var noise: Texture2D = preload("res://art/water/noise.png")
@@ -15,8 +21,19 @@ var shake: float = 0.0
 ## Người chơi tắt được rung màn hình trong phần tạm dừng.
 var motion: bool = true
 var camera := Camera2D.new()
+## Máy quay phải nhìn vào đâu, phóng bao nhiêu.
 var look: Vector2
 var zoom: float = 1.0
+## Người chơi đang cầm máy: đứng đúng vào look, không bay từ từ tới.
+var stiff: bool = false
+## Tự bay tới nơi thì mất chừng này giây, vào chậm và ra chậm.
+var glide: float = SLOW_GLIDE
+## Được lia lố ra ngoài bản đồ chừng này điểm màn hình: trái, trên, phải, dưới. Để chỗ sát mép không nằm mãi dưới bảng và nút.
+var lip: Vector4 = Vector4.ZERO
+var _drifting: Vector2
+var _aim: Vector2
+var _aim_zoom: float = 1.0
+var _zooming: float = 0.0
 var _skin := ShaderMaterial.new()
 var _clock: float = 0.0
 var _drift: float = 0.0
@@ -28,9 +45,12 @@ var _snow: ColorRect
 
 func setup(from: Board) -> void:
 	board = from
+	# Máy quay đứng vào chỗ trước, rồi chữ, phao và mọi thứ gắn theo màn hình mới tính
+	process_priority = -10
 	var size := Vector2(board.data.size[0], board.data.size[1])
 	var floor_rect := ColorRect.new()
-	floor_rect.size = size
+	floor_rect.position = Vector2(-SKIRT, -SKIRT)
+	floor_rect.size = size - floor_rect.position * 2.0
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skin.shader = FLOOR
 	for name_: String in ["floor_light", "floor_color", "floor_shape"]:
@@ -40,14 +60,17 @@ func setup(from: Board) -> void:
 	_skin.set_shader_parameter("dust_tex", preload("res://art/water/dust.png"))
 	_skin.set_shader_parameter("flow_tex", preload("res://art/water/flow.png"))
 	_skin.set_shader_parameter("world", size)
+	_skin.set_shader_parameter("skirt", SKIRT)
 	floor_rect.material = _skin
 	add_child(floor_rect)
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(size.x)
-	camera.limit_bottom = int(size.y)
+	camera.limit_left = int(-SKIRT)
+	camera.limit_top = int(-SKIRT)
+	camera.limit_right = int(size.x + SKIRT)
+	camera.limit_bottom = int(size.y + SKIRT)
 	add_child(camera)
 	camera.make_current()
+	# Đổi cỡ cửa sổ thì dựng lại khung ngay, kể cả lúc đang tạm dừng
+	get_viewport().size_changed.connect(_process.bind(0.0))
 
 
 ## Thêm cột nắng lên trên mọi sinh vật.
@@ -94,26 +117,82 @@ func view_size() -> Vector2:
 
 
 func snap_camera() -> void:
+	zoom = maxf(zoom, least_zoom())
 	camera.zoom = Vector2(zoom, zoom)
-	camera.position = _clamp(look)
+	camera.position = fit(look)
 	camera.force_update_scroll()
+	_settle_camera()
 
 
-func _clamp(at: Vector2) -> Vector2:
-	var half := get_viewport_rect().size / camera.zoom * 0.5
-	var size := Vector2(board.data.size[0], board.data.size[1])
-	return Vector2(clampf(at.x, half.x, size.x - half.x), clampf(at.y, half.y, size.y - half.y))
+## Đứng hẳn tại chỗ, không còn đà.
+func _settle_camera() -> void:
+	_aim = camera.position
+	_aim_zoom = log(camera.zoom.x)
+	_drifting = Vector2.ZERO
+	_zooming = 0.0
+
+
+## Lùi xa hơn mức này thì lộ ra ngoài mép bản đồ.
+func least_zoom() -> float:
+	var view := get_viewport_rect().size
+	return maxf(Helm.WIDEST, maxf(view.x / float(board.data.size[0]), view.y / float(board.data.size[1])))
+
+
+## Dời một chỗ nhìn vào vừa đủ để khung hình không ra ngoài bản đồ. close là độ phóng, bỏ trống là độ phóng đang nhắm tới.
+func fit(at: Vector2, close: float = 0.0) -> Vector2:
+	var k := close if close > 0.0 else zoom
+	var half := get_viewport_rect().size * 0.5 / k
+	var least := half - Vector2(lip.x, lip.y) / k
+	var most := Vector2(board.data.size[0], board.data.size[1]) - half + Vector2(lip.z, lip.w) / k
+	for axis in 2:
+		at[axis] = clampf(at[axis], least[axis], most[axis]) if least[axis] < most[axis] else (least[axis] + most[axis]) * 0.5
+	return at
+
+
+func _move_camera(delta: float) -> void:
+	zoom = maxf(zoom, least_zoom())
+	if stiff:
+		look = fit(look)
+		camera.zoom = Vector2(zoom, zoom)
+		camera.position = look
+		_settle_camera()
+		return
+	# Phóng theo logarit: gần lại gấp đôi hay lùi ra gấp đôi thì mắt thấy nhanh như nhau
+	var part := 1.0 - exp(-delta / SOFT_START)
+	var goal := fit(look)
+	_aim = _aim.lerp(goal, part)
+	_aim_zoom = lerpf(_aim_zoom, log(zoom), part)
+	var step := _spring(log(camera.zoom.x) - _aim_zoom, _zooming, delta)
+	var across := _spring(camera.position.x - _aim.x, _drifting.x, delta)
+	var down := _spring(camera.position.y - _aim.y, _drifting.y, delta)
+	_zooming = step.y
+	_drifting = Vector2(across.y, down.y)
+	var close := exp(_aim_zoom + step.x)
+	camera.zoom = Vector2(close, close)
+	camera.position = fit(_aim + Vector2(across.x, down.x), close)
+	if camera.position.distance_to(goal) < 0.4 and _drifting.length() < 4.0 and absf(close / zoom - 1.0) < 0.001:
+		# Tới nơi rồi thì đứng hẳn, đừng nhích từng chút mãi
+		camera.zoom = Vector2(zoom, zoom)
+		camera.position = goal
+		_settle_camera()
+
+
+## Lò xo vừa đủ cứng để không nảy lại: x là còn cách đích bao nhiêu, y là vận tốc.
+func _spring(gap: float, speed: float, delta: float) -> Vector2:
+	var stiffness := 2.0 / glide
+	var fade := exp(-stiffness * delta)
+	var pull := (speed + stiffness * gap) * delta
+	return Vector2((gap + pull) * fade, (speed - stiffness * pull) * fade)
 
 
 func _process(delta: float) -> void:
 	_clock += delta
 	_drift += delta * (0.42 + 3.2 * rush)
-	var z := lerpf(camera.zoom.x, zoom, 1.0 - exp(-1.4 * delta))
-	camera.zoom = Vector2(z, z)
-	camera.position = _clamp(camera.position.lerp(_clamp(look), 1.0 - exp(-2.4 * delta)))
+	_move_camera(minf(delta, 0.1))
 	shake = move_toward(shake, 0.0, delta * 1.2)
-	camera.offset = Vector2(sin(_clock * 51.0), cos(_clock * 43.0)) * 15.0 * shake * shake * float(motion) \
-		+ Vector2(sin(_clock * 0.31), cos(_clock * 0.23)) * 5.0
+	camera.offset = Vector2(sin(_clock * 51.0), cos(_clock * 43.0)) * 15.0 * shake * shake * float(motion)
+	# Chữ, phao và chuột đều tính theo máy quay, nên phải thấy chỗ mới ngay trong hình này
+	camera.force_update_scroll()
 	var spots: Array[Vector4] = []
 	var tints: Array[Vector3] = []
 	for key in _lamps:

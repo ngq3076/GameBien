@@ -281,3 +281,13 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 - **Cơ duyên** có hai nghĩa: chỉ số của một loài (`luck`), và thứ con sống sót nhận được sau một kỷ (`mark`). Viết rõ là nghĩa nào.
 - **Dòng** là tên một mùa (`flow`), **Dòng chảy** là địa hình (`stream`), **dòng nước** là chuyện trong trận đánh.
 - **Dấu** là dấu cơ duyên hoặc dấu môi trường trên một loài, **dấu ấn** là vết của lần chọn đường cuối giai đoạn.
+
+## Góc nhìn
+
+| Trong game | Trong code |
+|---|---|
+| Tay lái góc nhìn | `helm` |
+| Bản đồ nhỏ | `mini_map` |
+| Phao: mũi tên ở mép màn hình, bấm vào là tới | `beacon` |
+| Cảnh truyện, game mượn máy quay | `film` |
+| Toàn cảnh | `wide` |

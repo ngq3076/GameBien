@@ -132,6 +132,9 @@ func _order_by_touch(index: int, area: String) -> void:
 		await _touch(_run._panel.skill.get_global_rect().get_center())
 		return
 	var at := _run.turn.board.position(area) if area != _run.state.groups[index].at else _stage.cells.center
+	# Màn hình không tự chạy theo nhóm nữa, nên ô nằm ngoài khung hay dưới bảng thì phải tự lia tới, như người thật
+	_stage.go_to(at)
+	await create_timer(0.9).timeout
 	await _touch(_stage.get_canvas_transform() * at)
 	_same("chạm lần đầu mà đã đặt lệnh", int(_run.orders.has(index)), 0)
 	await _touch(_stage.get_canvas_transform() * at)

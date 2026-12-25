@@ -18,9 +18,10 @@ var objective: String = "":
 		objective = value
 		_goal.text = value
 		_goal_box.reset_size()
-## Chỗ của tổ trên màn hình. Nằm ngoài màn hình thì có mũi tên ở mép chỉ về đó. INF là không chỉ.
-var nest_at: Vector2 = Vector2.INF
-var nest_name: String = ""
+## Mọi thứ có phao khi nằm ngoài khung: {at (chỗ trong biển), spot (chỗ trên màn hình), name, tone, loud}.
+var beacons: Array[Dictionary] = []
+## Những bảng mà phao phải tránh.
+var crowded: Array[Control] = []
 var big_text: bool = false:
 	set(value):
 		big_text = value
@@ -40,6 +41,9 @@ var _panel := PanelContainer.new()
 var _task: String = ""
 var _tip: String = ""
 var _marks := Control.new()
+## Phao đang nổi: {at (chỗ trong biển), pin (chỗ vẽ trên màn hình), way (hướng), name, tone, loud}.
+var _afloat: Array[Dictionary] = []
+var _float_skin := StyleBoxFlat.new()
 var _voice_tween: Tween
 var _log_tween: Tween
 var _panel_on: bool = false
@@ -50,6 +54,8 @@ var _clock: float = 0.0
 
 func _ready() -> void:
 	layer = 60
+	_float_skin.bg_color = Color(0.01, 0.05, 0.075, 0.82)
+	_float_skin.set_corner_radius_all(8)
 	_style(_voice, VOICE, 30, Color(0.90, 0.97, 0.98))
 	_style(_log, MACHINE, 15, Color(0.60, 0.80, 0.76))
 	_voice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -204,13 +210,66 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_panel.modulate.a = move_toward(_panel.modulate.a, 1.0 if _panel_on else 0.0, delta * 3.0)
 	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" else 0.0, delta * 3.0)
+	_float_beacons()
 	_marks.queue_redraw()
+
+
+## Xếp phao dọc mép màn hình, tránh các bảng và tránh nhau.
+func _float_beacons() -> void:
+	_afloat.clear()
+	if objective == "":
+		return
+	var view := _marks.size
+	var room := Rect2(46.0, 84.0, view.x - 92.0, view.y - 140.0)
+	var walls: Array[Rect2] = []
+	for box: Control in crowded + ([_goal_box, _panel] if _panel_on else [_goal_box] as Array[Control]):
+		if is_instance_valid(box) and box.is_visible_in_tree():
+			walls.append(box.get_global_rect().grow(34.0))
+	for one in beacons:
+		if Rect2(Vector2.ZERO, view).grow(-24.0).has_point(one.spot):
+			continue
+		var pin := _to_rim(one.spot, room)
+		for i in 4:
+			pin = _step_aside(pin, walls, room)
+		walls.append(Rect2(pin, Vector2.ZERO).grow_individual(62.0, 62.0, 62.0, 62.0))
+		_afloat.append({"at": one.at, "pin": pin, "way": pin.direction_to(one.spot), "name": one.name, "tone": one.tone, "loud": one.loud})
+
+
+## Chỗ đường thẳng từ giữa màn hình tới đích cắt mép.
+static func _to_rim(spot: Vector2, room: Rect2) -> Vector2:
+	var middle := room.get_center()
+	var off := spot - middle
+	var half := room.size * 0.5
+	var by := minf(half.x / maxf(absf(off.x), 0.001), half.y / maxf(absf(off.y), 0.001))
+	return middle + off * minf(by, 1.0)
+
+
+static func _step_aside(pin: Vector2, walls: Array[Rect2], room: Rect2) -> Vector2:
+	for wall in walls:
+		if not wall.has_point(pin):
+			continue
+		var best := pin
+		var least := INF
+		for way: Vector2 in [Vector2(wall.position.x - 1.0, pin.y), Vector2(wall.end.x + 1.0, pin.y), Vector2(pin.x, wall.position.y - 1.0), Vector2(pin.x, wall.end.y + 1.0)]:
+			if room.grow(2.0).has_point(way) and way.distance_to(pin) < least:
+				least = way.distance_to(pin)
+				best = way
+		return best
+	return pin
+
+
+## Chỗ trong biển mà phao dưới điểm này chỉ tới. INF là không bấm trúng phao nào.
+func beacon_under(screen: Vector2) -> Vector2:
+	for one in _afloat:
+		if Rect2(one.pin, Vector2.ZERO).grow_individual(34.0, 26.0, 34.0, 40.0).has_point(screen):
+			return one.at
+	return Vector2.INF
 
 
 ## Góc trên trái: mỗi đốm vàng là một con, đốm xanh nhỏ là đã ăn được một nửa để tách.
 func _draw_marks() -> void:
-	if objective != "" and nest_at != Vector2.INF:
-		_draw_way_home()
+	for one in _afloat:
+		_draw_beacon(one)
 	if shown <= 0.0:
 		return
 	for i in cells:
@@ -222,21 +281,19 @@ func _draw_marks() -> void:
 	_marks.draw_string(PLAIN, Vector2(39.0, 78.0), Words.of("screen", "status") % [cells, season], HORIZONTAL_ALIGNMENT_LEFT, -1, 21 if big_text else 16, Color(0.80, 0.92, 0.94, 0.85 * shown))
 
 
-## Tổ còn ở ngoài màn hình thì mũi tên vàng ở mép chỉ hướng về, kèm tên tổ.
-func _draw_way_home() -> void:
-	var view := _marks.size
-	if Rect2(Vector2.ZERO, view).grow(-30.0).has_point(nest_at):
-		return
-	var room := Rect2(56.0, 130.0, view.x - 112.0, view.y - 360.0)
-	var at := nest_at.clamp(room.position, room.end)
-	var way := (nest_at - at).normalized()
-	at += way * 5.0 * sin(_clock * 3.0)
-	_marks.draw_colored_polygon(PackedVector2Array([at + way * 22.0, at - way * 6.0 + way.orthogonal() * 15.0, at - way * 6.0 - way.orthogonal() * 15.0]), Water.GOLD)
-	var size := 24 if big_text else 18
-	var wide := PLAIN.get_string_size(nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var words := Vector2(clampf(at.x - wide * 0.5, 12.0, view.x - wide - 12.0), at.y + 46.0)
-	_marks.draw_string_outline(PLAIN, words, nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.85))
-	_marks.draw_string(PLAIN, words, nest_name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Water.GOLD)
+## Phao: mũi tên chỉ hướng và tên của thứ nằm ngoài khung.
+func _draw_beacon(one: Dictionary) -> void:
+	var way: Vector2 = one.way
+	var tone: Color = one.tone
+	var pin: Vector2 = one.pin + way * (5.0 * sin(_clock * 4.0) if one.loud else 0.0)
+	if one.loud:
+		_marks.draw_circle(pin, 21.0 + 3.0 * sin(_clock * 4.0), Color(tone, 0.20), true, -1.0, true)
+	_marks.draw_colored_polygon(PackedVector2Array([pin + way * 18.0, pin - way * 9.0 + way.orthogonal() * 14.0, pin - way * 3.0, pin - way * 9.0 - way.orthogonal() * 14.0]), tone)
+	var size := 22 if big_text else 16
+	var wide := PLAIN.get_string_size(one.name, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var words := Vector2(clampf(pin.x - wide * 0.5, 14.0, _marks.size.x - wide - 14.0), pin.y + 38.0)
+	_marks.draw_style_box(_float_skin, Rect2(words.x - 9.0, words.y - size - 2.0, wide + 18.0, size + 11.0))
+	_marks.draw_string(PLAIN, words, one.name, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tone)
 
 
 ## Màn mở đầu: tên bản chơi và một dòng mời bấm. Bấm xong thì tan đi.

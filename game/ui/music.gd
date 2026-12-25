@@ -107,7 +107,7 @@ func _between(range_: Array) -> float:
 func _sing(player: AudioStreamPlayer, name_: String, volume: float) -> void:
 	player.stream = load(DIR % name_)
 	player.volume_linear = volume
-	player.play()
+	SoundBoard.start(player)
 
 
 func _exit_tree() -> void:

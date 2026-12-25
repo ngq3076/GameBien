@@ -4,35 +4,62 @@ class_name Hand
 
 ## Bấm `many` lần trong cùng một hình, như lúc người chơi bấm dồn khi máy đang khựng.
 static func click(tree: SceneTree, at: Vector2, many: int = 1) -> void:
-	# Toạ độ của sự kiện chuột là điểm trên cửa sổ, chưa co giãn
-	var real := tree.root.get_final_transform() * at
-	var move := InputEventMouseMotion.new()
-	move.position = real
-	move.global_position = real
-	Input.parse_input_event(move)
+	move(tree, at)
 	for i in many:
+		press(tree, at, true, MOUSE_BUTTON_LEFT, i % 2 == 1)
+		press(tree, at, false)
+
+
+static func move(tree: SceneTree, at: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	# Toạ độ của sự kiện chuột là điểm trên cửa sổ, chưa co giãn
+	event.position = tree.root.get_final_transform() * at
+	event.global_position = event.position
+	Input.parse_input_event(event)
+
+
+static func press(tree: SceneTree, at: Vector2, down: bool, button: MouseButton = MOUSE_BUTTON_LEFT, twice: bool = false) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = down
+	event.double_click = down and twice
+	event.position = tree.root.get_final_transform() * at
+	event.global_position = event.position
+	Input.parse_input_event(event)
+
+
+## Lăn chuột, số dương là lại gần.
+static func wheel(tree: SceneTree, at: Vector2, notches: int) -> void:
+	for i in absi(notches):
 		for down: bool in [true, false]:
-			var event := InputEventMouseButton.new()
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = down
-			event.double_click = down and i % 2 == 1
-			event.position = real
-			event.global_position = real
-			Input.parse_input_event(event)
+			press(tree, at, down, MOUSE_BUTTON_WHEEL_UP if notches > 0 else MOUSE_BUTTON_WHEEL_DOWN)
+
+
+## Đặt, dời hoặc nhấc một ngón tay. how: "down", "move", "up".
+static func finger(tree: SceneTree, index: int, at: Vector2, how: String) -> void:
+	var event: InputEvent = InputEventScreenTouch.new()
+	if how == "move":
+		event = InputEventScreenDrag.new()
+	event.set("index", index)
+	event.set("position", tree.root.get_final_transform() * at)
+	if how != "move":
+		event.set("pressed", how == "down")
+	Input.parse_input_event(event)
 
 
 static func touch(tree: SceneTree, at: Vector2) -> void:
-	for down: bool in [true, false]:
-		var event := InputEventScreenTouch.new()
-		event.position = tree.root.get_final_transform() * at
-		event.pressed = down
-		Input.parse_input_event(event)
+	finger(tree, 0, at, "down")
+	finger(tree, 0, at, "up")
 
 
 static func key(code: Key) -> void:
-	for down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.keycode = code
-		event.physical_keycode = code
-		event.pressed = down
-		Input.parse_input_event(event)
+	hold(code, true)
+	hold(code, false)
+
+
+static func hold(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = down
+	Input.parse_input_event(event)

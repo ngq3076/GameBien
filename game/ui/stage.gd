@@ -8,6 +8,8 @@ const NOISE := preload("res://art/water/noise.png")
 const SWIM_SECONDS := 1.35
 const NORMAL_ZOOM := 0.78
 const CLOSE_ZOOM := 1.5
+## Lề của phần nhìn rõ, không bị bảng, nút và khung lời dẫn che: trái, trên, phải, dưới, tính bằng điểm màn hình.
+const CLEAR := Vector4(70.0, 130.0, 70.0, 190.0)
 
 var turn: Turn
 var state: RunState
@@ -41,15 +43,24 @@ var over: bool = false
 var hover: String = ""
 ## Chỗ vừa bấm. Trong ô có hai con mồi thì ăn con được bấm, không phải con gần nhất.
 var aim: Vector2 = Vector2.INF
-## Máy quay nghiêng về phía này một chút. INF là không nghiêng.
-var glance: Vector2 = Vector2.INF
+## Đang chiếu cảnh truyện, người chơi khoan được lia.
 var hold_camera: bool = false
+## Trong mùa này người chơi đã tự dời máy, nên game thôi dời.
+var steered: bool = false
+## Độ phóng người chơi tự chọn, 0 là chưa chọn bao giờ.
+var own_zoom: float = 0.0
 ## Người dẫn đường đang chỉ vào ô nào. Guide.EAT là con mồi gần nhất, "me" là đàn, rỗng là không chỉ.
 var point_at: String = ""
 ## Ô mà lời dẫn đang nói tới, máy quay giữ cho nó nằm trong màn hình.
 var show_at: String = ""
 var guided: bool = true
 
+## Khung của người chơi, giữ lại trong lúc game mượn máy. Rỗng là không mượn.
+var _kept: Dictionary = {}
+## Khung trước lúc bấm Toàn cảnh.
+var _near_frame: Dictionary = {}
+## Đã tới lượt người chơi lần nào chưa.
+var _opened: bool = false
 var _said: Dictionary[String, bool] = {}
 var _clock: float = 0.0
 var _hurt: float = 0.0
@@ -64,6 +75,7 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	var board := turn.board
 	_layer(sea, 0)
 	sea.setup(board)
+	sea.lip = Vector4(60.0, 110.0, 60.0, 170.0)
 	_layer(nest, 1)
 	nest.position = board.position(board.data.nest)
 	var light := Node2D.new()
@@ -137,17 +149,14 @@ func _layer(node: Node2D, height: int) -> void:
 
 ## Dưới lớp đen của màn chờ, lùi máy ra hết cỡ một lần để mọi thứ được vẽ sẵn, vào chơi khỏi khựng.
 func warm_up() -> void:
-	hold_camera = true
-	sea.look = Vector2(1920.0, 1080.0)
-	sea.zoom = 0.34
+	_film(Vector2(1920.0, 1080.0), Helm.WIDEST)
 	sea.snap_camera()
 
 
 func open_eyes() -> void:
-	hold_camera = false
-	sea.look = cells.center
-	sea.zoom = CLOSE_ZOOM
+	_film(cells.center, CLOSE_ZOOM)
 	sea.snap_camera()
+	hold_camera = false
 	create_tween().tween_property(self, "dark", 0.0, 4.0).set_trans(Tween.TRANS_SINE)
 
 
@@ -156,8 +165,122 @@ func rest(choices: Array[String]) -> void:
 	drifters.sync(state.prey)
 	preview.offer(state.groups[lead].at, choices)
 	hold_camera = false
-	sea.zoom = NORMAL_ZOOM if eaten >= 2 else CLOSE_ZOOM
 	playing = false
+	if not many():
+		_kept = {}
+	elif _opened:
+		_give_back()
+	else:
+		_show_all_flocks()
+	_opened = true
+
+
+## Bắt đầu diễn một mùa. Người chơi lia giữa chừng thì máy là của người chơi tới hết mùa.
+func open_season() -> void:
+	playing = true
+	steered = false
+	point_at = ""
+	show_at = ""
+	preview.clear()
+
+
+# --- Máy quay ------------------------------------------------------------------
+
+## Lúc này người chơi có được dời máy không.
+func steerable() -> bool:
+	return _opened and not hold_camera and not over and dark < 0.5
+
+
+## Người chơi cầm lấy máy, ngay tại chỗ nó đang đứng.
+func take_helm() -> SeaView:
+	steered = true
+	_kept = {}
+	if not sea.stiff:
+		sea.look = sea.camera.position
+		sea.zoom = sea.camera.zoom.x
+		sea.stiff = true
+	return sea
+
+
+## Người chơi bảo máy tới một chỗ. close là độ phóng, bỏ trống thì giữ nguyên.
+func go_to(at: Vector2, close: float = 0.0) -> void:
+	if not steerable():
+		return
+	take_helm()
+	_glide(at, close if close > 0.0 else sea.zoom, SeaView.QUICK_GLIDE)
+
+
+## Về nhóm đang chọn. Chặng một thì từ đó máy lại đi theo đàn.
+func look_home() -> void:
+	go_to(cells.center)
+	steered = many()
+
+
+## Có thấy nhóm đang chọn không.
+func sees_lead() -> bool:
+	return _nudge(sea.look, sea.zoom, Rect2(cells.center, Vector2.ZERO), CLEAR) == sea.look
+
+
+func wide() -> bool:
+	return sea.zoom < sea.least_zoom() + 0.02
+
+
+func toggle_wide() -> void:
+	if not steerable():
+		return
+	if wide():
+		go_to(_near_frame.get("look", cells.center), _near_frame.get("zoom", Helm.NEAR))
+		return
+	_near_frame = _frame()
+	go_to(Vector2(1920.0, 1080.0 + 30.0 / sea.least_zoom()), sea.least_zoom())
+
+
+func _frame() -> Dictionary:
+	return {"look": sea.look, "zoom": sea.zoom}
+
+
+func _glide(at: Vector2, close: float, seconds: float) -> void:
+	sea.stiff = false
+	sea.glide = seconds
+	sea.zoom = close
+	sea.look = sea.fit(at)
+
+
+## Cảnh truyện: máy là của đạo diễn.
+func _film(at: Vector2, close: float) -> void:
+	if _kept.is_empty():
+		_kept = _frame()
+	hold_camera = true
+	_glide(at, close, 0.95)
+
+
+func _give_back() -> void:
+	if not _kept.is_empty():
+		_glide(_kept.look, _kept.zoom, SeaView.SLOW_GLIDE)
+		_kept = {}
+
+
+## Chuyện lớn xảy ra ở ngoài khung thì đưa máy tới cho thấy. Đã thấy, hay người chơi đang tự lia, thì đứng yên.
+func _bring_into_view(at: Vector2) -> void:
+	if not many() or steered or _sees(at, -110.0 / sea.zoom):
+		return
+	if _kept.is_empty():
+		_kept = _frame()
+	_glide(at, sea.zoom, 0.42)
+	await _wait(0.75)
+
+
+## Khung đầu tiên của chặng nuôi đàn: thấy đủ mọi nhóm, không có gì phải đi tìm.
+func _show_all_flocks() -> void:
+	var box := Rect2(cells.center, Vector2.ZERO)
+	for flock in flocks:
+		if not flock.cells.is_empty():
+			box = box.expand(flock.center)
+	box = box.grow(150.0)
+	var room := get_viewport_rect().size - Vector2(CLEAR.x + CLEAR.z, CLEAR.y + CLEAR.w)
+	var close := clampf(minf(room.x / box.size.x, room.y / box.size.y), 0.40, Helm.NEAR)
+	_glide(_nudge(box.get_center(), close, box, CLEAR), close, SeaView.SLOW_GLIDE)
+	_kept = {}
 
 
 ## Mỗi chuyện mới một câu, chỉ nói một lần, nói ngay lúc vừa tới nơi.
@@ -192,7 +315,6 @@ func threat(index: int) -> float:
 func perform(report: Array[Dictionary]) -> void:
 	var drifts: Array[Dictionary] = []
 	if many():
-		_watch_everything(report)
 		await _show_moves(report.filter(func(one: Dictionary) -> bool: return one.type == "move"))
 	for one in report:
 		match one.type:
@@ -231,23 +353,6 @@ func perform(report: Array[Dictionary]) -> void:
 		await _show_drift(drifts)
 
 
-## Lùi máy ra để thấy mọi nhóm và mọi bầy có đi trong mùa này.
-func _watch_everything(report: Array[Dictionary]) -> void:
-	var points: Array[Vector2] = []
-	for one in report:
-		match one.type:
-			"move":
-				if one.to != turn.board.data.nest or one.from != one.to:
-					points.append_array([turn.board.position(one.from), turn.board.position(one.to)])
-			"hunter":
-				points.append(turn.board.position(one.from))
-				for id: String in one.path:
-					points.append(turn.board.position(id))
-			"fish":
-				points.append(turn.board.position(one.at))
-	_look_at(points, 0.36)
-
-
 ## Cả ba nhóm bơi cùng lúc, đúng như luật tính.
 func _show_moves(moves: Array[Dictionary]) -> void:
 	var swimming := moves.filter(func(one: Dictionary) -> bool: return one.from != one.to)
@@ -277,9 +382,7 @@ func _show_move(one: Dictionary) -> void:
 	var sky: bool = one.to == "open_sky" and once("sky")
 	if sky:
 		sound.layer("sky", 0.62)
-		hold_camera = true
-		sea.look = turn.board.position("open_sky") + Vector2(0.0, 60.0)
-		sea.zoom = 0.66
+		_film(turn.board.position("open_sky") + Vector2(0.0, 60.0), 0.66)
 	await cells.travel(Water.path(turn.board, one.from, one.to), SWIM_SECONDS)
 	_words_on_arrival(one.to)
 	if sky:
@@ -410,6 +513,7 @@ func _show_seal(one: Dictionary) -> void:
 
 ## Vi khuẩn sống đủ lâu ở một nơi thì mọc thân của nơi đó.
 func _show_body(one: Dictionary) -> void:
+	await _bring_into_view(flocks[one.group].center)
 	sound.play("split")
 	flocks[one.group].wear(one.body, "")
 	flocks[one.group].answer()
@@ -421,6 +525,7 @@ func _show_body(one: Dictionary) -> void:
 func _show_founded(one: Dictionary) -> void:
 	var flock := flocks[one.group]
 	var to := turn.board.position(one.at)
+	await _bring_into_view(to)
 	if int(one.from) >= 0:
 		flocks[one.from].lose(1)
 	sound.play("reborn")
@@ -432,6 +537,7 @@ func _show_founded(one: Dictionary) -> void:
 
 ## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ hoặc mọc mai.
 func _show_kin(one: Dictionary) -> void:
+	await _bring_into_view(flocks[one.group].center)
 	sound.play("split")
 	sound.music.call_kin(one.kin)
 	flocks[one.group].wear(flocks[one.group].body, one.kin)
@@ -452,6 +558,7 @@ func _show_heir(one: Dictionary) -> void:
 func _show_attack(one: Dictionary) -> void:
 	var pack := packs[one.id]
 	var flock := flocks[one.group]
+	await _bring_into_view(flock.center)
 	pack.set_mood("follow")
 	pack.lunge(flock.center)
 	await _wait(0.28)
@@ -483,7 +590,7 @@ func _show_reborn(one: Dictionary) -> void:
 	hud.machine(Words.of("machine", "reborn"), 5.0)
 	await _wait(0.6)
 	cells.reborn(turn.board.position(one.at))
-	sea.look = cells.center
+	_glide(cells.center, sea.zoom, SeaView.SLOW_GLIDE)
 	sea.snap_camera()
 	sound.play("reborn")
 	hud.cells = 1
@@ -507,9 +614,7 @@ func homecoming() -> void:
 	preview.clear()
 	sound.layer("danger", 0.0)
 	sound.play("nest")
-	hold_camera = true
-	sea.look = nest.position
-	sea.zoom = 1.0
+	_film(nest.position, 1.0)
 	hud.say(Words.of("voice", "nest"), 2.6)
 	await create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE).finished
 	await _wait(1.2)
@@ -522,9 +627,7 @@ func homecoming() -> void:
 func omen() -> void:
 	playing = true
 	preview.clear()
-	hold_camera = true
-	sea.look = Vector2(2350.0, 1250.0)
-	sea.zoom = 0.42
+	_film(Vector2(2350.0, 1250.0), 0.42)
 	await _wait(1.2)
 	sound.play("giant", 0.8, 0.8)
 	var mouth := turn.board.position("abyss_door")
@@ -541,6 +644,7 @@ func omen() -> void:
 	tween.tween_callback(giant.queue_free)
 	await _wait(1.0)
 	hold_camera = false
+	_give_back()
 
 
 func ending() -> void:
@@ -548,9 +652,7 @@ func ending() -> void:
 	preview.clear()
 	sound.layer("danger", 0.0)
 	sound.play("nest")
-	hold_camera = true
-	sea.look = nest.position
-	sea.zoom = 1.12
+	_film(nest.position, 1.12)
 	create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE)
 	hud.say(Words.of("voice", "nest"), 2.6)
 	await _wait(3.4)
@@ -558,8 +660,7 @@ func ending() -> void:
 	await _wait(3.0)
 	sound.layer("sky", 0.10)
 	# Vừa đủ rộng để thấy cả tổ lẫn Cửa Vực mà đàn không bị dồn vào góc tối
-	sea.look = Vector2(2450.0, 1215.0)
-	sea.zoom = 0.46
+	_film(Vector2(2450.0, 1215.0), 0.46)
 	blood.stream(Water.route(turn.board, ["second_gap", "blind_hollow", "abyss_door"]), 130, 6.5)
 	await _wait(4.4)
 	hud.machine(Words.of("machine", "abyss"), 4.0)
@@ -634,15 +735,15 @@ func voice_of(index: int) -> String:
 ## Tên các chỗ bơi tới được, tên tổ và tên bầy săn. Đang diễn một mùa thì cất bớt đi cho dễ nhìn.
 func _write_names() -> void:
 	var nest_id: String = turn.board.data.nest
-	hud.nest_name = turn.board.areas[nest_id].name
-	hud.nest_at = get_canvas_transform() * nest.position if not over and dark < 0.5 else Vector2.INF
+	_write_beacons()
 	preview.places.clear()
 	preview.beasts.clear()
 	if over or dark > 0.5:
 		return
 	for id in packs:
 		preview.beasts.append({"at": packs[id].middle(), "name": Words.of("screen", "leech_pack")})
-	if hold_camera and not playing:
+	if not playing and _opened and eaten >= 2 and (sea.zoom < 0.5 or not sees_lead()):
+		# Đang ngó ra xa thì chỗ nào cũng có tên, khỏi lạc
 		preview.places.assign(turn.board.areas.keys())
 	else:
 		preview.places.append(nest_id)
@@ -650,6 +751,27 @@ func _write_names() -> void:
 			for id: String in turn.reach(state, lead):
 				if not id in preview.places:
 					preview.places.append(id)
+
+
+## Những thứ quan trọng mà nằm ngoài khung thì có phao ở mép màn hình, bấm vào là tới.
+func _write_beacons() -> void:
+	hud.beacons.clear()
+	if not steerable():
+		return
+	var where := get_canvas_transform()
+	hud.beacons.append({"at": nest.position, "name": turn.board.areas[turn.board.data.nest].name, "tone": Water.GOLD, "loud": false})
+	for i in flocks.size():
+		if state.active(i) and not flocks[i].cells.is_empty():
+			hud.beacons.append({"at": flocks[i].center, "name": "%d  %s" % [i + 1, flocks[i].title] if many() else Words.of("screen", "flock"),
+				"tone": Water.GOLD.lightened(0.3) if i == lead else Water.PALE, "loud": many() and i == lead and not playing})
+	if preview.pointer != Vector2.INF:
+		var same := hud.beacons.filter(func(one: Dictionary) -> bool: return one.at.distance_to(preview.pointer) < 200.0)
+		if same.is_empty():
+			hud.beacons.append({"at": preview.pointer, "name": turn.board.areas[point_at].name if turn.board.areas.has(point_at) else Words.of("screen", "food"), "tone": Water.PALE, "loud": true})
+		else:
+			same[0].loud = true
+	for one in hud.beacons:
+		one.spot = where * (one.at as Vector2)
 
 
 func _point() -> void:
@@ -674,15 +796,13 @@ func under(screen: Vector2) -> Vector2:
 	return get_canvas_transform().affine_inverse() * screen
 
 
+## Chặng một chỉ có một đàn nên máy đi theo đàn. Người chơi tự lia, hay game đang mượn máy, thì thôi.
 func _aim_camera() -> void:
-	if hold_camera:
+	if many() or hold_camera or steered or not _kept.is_empty() or not _opened:
 		return
-	var lean := Vector2.ZERO if glance == Vector2.INF or playing else ((glance - cells.center) * 0.16).limit_length(150.0)
-	sea.look = cells.center + lean
-	if not playing and not many():
-		sea.zoom = _fitting_zoom()
+	_glide(cells.center, sea.zoom if playing else (own_zoom if own_zoom > 0.0 else _fitting_zoom()), 0.5)
 	if guided and not playing:
-		sea.look = _keep_pointer_in_view(sea.look)
+		sea.look = sea.fit(_keep_pointer_in_view(cells.center))
 
 
 ## Chỗ đang được chỉ ở xa quá thì lùi máy ra, để thấy cả nó lẫn đàn mà không cái nào bị khung chữ che.
@@ -705,25 +825,35 @@ func _keep_pointer_in_view(at: Vector2) -> Vector2:
 		goal = near[0] if not near.is_empty() else goal
 	elif show_at != "me":
 		goal = turn.board.position(show_at)
-	var half := get_viewport_rect().size * 0.5 / sea.zoom
-	var safe := Rect2(at - half, half * 2.0).grow_individual(-120.0 / sea.zoom, -215.0 / sea.zoom, -120.0 / sea.zoom, -205.0 / sea.zoom)
-	return at + goal - goal.clamp(safe.position, safe.end)
+	return _nudge(at, sea.zoom, Rect2(goal, Vector2.ZERO), Vector4(120.0, 215.0, 120.0, 205.0))
 
 
-## Lùi máy ra cho thấy đủ mọi chỗ cần thấy.
+## Dời khung hình vừa đủ để thấy trọn một vùng. room là lề trái, trên, phải, dưới, tính bằng điểm màn hình.
+func _nudge(at: Vector2, close: float, want: Rect2, room: Vector4) -> Vector2:
+	var half := get_viewport_rect().size * 0.5 / close
+	var safe := Rect2(at - half, half * 2.0).grow_individual(-room.x / close, -room.y / close, -room.z / close, -room.w / close)
+	var by := Vector2.ZERO
+	for axis in 2:
+		if want.size[axis] > safe.size[axis]:
+			by[axis] = want.get_center()[axis] - safe.get_center()[axis]
+		else:
+			by[axis] = maxf(0.0, want.end[axis] - safe.end[axis]) + minf(0.0, want.position[axis] - safe.position[axis])
+	return at + by
+
+
+## Chặng một: cho thấy đủ mọi chỗ sắp có chuyện. Đang thấy đủ rồi thì máy đứng yên.
 func _look_at(points: Array, widest: float = 0.60) -> void:
-	if many() and widest > 0.5:
-		return
-	if points.is_empty():
+	if many() or steered or points.is_empty():
 		return
 	var box := Rect2(points[0], Vector2.ZERO)
 	for point: Vector2 in points:
 		box = box.expand(point)
-	box = box.grow(230.0)
+	box = box.grow(150.0)
 	var view := get_viewport_rect().size
-	hold_camera = true
-	sea.look = box.get_center()
-	sea.zoom = clampf(minf(view.x / box.size.x, view.y / box.size.y), widest, NORMAL_ZOOM)
+	var close := clampf(minf(view.x / box.size.x, view.y / box.size.y), widest, maxf(widest, minf(sea.zoom, NORMAL_ZOOM)))
+	if _kept.is_empty():
+		_kept = _frame()
+	_glide(_nudge(sea.look, close, box, Vector4(40.0, 60.0, 40.0, 110.0)), close, SeaView.SLOW_GLIDE)
 
 
 ## Chỗ này có nằm trong khung hình không, nới ra mỗi phía một quãng.

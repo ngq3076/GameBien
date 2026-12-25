@@ -9,7 +9,7 @@ signal left
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phần tự kiểm đổi sang file khác để không đụng vào lựa chọn thật.
 static var file_path: String = "user://lua-chon.cfg"
-const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "clarity"]
+const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "edges", "chase", "clarity"]
 ## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
 const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 ## Độ nét của biển, theo thứ tự của Pace. Chữ và nút lúc nào cũng nét.
@@ -23,6 +23,10 @@ var motion: bool = true
 var big_text: bool = false
 ## Trận thật cho nhiều thời gian đáp đòn hơn.
 var calm: bool = false
+## Đẩy chuột ra mép màn hình thì lia bản đồ.
+var edges: bool = true
+## Đặt lệnh cho một nhóm xong thì máy tự lia tới nhóm kế tiếp.
+var chase: bool = false
 ## Tự chỉnh thì game canh theo sức máy.
 var clarity: int = Pace.AUTO
 var _box := VBoxContainer.new()
@@ -46,8 +50,15 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 7)
 	add_child(_box)
 	_box.add_child(_line(Words.of("screen", "menu"), 26, Color(0.95, 0.98, 1.0)))
+	# Xếp hai cột, một cột thì dài quá màn hình
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 7)
+	_box.add_child(grid)
 	for key in KEYS:
-		_buttons[key] = _button("", _toggle.bind(key))
+		_buttons[key] = _button("", _toggle.bind(key), grid, 350.0)
+	_box.add_child(HSeparator.new())
 	_button(Words.of("screen", "resume"), toggle)
 	_button(Words.of("how_to", "title"), open_book)
 	_button(Words.of("screen", "again"), func() -> void:
@@ -117,11 +128,11 @@ func _line(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _button(text: String, act: Callable) -> Button:
-	var button := Buttons.make(text)
+func _button(text: String, act: Callable, into: Container = _box, wide: float = 300.0) -> Button:
+	var button := Buttons.make(text, Vector2(wide, 46.0))
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(act)
-	_box.add_child(button)
+	into.add_child(button)
 	return button
 
 

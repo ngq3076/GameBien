@@ -8,8 +8,6 @@ signal ready_for_input
 signal read_on
 
 const FAST := 2.6
-const NEAR_ZOOM := 0.62
-const WIDE_ZOOM := 0.34
 ## Chặng nuôi đàn. Thế cờ thì level là "puzzle_1", "puzzle_2", "puzzle_3".
 const HOME := "second_run"
 ## Lùi lại mấy lần trong một thế cờ thì mới gợi ý.
@@ -23,6 +21,7 @@ static var kin: String = ""
 var turn := Turn.new("zone_1", level)
 var state: RunState
 var stage := Stage.new()
+var helm := Helm.new()
 var guide := RunGuide.new()
 var tip := Tip.new()
 var points := PointsScreen.new()
@@ -46,7 +45,10 @@ var _hover: String = ""
 var _touched: String = ""
 var _by_touch: bool = false
 var _reading: bool = false
-var _wide: bool = false
+## Lần vẽ bảng gần nhất đang ở Toàn cảnh hay không.
+var _was_wide: bool = false
+## Đặt lệnh xong thì máy tự lia tới nhóm kế tiếp.
+var _chase: bool = false
 var _bites: int = 0
 var _undone: int = 0
 var _bites_before: int = 0
@@ -57,6 +59,7 @@ func _ready() -> void:
 	_hud.chosen.connect(_on_chosen)
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_restart)
+	helm.clicked.connect(_on_clicked)
 	_menu.left.connect(_on_chosen.bind("first"))
 	if turn.board.is_puzzle():
 		begin.call_deferred({"kin": kin, "recall": 99})
@@ -129,6 +132,8 @@ func _other_kin() -> String:
 func _apply_choices() -> void:
 	stage.sound.set_levels(_menu.music, _menu.sound)
 	stage.motion = _menu.motion
+	helm.push_edges = _menu.edges
+	_chase = _menu.chase
 	stage.preview.big_text = _menu.big_text
 	_hud.big_text = _menu.big_text
 	if stage.guided != _menu.guide:
@@ -163,13 +168,19 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 	if not saved.is_empty():
 		stage.resync(state)
 	_hud.make_room_left(70.0)
+	add_child(helm)
+	helm.setup(stage)
+	var small := MiniMap.new()
+	small.setup(stage)
+	_hud.add_child(small)
 	_panel.setup(state.groups.size())
+	_hud.crowded.assign([_panel._list, _panel._side, small])
 	add_child(_panel)
 	add_child(_menu)
 	_panel.picked.connect(pick)
 	_panel.next.connect(end_season)
 	_panel.recalled.connect(_recall)
-	_panel.looked_wide.connect(look_wide)
+	_panel.looked_wide.connect(stage.toggle_wide)
 	_panel.asked.connect(ask_tip)
 	_panel.skilled.connect(func() -> void: press(_skill()))
 	stage.warm_up()
@@ -189,7 +200,7 @@ func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
 
 
 func _cards() -> Array:
-	return [level] if turn.board.is_puzzle() else ["intro_1", "intro_2", "intro_3"]
+	return [level] if turn.board.is_puzzle() else ["intro_1", "intro_2", "intro_3", "intro_4"]
 
 
 ## Chỉ giữ đủ số mùa còn lùi lại được, nên file lưu luôn nhỏ.
@@ -200,7 +211,7 @@ func _save() -> void:
 
 ## Hai lời mở đầu hiện lúc máy quay còn lùi xa, để thấy ba nhóm nằm ở ba nơi.
 func _read(card: String) -> void:
-	_hud.tell(Words.of("puzzle" if turn.board.is_puzzle() else "run_guide", card), Words.by_hand("guide", "next", _by_touch))
+	_hud.tell(Words.by_hand("puzzle" if turn.board.is_puzzle() else "run_guide", card, _by_touch), Words.by_hand("guide", "next", _by_touch))
 	_reading = true
 	if scripted:
 		get_tree().create_timer(2.6, false).timeout.connect(func() -> void: read_on.emit(), CONNECT_ONE_SHOT)
@@ -215,11 +226,15 @@ func _read(card: String) -> void:
 func pick(index: int) -> void:
 	if busy or not state.active(index):
 		return
+	var again := index == lead
 	lead = index
 	stage.lead = index
 	stage.sound.play("hover", 0.7)
 	stage.sound.music.call_kin(state.groups[index].kin, 0.4)
 	stage.flocks[index].answer()
+	# Bấm lại đúng nhóm đang chọn là muốn đưa nó vào giữa
+	if again or not stage.sees_lead():
+		stage.look_home()
 	_look_away()
 	_refresh()
 
@@ -251,6 +266,8 @@ func press(area: String) -> void:
 	_make_way(goal)
 	lead = _next_to_order()
 	stage.lead = lead
+	if _chase and not stage.sees_lead():
+		stage.look_home()
 	_look_away()
 	_refresh()
 
@@ -313,11 +330,7 @@ func end_season() -> void:
 	busy = true
 	_past.append(state.copy())
 	_look_away()
-	_wide = false
-	stage.playing = true
-	stage.point_at = ""
-	stage.show_at = ""
-	stage.preview.clear()
+	stage.open_season()
 	stage.preview.routes = []
 	_hud.tell("", "")
 	_panel.busy(true)
@@ -512,7 +525,7 @@ func _refresh() -> void:
 	for i: int in bitten.keys():
 		if not tried.has(i) and not all_set:
 			bitten.erase(i)
-	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), _wide)
+	_panel.show_state(turn, state, tried, lead, bitten, not _past.is_empty(), stage.wide())
 	guide.by_touch = _by_touch
 	var now := {}
 	if stage.guided and turn.board.is_puzzle():
@@ -550,12 +563,6 @@ func _with_tip(now: Dictionary, bitten: Dictionary) -> Dictionary:
 		"task": Words.by_hand("tip", how, _by_touch).replace("{place}", place)}
 
 
-func look_wide() -> void:
-	if not busy:
-		_wide = not _wide
-		_refresh()
-
-
 func _process(_delta: float) -> void:
 	if state == null:
 		return
@@ -564,12 +571,13 @@ func _process(_delta: float) -> void:
 	_number_groups()
 	if busy or stage.over:
 		return
-	stage.hold_camera = _wide
-	if _wide:
-		stage.sea.look = Vector2(1920.0, 1080.0)
-	stage.sea.zoom = WIDE_ZOOM if _wide else NEAR_ZOOM
-	stage.glance = stage.under(get_viewport().get_mouse_position()) if follow_mouse else Vector2.INF
-	if follow_mouse:
+	if stage.wide() != _was_wide:
+		_was_wide = stage.wide()
+		_refresh()
+	if helm.moving():
+		# Bản đồ đang trôi dưới chuột thì chưa phải lúc xem trước ô nào
+		point_at("")
+	elif follow_mouse:
 		# Chuột đang ở trên nút thì ô nằm dưới nút không tính
 		var over := get_viewport().gui_get_hovered_control()
 		if over is Button:
@@ -615,13 +623,7 @@ func _area_under(at: Vector2) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if state == null:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
-		if _reading:
-			read_on.emit()
-		else:
-			_clicked(stage.under((event as InputEventMouseButton).position))
-	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and _touched == "":
 		follow_mouse = not scripted
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if _reading:
@@ -635,8 +637,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_H:
 			ask_tip()
 		elif event.keycode == KEY_TAB:
-			look_wide()
+			stage.toggle_wide()
 			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_F:
+			stage.look_home()
+
+
+func _on_clicked(at: Vector2, by_touch: bool) -> void:
+	if state == null:
+		return
+	_by_touch = by_touch
+	if _reading:
+		read_on.emit()
+	elif _hud.beacon_under(at) != Vector2.INF:
+		stage.go_to(_hud.beacon_under(at))
+	else:
+		_clicked(stage.under(at))
 
 
 ## Màn cảm ứng: chạm lần đầu là xem trước, chạm lại mới đặt nước đi. Chạm vào nhóm khác thì chọn luôn.

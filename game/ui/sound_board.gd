@@ -58,7 +58,7 @@ func set_levels(music_level: int, sound_level: int) -> void:
 ## Bật các lớp vòng. Gọi sau cú bấm đầu tiên, vì trình duyệt không cho phát tiếng trước lúc đó.
 func wake() -> void:
 	for player: AudioStreamPlayer in _loops.values():
-		player.play()
+		start(player)
 	music.awake = true
 
 
@@ -68,7 +68,14 @@ func play(name_: String, volume: float = 1.0, pitch: float = 1.0) -> void:
 	player.stream = _sounds[name_]
 	player.volume_linear = volume
 	player.pitch_scale = pitch
-	player.play()
+	start(player)
+
+
+## Máy không có loa, như lúc máy tự kiểm, thì khỏi phát. Luồng tiếng riêng của Godot 4.8 thỉnh thoảng sập
+## khi tiếng đổi dồn dập (L-010). Bản web trộn tiếng ngay trong luồng chính nên không dính.
+static func start(player: AudioStreamPlayer) -> void:
+	if DisplayServer.get_name() != "headless":
+		player.play()
 
 
 func layer(name_: String, volume: float) -> void:

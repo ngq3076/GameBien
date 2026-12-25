@@ -7,9 +7,9 @@ extends SceneTree
 ##   steps   bấm bao nhiêu lần
 ##   say=yes in ra mọi việc
 ##
-## Tính nết: hay bấm đúp, bấm dồn lúc máy khựng, đang diễn cũng bấm, hay bấm Chơi lại. Người thật là như vậy.
+## Tính nết: hay bấm đúp, bấm dồn lúc máy khựng, đang diễn cũng bấm, hay bấm Chơi lại, lia map lung tung. Người thật là như vậy.
 
-const KEYS: Array[Key] = [KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_ENTER, KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_F3, KEY_DOWN]
+const KEYS: Array[Key] = [KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_ENTER, KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_F3, KEY_DOWN, KEY_F, KEY_D, KEY_LEFT]
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1000, 700), Vector2i(1600, 700), Vector2i(1366, 768)]
 
 var _args := {"from": "start", "seed": "1", "steps": "300", "say": ""}
@@ -91,17 +91,47 @@ func _act() -> void:
 			Hand.touch(self, at)
 		else:
 			Hand.click(self, at, 2 if _dice.randf() < 0.25 else 1)
-	elif roll < 0.94:
+	elif roll < 0.88:
+		_steer()
+	elif roll < 0.95:
 		var key := KEYS[_dice.randi_range(0, KEYS.size() - 1)]
 		_note("phím " + OS.get_keycode_string(key))
 		Hand.key(key)
-	elif roll < 0.97:
+	elif roll < 0.98:
 		var size := SIZES[_dice.randi_range(0, SIZES.size() - 1)]
 		_note("đổi cửa sổ %s" % size)
 		root.size = size
 	else:
 		_note("rời cửa sổ")
 		root.propagate_notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+
+
+## Lia map: đẩy mép, kéo, lăn chuột, có khi kéo dở rồi bỏ đi.
+func _steer() -> void:
+	var screen := root.get_visible_rect().size
+	var at := Vector2(_dice.randf(), _dice.randf()) * screen
+	match _dice.randi_range(0, 3):
+		0:
+			at.x = 1.0 if _dice.randf() < 0.5 else screen.x - 1.0
+			_note("đẩy mép %s" % at.round())
+			Hand.move(self, at)
+		1:
+			_note("lăn chuột %s" % at.round())
+			Hand.wheel(self, at, _dice.randi_range(-6, 6))
+		2:
+			var to := Vector2(_dice.randf(), _dice.randf()) * screen
+			_note("kéo %s tới %s" % [at.round(), to.round()])
+			var button: MouseButton = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE][_dice.randi_range(0, 2)]
+			Hand.press(self, at, true, button)
+			for i in 4:
+				Hand.move(self, at.lerp(to, (i + 1) / 4.0))
+			if _dice.randf() < 0.8:
+				Hand.press(self, to, false, button)
+		3:
+			var way: Key = [KEY_W, KEY_A, KEY_S, KEY_D][_dice.randi_range(0, 3)]
+			var down := _dice.randf() < 0.5
+			_note("%s phím %s" % ["giữ" if down else "thả", OS.get_keycode_string(way)])
+			Hand.hold(way, down)
 
 
 ## Thường là một ô có thật trên bản đồ, thỉnh thoảng là chỗ bất kỳ.

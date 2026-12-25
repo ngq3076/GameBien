@@ -26,6 +26,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 5. Tạm dừng, rời cửa sổ, đổi cỡ cửa sổ?
 6. Chơi bằng cách chạm, hoặc chỉ dùng bàn phím?
 7. Thứ gì có hạn (lượt lùi, điểm) có bị mất oan không?
+8. Góc nhìn, con trỏ, tốc độ lúc này là của ai? Game mượn thì trả lại lúc nào?
 
 ## Gặp một lỗi thì làm gì
 
@@ -41,6 +42,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 - `game/tests/watch.gd`: người gác. Soi màn hình đang chạy và báo điều không bao giờ được phép xảy ra: chữ lộ ruột như `<null>`, nút trống, nút đè nhau hoặc lòi ra ngoài, một màn có hai bảng, sổ và hình lệch nhau, tốc độ kẹt, đứng quá lâu không có gì để bấm, và mọi lỗi của engine.
 - `game/tests/every_button.gd`: mở từng chỗ, bấm dồn từng nút, bấm hai nút liền nhau, rồi chơi lại mười lần để tìm thứ không được dọn.
 - `game/tests/monkey.gd`: bấm bừa bằng chuột, chạm, phím, đổi cửa sổ. Chạy lại đúng `from` và `seed` trong báo lỗi là ra y như cũ.
+- `game/tests/steer.gd`: lia map như tay người rồi đo: có mượt không, có tự đi không, chữ có đi cùng biển không.
 - `game/tests/situations.gd`: mở thẳng tới một chỗ bất kỳ. Thêm chỗ mới trong game thì thêm vào đây, hai công cụ trên tự đi qua.
 - `game/tests/hand.gd`: bấm qua đúng đường tay người đi. Đừng gọi thẳng `pressed.emit()` khi muốn kiểm một cái nút, vì cách đó bỏ qua đúng những lỗi người chơi gặp.
 - `tools/thu_trinh_duyet.js`: mở file `.html` thật bằng Chromium. Cần Node và Playwright.
@@ -50,6 +52,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 
 ## Chưa làm được
 
+- Mượt theo mắt người thì máy chưa chấm được. Bài thử lia map chỉ đo vận tốc và độ lệch.
 - Trình duyệt thật mới thử màn đầu, chặng một và Chơi lại. Chặng nuôi đàn và trận đánh thì thử bằng bản chạy trực tiếp trên Godot.
 - Chưa có máy điện thoại thật và chưa có tai người nghe tiếng.
 - Chưa tự chạy trên GitHub sau mỗi lần đẩy code.

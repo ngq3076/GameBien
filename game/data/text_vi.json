@@ -63,7 +63,7 @@
   "on": "bật",
   "off": "tắt",
   "resume": "Chơi tiếp",
-  "keys": "Bấm chuột trái để đi, ăn hoặc chờ. Esc để tạm dừng.",
+  "keys": "Bấm để đi, ăn hoặc chờ. Đẩy chuột ra mép hoặc kéo để lia bản đồ, lăn chuột để phóng. Esc để tạm dừng.",
   "start_title": "Game Biển",
   "start": "Bắt đầu chơi",
   "about": "Nuôi một con vi khuẩn thành ba nhóm khác nhau, rồi dẫn cả đàn đi đánh Kẻ Nuốt.",
@@ -74,6 +74,10 @@
   "status": "%d con     Mùa %d",
   "leech_pack": "Bầy Mút",
   "calm": "Trận đánh thong thả",
+  "edges": "Đẩy chuột ra mép để lia",
+  "chase": "Tự lia tới nhóm kế tiếp",
+  "flock": "Đàn của bạn",
+  "food": "Mồi",
   "clarity": "Độ nét của biển",
   "auto": "tự chỉnh theo máy",
   "high": "cao",
@@ -253,6 +257,8 @@
   "bone_root": "Nhóm {n} ở lâu giữa máu nên đã hóa thành Rễ Xương. Bấm Rút xương thì nó ở lại và làm sạch máu, Bầy Mút không ngửi thấy nữa. Xong phải nghỉ 2 mùa.",
   "leader_hint": "Mỗi nhóm có một đầu đàn, tên ghi ở góc trái. Nhóm từ 4 con trở lên thì che được cho nó. Ít hơn mà bị cắn thì nó chết trước.",
   "intro_3": "Mỗi mùa, bạn chọn cho mỗi nhóm một nước đi, rồi cả ba cùng đi. Nhóm nào đủ con và đã lên phái thì đưa về Khe Đá. Đủ cả ba là ra trận.",
+  "intro_4": "Muốn nhìn chỗ khác thì đẩy chuột ra mép màn hình, hoặc giữ chuột rồi kéo bản đồ. Lăn chuột để lại gần hay lùi ra. Lạc thì bấm F, hoặc bấm vào bản đồ nhỏ ở góc.",
+  "intro_4_touch": "Muốn nhìn chỗ khác thì kéo bản đồ bằng một ngón tay, chụm hai ngón để lại gần hay lùi ra. Lạc thì chạm vào bản đồ nhỏ ở góc.",
   "back_1": "Đàn thua trận này, nhưng những con chạy thoát vẫn còn nguyên phái. Chúng dạt về ba nơi quen thuộc của mình.",
   "back_2": "Không phải làm lại từ đầu đâu. Chỉ cần nuôi mỗi nhóm lên lại 4 con, đưa về Khe Đá là đánh tiếp được.",
   "body_hint": "Vi khuẩn sống ở đâu 3 mùa thì mọc thân của nơi đó. Đồng cát và hang ra Trườn, rạn và rừng tảo ra Vòm, nước mở và dòng chảy ra Lướt. Mỗi thân chỉ một nhóm theo.",
@@ -376,7 +382,7 @@
   "page_9_title": "Đánh Kẻ Nuốt",
   "page_9": "Nó luôn vào dáng trước khi ra đòn. Thấy dáng là bấm lệnh ngay, vạch xanh cạn thì đàn khựng lại chịu đòn.\n\nHá miệng: Dồn vào họng cho nó sặc.\nVung đuôi: Giữ, cả đàn co lại đỡ.\nThu mình: Vòng sườn cho nó lao vào chỗ trống. Cần còn Mũi Lao.\n\nĐáp đúng rồi thì bấm được Dốc sức, đòn đúng kế tiếp mạnh gấp rưỡi. Mỗi trận một lần.\n\nThua thì những con chạy thoát về nuôi tiếp. Muốn tập trước thì vào Tập đánh Kẻ Nuốt ở màn đầu.",
   "page_10_title": "Bí thì làm gì",
-  "page_10": "Bấm Gợi ý ở góc dưới bên phải. Game tính trước nhiều mùa, rồi chỉ cho bạn một nước đi và nói vì sao.\n\nBấm Toàn cảnh để nhìn cả vùng biển.\n\nPhím tắt lúc nuôi đàn: H gợi ý, Tab toàn cảnh, 1 2 3 chọn nhóm, Q dùng chiêu tại chỗ, phím cách qua mùa.\nPhím tắt lúc đánh: 1 tới 5 ra lệnh.\nEsc tạm dừng. Trong đó có Trận đánh thong thả, cho bạn gần gấp đôi thì giờ."
+  "page_10": "Bấm Gợi ý ở góc dưới bên phải. Game tính trước nhiều mùa, rồi chỉ cho bạn một nước đi và nói vì sao.\n\nNhìn quanh: đẩy chuột ra mép, kéo bản đồ, lăn chuột, hoặc bấm bản đồ nhỏ. F về nhóm đang chọn, Tab nhìn toàn cảnh.\n\nPhím tắt lúc nuôi đàn: H gợi ý, 1 2 3 chọn nhóm, Q dùng chiêu tại chỗ, phím cách qua mùa.\nPhím tắt lúc đánh: 1 tới 5 ra lệnh.\nEsc tạm dừng. Trong đó có Trận đánh thong thả, cho bạn gần gấp đôi thì giờ."
  },
  "battle": {
   "door": "Tập đánh Kẻ Nuốt",
