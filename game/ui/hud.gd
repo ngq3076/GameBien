@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Chữ trên màn hình. Đàn nói bằng chữ mềm ở giữa, máy ghi bằng chữ đều nét ở góc.
+## Chữ trên màn hình. Đàn nói bằng chữ mềm ở giữa, máy ghi bằng chữ đều nét ở góc. Ai được nói lúc nào thì hỏi Voices.
 
 signal chosen(key: String)
 
@@ -9,6 +9,8 @@ const MACHINE := preload("res://art/fonts/JetBrainsMono.ttf")
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phao dò chỗ trống dọc mép màn hình, mỗi bước chừng này.
 const RIM_STEP := 12.0
+## Dòng máy gõ ra mỗi giây chừng này chữ.
+const TYPING := 38.0
 
 var cells: int = 1
 var food: int = 0
@@ -24,6 +26,7 @@ var objective: String = "":
 var beacons: Array[Dictionary] = []
 ## Những bảng mà phao phải tránh.
 var crowded: Array[Control] = []
+var voices := Voices.new()
 var big_text: bool = false:
 	set(value):
 		big_text = value
@@ -46,8 +49,6 @@ var _marks := Control.new()
 ## Phao đang nổi: {at (chỗ trong biển), pin (chỗ vẽ trên màn hình), way (hướng), name, tone, loud}.
 var _afloat: Array[Dictionary] = []
 var _float_skin := StyleBoxFlat.new()
-var _voice_tween: Tween
-var _log_tween: Tween
 var _panel_on: bool = false
 var _opening: VBoxContainer
 var _ending: VBoxContainer
@@ -157,26 +158,14 @@ func _place(label: Label, preset: Control.LayoutPreset, size: Vector2, from: Vec
 	label.offset_bottom = from.y + size.y
 
 
+## Đàn nói. Chưa tới lượt thì đợi, đợi lâu quá thì câu mất luôn.
 func say(text: String, hold: float = 2.2) -> void:
-	if _voice_tween != null:
-		_voice_tween.kill()
-	_voice.text = text
-	_voice_tween = create_tween()
-	_voice_tween.tween_property(_voice, "modulate:a", 1.0, 0.7)
-	_voice_tween.tween_interval(hold)
-	_voice_tween.tween_property(_voice, "modulate:a", 0.0, 1.1)
+	voices.speak(Voices.FLOCK, text, hold)
 
 
+## Máy ghi một dòng, gõ xong thì để lại chừng hold giây.
 func machine(text: String, hold: float = 4.2) -> void:
-	if _log_tween != null:
-		_log_tween.kill()
-	_log.text = text
-	_log.visible_ratio = 0.0
-	_log.modulate.a = 0.85
-	_log_tween = create_tween()
-	_log_tween.tween_property(_log, "visible_ratio", 1.0, text.length() / 38.0)
-	_log_tween.tween_interval(hold)
-	_log_tween.tween_property(_log, "modulate:a", 0.0, 0.9)
+	voices.speak(Voices.MACHINE, text, hold + text.length() / TYPING)
 
 
 ## Lời dẫn đường: ở lại tới khi có câu khác thay, để ai đọc chậm cũng kịp. Hai chuỗi rỗng là cất khung đi.
@@ -195,6 +184,7 @@ func hint(text: String) -> void:
 
 func _refresh_panel(with_line: bool) -> void:
 	var below := _tip if _tip != "" else _task
+	voices.guiding = with_line
 	_panel_on = with_line or below != ""
 	if not _panel_on:
 		return
@@ -212,10 +202,21 @@ func quiet() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_panel.modulate.a = move_toward(_panel.modulate.a, 1.0 if _panel_on else 0.0, delta * 3.0)
+	_speak(delta)
 	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" else 0.0, delta * 3.0)
 	_float_beacons()
 	_marks.queue_redraw()
+
+
+## Khung chỉ có chú thích, không có lời dẫn, thì không tính là một giọng.
+func _speak(delta: float) -> void:
+	voices.step(delta)
+	_voice.text = voices.said[Voices.FLOCK]
+	_voice.modulate.a = voices.shown[Voices.FLOCK]
+	_log.text = voices.said[Voices.MACHINE]
+	_log.modulate.a = 0.85 * voices.shown[Voices.MACHINE]
+	_log.visible_ratio = clampf(voices.age * TYPING / maxf(_log.text.length(), 1.0), 0.0, 1.0)
+	_panel.modulate.a = voices.shown[Voices.GUIDE] if _line.visible else move_toward(_panel.modulate.a, float(_panel_on), delta * 3.0)
 
 
 func _refloat() -> void:

@@ -35,6 +35,26 @@ func test_the_five_sample_roads() -> bool:
 	return true
 
 
+## Mùa nào làm được việc thì báo ngay trong mùa đó, để bảng góc trái và biển cùng cho thấy.
+func test_good_seasons_are_told() -> bool:
+	var turn := trip("crawler")
+	var state := turn.start()
+	equal(_gains(turn.play(state, "second_gap")), [Kins.BODY], "Mùa đầu ở đúng nhà báo là")
+	equal(_gains(turn.play(state, "blind_hollow")), [Kins.BODY], "Mùa mọc thân báo là")
+	turn.kins.choose(state.groups[0], Kins.ROOT)
+	equal(_gains(turn.play(state, "blind_hollow")), [Kins.ROOT], "Mùa đúng việc của ngả báo là")
+	turn.kins.choose(state.groups[0], Kins.MAW)
+	equal(_gains(turn.play(state, "second_gap")), [Kins.BROKEN], "Bỏ dở việc phải làm liền thì cũng báo là")
+	equal(_gains(turn.play(state, "rock_cleft")), [], "Nằm trong tổ thì không có gì để báo")
+	var fresh := trip("dome")
+	equal(_gains(fresh.play(fresh.start(), "second_gap")), [], "Ở nhà của thân khác thì không có gì để báo")
+	return true
+
+
+func _gains(report: Array[Dictionary]) -> Array:
+	return report.filter(func(one: Dictionary) -> bool: return one.type == "deed").map(func(one: Dictionary) -> String: return one.gain)
+
+
 ## Chưa có thân thì chưa chọn được, thân nào chỉ chọn được ngả của thân đó, lên phái rồi thì thôi. Chưa chọn thì chưa lên phái.
 func test_choosing_a_path() -> bool:
 	var turn := trip("crawler")

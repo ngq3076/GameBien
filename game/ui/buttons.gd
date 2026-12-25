@@ -4,6 +4,8 @@ class_name Buttons
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
 const SHIELD := "shield"
+## Nút chính của một màn: đúng một cái, viền vàng. Có phép thử đếm nhóm này.
+const MAIN := "main"
 const SHIELD_TIME := 0.6
 
 
@@ -30,6 +32,41 @@ static func make(text: String, least := Vector2(300.0, 46.0), size: int = 18) ->
 	for state: String in ["hover", "focus"]:
 		button.add_theme_stylebox_override(state, lit)
 	return button
+
+
+## Nút chính: to hơn, viền vàng sẵn, không cần rê chuột vào mới sáng.
+static func make_main(text: String, least := Vector2(320.0, 56.0)) -> Button:
+	var button := make(text, least, 21)
+	button.add_theme_color_override("font_color", Water.GOLD.lightened(0.25))
+	var skin := sheet(Color(Water.GOLD, 0.85), 2)
+	skin.bg_color = Color(0.10, 0.09, 0.05, 0.92)
+	button.add_theme_stylebox_override("normal", skin)
+	button.add_to_group(MAIN)
+	return button
+
+
+## Chữ thường, chữ nhỏ, chữ đầu mục: cùng một phông, chỉ khác cỡ và màu.
+static func words(text: String, size: int, color: Color, middle: bool = false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", PLAIN)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if middle:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+## Nền tối bo góc cho bảng và thẻ. Không cho màu viền thì không có viền.
+static func sheet(border: Color = Color.TRANSPARENT, wide: int = 0) -> StyleBoxFlat:
+	var skin := StyleBoxFlat.new()
+	skin.bg_color = Color(0.01, 0.05, 0.075, 0.84)
+	skin.set_corner_radius_all(10)
+	skin.set_content_margin_all(14)
+	skin.border_color = border
+	skin.set_border_width_all(wide)
+	return skin
 
 
 ## Che cả lớp này một nhịp ngắn khi vừa hiện lựa chọn mới. Người chơi hay bấm dồn cho nhanh qua cảnh diễn,

@@ -168,7 +168,9 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 			_eat(state, i, report)
 			# Nằm trong tổ thì không phải là sống ngoài biển, nên không lớn thêm được gì
 			if board.is_trip() and goals[i] != board.data.nest:
-				kins.watch(state, state.groups[i], came_from[i] != goals[i], board.areas[goals[i]].terrain, _beside_pack(state, goals[i]), board.data.body)
+				var gain := kins.watch(state, state.groups[i], came_from[i] != goals[i], board.areas[goals[i]].terrain, _beside_pack(state, goals[i]), board.data.body)
+				if gain != "":
+					report.append({"type": "deed", "group": i, "at": goals[i], "gain": gain})
 			if SKILLS.has(orders.get(i, "")):
 				report.append(_use_skill(state, i, orders[i]))
 	_drift_fish(state, report)
@@ -250,11 +252,11 @@ func _eat(state: RunState, index: int, report: Array[Dictionary]) -> void:
 	state.eaten_season[here] = state.season
 	group.food += int(drifter.food) + kins.extra_food(group, board.areas[here].terrain)
 	traces.leave(state, here, int(drifter.blood))
-	report.append({"type": "eat", "group": index, "at": here, "blood": state.blood[here], "left": state.prey[here]})
+	report.append({"type": "eat", "group": index, "at": here, "blood": state.blood[here], "left": state.prey[here], "food": group.food})
 	if group.food >= int(cell.split_food) and group.size < int(cell.max):
 		group.food -= int(cell.split_food)
 		group.size += 1
-		report.append({"type": "split", "group": index, "size": group.size})
+		report.append({"type": "split", "group": index, "size": group.size, "food": group.food})
 
 
 func _drift_fish(state: RunState, report: Array[Dictionary]) -> void:

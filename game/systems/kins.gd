@@ -17,6 +17,11 @@ const SHELL := "stone_shell"
 const BLOOM := "venom_bloom"
 ## Việc phải làm để lên từng phái, trùng tên với mục đếm trong nhóm.
 const DEEDS := {LANCE: "swims", ROOT: "in_blood", MAW: "lurk", SHELL: "still", BLOOM: "near"}
+## Mọi thứ watch() ghi vào nhóm.
+const TALLY: Array[String] = ["lived", "swims", "in_blood", "still", "lurk", "near", "done"]
+## Điều watch() báo về, ngoài tên phái.
+const BODY := "body"
+const BROKEN := "broken"
 
 var rules: Dictionary = DataFiles.read("kins")
 
@@ -91,12 +96,15 @@ func extra_food(group: Dictionary, terrain: String) -> int:
 
 
 ## Ghi việc nhóm vừa làm trong mùa. Gọi lúc đã ăn xong mà máu chưa trôi. beside là có bầy săn ở sát bên,
-## goal là thân mà chuyến này nuôi.
-func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, beside: bool, goal: String) -> void:
+## goal là thân mà chuyến này nuôi. Trả về điều người chơi cần thấy: BODY là sống đúng nhà, tên phái là đúng việc của ngả
+## đang theo, BROKEN là việc phải làm liền mà vừa đứt quãng, rỗng là không có gì.
+func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, beside: bool, goal: String) -> String:
 	if group.body == "":
-		if home_of(terrain) == goal:
-			group.lived[goal] = int(group.lived.get(goal, 0)) + 1
-		return
+		if home_of(terrain) != goal:
+			return ""
+		group.lived[goal] = int(group.lived.get(goal, 0)) + 1
+		return BODY
+	var before := deed_left(group, group.aim) if group.aim != "" else 0
 	var bloody: bool = state.blood.get(group.at, 0) > 0
 	group.swims = group.swims + 1 if moved else 0
 	group.still = 0 if moved or home_of(terrain) != group.body else group.still + 1
@@ -107,6 +115,8 @@ func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, bes
 		# Việc đã xong thì không mất nữa, dù sau đó đứt quãng
 		if deed_left(group, kin) == 0 and not kin in group.done:
 			group.done.append(kin)
+	var after := deed_left(group, group.aim) if group.aim != "" else 0
+	return "" if after == before else (str(group.aim) if after < before else BROKEN)
 
 
 ## Cuối mùa: bớt một mùa nghỉ, ai sống đủ thì có thân, ai làm đủ việc của ngả đã chọn thì lên phái.
