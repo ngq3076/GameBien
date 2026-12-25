@@ -33,6 +33,12 @@ static func need(body: String) -> int:
 	return int(DataFiles.read(level(body)).need)
 
 
+## Đòn của Kẻ Nuốt mà thân này đỡ được.
+static func blow(body: String) -> String:
+	var boss := DataFiles.read("boss")
+	return boss.moves.keys().filter(func(move: String) -> bool: return boss.orders[boss.moves[move].answer] == body)[0]
+
+
 ## File ghi mồi và bầy săn của chuyến này.
 static func level(body: String) -> String:
 	return "trip_" + body

@@ -96,9 +96,9 @@ func _where() -> String:
 	if here == null:
 		return "đang đổi màn"
 	var words := here.scene_file_path.get_file().get_basename()
-	if here is SecondRun and here.state != null:
+	if here is TripScreen and here.state != null:
 		var state: RunState = here.state
-		words += " %s, mùa %d, nhóm %s" % [SecondRun.level, state.season, state.groups.map(func(one: Dictionary) -> String: return "%s %s %d con" % [one.at, one.kin, one.size])]
+		words += " %s, mùa %d, nhóm %s" % [here.level if here.level != "" else here.body, state.season, state.groups.map(func(one: Dictionary) -> String: return "%s %s %d con" % [one.at, one.kin, one.size])]
 	elif here is FirstMinutes:
 		words += ", mùa %d, %s, %d con" % [here.state.season, here.state.group_at, here.state.group_size]
 	elif here is BattleScreen and here.state != null:

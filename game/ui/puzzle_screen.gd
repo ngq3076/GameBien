@@ -50,9 +50,9 @@ func _row(level: String) -> HBoxContainer:
 
 
 func _open(level: String, kin: String) -> void:
-	SecondRun.level = level
-	SecondRun.kin = kin
-	Passage.go(get_tree(), "res://second_run.tscn")
+	TripScreen.level = level
+	TripScreen.kin = kin
+	Passage.go(get_tree(), "res://trip.tscn")
 
 
 func _text(text: String, size: int, color: Color, middle: bool) -> Label:

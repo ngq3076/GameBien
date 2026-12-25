@@ -5,6 +5,10 @@ class_name Journey
 
 ## Đội đánh Kẻ Nuốt. null là chưa về tới tổ, hoặc đang chơi thứ không nối từ đâu tới như thế cờ và buổi tập.
 static var roster: Roster = null
+## Màn trận sắp mở để tập đòn của thân nào. Rỗng là trận thật.
+static var lesson: String = ""
+## Vừa bấm Chơi lại từ đầu: màn đầu vào thẳng ván mới, khỏi hỏi lại.
+static var anew: bool = false
 ## Đồng hồ máy lúc bắt đầu, tính bằng phần nghìn giây. Có thể âm khi chơi tiếp một ván cũ.
 static var began: int = 0
 ## Có đang đo không. Chỉ đo chuyến bắt đầu từ con vi khuẩn đầu tiên.

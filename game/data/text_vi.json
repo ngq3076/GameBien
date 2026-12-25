@@ -47,7 +47,9 @@
   "crowded": "Đã có nhóm khác định tới đây. Mỗi chỗ chỉ đủ cho một nhóm",
   "tired": "Nhóm này vừa ra chiêu nên còn phải nghỉ, hoặc đang không có đầu đàn",
   "few": "Chưa đủ số con nên chưa vào được. Cứ ăn hai con mồi thì đàn có thêm một con",
-  "young": "Nhóm này chưa lên phái nên chưa vào tổ được. Xem dòng chữ dưới tên nhóm ở góc trái để biết còn thiếu gì"
+  "young": "Nhóm này chưa lên phái nên chưa vào tổ được. Xem dòng chữ dưới tên nhóm ở góc trái để biết còn thiếu gì",
+  "dash": "Bấm vào một chỗ cách hai ô, có ghi \"lao tới được\", là nhóm vọt thẳng tới đó",
+  "dash_touch": "Chạm vào một chỗ cách hai ô, có ghi \"lao tới được\", là nhóm vọt thẳng tới đó"
  },
  "screen": {
   "season": "Mùa %d",
@@ -514,13 +516,14 @@
   "home_again_line": "Lại có kẻ đỡ được {blow} rồi.",
   "try": "Thử luôn",
   "later": "Để sau",
-  "board": "Xem bảng đội"
+  "board": "Xem bảng đội",
+  "somebody": "Cả nhóm"
  },
  "board": {
   "title": "Đội đánh Kẻ Nuốt",
   "sub_0": "Nó có ba đòn. Mỗi đòn phải có một nhóm đỡ, mà giờ mình chưa có nhóm nào.",
-  "sub_1": "Đỡ được một đòn rồi, còn hai. Giờ nuôi nhóm {body} để đỡ cái đuôi.",
-  "sub_2": "Đỡ được hai đòn rồi, còn một. Giờ nuôi nhóm {body} để né cú lao.",
+  "sub_1": "Đỡ được một đòn rồi, còn hai. Giờ nuôi nhóm {body} để {how}.",
+  "sub_2": "Đỡ được hai đòn rồi, còn một. Giờ nuôi nhóm {body} để {how}.",
   "sub_all": "Đòn nào cũng có kẻ đỡ rồi. Ra Cửa Vực thôi.",
   "sub_short": "Cả đàn phải chạy về, {short}. Nuôi lại cho đủ {need} là ra đánh tiếp, phái và chiêu vẫn còn nguyên.",
   "sub_short_one": "nhóm {name} còn {n} con",
@@ -546,7 +549,11 @@
   "go_out": "Lên đường: nuôi nhóm {body}",
   "go_again": "Nuôi lại nhóm {body}",
   "go_fight": "Ra Cửa Vực",
-  "practise": "Tập lại {blow}"
+  "practise": "Tập lại {blow}",
+  "crawler_how": "đỡ cú nuốt",
+  "dome_how": "đỡ cái đuôi",
+  "glider_how": "né cú lao",
+  "try": "Tập {blow}"
  },
  "tip": {
   "button": "Gợi ý (H)",

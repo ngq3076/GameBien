@@ -58,6 +58,17 @@ static func words(text: String, size: int, color: Color, middle: bool = false) -
 	return label
 
 
+## Dấu xong việc, vẽ bằng nét vì phông chữ không có sẵn.
+static func tick(tone: Color) -> Control:
+	var mark := Control.new()
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mark.custom_minimum_size = Vector2(18.0, 18.0)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mark.draw.connect(func() -> void:
+		mark.draw_polyline(PackedVector2Array([Vector2(3.0, 9.0), Vector2(7.5, 14.0), Vector2(16.0, 3.0)]), tone, 2.6, true))
+	return mark
+
+
 ## Nền tối bo góc cho bảng và thẻ. Không cho màu viền thì không có viền.
 static func sheet(border: Color = Color.TRANSPARENT, wide: int = 0) -> StyleBoxFlat:
 	var skin := StyleBoxFlat.new()

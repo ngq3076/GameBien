@@ -134,3 +134,9 @@ func test_the_roster_packs() -> bool:
 	ok(Roster.unpack({"slots": 3}) == null, "Sai kiểu mà vẫn đọc")
 	equal(Roster.unpack({}).slots.keys(), Trips.ORDER, "Thiếu mục nào thì mục đó như lúc đầu, các chỗ")
 	return true
+
+
+## Mỗi thân đỡ đúng một đòn, khớp với boss.json: bảng đội, thẻ ngả và mục tiêu đều lấy tên đòn từ đây.
+func test_each_body_answers_one_blow() -> bool:
+	equal(Trips.ORDER.map(Trips.blow), ["gulp", "sweep", "lunge"], "Trườn, Vòm, Lướt lần lượt đỡ")
+	return true

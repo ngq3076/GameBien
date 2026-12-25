@@ -183,6 +183,13 @@ func warm_up() -> void:
 	sea.snap_camera()
 
 
+## Đứng sẵn ở khung của chuyến nuôi, trước khi biển sáng lên.
+func show_home() -> void:
+	var home := home_frame()
+	_film(home.look, home.zoom)
+	sea.snap_camera()
+
+
 func open_eyes() -> void:
 	_film(cells.center, CLOSE_ZOOM)
 	sea.snap_camera()

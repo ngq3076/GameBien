@@ -17,6 +17,8 @@ const DIM := Color(0.62, 0.76, 0.80)
 const BRIGHT := Color(0.95, 0.98, 1.0)
 
 var by_touch: bool = false
+## Lời dẫn đang mời dùng chiêu thì nút chiêu sáng nhịp.
+var lit: bool = false
 var list := PanelContainer.new()
 var side := VBoxContainer.new()
 ## Nút chiêu, chỉ hiện khi nhóm đã có phái.
@@ -176,6 +178,11 @@ static func follow(shown: RunState, one: Dictionary, after: RunState) -> void:
 			group.leader = one.name
 		"nest":
 			shown.reached_nest = after.reached_nest
+
+
+func _process(_delta: float) -> void:
+	var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.005)
+	skill.modulate = Color(1.0 + 0.7 * beat, 1.0 + 0.5 * beat, 1.0 + 0.1 * beat) if lit and not skill.disabled else Color.WHITE
 
 
 func thinking(on: bool) -> void:
