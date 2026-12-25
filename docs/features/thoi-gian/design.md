@@ -1,6 +1,6 @@
 # Mùa và điểm lệnh
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần xã vẫn kiếm ăn chậm ở nhà.
 
@@ -9,9 +9,11 @@ Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần x
 - Một vòng khoảng 30 mùa, 60 tới 90 phút. Mỗi mùa 2 tới 3 phút, tính cả lúc ngồi nghĩ.
 - Mỗi mùa mỗi nhóm đi **một nước**, rồi biển đi một nước. Không có bảng phân việc, không có điểm lệnh: số nhóm chính là số nước đi.
 - Game luôn cho thấy trước mùa sau: máu trôi tới đâu, kẻ săn đi tới đâu, ai bị cắn.
-- Trong Bản 1 mỗi cú bấm là một mùa, vì mới có một nhóm.
+- Trong Bản 1 mỗi cú bấm là một mùa, vì mới có một nhóm. Từ 5.2 (chờ duyệt) thì cả Vùng 1 đều vậy.
 
 ## Ba nhóm trên một bàn cờ
+
+> **5.2, chờ người thiết kế duyệt:** Vùng 1 [nuôi từng nhóm một](../nuoi-dan/design.md), bấm một chỗ là đi và qua một mùa. Cách chơi ba nhóm cùng lúc ở mục này để dành cho Vùng 2, khi người chơi đã quen từng phái. Code vẫn giữ. Bản đang chơi (5.1) vẫn theo mục này.
 
 - Đặt nước đi cho từng nhóm trước, đổi bao nhiêu lần cũng được, bấm **Qua mùa** thì cả ba bơi cùng lúc. Nhóm không có lệnh thì ở yên.
 - Chọn nhóm bằng cách bấm vào nhóm, bấm dòng của nó ở góc trên, hoặc phím 1, 2, 3. Nhóm đang chọn có vòng vàng, nhóm đã có lệnh thì dòng của nó dịu đi.
@@ -79,6 +81,7 @@ Mùa nào hợp phái nào thì xem [Phái hệ](../phai-he/design.md).
 
 ## History
 
+- 2026-12-25: Vùng 1 nuôi từng nhóm một, ba nhóm cùng lúc dời sang Vùng 2. Bản 5.2, chờ duyệt.
 - 2026-12-24: ba nhóm trên một bàn cờ chạy được (`game/ui/second_run.gd`).
 - 2026-12-24: bản đầu rút còn 60 tới 90 phút một vòng, mỗi nhóm một nước mỗi mùa (D-029, D-030).
 - 2026-12-24: mỗi mùa từ 1,5 phút thành khoảng 5 phút, thêm việc nhỏ dành cho vết và mùa yên.

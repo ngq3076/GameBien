@@ -1,6 +1,6 @@
 # Câu đố
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Câu đố nào cũng trả lời một câu hỏi về thế giới, và câu trả lời nào cũng dùng lại được khi chơi. Có bốn kiểu, dùng chung một cuốn sổ tay.
 
@@ -139,6 +139,8 @@ Một nhóm, một chiêu, trên Vùng 1. Về Khe Đá với đủ số con, tr
 
 Máy đã thử hết mọi nước đi: phái nào cũng giải được cả ba thế, không dùng chiêu thì không giải được thế nào. Đáp án mẫu của hai phái khác nhau ít nhất một nửa số nước. Độ khó thật với người chơi thì chưa đo.
 
+**5.2, chờ người thiết kế duyệt:** thế cờ cũng bấm là đi, như chặng một. Máy thử lại với luật mới (Mũi Lao vọt qua đầu bầy đói, Khép tổ làm bầy choáng): đáp án cũ vẫn đúng, và không dùng chiêu thì vẫn không giải được thế nào.
+
 ## Làm lúc nào
 
 Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, ba thế cờ ở Bản 2, bốn bài của Vùng 2 ở Bản 5. Chữ Đáy, hiện trường và máy cổ nằm trong [Kho](../../kho.md).
@@ -163,5 +165,6 @@ Màn `puzzles.tscn`, thế cờ mở trong `second_run.tscn`.
 
 ## History
 
+- 2026-12-25: thế cờ bấm là đi, thử lại với luật của ba chuyến nuôi. Bản 5.2, chờ duyệt.
 - 2026-12-24: thêm ba thế cờ của Bản 2, đã có code.
 - 2026-12-24: trang mới, thay cho phần "Ba kiểu câu đố" trong [Văn minh và di tích](../van-minh/design.md). Chưa có code.

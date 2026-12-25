@@ -1,6 +1,6 @@
 # Quái và quần xã đối thủ
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Quái dạy người chơi cách đánh, còn các quần xã khác buộc người chơi chọn mình là kẻ nào.
 
@@ -12,6 +12,12 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 | Bầy Mút | Mù, chỉ ngửi thấy Máu trong 2 ô, đi 2 ô mỗi mùa. Mất dấu thì tìm thêm 2 mùa rồi về chỗ cũ. Ăn no thì nằm yên 3 mùa |
 | Con cá bị thương | Trôi qua và để lại 3 vết Máu mỗi ô. Bầy nào đuổi kịp thì no tới hết đoạn này |
 | Kẻ Nuốt | Lướt qua ba lần trong lúc đàn lớn, rồi đánh ở [màn riêng](../chien-dau/design.md) |
+
+**Bản 5.2 đổi ba điều, chờ người thiết kế duyệt:**
+
+- **Hạt Trôi** trong chuyến nuôi mọc lại sau 3 mùa thay vì 2.
+- **Bầy Mút** trong chuyến nuôi thì ngủ say từ đầu và chỉ tỉnh khi có con lột xác. Tỉnh rồi mà 3 mùa không ngửi thấy gì thì ngủ lại 3 mùa. Đâm vào chỗ Khép tổ thì choáng 2 mùa.
+- **Kẻ Nuốt** không lướt qua nữa. Nó nằm chắn Cửa Vực từ cuối chặng một, to quá nên không chui lên được, và ở đó cho tới lúc bị hạ.
 
 Bầy Mút chạm vào đàn thì đàn mất một nửa, làm tròn lên. Khi có [trận đánh](../chien-dau/design.md) thì luật này được thay bằng trận thật.
 
@@ -123,6 +129,7 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
+- 2026-12-25: Kẻ Nuốt nằm chắn cửa, Bầy Mút ngủ và choáng, Hạt Trôi mọc chậm hơn trong chuyến nuôi. Bản 5.2, chờ duyệt.
 - 2026-12-24: Hạt Trôi và Bầy Mút chạy trong game.
 - 2026-12-24: thêm loài nào theo vết gì, con số của quái hai vùng đầu, nối với phái, lưới thức ăn và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

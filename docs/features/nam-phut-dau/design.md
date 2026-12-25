@@ -1,6 +1,8 @@
 # Năm phút đầu
 
-**Status:** implemented · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+
+> **Chỗ nào ghi 5.2 là đang chờ người thiết kế duyệt, chưa có code.** Game đang chơi vẫn là 5.1. Vì sao đổi thì xem [Nuôi đàn](../nuoi-dan/design.md).
 
 Bản chơi thật đầu tiên của game. Nó phải trả lời một câu trước khi làm tiếp bất cứ thứ gì: **đọc dòng máu để lừa bầy săn có vui không, và nhìn có đẹp không.**
 
@@ -14,7 +16,7 @@ Bản chơi thật đầu tiên của game. Nó phải trả lời một câu tr
 | 4. Khoảng Trời | Nắng rọi xuống, một đàn cá nhỏ rẽ ra khi mình tới | Không học gì. Đây là chỗ để thở | Nhạc mở ra, máy quay lùi lại |
 | 5. Khe Thứ Hai | Bầy lớn hơn chắn khe, không có con cá nào giúp nữa | Tự tạo máu để kéo bầy đi | Xem trước mùa sau |
 | 6. Khe Đá | Tới nơi an toàn, cả khe sáng lên | Mình đã làm được | Âm thanh và ánh sáng |
-| 7. Cửa Vực | Máu mình để lại đã trôi xuống vực. Kẻ Nuốt chui lên | Biển nhớ những gì mình làm | Máy quay lùi ra cho thấy mình nhỏ cỡ nào |
+| 7. Cửa Vực (5.2) | Máu mình để lại đã trôi xuống vực và đánh thức Kẻ Nuốt. Nó to quá, không chui lên được, nên nằm chắn kín cửa và ở lại đó | Biển nhớ những gì mình làm, và đường đi tiếp đang bị chặn | Máy quay đi theo vệt máu của mình rồi lùi ra cho thấy mình nhỏ cỡ nào |
 
 Bài ở nhịp 5 có hơn một lời giải: ăn ở Thềm Rêu cho máu trôi về Hốc Cụt, hoặc hy sinh vài con ở Bậc Nắng cho bầy no rồi lẻn qua.
 
@@ -22,13 +24,28 @@ Bài ở nhịp 5 có hơn một lời giải: ăn ở Thềm Rêu cho máu trô
 
 Hai câu mở đầu nói mình là ai và đích ở đâu, bấm để đọc tiếp. Sau đó lúc nào cũng có một câu dẫn, một việc cần làm và một mũi tên, trong khung ở đáy màn hình. Tới Khe Thứ Hai thì chỉ nói cái đích. Loanh quanh 2 mùa thì nhắc máu trôi theo nước, 5 mùa thì chỉ thẳng Thềm Rêu. Bị cắn thì nói vì sao. Mũi tên không bao giờ chỉ vào chỗ bước tới là bị cắn, có phép thử giữ điều này. Code ở `game/ui/guide.gd`, chữ ở nhóm `guide` và `task`.
 
+## Chỉnh cho rõ ở bản 5.2
+
+Claude chơi lại chặng này như người mới. Đi tới đích được sau khoảng 100 giây, nhưng vướng sáu chỗ:
+
+| Thấy gì ở bản 5.1 | Sửa thành |
+| --- | --- |
+| Màn đầu là chữ trên nền đen, không biết game về cái gì | Vùng 1 đang sống ở phía sau, và một câu nói trọn mục tiêu ngay dưới tên game |
+| Lời dẫn, giọng của đàn và giọng máy hiện cùng lúc | Mỗi lúc một giọng, thứ tự ở [Giọng kể](../giong-ke/design.md) |
+| Gợi ý chỉ một nước đi mà không nói đang định làm gì | Nói định làm gì trước, rồi mới nói bước này |
+| Tên chỗ nằm dưới nút và khung lời dẫn, đọc không ra | Tên tự né sang bên |
+| Tới Khe Đá rồi mà dòng mục tiêu vẫn bảo đi về Khe Đá | Mục tiêu đổi ngay lúc đàn đặt chân tới |
+| Về tới nơi an toàn thì bị đánh tan, mất sạch | Đàn ở lại nhà. Kẻ Nuốt chắn cửa để thấy luôn việc kế tiếp |
+
+Từng màn trông thế nào và nói câu gì: [Từng màn](../nuoi-dan/man-hinh.md).
+
 ## Luật bản này dùng
 
 - Mỗi cú bấm là một mùa. Bấm chỗ mình đang đứng là chờ, có mồi thì ăn.
 - Rê chuột vào ô nào thì thấy đúng những gì sẽ xảy ra nếu bấm. Xem trước và chơi thật chạy cùng một đoạn code, có phép thử giữ cho hai thứ không bao giờ lệch nhau.
 - Vết, bầy săn và mồi theo cột "Bản đang chơi" ở [Vết trong nước](../vet-nuoc/design.md) và [Quái](../quai-va-doi-thu/design.md). Mười sáu ô nằm ở [Bản đồ](../ban-do/design.md).
 - Bị bắt thì mất nửa đàn, làm tròn lên. Con cuối cùng chết thì nước trả lại một con ở chỗ an toàn gần nhất, không có màn thua.
-- Khe Đá chỉ nhận đàn có ít nhất **3 con**. Ít hơn thì người dẫn đường chỉ chỗ còn mồi.
+- Khe Đá chỉ nhận đàn có ít nhất **3 con**. Ít hơn thì người dẫn đường chỉ chỗ còn mồi. Vì sao là 3: sau đó có ba chuyến nuôi, mỗi chuyến một con rời tổ (5.2).
 - Kẹt lâu thì một con cá bị thương khác trôi qua để giúp. Máy đã thử 40 thế cờ lộn xộn, thế nào cũng còn đường tới đích trong 30 mùa.
 
 ## Hình và màu
@@ -58,7 +75,7 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 
 ## Sau đó
 
-Đàn bị Kẻ Nuốt đánh tan, sang [Nuôi đàn](../nuoi-dan/design.md).
+Đàn ở lại Khe Đá, từ đây gọi là **Tổ**. Kẻ Nuốt nằm chắn lối đi tiếp, và đàn chưa có con nào đỡ được đòn của nó. Sang [Nuôi đàn](../nuoi-dan/design.md). Bản 5.1 thì khác: Kẻ Nuốt đánh đàn tan làm ba.
 
 ## Tình huống xấu
 
@@ -72,9 +89,12 @@ Màn `main.tscn`.
 | Bấm hai nút ở màn đầu liền nhau | Chỉ nút đầu được tính. Riêng Hướng dẫn chơi thì đọc xong chọn tiếp được |
 | Bấm lúc đang diễn | Diễn nhanh hơn, hết diễn thì trở lại tốc độ thường |
 | Chơi lại hoặc đóng game giữa chừng | Ván lưu ở mùa vừa xong vẫn còn, màn đầu có nút chơi tiếp |
+| Bấm dồn lúc xem cảnh Kẻ Nuốt chắn cửa (5.2) | Cảnh chạy nhanh hơn. Ba câu thì mỗi cú bấm qua một câu, không nhảy cóc |
+| Đóng game lúc đang xem cảnh đó (5.2) | Mở lại thì xem lại cảnh từ đầu, đàn không mất gì |
 
 ## History
 
+- 2026-12-25: Kẻ Nuốt chắn cửa chứ không đánh tan đàn, và sáu chỗ chỉnh cho rõ. Bản 5.2, chờ duyệt.
 - 2026-12-24: phải có 3 con mới vào được Khe Đá, để chặng sau có đàn thật mà nuôi.
 - 2026-12-24: thêm người dẫn đường. Trước đó lời nhắc chữ nhỏ, đứng yên 8 giây mới hiện, và rê chuột là không hiện nữa.
 - 2026-12-24: đoạn kết nhìn rõ đàn hơn, mép máu sáng hơn, thử xong màn cảm ứng. Luật không đổi.

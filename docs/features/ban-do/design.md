@@ -1,6 +1,6 @@
 # Bản đồ
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọc đại dương. Người chơi đi từ vùng nước ấm gần mặt biển xuống tới đáy rãnh.
 
@@ -50,6 +50,8 @@ Vị trí, bán kính và lối đi giữa các ô nằm trong `game/data/zone_1
 
 Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác nằm ở `game/data/second_run.json`: ba nhóm đứng ở đâu, ba ô nào có thêm mồi, và hai con cá bị thương trôi qua lúc nào.
 
+**5.2, chờ người thiết kế duyệt:** file đó được thay bằng ba file, mỗi chuyến nuôi một file: `trip_crawler.json`, `trip_dome.json`, `trip_glider.json`. Mỗi file ghi ô nào có mồi, Bầy Mút ngủ ở đâu và khung nhìn. Chuyến nào cũng bắt đầu từ Khe Đá, và từ lúc đàn có nhà thì Khe Đá hiện trên màn hình là **Tổ**, vì Vùng 1 có tới sáu tên na ná nhau: Trước Khe, Khe Hẹp, Khe Thứ Hai, Khe Đá, Cửa Đá, Cửa Vực. Tên trong code giữ nguyên.
+
 ## Ô và tầm nhìn
 
 - Mỗi vùng là một bức tranh liền, chia thành khoảng 16 ô có hình dạng tự do. Viền ô chỉ hiện khi trỏ vào.
@@ -84,6 +86,7 @@ Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn,
 
 ## History
 
+- 2026-12-25: ba chuyến nuôi có ba file riêng, Khe Đá hiện là Tổ. Bản 5.2, chờ duyệt.
 - 2026-12-24: Vùng 1 có đủ 16 ô, có hình thật và chơi được.
 - 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố, thêm luật đi lại.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

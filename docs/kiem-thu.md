@@ -27,11 +27,12 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 6. Chơi bằng cách chạm, hoặc chỉ dùng bàn phím?
 7. Thứ gì có hạn (lượt lùi, điểm) có bị mất oan không?
 8. Góc nhìn, con trỏ, tốc độ lúc này là của ai? Game mượn thì trả lại lúc nào?
+9. Nhìn màn này, người chơi trả lời được ba câu không: **đang làm gì, để làm gì, xong thì được gì?** Câu trả lời phải nằm trên màn hình, không nằm trong đầu người viết (L-015).
 
 ## Gặp một lỗi thì làm gì
 
 1. **Lặp lại được đã.** Chưa lặp lại được thì chưa sửa. Có báo lỗi F8 hoặc seed thì dùng luôn.
-2. **Hỏi "vì sao" tới khi gặp một quyết định của người**, không dừng ở dòng code hỏng. Gốc thường là một trong bốn: thiết kế bỏ sót câu hỏi, hai nơi cùng giữ một thứ, chép code mà sót, hoặc test không đi qua đường đó.
+2. **Hỏi "vì sao" tới khi gặp một quyết định của người**, không dừng ở dòng code hỏng. Gốc thường là một trong bốn: thiết kế bỏ sót câu hỏi, hai nơi cùng giữ một thứ, chép code mà sót, hoặc test không đi qua đường đó. Góp ý nào quay lại lần thứ hai thì lần trước chưa trúng gốc, đào lại từ đầu.
 3. **Viết chỗ bắt lỗi trước, thấy nó báo đỏ, rồi mới sửa.**
 4. **Sửa ở gốc.** Tìm luôn những chỗ khác có cùng gốc.
 5. **Dời cửa.** Thêm luật soi code hoặc câu hỏi thiết kế để loại lỗi này bị bắt sớm hơn.
@@ -49,6 +50,13 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 - F8 trong game: chép báo lỗi. Trong đó chỉ có chuyện trong game, tên hệ máy và tên card đồ họa.
 
 Đã thử gdlint (gdtoolkit) và không lấy: nó chỉ bắt chuyện trình bày. Cảnh báo có sẵn của Godot bắt được lỗi thật nên dùng cái đó. Cảnh báo `missing_await` để tắt, vì nhiều cảnh diễn cố ý chạy song song.
+
+## Thêm khi làm bản 5.2 (chờ duyệt)
+
+- Cứ bấm theo Gợi ý thì xong cả ba chuyến. Mùa nào Gợi ý bảo đứng yên thì phải nói đang đợi gì và mấy mùa.
+- Người gác báo hỏng khi hai giọng cùng hiện trong một hình, hoặc khi dòng mục tiêu thiếu phần "để làm gì".
+- Mở từng chỗ trong `game/tests/situations.gd`, chỗ nào cũng phải có đúng một nút chính.
+- Claude tự chơi từ màn đầu tới lúc hạ Kẻ Nuốt bằng chuột, chỉ được biết những gì màn hình cho biết, và ghi lại từng chỗ phải đoán.
 
 ## Chưa làm được
 

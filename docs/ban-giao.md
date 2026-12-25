@@ -11,6 +11,24 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
+## Đang dở: mốc 5.2, chờ duyệt
+
+Người thiết kế chơi 5.1 mà không biết mình đang làm gì, và dặn: ghi luồng mới vào sổ thiết kế rồi dừng, duyệt xong mới sửa game.
+
+- Luồng mới: [Nuôi đàn](features/nuoi-dan/design.md), [Từng màn](features/nuoi-dan/man-hinh.md), D-056 tới D-060. Trang nào có chỗ ghi **5.2** là chỗ đó chờ duyệt.
+- Tất cả nằm trên nhánh `phu/ba-chuyen-nuoi`. `main` vẫn là 5.1 và là bản người thiết kế đang có.
+- **Nhánh này chưa chơi được.** Luật và số đã đổi, màn chơi, chữ và phép thử thì chưa, nên `kiem_tra.py` báo hỏng phần Godot. Phần sổ, bảng việc và file dữ liệu thì phải sạch.
+
+Duyệt rồi thì làm lần lượt: luật và số, màn chơi, chữ, file lưu, phép thử, tự chơi lại từ đầu như người mới, rồi mới giao. Những chỗ đã biết là sẽ vấp:
+
+- `turn.start()` trong bản nháp chưa đọc `groups` của file thế cờ, nên thế cờ đứng sai chỗ.
+- Đổi ngả trong tổ khi việc của ngả kia đã đủ thì đổ máu ngay trong tổ. Phải có phép thử cho thấy Bầy Mút không vào tổ, vì giờ chỉ `_flee` trong `hunters.gd` xét tới tổ.
+- `_threaten` trong `boss_battle.gd` cấm ra một đòn hai nhịp liền. Buổi tập sau chuyến 1 chỉ có cú nuốt nên phải chừa ra.
+- Chú thích đầu `kins.gd` còn ghi Hàm Cát cần nước sạch.
+- Con đi đầu mỗi chuyến lấy tên trong nhóm `wave` của `names.json`. Bỏ tên "Sóng Đánh" ở đó, vì giờ không còn con sóng nào đánh tan đàn.
+- File lưu lên `VERSION` 3, luật chuyển ván cũ ở bảng Tình huống xấu của trang Nuôi đàn.
+- File html đang 24,2 MB, quá 25 là không chép sang máy người thiết kế được. Màn mới thì dùng lại hình đã có.
+
 ## Vừa xong: Bản 1
 
 Nguyên văn: "t cần một dự án thực sự chứ plan cao xa quá mà ra dự án không xứng, lệch, nhỏ và thô hẳn so với plan thì không được. Giờ bạn là kỹ sư trưởng rồi, tôi chỉ là trợ lý góp ý thôi."

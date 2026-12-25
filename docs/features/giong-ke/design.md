@@ -1,6 +1,6 @@
 # Giọng kể và nhật ký máy
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Game có bốn giọng, và người chơi phân biệt được ngay ai đang nói:
 
@@ -13,19 +13,44 @@ Game có bốn giọng, và người chơi phân biệt được ngay ai đang n
 
 Người dẫn đường chưa có tên và chưa thuộc cốt truyện. Tắt được trong phần tạm dừng.
 
+**Mỗi lúc một giọng (5.2, chờ người thiết kế duyệt).** Bản 5.1 có lúc ba giọng cùng hiện, người mới không biết đọc cái nào trước. Từ giờ ai quan trọng hơn thì nói trước, giọng sau đợi:
+
+1. Thẻ mừng, khi vừa mọc thân, lên phái hay về tổ.
+2. Người dẫn đường.
+3. Đàn và con có tên.
+4. Máy.
+
+Đang có thẻ hoặc có câu phải bấm mới qua thì hai giọng cuối im hẳn. Dòng máy bị lỡ thì bỏ, không dồn lại đọc bù.
+
 ## Người chơi không bao giờ được mông lung
 
-Lúc nào nhìn màn hình cũng phải trả lời được ba câu:
+Lúc nào nhìn màn hình cũng phải trả lời được ba câu, và từ 5.2 là bốn:
 
 | Câu hỏi | Trả lời ở đâu |
 | --- | --- |
 | Mình đang phải làm gì? | Dòng mục tiêu ở giữa mép trên, luôn có |
+| **Để làm gì?** (5.2) | Ngay trong dòng mục tiêu: "nuôi nhóm Trườn **để đỡ cú nuốt**" |
 | Đi về đâu? | Mũi tên vàng ở mép màn hình chỉ về Khe Đá. Chỗ nào tới được thì hiện tên |
 | Bấm vào đâu bây giờ? | Dòng dưới của khung lời dẫn, gọi đúng tên chỗ mũi tên trắng đang chỉ. Bí thì có nút Gợi ý |
 
+Câu thứ hai là thứ bản 5.1 thiếu. Ba câu kia đều có chỗ trả lời mà người thiết kế chơi vẫn không biết mình đang làm gì (L-015 trong [Sổ lỗi](../../so-loi.md)).
+
 **Nút Gợi ý:** máy tính trước nhiều mùa bằng đúng luật thật, chỉ một nước đi không bị cắn và nói vì sao. Hai mùa đầu của chặng nuôi đàn và lúc kẹt lâu thì tự hiện. Lúc nuôi đàn nó tính cả chuyện mọc thân, lên phái, đẻ đủ con. Không còn nước nào yên thì chỉ nước mất ít nhất. Trận thật không có nút này. Thế cờ không còn đường giải thì nói thật và bảo lùi lại.
 
-**Hướng dẫn chơi:** mười trang, mỗi trang một hình chụp từ game và vài dòng. Mở được từ màn đầu, góc phải màn hình, và phần tạm dừng.
+Từ 5.2, Gợi ý nói **định làm gì** trước rồi mới nói **bước này**: "Định làm gì: ăn cho đủ 4 con trong lúc Bầy Mút còn ngủ. Bước này: ở lại Hốc Cụt, chỗ này còn 2 con mồi." Vừa có chiêu mới thì nó mời dùng chiêu đó trước. Câu mẫu của mọi màn nằm ở [Từng màn](../nuoi-dan/man-hinh.md).
+
+**Hướng dẫn chơi:** mười trang, mỗi trang một hình chụp từ game và vài dòng. Mở được từ màn đầu, góc phải màn hình, và phần tạm dừng. Bản 5.2 viết lại sáu trang:
+
+| Trang | Giờ nói về |
+| --- | --- |
+| 1 | Bạn phải làm gì: đưa 3 con về tổ, nuôi ba nhóm qua ba chuyến, hạ Kẻ Nuốt. Có hình bảng đội |
+| 5 | Một chuyến nuôi: bốn việc, thay cho "Ba nhóm đi cùng lúc" |
+| 6 | Mọc thân sau 2 mùa ở đúng nhà |
+| 7 | Hai thẻ ngả, việc phải làm, và lột xác thì đánh thức Bầy Mút |
+| 9 | Nút lệnh nào của nhóm nào, mất nhóm thì mất nút |
+| 10 | Phím tắt mới: bấm là đi, phím cách là ở lại một mùa, F về khung của chuyến |
+
+Bốn trang còn lại (một mùa, xem trước, máu và Bầy Mút, đội hình) gần như giữ nguyên, riêng trang về Bầy Mút thêm chuyện nó ngủ say và bị choáng.
 
 **Cách viết lời dẫn:** như một người ngồi cạnh nói chuyện. Nói chuyện gì đang xảy ra, vì sao, rồi làm gì. Gọi mỗi thứ bằng đúng một tên. Không nói bóng gió, vì phần bí ẩn đã có giọng của đàn lo.
 
@@ -125,6 +150,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
+- 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2, chờ duyệt.
 - 2026-12-24: Gợi ý biết nuôi đàn, hướng dẫn chơi thêm trang về thân, phái và đội hình.
 - 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.
 - 2026-12-24: mười một câu của đàn và năm dòng máy chạy trong Năm phút đầu, nằm ở `game/data/text_vi.json`.

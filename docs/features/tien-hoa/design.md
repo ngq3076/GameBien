@@ -1,6 +1,6 @@
 # Tiến hóa
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Tiến hóa tính theo nhóm con, không phải cả đàn cùng đổi. Người chơi chọn loài, chọn nhánh, rồi kéo thanh để quyết định bao nhiêu con.
 
@@ -18,7 +18,7 @@ Nhánh nào mở ra tùy vào việc quần xã đã làm. Trang này giữ đi�
 
 ## Bậc 1: nơi sống tạo ra thân
 
-Bản đang chơi có đủ ba thân, mỗi thân một dáng riêng: Trườn có chân, Vòm có mũ và tua, Lướt có hai cánh vây. Luật mọc thân đang chạy nằm ở [Nuôi đàn](../nuoi-dan/design.md): sống 3 mùa ở nhà của thân nào thì mọc thân đó. Bảng dưới là bản đầy đủ để dành.
+Bản đang chơi có đủ ba thân, mỗi thân một dáng riêng: Trườn có chân, Vòm có mũ và tua, Lướt có hai cánh vây. Luật mọc thân đang chạy nằm ở [Nuôi đàn](../nuoi-dan/design.md): sống 3 mùa ở nhà của thân nào thì mọc thân đó. Bản 5.2 đang chờ duyệt rút xuống 2 mùa, và mỗi chuyến nuôi chỉ mọc đúng một thân. Bảng dưới là bản đầy đủ để dành.
 
 | Chỉ số | Đơn bào | Trườn | Vòm | Lướt |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ Quân Chủ không mở loài lẻ mà mở binh chủng đánh theo đội hìn
 
 ## History
 
+- 2026-12-25: mọc thân còn 2 mùa, mỗi chuyến nuôi một thân. Bản 5.2, chờ duyệt.
 - 2026-12-24: ba thân vào game. Đầu đàn hóa hình không còn mang sang ván sau, vì bầy mới sinh mà có sẵn con tiến hóa là trái mạch.
 - 2026-12-24: đầu đàn hóa hình sau khi hạ Kẻ Nuốt chạy trong game.
 - 2026-12-24: con số của ba nhánh bậc 2 chuyển sang Phái hệ. Rình Rập từ một nửa còn 30% vì trận chỉ dài khoảng 3 nhịp. Loài lai mang bản năng của hai phái.

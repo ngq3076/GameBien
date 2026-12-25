@@ -249,8 +249,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Đột kích, Rút xương, Khép tổ | `dash, clean, seal` |
 | Giăng bẫy, Gieo nọc | `trap, venom` |
 | Bầy đang mắc bẫy, còn mấy mùa | `held, hold` |
-| Nằm rình ở nước sạch, ở sát bầy đói | `lurk, near` |
-| Việc xong trước, quyết định ngả nào | `calling` |
+| Nằm rình, ở sát bầy săn | `lurk, near` |
+| Việc xong trước, quyết định ngả nào (chỉ có ở 5.1) | `calling` |
 | Đáp đúng thì Hàm Cát đánh mạnh hơn, sức nọc của Hoa Nọc trong trận trùm | `pounce, sting` |
 | Đội hình: Ba hàng, Mũi nhọn, Vành trăng | `shape: ranks, wedge, crescent` |
 | Vòng tròn, Tản rộng | `ball, scatter` |
@@ -260,6 +260,22 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Câu nhạc, tiếng gọi của phái | `phrase, call` |
 | Mức căng của nhạc | `tense` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
+
+## Chuyến nuôi (5.2, chờ duyệt)
+
+| Trong game | Trong code |
+|---|---|
+| Chuyến nuôi, chuyến 1, 2, 3 | `trip: crawler, dome, glider` |
+| Rời tổ, lên đường | `set_out` |
+| Bảng Đội đánh Kẻ Nuốt, một chỗ trên bảng | `roster, slot` |
+| Hai thẻ ngả, ngả đã chọn | `fork, aim` |
+| Những việc đã làm đủ | `done` |
+| Lột xác | `shed` |
+| Ngủ, đánh thức, choáng | `nap, rouse, daze` |
+| Đi nuôi lại sau khi thua | `regrow` |
+| Buổi tập ngắn sau một chuyến | `lesson` |
+| Thẻ mừng | `cheer` |
+| Tổ, là tên hiện của Khe Đá từ lúc đàn có nhà | `nest`, ô vẫn là `rock_cleft` |
 
 ## Phần vẽ
 

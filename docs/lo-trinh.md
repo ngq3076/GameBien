@@ -4,7 +4,12 @@
 
 ## Đang ở đây
 
-**Xong mốc 5.1: đủ năm phái trong Vùng 1. Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật chơi.** Việc làm được tiếp mà không phải chờ ai là 5.2, Rừng Tảo Trôi. Đàn có gì là do tự nuôi: ba thân, hai thân có hai ngả, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
+**Đang ở mốc 5.2: viết lại luồng chơi để người chơi biết mình đang làm gì và để làm gì. Sổ thiết kế đã viết xong, đang chờ người thiết kế duyệt. Chưa sửa gì ở bản đang chơi, bản đó vẫn là 5.1.**
+
+- Đọc luồng mới ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md). Năm quyết định cần duyệt là D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
+- Duyệt rồi thì làm theo thứ tự: luật và số (đã nháp trên nhánh `phu/ba-chuyen-nuoi`), màn chơi, chữ, file lưu, phép thử, rồi tự chơi lại từ đầu như người mới trước khi giao.
+- Rừng Tảo Trôi lùi sang 5.3.
+- Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Nên đợi 5.2 rồi mới mời người lạ, vì chơi 5.1 thì họ sẽ vướng đúng chỗ người thiết kế đã vướng.
 
 Còn chờ người thiết kế chơi thẳng một lần để biết hết mấy phút. Màn cuối tự báo.
 
@@ -31,7 +36,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 3.2 Kẻ Nuốt | 57 | Ba đòn, báo trước một nhịp | `ban-3.3` |
 | ✓ | 3.3 Màn trận đánh | 58 | Đẹp ngang bản đồ | `ban-3.3` |
 | ✓ | 3.4 Đầu đàn đổi hình | 59 | Phần thưởng nhìn thấy được | `ban-3.4` |
-| ▶⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
+| ○⛩ | Cổng Bản 3 | 60 | Thua thì biết vì sao | `ban-3` |
 | ✓ | 4.1 Nối thành một mạch | 61 | Mười lăm phút liền | `ban-4.1` |
 | ✓ | 4.2 Lưu game | 62 | Tắt giữa chừng, mở lại đúng chỗ | `ban-4.2` |
 | ✓ | 4.3 Mạch nuôi đàn và đội hình | 65 | Sáu dạng, đủ 12 con mới gặp trùm, năm đội hình, trận thật không chờ | `ban-4.3` |
@@ -41,7 +46,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 4.7 Góc nhìn | 68 | Lia map như Liên Minh, bản đồ nhỏ, máy không tự đi nữa | `ban-4.7` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ✓ | 5.1 Hàm Cát và Hoa Nọc | 69 | Đủ năm phái, bốn đội khác nhau ra trận, có lý do chơi vòng hai | `ban-5.1` |
-| ○ | 5.2 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
+| ▶⛩ | 5.2 Luồng chơi cho rõ | nháp 15 | Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Sổ đã viết, chờ duyệt | |
+| ○ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
@@ -91,12 +97,14 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 
 | Nhánh | Ý | Rẽ từ | Tình trạng |
 |---|---|---|---|
-| `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Nháp luật và số. Chưa nối vào màn chơi, chờ người thiết kế duyệt luồng |
+| `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Có sổ thiết kế, luật và số nháp. Chưa nối vào màn chơi nên chưa chơi được. Chờ người thiết kế duyệt |
 
 ## Chờ người thiết kế quyết
 
 | Trước mốc | Câu hỏi |
 |---|---|
+| **5.2** | Duyệt luồng mới không (D-056 tới D-060), hay có chỗ nào muốn khác. Duyệt rồi mới sửa game |
+| 5.2 | Từ lúc đàn có nhà, Khe Đá hiện trên màn hình là Tổ có được không |
 | Cổng Bản 2 | Ba câu của Bản 1: lúc nào thấy khôn, dừng lại nhìn, muốn tắt |
 | Cổng Bản 2 | Lượt đầu ngồi ăn mãi ở Vũng Ấm cũng đủ 5 điểm. Có cần siết lại không |
 | Cổng Bản 2 | Ba phái Mũi Lao, Rễ Xương và Mai Đá chơi khác nhau chỗ nào |

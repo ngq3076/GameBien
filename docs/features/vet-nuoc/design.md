@@ -1,6 +1,6 @@
 # Vết trong nước
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 "Biển có ký ức" bắt đầu từ cơ chế nhỏ nhất này. Việc gì đàn làm cũng để lại vết trong nước. Vết trôi theo dòng, kẻ khác đọc được, và vết nào lặp đi lặp lại đủ lâu thì biển không quên nữa.
 
@@ -16,6 +16,7 @@ Bảng này là tất cả những gì đang chạy trong game. Phần còn lạ
 | Độc làm gì | Bầy săn không vào, không ở lại được. Ô có nọc thì không ai ăn được | Mất quân theo mức |
 | Gieo một lần | 3 vết Độc, trôi và phai y như Máu | 2 tới 5 tùy nguồn |
 | Ăn một con mồi | Để lại 3 vết Máu | 1 |
+| Lên phái (5.2, chờ duyệt) | Lột xác, để lại 3 vết Máu. Đây là thứ duy nhất đánh thức được bầy đang ngủ say | Chưa có |
 | Cuối mùa | Cả vết xuôi một ô rồi phai 1 | Một nửa xuôi dòng, một nửa ở lại, rồi phai 1 |
 | Ô nước đứng | Vết tan luôn trong mùa đó | Vết ở lại rồi phai dần |
 | Bốn mùa | Mùa nào cũng như nhau | Ấm phai nhanh, Dòng trôi hai lần, Lạnh không phai |
@@ -155,5 +156,6 @@ Hai vết: Máu từ Bản 1, Độc từ Bản 5 cho chiêu của Hoa Nọc. V�
 
 ## History
 
+- 2026-12-25: lên phái cũng để lại máu. Bản 5.2, chờ duyệt.
 - 2026-12-24: vết Máu chạy trong game. Bản đang chơi cho cả vết xuôi một ô thay vì chia đôi, để đoán được bằng mắt.
 - 2026-12-24: trang mới, chưa có code. "Biển có ký ức" thành luật gốc theo quyết định D-015.
