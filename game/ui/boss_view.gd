@@ -57,6 +57,12 @@ static func _stout(u: float) -> float:
 	return maxf(_profile(u), (1.0 - 0.62 * smoothstep(0.24, 0.95, u)) * smoothstep(0.24, 0.40, u) * smoothstep(1.0, 0.93, u) * 0.80)
 
 
+## Vào dáng ngay, không cần chuyển từ từ.
+func stand(name_: String, open: float = 0.0) -> void:
+	_points.assign(POSES[name_])
+	gape = open
+
+
 ## Chuyển sang dáng khác. open là miệng há tới đâu ở dáng đó.
 func pose(name_: String, seconds: float, open: float = 0.0) -> Signal:
 	if _moving != null:
