@@ -9,7 +9,7 @@ signal left
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phần tự kiểm đổi sang file khác để không đụng vào lựa chọn thật.
 static var file_path: String = "user://lua-chon.cfg"
-const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "edges", "chase", "clarity"]
+const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "edges", "clarity"]
 ## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
 const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 ## Độ nét của biển, theo thứ tự của Pace. Chữ và nút lúc nào cũng nét.
@@ -25,8 +25,6 @@ var big_text: bool = false
 var calm: bool = false
 ## Đẩy chuột ra mép màn hình thì lia bản đồ.
 var edges: bool = true
-## Đặt lệnh cho một nhóm xong thì máy tự lia tới nhóm kế tiếp.
-var chase: bool = false
 ## Tự chỉnh thì game canh theo sức máy.
 var clarity: int = Pace.AUTO
 var _box := VBoxContainer.new()

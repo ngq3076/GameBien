@@ -1,7 +1,7 @@
 {
  "_source": "docs/features/nuoi-dan/design.md",
  "body": "glider",
- "frame": [2155, 950, 0.43],
+ "frame": [2200, 950, 0.43],
  "need": 4,
  "regrow": 3,
  "start": "rock_cleft",

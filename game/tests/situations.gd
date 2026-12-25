@@ -60,8 +60,10 @@ static func arrive(tree: SceneTree, where: String) -> void:
 	match stage:
 		"home":
 			open(tree, "trip1:%d" % (Roads.ROADS.bone_root as String).count(","))
-		"fallen", "fork":
+		"fallen":
 			open(tree, "trip1:4")
+		"fork":
+			open(tree, "trip1:3")
 		"lost", "won", "question":
 			open(tree, "battle:%d" % (2 if stage == "lost" else 99))
 		_:
@@ -120,8 +122,10 @@ static func _calm(tree: SceneTree) -> void:
 		if scene == null or scene is FirstMinutes and scene._waiting:
 			continue
 		if scene.get("_reading"):
+			if scene is FirstMinutes and scene.state.reached_nest:
+				return
 			scene.emit_signal("_read_on" if scene is BattleScreen else "read_on")
-		elif scene is BattleScreen and (not scene._busy or not scene.arena.offered.is_empty()):
+		elif scene is BattleScreen and (not scene._busy or tree.paused or not scene.arena.offered.is_empty()):
 			return
 		elif scene is TripScreen and (scene.board != null or scene.points != null or scene.fork != null or scene.card != null):
 			return

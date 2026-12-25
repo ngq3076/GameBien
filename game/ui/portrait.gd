@@ -23,6 +23,7 @@ var alive: bool = false:
 	set(value):
 		alive = value
 		_age = 0.0
+		_since = Engine.get_frames_drawn()
 		_frame.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		_frame.process_mode = Node.PROCESS_MODE_INHERIT
 var flock: CellGroupView
@@ -30,6 +31,8 @@ var boss: BossView
 var _frame := SubViewport.new()
 var _age: float = 0.0
 var _view: Transform2D
+## Lúc bắt đầu cử động thì máy đã vẽ được bao nhiêu hình.
+var _since: int = 0
 
 
 func _init(wide: Vector2) -> void:
@@ -86,10 +89,12 @@ func _look(at: Vector2, close: float) -> void:
 ## Khung vẽ chỉ nhận góc nhìn khi đã nằm trong màn hình.
 func _ready() -> void:
 	_frame.canvas_transform = _view
+	_since = Engine.get_frames_drawn()
 
 
 func _process(delta: float) -> void:
 	_age += delta
-	if not alive and _age > STILL_AFTER and _frame.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+	# Máy khựng hay trang web bị che thì đồng hồ vẫn chạy mà hình chưa vẽ, nên phải đếm cả số hình đã vẽ
+	if not alive and _age > STILL_AFTER and Engine.get_frames_drawn() > _since + 3 and _frame.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		_frame.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		_frame.process_mode = Node.PROCESS_MODE_DISABLED

@@ -1,7 +1,7 @@
 {
  "_source": "docs/features/nuoi-dan/design.md",
  "body": "crawler",
- "frame": [2785, 1160, 0.55],
+ "frame": [2785, 1145, 0.50],
  "need": 4,
  "regrow": 3,
  "start": "rock_cleft",

@@ -121,6 +121,8 @@ func step() -> String:
 
 ## Trong hai việc còn dở, đường đang đi nhắm tới việc nào trước: "feed" là ăn cho đủ con, "kin" là lên phái.
 func purpose() -> String:
+	if _steps.is_empty():
+		return ""
 	var later := _state.copy()
 	for one in _steps:
 		var before := _turn.kins.deed_left(later.groups[0])

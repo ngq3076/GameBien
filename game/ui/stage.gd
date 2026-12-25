@@ -11,6 +11,8 @@ const NOISE := preload("res://art/water/noise.png")
 const SWIM_SECONDS := 1.35
 const NORMAL_ZOOM := 0.78
 const CLOSE_ZOOM := 1.5
+## Tên Kẻ Nuốt nằm ngay trên lưng nó.
+const BOSS_NAME := Vector2(0.0, -230.0)
 ## Lề của phần nhìn rõ, không bị bảng, nút và khung lời dẫn che: trái, trên, phải, dưới, tính bằng điểm màn hình.
 const CLEAR := Vector4(70.0, 130.0, 70.0, 190.0)
 
@@ -279,7 +281,8 @@ func home_frame() -> Dictionary:
 	var board := turn.board
 	if board.data.has("frame"):
 		return {"look": sea.fit(Vector2(board.data.frame[0], board.data.frame[1]), board.data.frame[2]), "zoom": float(board.data.frame[2])}
-	var box := Rect2(cells.center, Vector2.ZERO).expand(nest.position)
+	# Chừa thêm phía trên tổ, đủ chỗ cho tên của nó khi cả nhóm đang ở trong
+	var box := Rect2(cells.center, Vector2.ZERO).expand(nest.position + Vector2(0.0, -170.0))
 	for id: String in board.areas:
 		if int(state.prey.get(id, 0)) > 0:
 			box = box.expand(board.position(id))
@@ -825,7 +828,8 @@ func door_shut() -> void:
 	await _wait(0.5)
 	await boss.pose("door", 0.6, 0.0)
 	create_tween().tween_property(nest, "bloom", 0.45, 1.2)
-	_film((nest.position + door) * 0.5 + Vector2(-420.0, 40.0), 0.48)
+	# Vừa đủ thấy cả tổ lẫn Kẻ Nuốt, trên khung lời dẫn
+	_film((nest.position + door) * 0.5 + Vector2(-420.0, 0.0), 0.40)
 	hud.say(Words.of("voice", "giant"), 1.6)
 	await _wait(1.6)
 	_names = "door"
@@ -910,12 +914,14 @@ func _write_names() -> void:
 	for id in packs:
 		preview.labels.append({"at": packs[id].middle() + Vector2(0.0, 96.0 + 18.0 / sea.zoom), "name": Words.of("pack", "name"), "note": pack_state(packs[id]), "tone": Water.RED.lightened(0.45)})
 	if boss != null:
-		preview.labels.append({"at": turn.board.position("abyss_door") + Vector2(0.0, -230.0), "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)})
+		preview.labels.append({"at": turn.board.position("abyss_door") + BOSS_NAME, "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)})
 	if playing or eaten < 2:
 		return
 	var reach := turn.reach(state, lead)
 	var far := sea.zoom < 0.42 or not sees_lead()
 	for id: String in board.areas:
+		if boss != null and id == "abyss_door":
+			continue
 		var near: bool = id in reach or id == state.groups[lead].at
 		if near or id == nest_id or far or (many() and int(state.prey.get(id, 0)) > 0):
 			preview.places[id] = 1.0 if near or id == nest_id else 0.62
@@ -928,7 +934,7 @@ func _write_names() -> void:
 func _name_the_door() -> void:
 	var board := turn.board
 	preview.labels.assign([
-		{"at": nest.position + Vector2(0.0, -190.0), "name": Words.of("door", "nest_name"), "note": Words.of("door", "nest"), "tone": Water.GOLD},
+		{"at": nest.position + Vector2(-330.0, 20.0), "name": Words.of("door", "nest_name"), "note": Words.of("door", "nest"), "tone": Water.GOLD},
 		{"at": board.position("abyss_door") + Vector2(-330.0, -210.0), "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)},
 		{"at": board.position("blind_hollow") + Vector2(-330.0, -60.0), "name": Words.of("door", "trail"), "note": "", "tone": Color(1.0, 0.62, 0.60)}])
 
@@ -966,7 +972,7 @@ func _write_beacons() -> void:
 			"tone": Water.GOLD.lightened(0.3), "loud": many() and not playing})
 	if boss != null:
 		# Lúc nào cũng nhớ mình nuôi để làm gì
-		hud.beacons.append({"at": turn.board.position("abyss_door"), "name": Words.of("door", "boss"), "tone": Water.RED.lightened(0.25), "loud": false})
+		hud.beacons.append({"at": turn.board.position("abyss_door") + BOSS_NAME, "name": Words.of("door", "boss"), "tone": Water.RED.lightened(0.25), "loud": false})
 	if preview.pointer != Vector2.INF:
 		var same := hud.beacons.filter(func(one: Dictionary) -> bool: return one.at.distance_to(preview.pointer) < 200.0)
 		if same.is_empty():

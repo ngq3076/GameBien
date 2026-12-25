@@ -588,7 +588,8 @@ func _show_numbers() -> void:
 	panel.morale = state.morale[0] / 100.0
 	panel.health = foe.pool / foe.full()
 	panel.beat = "" if battle.practice else Words.of("battle", "beat") % [mini(state.beat + 1, battle.last_beat()), battle.last_beat()]
-	panel.flow = Words.of("battle", Battle.WATERS[state.water])
+	# Buổi tập ngắn chỉ dạy một điều, dòng nước để dành cho trận thật
+	panel.flow = Words.of("battle", Battle.WATERS[state.water]) if lesson == "" else ""
 
 
 ## Dốc sức sáng lên ngay khi vừa đáp đúng, kể cả lúc các lệnh khác còn khóa.

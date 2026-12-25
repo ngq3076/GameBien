@@ -148,3 +148,10 @@ func _follow(turn: Turn, state: RunState, aim: String, where: String) -> int:
 			return state.season - began
 	ok(false, "%s: theo gợi ý 40 mùa mà chưa xong" % where)
 	return 99
+
+
+## Vừa mở lại ván đang dở, chưa kịp tính gì, thì góc trái vẫn hỏi được mà không gãy.
+func test_asking_before_anything_is_ready() -> bool:
+	equal(Tip.new().purpose(), "", "Chưa tính gì thì chưa biết nhắm tới việc nào")
+	equal(Tip.new().step(), "", "Chưa tính gì thì chưa có bước nào")
+	return true
