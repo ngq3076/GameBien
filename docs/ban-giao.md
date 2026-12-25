@@ -19,6 +19,21 @@ Người thiết kế chơi 5.1 mà không biết mình đang làm gì. Luồng 
 - Tất cả nằm trên nhánh `phu/ba-chuyen-nuoi`. `main` vẫn là 5.1 và là bản người thiết kế đang có.
 - **Chưa xong việc 77 thì nhánh này chưa giao được.** Trong lúc làm dở, `kiem_tra.py` có thể báo hỏng phần Godot. Phần sổ, bảng việc và file dữ liệu thì lúc nào cũng phải sạch.
 
+**Dừng ở đây ngày 25/12/2026, sau commit `e97cd00`.** Nhánh chưa chơi được: các màn cũ `second_run.gd`, `run_panel.gd`, `run_guide.gd`, `battle_screen.gd`, `first_minutes.gd` còn gọi luật cũ nên không biên dịch.
+
+Đã xong phần code, có phép thử: luật ba chuyến (70), đội và cách lưu (71), Gợi ý (72). Trên bảng việc ba việc này chưa được đổi trạng thái. Đã có `trip_guide.gd` (lời dẫn), `voices.gd` (mỗi lúc một giọng), `trip_panel.gd` (bốn việc), và chữ nhóm `trip`, `fork`, `cheer`, `board`, `points`, `blow`.
+
+Đã viết nhưng **chưa nối vào màn nào, chưa có phép thử riêng**, mới xem bằng ảnh: `portrait.gd`, `fork_cards.gd`, `cheer_card.gd`.
+
+Làm tiếp theo thứ tự này:
+
+1. `stage.gd`: khung đứng yên lấy từ `"frame": [x, y, độ phóng]` trong `trip_*.json`. Ở 1280×720 là chuyến 1 (2785, 1160, 0.55), chuyến 2 (2600, 690, 0.55), chuyến 3 (2155, 950, 0.43). Máu trôi phải diễn đúng chỗ của nó trong báo cáo, vì lên phái đổ thêm máu sau lúc trôi. Thêm tín hiệu báo từng chuyện vừa diễn để bảng bốn việc đầy dần, tên hai dòng, và Kẻ Nuốt nằm ở Cửa Vực.
+2. `trip_screen.gd` và `trip.tscn` thay hẳn `second_run`: chứa bảng đội, mang theo gì, ba chuyến và cả thế cờ. Ai hiện thẻ thì đặt `_hud.voices.hushed = true`, cất thẻ thì trả lại.
+3. `roster_screen.gd` (bảng đội) và viết lại `points_screen.gd` theo nhóm chữ mới.
+4. `first_minutes.gd`: màn đầu có biển sống, cảnh Kẻ Nuốt chắn cửa, rồi sang màn chuyến nuôi. Gọi `tip.best()` và `tip.played(ô)`.
+5. `battle_screen.gd`: lấy quân từ `trips.crew()`, tập ngắn một đòn, nút lệnh có tên nhóm, thua thì `trips.after_battle()` rồi về bảng đội.
+6. Chữ cũ còn lại, sáu trang Hướng dẫn chơi (1, 5, 6, 7, 9, 10), rồi robot và `kiem_tra.py`: thay `film_second`, thêm một robot chỉ làm theo lời mời trên màn hình. Xong thì làm việc 77.
+
 Những chỗ đã biết là sẽ vấp:
 
 - `turn.start()` trong bản nháp chưa đọc `groups` của file thế cờ, nên thế cờ đứng sai chỗ.
