@@ -11,6 +11,7 @@ const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 const RIM_STEP := 12.0
 ## Dòng máy gõ ra mỗi giây chừng này chữ.
 const TYPING := 38.0
+const BAR := 62.0
 
 var cells: int = 1
 var food: int = 0
@@ -36,6 +37,8 @@ var big_text: bool = false:
 		_hint.add_theme_font_size_override("font_size", int(19 * k))
 		_line.add_theme_font_size_override("font_size", int(22 * k))
 		_goal.add_theme_font_size_override("font_size", int(18 * k))
+## Hai dải đen trên dưới lúc chiếu cảnh truyện.
+var _bars: Array[ColorRect] = []
 var _voice := Label.new()
 var _log := Label.new()
 var _hint := Label.new()
@@ -59,6 +62,13 @@ func _ready() -> void:
 	layer = 60
 	_float_skin.bg_color = Color(0.01, 0.05, 0.075, 0.82)
 	_float_skin.set_corner_radius_all(8)
+	for i in 2:
+		var bar := ColorRect.new()
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.set_anchors_preset(Control.PRESET_TOP_WIDE if i == 0 else Control.PRESET_BOTTOM_WIDE)
+		add_child(bar)
+		_bars.append(bar)
 	_style(_voice, VOICE, 30, Color(0.90, 0.97, 0.98))
 	_style(_log, MACHINE, 15, Color(0.60, 0.80, 0.76))
 	_voice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -219,6 +229,22 @@ func _speak(delta: float) -> void:
 	_panel.modulate.a = voices.shown[Voices.GUIDE] if _line.visible else move_toward(_panel.modulate.a, float(_panel_on), delta * 3.0)
 
 
+## Bật tắt hai dải đen của cảnh truyện.
+func film(on: bool) -> void:
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(_bars[0], "offset_bottom", BAR if on else 0.0, 0.7)
+	tween.tween_property(_bars[1], "offset_top", -BAR if on else 0.0, 0.7)
+
+
+## Những khung đang hiện, để tên trên biển và phao né ra.
+func walls() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for box: Control in crowded + ([_goal_box, _panel] if _panel_on else [_goal_box] as Array[Control]):
+		if is_instance_valid(box) and box.is_visible_in_tree() and (box != _goal_box or objective != ""):
+			found.append(box.get_global_rect())
+	return found
+
+
 func _refloat() -> void:
 	_float_beacons()
 	_marks.queue_redraw()
@@ -231,15 +257,14 @@ func _float_beacons() -> void:
 		return
 	var view := _marks.size
 	var room := Rect2(46.0, 84.0, view.x - 92.0, view.y - 140.0)
-	var walls: Array[Rect2] = []
-	for box: Control in crowded + ([_goal_box, _panel] if _panel_on else [_goal_box] as Array[Control]):
-		if is_instance_valid(box) and box.is_visible_in_tree():
-			walls.append(box.get_global_rect().grow(34.0))
+	var shut: Array[Rect2] = []
+	for wall in walls():
+		shut.append(wall.grow(34.0))
 	for one in beacons:
 		if Rect2(Vector2.ZERO, view).grow(-24.0).has_point(one.spot):
 			continue
-		var pin := _free_rim(_to_rim(one.spot, room), walls, room)
-		walls.append(Rect2(pin, Vector2.ZERO).grow_individual(62.0, 62.0, 62.0, 62.0))
+		var pin := _free_rim(_to_rim(one.spot, room), shut, room)
+		shut.append(Rect2(pin, Vector2.ZERO).grow_individual(62.0, 62.0, 62.0, 62.0))
 		_afloat.append({"at": one.at, "pin": pin, "way": pin.direction_to(one.spot), "name": one.name, "tone": one.tone, "loud": one.loud})
 
 
@@ -253,13 +278,13 @@ static func _to_rim(spot: Vector2, room: Rect2) -> Vector2:
 
 
 ## Chỗ trống gần nhất dọc mép, dò dần ra hai phía. Né từng bảng một thì có lúc bị đẩy qua đẩy lại giữa hai bảng (L-014).
-static func _free_rim(pin: Vector2, walls: Array[Rect2], room: Rect2) -> Vector2:
+static func _free_rim(pin: Vector2, shut: Array[Rect2], room: Rect2) -> Vector2:
 	var whole := 2.0 * (room.size.x + room.size.y)
 	var from := _along(pin, room)
 	for i in int(whole / RIM_STEP) + 1:
 		# 0, +1, -1, +2, -2 bước
 		var spot := pin if i == 0 else _rim_at(from + RIM_STEP * ceilf(i * 0.5) * (1.0 if i % 2 == 1 else -1.0), room)
-		if not walls.any(func(wall: Rect2) -> bool: return wall.has_point(spot)):
+		if not shut.any(func(wall: Rect2) -> bool: return wall.has_point(spot)):
 			return spot
 	return pin
 

@@ -23,7 +23,6 @@
   "glider": "Dang ra.",
   "stone_shell": "Đá.",
   "seal": "Kín.",
-  "founded": "Lại từ đầu.",
   "sand_maw": "Rình.",
   "venom_bloom": "Rát.",
   "trap": "Im.",
@@ -34,7 +33,6 @@
   "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
   "split": "M7. Số cá thể: %d. Tiếp tục.",
   "reborn": "M7. Suýt kết thúc sớm. Không can thiệp.",
-  "nest": "M7. Đã tới Khe Đá. Số mùa: %d.",
   "abyss": "M7. Có vết ở Cửa Vực. Nguồn: đối tượng."
  },
  "hint": {
@@ -77,7 +75,6 @@
   "onward": "Gom đàn lại",
   "home": "Về màn đầu",
   "status": "%d con     Mùa %d",
-  "leech_pack": "Bầy Mút",
   "calm": "Trận đánh thong thả",
   "edges": "Đẩy chuột ra mép để lia",
   "chase": "Tự lia tới nhóm kế tiếp",
@@ -86,11 +83,7 @@
   "clarity": "Độ nét của biển",
   "auto": "tự chỉnh theo máy",
   "high": "cao",
-  "light": "nhẹ",
-  "pack_fed": ", đã no",
-  "pack_fed_for": ", no thêm %d mùa",
-  "pack_held": ", mắc bẫy",
-  "pack_held_for": ", còn kẹt %d mùa"
+  "light": "nhẹ"
  },
  "black_box": {
   "fault": "Game vừa trục trặc. Bấm F8 để chép báo lỗi, rồi dán vào tin nhắn gửi cho người làm game.",
@@ -767,5 +760,44 @@
   "scatter_note": "Đỡ cú quét",
   "scatter_does": "Tản rộng: đuôi quét chẳng trúng mấy con, nhưng cú lao trúng ai là đau con đó.",
   "fits": "Hợp để đánh Kẻ Nuốt."
+ },
+ "pack": {
+  "name": "Bầy Mút",
+  "asleep": "đang ngủ say",
+  "nap": "ngủ thêm {n} mùa",
+  "fed": "đã no",
+  "fed_for": "no thêm {n} mùa",
+  "held": "mắc bẫy",
+  "held_for": "còn kẹt {n} mùa",
+  "dazed": "đang choáng",
+  "dazed_for": "choáng thêm {n} mùa",
+  "awake": "đang thức",
+  "awake_for": "còn thức {n} mùa",
+  "follow": "lần theo mùi máu",
+  "search": "đang lùng quanh",
+  "return": "quay về chỗ nằm"
+ },
+ "terrain": {
+  "sand": "cát",
+  "cave": "hang",
+  "reef": "rạn",
+  "kelp": "rừng tảo",
+  "open_water": "nước mở",
+  "stream": "dòng chảy",
+  "dark": "vực tối",
+  "nest": "không ai vào được",
+  "dash": "lao tới được"
+ },
+ "door": {
+  "nest_name": "Tổ",
+  "nest": "đàn vẫn nguyên",
+  "trail": "vệt máu của đàn",
+  "boss": "Kẻ Nuốt",
+  "boss_note": "nằm chắn Cửa Vực",
+  "line_1": "Đàn có nhà rồi. Vào tới đây thì Bầy Mút không với được.",
+  "line_2": "Nhưng vùng nước này nhỏ, mồi chỉ đủ cho một đàn nhỏ. Muốn lớn nữa thì phải xuống biển sâu, mà chỉ có một lối là Cửa Vực.",
+  "line_3": "Máu của đàn trôi xuống đó đánh thức Kẻ Nuốt, nó to quá không chui lên được nên nằm chắn ngay cửa. Muốn đi tiếp thì phải hạ nó.",
+  "next": "Bấm để đọc tiếp · câu {n} trên 3",
+  "next_touch": "Chạm để đọc tiếp · câu {n} trên 3"
  }
 }

@@ -4,6 +4,9 @@ extends Node2D
 ##
 ## Sân khấu chỉ đọc bản đồ và trạng thái, không bao giờ đổi chúng.
 
+## Vừa diễn xong một chuyện trong báo cáo, để bảng góc trái đổi theo đúng lúc.
+signal told(one: Dictionary)
+
 const NOISE := preload("res://art/water/noise.png")
 const SWIM_SECONDS := 1.35
 const NORMAL_ZOOM := 0.78
@@ -32,7 +35,10 @@ var nest := NestView.new()
 var sound := SoundBoard.new()
 var packs: Dictionary[String, LeechPackView] = {}
 var fish: FishView
-var giant: GiantView
+## Kẻ Nuốt nằm chắn Cửa Vực. null là nó chưa trồi lên.
+var boss: BossView
+## Gọi khi một nhóm vừa mọc thân hoặc lên phái, để màn hiện thẻ mừng. Cảnh đợi thẻ cất rồi mới diễn tiếp.
+var cheer: Callable
 
 ## 1 là màn hình đen hẳn.
 var dark: float = 1.0
@@ -64,6 +70,8 @@ var _near_frame: Dictionary = {}
 ## Đã tới lượt người chơi lần nào chưa.
 var _opened: bool = false
 var _said: Dictionary[String, bool] = {}
+## Cảnh truyện đang gọi tên những gì, rỗng là không.
+var _names: String = ""
 var _clock: float = 0.0
 var _hurt: float = 0.0
 ## Lớp màu cuối nằm trên tấm kính, sân khấu chỉ vặn các núm của nó.
@@ -106,6 +114,16 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	_layer(near, 12)
 	sea.add_snow(near)
 	add_child(sound)
+	if board.is_trip():
+		seat_boss("door")
+
+
+## Kẻ Nuốt nằm ở Cửa Vực. "door" là đã chắn kín cửa, "door_deep" là còn ở dưới vực.
+func seat_boss(pose: String) -> void:
+	boss = BossView.new()
+	_layer(boss, 9)
+	boss.place(turn.board.position("abyss_door"), NOISE)
+	boss.stand(pose)
 
 
 func _add_flock(index: int) -> void:
@@ -113,7 +131,8 @@ func _add_flock(index: int) -> void:
 	_layer(flock, 7)
 	var group := state.groups[index]
 	var alone := turn.board.is_first_run()
-	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else index + 1, alone or group.leader != "")
+	var form := Trips.number(turn.board.data.body) if turn.board.is_trip() else index + 1
+	flock.setup(turn.board.position(group.at), NOISE, group.size, 0 if alone else form, alone or group.leader != "")
 	flock.title = group.leader
 	flock.wear(group.body, group.kin)
 	flocks.append(flock)
@@ -182,7 +201,9 @@ func rest(choices: Array[String]) -> void:
 	elif _opened:
 		_give_back()
 	else:
-		_show_all_flocks()
+		var home := home_frame()
+		_glide(home.look, home.zoom, SeaView.SLOW_GLIDE)
+		_kept = {}
 	_opened = true
 
 
@@ -221,13 +242,34 @@ func go_to(at: Vector2, close: float = 0.0) -> void:
 	_glide(at, close if close > 0.0 else sea.zoom, SeaView.QUICK_GLIDE)
 
 
-## Về nhóm đang chọn. Chặng một thì từ đó máy lại đi theo đàn.
+## Về khung của chuyến nuôi. Chặng một thì về đàn, và từ đó máy lại đi theo đàn.
 func look_home() -> void:
+	if many():
+		var home := home_frame()
+		go_to(home.look, home.zoom)
+		return
 	go_to(cells.center)
-	steered = many()
+	steered = false
 
 
-## Có thấy nhóm đang chọn không.
+## Khung đứng yên suốt một chuyến, thấy đủ tổ, mồi và chỗ Bầy Mút ngủ. Thế cờ thì tự tính khung thấy mọi chỗ có chuyện.
+func home_frame() -> Dictionary:
+	var board := turn.board
+	if board.data.has("frame"):
+		return {"look": sea.fit(Vector2(board.data.frame[0], board.data.frame[1]), board.data.frame[2]), "zoom": float(board.data.frame[2])}
+	var box := Rect2(cells.center, Vector2.ZERO).expand(nest.position)
+	for id: String in board.areas:
+		if int(state.prey.get(id, 0)) > 0:
+			box = box.expand(board.position(id))
+	for hunter in state.hunters:
+		box = box.expand(board.position(hunter.home))
+	box = box.grow(150.0)
+	var room := get_viewport_rect().size - Vector2(CLEAR.x + CLEAR.z, CLEAR.y + CLEAR.w)
+	var close := clampf(minf(room.x / box.size.x, room.y / box.size.y), 0.40, Helm.NEAR)
+	return {"look": sea.fit(_nudge(box.get_center(), close, box, CLEAR), close), "zoom": close}
+
+
+## Có thấy đàn không.
 func sees_lead() -> bool:
 	return _nudge(sea.look, sea.zoom, Rect2(cells.center, Vector2.ZERO), CLEAR) == sea.look
 
@@ -281,19 +323,6 @@ func _bring_into_view(at: Vector2) -> void:
 	await _wait(0.75)
 
 
-## Khung đầu tiên của chặng nuôi đàn: thấy đủ mọi nhóm, không có gì phải đi tìm.
-func _show_all_flocks() -> void:
-	var box := Rect2(cells.center, Vector2.ZERO)
-	for flock in flocks:
-		if not flock.cells.is_empty():
-			box = box.expand(flock.center)
-	box = box.grow(150.0)
-	var room := get_viewport_rect().size - Vector2(CLEAR.x + CLEAR.z, CLEAR.y + CLEAR.w)
-	var close := clampf(minf(room.x / box.size.x, room.y / box.size.y), 0.40, Helm.NEAR)
-	_glide(_nudge(box.get_center(), close, box, CLEAR), close, SeaView.SLOW_GLIDE)
-	_kept = {}
-
-
 ## Mỗi chuyện mới một câu, chỉ nói một lần, nói ngay lúc vừa tới nơi.
 func _words_on_arrival(here: String) -> void:
 	if many():
@@ -324,72 +353,78 @@ func threat(index: int) -> float:
 # --- Diễn lại một mùa ---------------------------------------------------------
 
 func perform(report: Array[Dictionary]) -> void:
+	# Máu và nọc trôi cùng một lúc, nhưng đúng chỗ của chúng trong mùa: lột xác xong thì máu mới còn nằm lại
 	var drifts: Array[Dictionary] = []
-	var poison: Array[Dictionary] = []
-	if many():
-		await _show_moves(report.filter(func(one: Dictionary) -> bool: return one.type == "move"))
 	for one in report:
-		match one.type:
-			"move":
-				if not many():
-					await _show_move(one)
-			"eat":
-				await _show_eat(one)
-			"split":
-				await _show_split(one)
-			"fish":
-				await _show_fish(one)
-			"hunter":
-				await _show_hunter(one)
-			"feast":
-				await _show_feast(one)
-			"attack":
-				await _show_attack(one)
-			"reborn":
-				await _show_reborn(one)
-			"heir":
-				await _show_heir(one)
-			"clean":
-				await _show_clean(one)
-			"seal":
-				await _show_seal(one)
-			"trap":
-				await _show_trap(one)
-			"caught":
-				await _show_caught(one)
-			"venom":
-				await _show_venom(one)
-			"body":
-				await _show_body(one)
-			"founded":
-				await _show_founded(one)
-			"kin":
-				await _show_kin(one)
-			"drift":
-				drifts.append(one)
-			"venom_drift":
-				poison.append(one)
-	if not drifts.is_empty() or not poison.is_empty():
-		await _show_drift(drifts, poison)
+		if one.type in ["drift", "venom_drift"]:
+			drifts.append(one)
+			continue
+		if not drifts.is_empty():
+			await _show_drift(drifts)
+			drifts = []
+		await _show(one)
+		told.emit(one)
+	if not drifts.is_empty():
+		await _show_drift(drifts)
 
 
-## Cả ba nhóm bơi cùng lúc, đúng như luật tính.
-func _show_moves(moves: Array[Dictionary]) -> void:
-	var swimming := moves.filter(func(one: Dictionary) -> bool: return one.from != one.to)
-	if swimming.is_empty():
+func _show(one: Dictionary) -> void:
+	match one.type:
+		"move":
+			if many():
+				await _show_swim(one)
+			else:
+				await _show_move(one)
+		"eat":
+			await _show_eat(one)
+		"split":
+			await _show_split(one)
+		"fish":
+			await _show_fish(one)
+		"hunter":
+			await _show_hunter(one)
+		"feast":
+			await _show_feast(one)
+		"attack":
+			await _show_attack(one)
+		"reborn":
+			await _show_reborn(one)
+		"heir":
+			await _show_heir(one)
+		"clean":
+			await _show_clean(one)
+		"seal":
+			await _show_seal(one)
+		"trap":
+			await _show_trap(one)
+		"caught":
+			await _show_caught(one)
+		"venom":
+			await _show_venom(one)
+		"body":
+			await _show_body(one)
+		"kin":
+			await _show_kin(one)
+		"deed":
+			await _show_deed(one)
+		"rouse":
+			await _show_rouse(one)
+		"dazed":
+			await _show_dazed(one)
+
+
+## Bơi trong chuyến nuôi. Mũi Lao lao thì vọt qua cả ô ở giữa.
+func _show_swim(one: Dictionary) -> void:
+	if one.from == one.to:
 		sound.play("wait")
-		await _wait(0.5)
+		await _wait(0.45)
 		return
 	sound.play("move", 0.9, randf_range(0.94, 1.06))
-	for one: Dictionary in swimming:
-		var way := Water.route(turn.board, [one.from, one.to] if one.via == "" else [one.from, one.via, one.to])
-		if one.via != "":
-			flocks[one.group].answer()
-			sound.music.call_kin(Kins.LANCE)
-		if one.to == turn.board.data.nest:
-			# Tổ chứa được cả ba nhóm, mỗi nhóm nép một góc cho khỏi chồng lên nhau
-			way[-1] += Vector2.from_angle(one.group * TAU / flocks.size() - 0.5) * 105.0
-		flocks[one.group].travel(way, SWIM_SECONDS)
+	var way := Water.route(turn.board, [one.from, one.to] if one.via == "" else [one.from, one.via, one.to])
+	if one.via != "":
+		flocks[one.group].answer()
+		sound.music.call_kin(Kins.LANCE)
+	flocks[one.group].travel(way, SWIM_SECONDS)
 	await _wait(SWIM_SECONDS + 0.05)
 
 
@@ -436,6 +471,7 @@ func _show_eat(one: Dictionary) -> void:
 
 func _show_split(one: Dictionary) -> void:
 	sound.play("split")
+	preview.rise(flocks[one.group].center, "+1")
 	await flocks[one.group].split()
 	if many():
 		return
@@ -573,28 +609,29 @@ func _show_venom(one: Dictionary) -> void:
 	await _wait(1.2)
 
 
+## Một mùa làm đúng việc: ở đúng nhà thì quầng sáng của ô chạy vào đàn, đúng việc của ngả thì đàn gợn lên một cái.
+func _show_deed(one: Dictionary) -> void:
+	var flock := flocks[one.group]
+	if one.gain == Kins.BROKEN:
+		return
+	sound.play("hover", 0.9, 1.35)
+	if one.gain == Kins.BODY:
+		preview.gather(turn.board.position(one.at), float(turn.board.areas[one.at].radius), flock.center)
+		await _wait(0.75)
+	flock.answer()
+	preview.tap(flock.center)
+	await _wait(0.45)
+
+
 ## Vi khuẩn sống đủ lâu ở một nơi thì mọc thân của nơi đó.
 func _show_body(one: Dictionary) -> void:
 	await _bring_into_view(flocks[one.group].center)
 	sound.play("split")
 	flocks[one.group].wear(one.body, "")
 	flocks[one.group].answer()
-	hud.say(Words.of("voice", one.body), 2.0)
-	await _wait(1.6)
-
-
-## Nhóm đã mất được gây lại từ một con, bơi từ nhóm đông nhất sang.
-func _show_founded(one: Dictionary) -> void:
-	var flock := flocks[one.group]
-	var to := turn.board.position(one.at)
-	await _bring_into_view(to)
-	if int(one.from) >= 0:
-		flocks[one.from].lose(1)
-	sound.play("reborn")
-	flock.wear("", "")
-	flock.found(flocks[one.from].center if int(one.from) >= 0 else to + Vector2(0.0, 260.0), to)
-	hud.say(Words.of("voice", "founded"), 2.0)
-	await _wait(1.6)
+	await _wait(1.0)
+	if cheer.is_valid():
+		await cheer.call(one)
 
 
 ## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ, mọc hàm, mọc mai hoặc mọc tua.
@@ -602,10 +639,47 @@ func _show_kin(one: Dictionary) -> void:
 	await _bring_into_view(flocks[one.group].center)
 	sound.play("split")
 	sound.music.call_kin(one.kin)
-	flocks[one.group].wear(flocks[one.group].body, one.kin)
-	flocks[one.group].answer()
-	hud.say(Words.of("voice", one.kin), 2.0)
-	await _wait(1.5)
+	var flock := flocks[one.group]
+	flock.wear(flock.body, one.kin)
+	flock.answer()
+	await _wait(1.0)
+	if cheer.is_valid():
+		await cheer.call(one)
+	# Vỏ cũ rơi ra, máu loang ngay chỗ đang đứng
+	for i in 14:
+		blood.bleed(flock.center + Vector2.from_angle(i * TAU / 14.0) * randf_range(20.0, 70.0))
+	sound.play("blood", 0.8)
+	blood.raise(one.at, flock.center, one.blood)
+	await _wait(0.9)
+
+
+## Có đứa lột xác thì Bầy Mút đang ngủ choàng dậy.
+func _show_rouse(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	await _bring_into_view(pack.center)
+	pack.set_mood("guard")
+	pack.sniff()
+	sound.play("scent")
+	if motion:
+		sea.shake = 0.35
+	await _wait(1.3)
+
+
+## Đâm đầu vào mai đá: cả bầy dội ra rồi nằm choáng.
+func _show_dazed(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	await _bring_into_view(pack.center)
+	if not state.sealed.is_empty():
+		var shut := state.sealed[0]
+		preview.wall(turn.board.position(shut), float(turn.board.areas[shut].radius))
+		pack.lunge(turn.board.position(shut))
+		await _wait(0.35)
+	sound.play("bite", 0.6, 0.55)
+	if motion:
+		sea.shake = 0.5
+	pack.set_mood("held")
+	pack.travel(PackedVector2Array([pack.center, den({"at": one.at, "mood": "held"})]), 0.5)
+	await _wait(1.1)
 
 
 ## Con lên thay lớn lên và đổi dáng, rồi cả đàn gọi tên nó.
@@ -659,20 +733,31 @@ func _show_reborn(one: Dictionary) -> void:
 	await create_tween().tween_property(self, "dark", 0.0, 1.6).finished
 
 
+## Trôi xong thì mỗi ô còn mấy vết. Hai đám gặp nhau thì đám đậm hơn ở lại, đúng như Traces.
+static func after_drift(moves: Array[Dictionary]) -> Dictionary[String, int]:
+	var found: Dictionary[String, int] = {}
+	for one in moves:
+		if one.to != "" and int(one.left) > 0:
+			found[one.to] = maxi(found.get(one.to, 0), int(one.left))
+	return found
+
+
 ## Máu và nọc trôi cùng một lúc, trên cùng một dòng.
-func _show_drift(moves: Array[Dictionary], poison: Array[Dictionary]) -> void:
-	var close := (moves + poison).any(func(one: Dictionary) -> bool: return _sees(turn.board.position(one.from)))
+func _show_drift(moves: Array[Dictionary]) -> void:
+	var red := moves.filter(func(one: Dictionary) -> bool: return one.type == "drift")
+	var poison := moves.filter(func(one: Dictionary) -> bool: return one.type == "venom_drift")
+	var close := moves.any(func(one: Dictionary) -> bool: return _sees(turn.board.position(one.from)))
 	if close:
 		sound.play("current", 0.8)
-	blood.drift(moves, 1.5, state.blood)
-	venom.drift(poison, 1.5, state.venom)
+	blood.drift(red, 1.5, after_drift(red))
+	venom.drift(poison, 1.5, after_drift(poison))
 	var tween := create_tween()
 	tween.tween_property(sea, "rush", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(sea, "rush", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
 	await _wait(1.05 if close else 0.15)
 
 
-## Cả đàn về tổ: tổ sáng lên, rồi mới hiện kết quả.
+## Cả nhóm về tổ: tổ sáng lên, rồi mới hiện kết quả.
 func homecoming() -> void:
 	over = true
 	preview.clear()
@@ -680,80 +765,57 @@ func homecoming() -> void:
 	sound.play("nest")
 	_film(nest.position, 1.0)
 	hud.say(Words.of("voice", "nest"), 2.6)
-	await create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE).finished
-	await _wait(1.2)
-	await create_tween().tween_property(self, "dark", 0.80, 1.8).finished
+	await create_tween().tween_property(nest, "bloom", 1.0, 2.4).set_trans(Tween.TRANS_SINE).finished
 
 
-# --- Đoạn kết ----------------------------------------------------------------
+# --- Thấy Kẻ Nuốt --------------------------------------------------------------
 
-## Kẻ Nuốt lướt qua phía dưới rồi mất hút. Không đụng tới ai, chỉ để đàn biết nó vẫn ở đó.
-func omen() -> void:
-	playing = true
-	preview.clear()
-	_film(Vector2(2350.0, 1250.0), 0.42)
-	await _wait(1.2)
-	sound.play("giant", 0.8, 0.8)
-	var mouth := turn.board.position("abyss_door")
-	giant = GiantView.new()
-	_layer(giant, 1)
-	giant.setup(mouth, -2.4, NOISE)
-	giant.modulate = Color(0.55, 0.70, 0.78, 0.85)
-	if motion:
-		sea.shake = 0.5
-	giant.swim(_curve([mouth, Vector2(3000.0, 1620.0), Vector2(2350.0, 1700.0), Vector2(1500.0, 1950.0), Vector2(300.0, 2700.0), Vector2(-1500.0, 3900.0), Vector2(-3000.0, 4700.0)]), 11.0)
-	await _wait(6.4)
-	var tween := create_tween()
-	tween.tween_property(giant, "modulate:a", 0.0, 1.4)
-	tween.tween_callback(giant.queue_free)
-	await _wait(1.0)
-	hold_camera = false
-	_give_back()
-
-
-func ending() -> void:
+## Đàn vừa về tới tổ. Máy đi theo vệt máu của chính nó xuống Cửa Vực, Kẻ Nuốt trồi lên nằm chắn cửa rồi ở lại đó.
+func door_shut() -> void:
 	over = true
 	preview.clear()
 	sound.layer("danger", 0.0)
 	sound.play("nest")
-	_film(nest.position, 1.12)
-	create_tween().tween_property(nest, "bloom", 1.0, 3.2).set_trans(Tween.TRANS_SINE)
-	hud.say(Words.of("voice", "nest"), 2.6)
-	await _wait(3.4)
-	hud.machine(Words.of("machine", "nest") % state.season, 3.0)
-	await _wait(3.0)
-	sound.layer("sky", 0.10)
-	# Vừa đủ rộng để thấy cả tổ lẫn Cửa Vực mà đàn không bị dồn vào góc tối
-	_film(Vector2(2450.0, 1215.0), 0.46)
-	blood.stream(Water.route(turn.board, ["second_gap", "blind_hollow", "abyss_door"]), 130, 6.5)
-	await _wait(4.4)
-	hud.machine(Words.of("machine", "abyss"), 4.0)
-	await _wait(1.8)
+	_film(nest.position, 1.0)
+	create_tween().tween_property(nest, "bloom", 1.0, 2.2).set_trans(Tween.TRANS_SINE)
+	hud.say(Words.of("voice", "nest"), 1.8)
+	await _wait(2.8)
+	hud.film(true)
+	var door := turn.board.position("abyss_door")
+	blood.stream(Water.route(turn.board, [turn.board.data.nest, "second_gap", "blind_hollow", "abyss_door"]), 130, 5.0)
+	sound.play("current", 0.8)
+	_film(turn.board.position("second_gap"), 0.74)
+	await _wait(1.3)
+	_film(turn.board.position("blind_hollow"), 0.66)
+	hud.machine(Words.of("machine", "abyss"), 2.0)
+	await _wait(1.6)
+	_film(door + Vector2(-260.0, -60.0), 0.60)
+	await _wait(1.3)
+	seat_boss("door_deep")
 	sound.play("giant")
-	var mouth := turn.board.position("abyss_door")
-	giant = GiantView.new()
-	_layer(giant, 11)
-	giant.setup(mouth, -1.9, NOISE)
-	create_tween().tween_property(sea, "ambient", 0.62, 7.0)
-	sea.shake = 1.0
-	giant.swim(_curve([mouth, Vector2(3330.0, 1500.0), Vector2(2960.0, 1200.0), Vector2(2420.0, 1050.0), Vector2(1800.0, 1080.0),
-		Vector2(1150.0, 1380.0), Vector2(300.0, 2100.0), Vector2(-900.0, 3300.0), Vector2(-2200.0, 4300.0)]), 24.0)
-	await _wait(3.0)
-	hud.say(Words.of("voice", "giant"), 2.4)
-	await _wait(10.0)
-	hud.quiet()
-	sound.layer("deep", 0.35)
-	await create_tween().tween_property(self, "dark", 0.88, 3.4).finished
-	hud.title([Words.of("screen", "end_title"), Words.of("screen", "end_line") % [state.season, state.group_size], Words.of("screen", "end_points") % Reward.points(state.group_size)],
-		{"onward": Words.of("screen", "onward"), "replay": Words.of("screen", "again")})
+	create_tween().tween_property(sea, "ambient", 0.72, 3.0)
+	if motion:
+		sea.shake = 1.0
+	await boss.pose("door", 2.6)
+	await boss.pose("door", 0.5, 1.0)
+	if motion:
+		sea.shake = 0.6
+	await _wait(0.5)
+	await boss.pose("door", 0.6, 0.0)
+	create_tween().tween_property(nest, "bloom", 0.45, 1.2)
+	_film((nest.position + door) * 0.5 + Vector2(-420.0, 40.0), 0.48)
+	hud.say(Words.of("voice", "giant"), 1.6)
+	await _wait(1.6)
+	_names = "door"
 
 
-func _curve(points: Array[Vector2]) -> PackedVector2Array:
-	var curve := Curve2D.new()
-	for i in points.size():
-		var pull := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]) * 0.17
-		curve.add_point(points[i], -pull, pull)
-	return curve.get_baked_points()
+## Đã xem cảnh này rồi: vào thẳng khung cuối của nó.
+func skip_to_door() -> void:
+	over = true
+	seat_boss("door")
+	nest.bloom = 0.45
+	sea.ambient = 0.72
+	_names = "door"
 
 
 # --- Mỗi khung hình ------------------------------------------------------------
@@ -769,8 +831,14 @@ func _process(delta: float) -> void:
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	venom.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	preview.zoom = sea.camera.zoom.x
+	preview.walls = hud.walls()
+	preview.me = cells.center if many() and not playing and not over and dark < 0.5 and state.active(lead) else Vector2.INF
 	_point()
+	_write_beacons()
 	_write_names()
+	if boss != null:
+		boss.visible = _sees(boss.global_position + turn.board.position("abyss_door"), 900.0)
+		boss.process_mode = Node.PROCESS_MODE_INHERIT if boss.visible else Node.PROCESS_MODE_DISABLED
 	_light_up()
 	school.visible = _sees(school.center, 460.0)
 	for id in packs:
@@ -797,35 +865,69 @@ func voice_of(index: int) -> String:
 	return group.kin if group.kin != "" else turn.kins.next_kin(group)
 
 
-## Tên các chỗ bơi tới được, tên tổ và tên bầy săn. Đang diễn một mùa thì cất bớt đi cho dễ nhìn.
+## Tên các chỗ, kiểu nước ở đó, và Bầy Mút đang làm gì. Chỗ bơi tới được thì rõ, chỗ khác thì mờ hơn.
 func _write_names() -> void:
-	var nest_id: String = turn.board.data.nest
-	_write_beacons()
+	var board := turn.board
+	var nest_id: String = board.data.nest
 	preview.places.clear()
-	preview.beasts.clear()
-	if over or dark > 0.5:
+	preview.notes.clear()
+	preview.labels.clear()
+	preview.homes.clear()
+	if _names == "door":
+		_name_the_door()
+	if over or dark > 0.5 or not _opened:
 		return
+	preview.places[nest_id] = 1.0
+	if board.is_trip():
+		preview.notes[nest_id] = Words.of("terrain", "nest")
+		for id: String in board.areas:
+			if turn.kins.home_of(board.areas[id].terrain) == board.data.body and id != nest_id:
+				preview.homes.append(id)
 	for id in packs:
-		preview.beasts.append({"at": packs[id].middle(), "name": Words.of("screen", "leech_pack") + _calm(packs[id])})
-	if not playing and _opened and eaten >= 2 and (sea.zoom < 0.5 or not sees_lead()):
-		# Đang ngó ra xa thì chỗ nào cũng có tên, khỏi lạc
-		preview.places.assign(turn.board.areas.keys())
-	else:
-		preview.places.append(nest_id)
-		if not playing and eaten >= 2:
-			for id: String in turn.reach(state, lead):
-				if not id in preview.places:
-					preview.places.append(id)
+		preview.labels.append({"at": packs[id].middle() + Vector2(0.0, 96.0 + 18.0 / sea.zoom), "name": Words.of("pack", "name"), "note": pack_state(packs[id]), "tone": Water.RED.lightened(0.45)})
+	if boss != null:
+		preview.labels.append({"at": turn.board.position("abyss_door") + Vector2(0.0, -230.0), "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)})
+	if playing or eaten < 2:
+		return
+	var reach := turn.reach(state, lead)
+	var far := sea.zoom < 0.42 or not sees_lead()
+	for id: String in board.areas:
+		var near: bool = id in reach or id == state.groups[lead].at
+		if near or id == nest_id or far or (many() and int(state.prey.get(id, 0)) > 0):
+			preview.places[id] = 1.0 if near or id == nest_id else 0.62
+			if many() and id != nest_id:
+				var dash := id in reach and turn.dash_via(state, lead, id) != ""
+				preview.notes[id] = Words.of("terrain", "dash" if dash else str(board.areas[id].terrain))
 
 
-## Bầy đã no hay đang mắc bẫy thì ghi luôn, kèm còn mấy mùa. Đang diễn thì chưa ghi số, để khỏi báo trước.
-func _calm(pack: LeechPackView) -> String:
-	if not pack.mood in ["fed", "held"]:
-		return ""
-	for hunter in state.hunters:
-		if hunter.id == pack.id and hunter.mood == pack.mood and not playing and int(hunter.rest) < 50:
-			return Words.of("screen", "pack_%s_for" % pack.mood) % int(hunter.rest)
-	return Words.of("screen", "pack_" + pack.mood)
+## Khung cuối của cảnh Kẻ Nuốt chắn cửa: gọi tên ba thứ người chơi đang nhìn.
+func _name_the_door() -> void:
+	var board := turn.board
+	preview.labels.assign([
+		{"at": nest.position + Vector2(0.0, -190.0), "name": Words.of("door", "nest_name"), "note": Words.of("door", "nest"), "tone": Water.GOLD},
+		{"at": board.position("abyss_door") + Vector2(-330.0, -210.0), "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)},
+		{"at": board.position("blind_hollow") + Vector2(-330.0, -60.0), "name": Words.of("door", "trail"), "note": "", "tone": Color(1.0, 0.62, 0.60)}])
+
+
+## Bầy Mút đang làm gì, còn mấy mùa nữa thì thôi. Đang diễn thì chưa ghi số, để khỏi báo trước.
+func pack_state(pack: LeechPackView) -> String:
+	var hunter: Dictionary = state.hunters.filter(func(one: Dictionary) -> bool: return one.id == pack.id)[0]
+	var known: bool = hunter.mood == pack.mood and not playing
+	var trip := turn.board.is_trip()
+	match pack.mood:
+		"fed":
+			if trip and int(hunter.rest) > 50 and hunter.mood == "fed":
+				return Words.of("pack", "asleep")
+			return Words.of("pack", ("nap" if trip else "fed_for") if known else ("asleep" if trip else "fed")).format({"n": int(hunter.rest)})
+		"held":
+			var how := "dazed" if state.groups.any(func(group: Dictionary) -> bool: return group.kin == Kins.SHELL) else "held"
+			return Words.of("pack", how + "_for" if known else how).format({"n": int(hunter.rest)})
+		"guard":
+			var left := int(hunter.get("awake", 0)) - int(hunter.get("up", 0))
+			if not trip:
+				return ""
+			return Words.of("pack", "awake_for" if known and left > 0 and int(hunter.get("nap", 0)) > 0 else "awake").format({"n": left})
+	return Words.of("pack", pack.mood)
 
 
 ## Những thứ quan trọng mà nằm ngoài khung thì có phao ở mép màn hình, bấm vào là tới.
@@ -834,11 +936,13 @@ func _write_beacons() -> void:
 	if not steerable():
 		return
 	var where := get_canvas_transform()
-	hud.beacons.append({"at": nest.position, "name": turn.board.areas[turn.board.data.nest].name, "tone": Water.GOLD, "loud": false})
-	for i in flocks.size():
-		if state.active(i) and not flocks[i].cells.is_empty():
-			hud.beacons.append({"at": flocks[i].center, "name": "%d  %s" % [i + 1, flocks[i].title] if many() else Words.of("screen", "flock"),
-				"tone": Water.GOLD.lightened(0.3) if i == lead else Water.PALE, "loud": many() and i == lead and not playing})
+	hud.beacons.append({"at": nest.position, "name": turn.board.areas[turn.board.data.nest].name, "tone": Water.GOLD, "loud": many() and not playing and turn.fit(state.groups[lead])})
+	if state.active(lead) and not cells.cells.is_empty():
+		hud.beacons.append({"at": cells.center, "name": cells.title if many() and cells.title != "" else Words.of("screen", "flock"),
+			"tone": Water.GOLD.lightened(0.3), "loud": many() and not playing})
+	if boss != null:
+		# Lúc nào cũng nhớ mình nuôi để làm gì
+		hud.beacons.append({"at": turn.board.position("abyss_door"), "name": Words.of("door", "boss"), "tone": Water.RED.lightened(0.25), "loud": false})
 	if preview.pointer != Vector2.INF:
 		var same := hud.beacons.filter(func(one: Dictionary) -> bool: return one.at.distance_to(preview.pointer) < 200.0)
 		if same.is_empty():
@@ -959,6 +1063,10 @@ func _light_up() -> void:
 		sea.lamp("fish", fish.body.head, 240.0, 0.55, Water.PALE)
 	else:
 		sea.drop_lamp("fish")
+	if boss != null and boss.visible:
+		sea.lamp("boss", boss.mouth(), 420.0, 0.30, Water.RED.lerp(Water.COLD, 0.5))
+	else:
+		sea.drop_lamp("boss")
 	# Nền chỉ nhận mười bốn đèn, nhiều nhóm thì bớt đèn của mồi
 	var most := 7 - flocks.size()
 	var spots := drifters.spots(sea.camera.get_screen_center_position(), most)

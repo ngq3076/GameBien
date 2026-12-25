@@ -2,6 +2,14 @@ class_name PreviewView
 extends Node2D
 ## Rê chuột vào một ô là thấy trước mùa sau: mình đi đâu, máu trôi tới đâu, bầy săn tìm tới đâu.
 
+## Quầng sáng chạy vào đàn mất mấy giây, và chữ nổi ở lại mấy giây.
+const GATHER := 1.0
+const RISE := 1.5
+## Màu của nhà.
+const HOME := Color(0.52, 1.0, 0.62)
+## Tên né một khung thì đi xa chừng này điểm màn hình là cùng, tính cho mỗi chiều.
+const DODGE := 130.0
+
 var _board: Board
 var _forecast: Dictionary = {}
 var _from: String = ""
@@ -18,6 +26,14 @@ var _snare_at: Vector2
 var _snare_wide: float = 0.0
 ## Bẫy đã sập hay còn đang há chờ.
 var _snare_shut: bool = false
+## Quầng sáng của một ô đang chạy vào đàn: {at, reach, to, age}.
+var _flows: Array[Dictionary] = []
+## Chữ nổi lên rồi tan, như "+1": {at, text, age}.
+var _rises: Array[Dictionary] = []
+## Chỗ đã có chữ trong khung hình này, để tên sau né tên trước.
+var _taken: Array[Rect2] = []
+## Chỗ sắp lao vọt qua, rỗng là bơi thẳng.
+var _via: String = ""
 var _tap: float = 0.0
 var _tap_at: Vector2
 ## Độ phóng của máy quay, để chữ và nét vẽ luôn to như nhau trên màn hình.
@@ -26,15 +42,19 @@ var big_text: bool = false
 ## Chỗ người dẫn đường đang chỉ vào. INF là không chỉ.
 var pointer: Vector2 = Vector2.INF
 var pointer_reach: float = 60.0
-## Lượt nhiều nhóm: đường của mọi nước đã đặt, mỗi cái {from, to}.
-var routes: Array[Dictionary] = []
-## Số và tên đầu đàn của từng nhóm: {at, text, name, lit (đang chọn), ghost (chỗ sẽ tới)}.
-var tags: Array[Dictionary] = []
+## Nhóm của mình đang ở đâu, để vẽ vòng nét đứt quanh nó. INF là không vẽ.
+var me: Vector2 = Vector2.INF
+## Những ô là nhà của thân đang nuôi, có quầng sáng riêng.
+var homes: Array[String] = []
 
-## Những ô luôn hiện tên: chỗ bơi tới được và tổ.
-var places: Array[String] = []
-## Bầy săn đang nhìn thấy, để ghi tên: {at, name}.
-var beasts: Array[Dictionary] = []
+## Những ô luôn hiện tên, và tên đó rõ tới đâu: chỗ bơi tới được thì rõ nhất.
+var places: Dictionary[String, float] = {}
+## Dòng nhỏ dưới tên ô: kiểu nước, hoặc lao tới được.
+var notes: Dictionary[String, String] = {}
+## Chữ gắn vào thứ không phải ô: bầy săn, và những thứ được gọi tên trong cảnh truyện. {at, name, note, tone}
+var labels: Array[Dictionary] = []
+## Bảng và khung chữ trên màn hình mà tên phải né, tính bằng điểm màn hình.
+var walls: Array[Rect2] = []
 
 ## Tên chỗ, tên bầy và số nhóm. Đứng trước tấm kính của Lens nên hạ độ nét của biển thì chữ vẫn sắc.
 var captions := Node2D.new()
@@ -52,9 +72,11 @@ func offer(from: String, choices: Array[String]) -> void:
 	_choices = choices
 
 
-func show_forecast(target: String, forecast: Dictionary, refused: String) -> void:
+## via là ô sẽ lao vọt qua, rỗng là bơi thẳng.
+func show_forecast(target: String, forecast: Dictionary, refused: String, via: String = "") -> void:
 	if target != _target:
 		_shown = 0.0
+	_via = via
 	_target = target
 	_forecast = forecast
 	_refused = refused
@@ -64,6 +86,15 @@ func show_forecast(target: String, forecast: Dictionary, refused: String) -> voi
 func tap(at: Vector2) -> void:
 	_tap_at = at
 	_tap = 1.0
+
+
+## Quầng sáng quanh một ô co lại rồi chạy vào đàn.
+func gather(at: Vector2, reach: float, to: Vector2) -> void:
+	_flows.append({"at": at, "reach": reach, "to": to, "age": 0.0})
+
+
+func rise(at: Vector2, text: String) -> void:
+	_rises.append({"at": at, "text": text, "age": 0.0})
 
 
 func clear() -> void:
@@ -78,11 +109,23 @@ func _process(delta: float) -> void:
 	_tap = move_toward(_tap, 0.0, delta * 1.8)
 	_wall = move_toward(_wall, 0.0, delta * 0.7)
 	_snare = move_toward(_snare, 0.0, delta * 0.8)
+	_flows = _older(_flows, delta, GATHER)
+	_rises = _older(_rises, delta, RISE)
 	queue_redraw()
 	captions.queue_redraw()
 
 
+static func _older(things: Array[Dictionary], delta: float, most: float) -> Array[Dictionary]:
+	for one in things:
+		one.age += delta
+	return things.filter(func(one: Dictionary) -> bool: return one.age < most)
+
+
 func _draw() -> void:
+	for id in homes:
+		_halo(_board.position(id), float(_board.areas[id].radius))
+	for one in _flows:
+		_flow_in(one)
 	if _tap > 0.0:
 		var wide := 1.0 - pow(_tap, 2.0)
 		draw_arc(_tap_at, 26.0 + 74.0 * wide, 0.0, TAU, 56, Color(Water.GOLD, 0.85 * _tap), 3.5 * _tap + 0.5, true)
@@ -95,18 +138,14 @@ func _draw() -> void:
 	for id in _choices:
 		if id != _target:
 			_beckon(_board.position(id))
-	for route in routes:
-		if route.from != route.to:
-			_dots(Water.route(_board, [route.from, route.to] if route.via == "" else [route.from, route.via, route.to]), Water.GOLD, 0.12, 1.0)
-	for tag in tags:
-		if tag.lit:
-			_ring(tag.at)
+	if me != Vector2.INF:
+		_ring(me)
 	if _target != "":
 		_flow(_target)
 	if _target != "" and _refused != "":
 		_no_way(_board.position(_target))
-	elif _target != "" and routes.is_empty() and _target != _from:
-		_dots(Water.path(_board, _from, _target), Water.GOLD, 0.20, 1.0)
+	elif _target != "" and _target != _from:
+		_dots(Water.route(_board, [_from, _target] if _via == "" else [_from, _via, _target]), Water.GOLD, 0.20, 1.0)
 	for one: Dictionary in _forecast.get("report", []):
 		match one.type:
 			"drift":
@@ -114,9 +153,7 @@ func _draw() -> void:
 			"hunter":
 				_hunter_step(one)
 			"clean":
-				for tag in tags:
-					if tag.text == str(one.group + 1) and not tag.ghost:
-						_drain(tag.at)
+				_drain(_board.position(one.at))
 			"seal":
 				_stones(_board.position(one.at), float(_board.areas[one.at].radius), _shown)
 			"trap":
@@ -131,15 +168,17 @@ func _draw() -> void:
 
 func _write() -> void:
 	_marks()
-	for id in places:
-		if id != _target:
-			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.82)
-	for beast in beasts:
-		_words(beast.at + Vector2(0.0, 96.0 + 18.0 / zoom), beast.name, Water.RED.lightened(0.45), 0.9)
-	for tag in tags:
-		_tag(tag)
+	_taken.assign(walls)
 	if _target != "":
 		_name(_target, Color(0.90, 0.97, 0.98), _shown)
+	for id in places:
+		if id != _target:
+			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.86 * places[id])
+	for one in labels:
+		_words(one.at, one.name, one.tone, 0.9, one.note)
+	for one in _rises:
+		var t: float = one.age / RISE
+		_words(one.at + Vector2(0.0, -60.0 - 70.0 * t) / zoom, one.text, Water.GOLD.lightened(0.3), smoothstep(1.0, 0.6, t), "", 1.7)
 
 
 ## Vòng nét đứt quay chầm chậm quanh nhóm đang chọn.
@@ -149,41 +188,83 @@ func _ring(at: Vector2) -> void:
 		Soft.line(self, at + Vector2.from_angle(a) * 132.0, at + Vector2.from_angle(a + 0.24) * 132.0, Color(Water.GOLD, 0.95), 3.2 / zoom)
 
 
-## Số của nhóm trong một vòng tròn nhỏ.
-func _tag(tag: Dictionary) -> void:
-	var k := 1.0 / zoom
-	var at: Vector2 = tag.at
-	if not tag.ghost:
-		at += Vector2(0.0, -96.0 - 22.0 * k)
-	var tone := Color(Water.GOLD, 0.6 if tag.ghost else 1.0)
-	Soft.dot(captions, at, 15.0 * k, Color(0.0, 0.05, 0.08, 0.85))
-	captions.draw_arc(at, 15.0 * k, 0.0, TAU, 32, tone, 2.0 * k, true)
-	captions.draw_set_transform(at, 0.0, Vector2(k, k))
-	captions.draw_string(PLAIN, Vector2(-14.0, 7.0), tag.text, HORIZONTAL_ALIGNMENT_CENTER, 28.0, 19, tone)
-	if tag.name != "":
-		captions.draw_string_outline(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, 8, Color(0.0, 0.03, 0.05, 0.8))
-		captions.draw_string(PLAIN, Vector2(22.0, 7.0), tag.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24 if big_text else 18, tone)
-	captions.draw_set_transform(Vector2.ZERO)
+## Nhà của thân đang nuôi: một quầng rộng thở chầm chậm quanh ô, khác hẳn viền của chỗ bơi tới được.
+func _halo(at: Vector2, wide: float) -> void:
+	var breath := 1.0 + 0.02 * sin(_clock * 1.4 + at.x)
+	for i in 4:
+		draw_arc(at, wide * (0.80 + 0.07 * i) * breath, 0.0, TAU, 72, Color(HOME, 0.15 - 0.03 * i), wide * 0.09, true)
+	draw_arc(at, wide * 0.80 * breath, 0.0, TAU, 72, Color(HOME, 0.40), 2.4, true)
+
+
+func _flow_in(one: Dictionary) -> void:
+	var t := smoothstep(0.0, 1.0, float(one.age) / GATHER)
+	for i in 26:
+		var a := i * TAU / 26.0 + 0.8 * t
+		var late := clampf(t * 1.35 - 0.35 * fposmod(i * 0.618, 1.0), 0.0, 1.0)
+		var spot: Vector2 = (one.at + Vector2.from_angle(a) * float(one.reach) * 0.80).lerp(one.to, late)
+		var power := sin(PI * clampf(t * 0.94 + 0.06, 0.0, 1.0))
+		Soft.dot(self, spot, 16.0, Color(HOME, 0.16 * power))
+		Soft.dot(self, spot, 5.5, Color(HOME, 0.95 * power))
 
 
 ## Tên ô, đặt ở mép trên của ô.
 func _name(id: String, tone: Color, alpha: float) -> void:
-	var at := _board.position(id) + Vector2(0.0, -minf(float(_board.areas[id].radius) * 0.62, 150.0))
-	if tags.any(func(tag: Dictionary) -> bool: return tag.at.distance_to(at) < 220.0):
-		at.y = minf(at.y, _board.position(id).y - 150.0 - 34.0 / zoom)
-	if pointer.distance_to(_board.position(id)) < 5.0:
+	var middle := _board.position(id)
+	var at := middle + Vector2(0.0, -minf(float(_board.areas[id].radius) * 0.62, 150.0))
+	var note: String = notes.get(id, "")
+	var line := (22.0 if note != "" else 0.0) / zoom
+	if pointer.distance_to(middle) < 5.0 or (pointer != Vector2.INF and pointer.distance_to(me) < 5.0 and pointer.distance_to(middle) < 200.0):
 		# Mũi tên đang đứng ở phía trên, tên ô xuống dưới cho khỏi đè
-		at = pointer + Vector2(0.0, pointer_reach + 30.0 / zoom)
-	_words(at, _board.areas[id].name, tone, alpha)
+		at = pointer + Vector2(0.0, maxf(pointer_reach, 132.0 if me.distance_to(middle) < 200.0 else 0.0) + 30.0 / zoom)
+	elif me.distance_to(middle) < 200.0:
+		at.y = me.y - 132.0 - 14.0 / zoom - line
+	_words(at, _board.areas[id].name, tone, alpha, note)
 
 
-func _words(at: Vector2, text: String, tone: Color, alpha: float) -> void:
-	var size := 24 if big_text else 18
+## Một hoặc hai dòng chữ gắn vào một chỗ trong biển, tự né các khung trên màn hình và né những tên đã viết.
+func _words(at: Vector2, text: String, tone: Color, alpha: float, note: String = "", grow: float = 1.0) -> void:
+	var size := int((24 if big_text else 18) * grow)
+	var small := 19 if big_text else 15
 	var wide := PLAIN.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var under := PLAIN.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x if note != "" else 0.0
+	var room := Vector2(maxf(wide, under) + 12.0, size + 8.0 + (small + 5.0 if note != "" else 0.0))
+	var pin := captions.transform * at
+	var box := Rect2(pin - Vector2(room.x * 0.5, size + 2.0), room)
+	at += dodge(box, _taken, captions.get_viewport_rect().size) / zoom
+	_taken.append(Rect2(captions.transform * at - Vector2(room.x * 0.5, size + 2.0), room))
 	captions.draw_set_transform(at, 0.0, Vector2.ONE / zoom)
-	captions.draw_string_outline(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.8 * alpha))
-	captions.draw_string(PLAIN, Vector2(-wide * 0.5, 0.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(tone, alpha))
+	_line(Vector2(-wide * 0.5, 0.0), text, size, tone, alpha)
+	if note != "":
+		_line(Vector2(-under * 0.5, small + 5.0), note, small, tone.lerp(Color(0.72, 0.86, 0.88), 0.5), alpha * 0.92)
 	captions.draw_set_transform(Vector2.ZERO)
+
+
+func _line(at: Vector2, text: String, size: int, tone: Color, alpha: float) -> void:
+	captions.draw_string_outline(PLAIN, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.0, 0.03, 0.05, 0.8 * alpha))
+	captions.draw_string(PLAIN, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(tone, alpha))
+
+
+## Dời một khung chữ quãng ngắn nhất để nó không nằm dưới tấm nào mà vẫn trong màn hình. Không có chỗ thì đứng yên.
+static func dodge(box: Rect2, away: Array[Rect2], view: Vector2) -> Vector2:
+	if not away.any(func(one: Rect2) -> bool: return one.intersects(box)):
+		return Vector2.ZERO
+	var near := away.filter(func(one: Rect2) -> bool: return one.grow(DODGE).intersects(box))
+	var across: Array[float] = [0.0]
+	var down: Array[float] = [0.0]
+	for one: Rect2 in near:
+		across.append_array([one.position.x - box.end.x - 0.05, one.end.x - box.position.x + 0.05])
+		down.append_array([one.position.y - box.end.y - 0.05, one.end.y - box.position.y + 0.05])
+	var best := Vector2.INF
+	var screen := Rect2(Vector2.ZERO, view)
+	for x in across:
+		for y in down:
+			var by := Vector2(x, y)
+			if by.length() >= best.length() or by.length() > 2.0 * DODGE:
+				continue
+			var there := Rect2(box.position + by, box.size)
+			if screen.encloses(there) and not near.any(func(one: Rect2) -> bool: return one.intersects(there)):
+				best = by
+	return best if best != Vector2.INF else Vector2.ZERO
 
 
 ## Nước ở ô này chảy về đâu. Đây là điều duy nhất cần biết để đoán máu sẽ trôi tới chỗ nào.

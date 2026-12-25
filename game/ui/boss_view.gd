@@ -2,7 +2,7 @@ class_name BossView
 extends GiantView
 ## Kẻ Nuốt lúc đánh nhau. Mỗi đòn có một dáng riêng, giữ nguyên dáng đó cho tới khi người chơi ra lệnh.
 ##
-## Dáng là bảy điểm từ đầu tới chót đuôi, tính từ giữa sân. Đổi dáng là kéo bảy điểm đó sang chỗ mới.
+## Hai dáng door là lúc nó nằm chắn Cửa Vực trên bản đồ. Dáng là bảy điểm từ đầu tới chót đuôi, tính từ giữa sân. Đổi dáng là kéo bảy điểm đó sang chỗ mới.
 
 const MAW := preload("res://ui/shaders/maw.gdshader")
 const MAW_SIZE := Vector2(980.0, 980.0)
@@ -15,6 +15,8 @@ const POSES := {
 	"sweep_hit": [Vector2(560, -60), Vector2(840, 20), Vector2(1060, 260), Vector2(900, 560), Vector2(420, 640), Vector2(-160, 560), Vector2(-820, 380)],
 	"lunge_hit": [Vector2(-760, 20), Vector2(-420, 0), Vector2(-20, 20), Vector2(420, 40), Vector2(860, 0), Vector2(1240, -160), Vector2(1300, -520)],
 	"choked": [Vector2(480, -90), Vector2(760, 60), Vector2(1040, 120), Vector2(1280, -80), Vector2(1250, -440), Vector2(900, -660), Vector2(470, -720)],
+	"door": [Vector2(-150, -150), Vector2(-40, 120), Vector2(60, 420), Vector2(120, 800), Vector2(40, 1200), Vector2(-60, 1600), Vector2(-100, 2000)],
+	"door_deep": [Vector2(60, 900), Vector2(110, 1180), Vector2(140, 1500), Vector2(120, 1900), Vector2(40, 2300), Vector2(-60, 2700), Vector2(-100, 3100)],
 	"dead": [Vector2(620, 520), Vector2(900, 700), Vector2(1200, 820), Vector2(1500, 700), Vector2(1600, 400), Vector2(1500, 100), Vector2(1300, -100)],
 }
 
