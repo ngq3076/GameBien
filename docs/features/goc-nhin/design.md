@@ -2,8 +2,6 @@
 
 **Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
-> **Chỗ nào ghi 5.2 là đang chờ người thiết kế duyệt, chưa có code.** Cách lia và luật "góc nhìn là của người chơi" không đổi.
-
 Người thiết kế góp ý khi chơi bản 4.6: góc nhìn cứ giật và đi không theo ý, muốn lia được như bản đồ của Liên Minh Huyền Thoại.
 
 ## Luật
@@ -97,5 +95,5 @@ Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md). Dùng ở `main.tscn` v�
 
 ## History
 
-- 2026-12-25: mỗi chuyến nuôi có một khung đứng yên. Bản 5.2, chờ duyệt.
+- 2026-12-25: mỗi chuyến nuôi có một khung đứng yên. Bản 5.2.
 - 2026-12-25: trang mới (Bản 4.7).

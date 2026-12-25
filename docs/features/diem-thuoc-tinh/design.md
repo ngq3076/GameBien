@@ -2,8 +2,6 @@
 
 **Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
-> **Chỗ nào ghi 5.2 là đang chờ người thiết kế duyệt, chưa có code.** Luật tính điểm không đổi, chỉ đổi lúc hiện ra và cách nói.
-
 Giữ được nhiều con ở lượt đầu thì lượt sau mạnh hơn. Người thiết kế đặt luật này, ngày 24/12: "số lương sua khi người chơi vượt qua lượt đầu sẽ cộng điểm cho lượt sau (mỗi con tăng 1 điểm thuộc tính tự do có thể phân phối, tối đa 5 điểm)".
 
 ## Luật
@@ -50,6 +48,6 @@ Màn chia điểm nằm trong `second_run.tscn`.
 
 ## History
 
-- 2026-12-25: hiện sau bảng đội, nói theo ba chuyến, chia sẵn. Luật điểm giữ nguyên (D-043). Bản 5.2, chờ duyệt.
+- 2026-12-25: hiện sau bảng đội, nói theo ba chuyến, chia sẵn. Luật điểm giữ nguyên (D-043). Bản 5.2.
 - 2026-12-24: điểm theo ván đang chơi, không giữ lần tốt nhất của ván cũ.
 - 2026-12-24: luật mới, chạy được trong Bản 2 (D-043).

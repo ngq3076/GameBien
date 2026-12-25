@@ -13,7 +13,7 @@ Game có bốn giọng, và người chơi phân biệt được ngay ai đang n
 
 Người dẫn đường chưa có tên và chưa thuộc cốt truyện. Tắt được trong phần tạm dừng.
 
-**Mỗi lúc một giọng (5.2, chờ người thiết kế duyệt).** Bản 5.1 có lúc ba giọng cùng hiện, người mới không biết đọc cái nào trước. Từ giờ ai quan trọng hơn thì nói trước, giọng sau đợi:
+**Mỗi lúc một giọng (từ 5.2).** Bản 5.1 có lúc ba giọng cùng hiện, người mới không biết đọc cái nào trước. Từ giờ ai quan trọng hơn thì nói trước, giọng sau đợi:
 
 1. Thẻ mừng, khi vừa mọc thân, lên phái hay về tổ.
 2. Người dẫn đường.
@@ -150,7 +150,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
-- 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2, chờ duyệt.
+- 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2.
 - 2026-12-24: Gợi ý biết nuôi đàn, hướng dẫn chơi thêm trang về thân, phái và đội hình.
 - 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.
 - 2026-12-24: mười một câu của đàn và năm dòng máy chạy trong Năm phút đầu, nằm ở `game/data/text_vi.json`.

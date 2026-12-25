@@ -261,7 +261,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Mức căng của nhạc | `tense` |
 | Giáp, Sinh sản, Lý trí của lượt hai | `armor, brood, recall` |
 
-## Chuyến nuôi (5.2, chờ duyệt)
+## Chuyến nuôi (5.2)
 
 | Trong game | Trong code |
 |---|---|

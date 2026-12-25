@@ -1,6 +1,6 @@
 # Game Biển: sổ thiết kế
 
-**Version:** 0.4, bản 0.5 đang chờ duyệt · **Updated:** 2026-12-25 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
+**Version:** 0.5 · **Updated:** 2026-12-25 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
 
 Tên game là tên tạm. Trang này chỉ nói game là gì, bản đầu gồm những gì, và chỉ đường tới từng tính năng. Luật và con số nằm trong `design.md` của tính năng đó. Thứ để dành cho các chương sau nằm trong [Kho](kho.md).
 
@@ -18,7 +18,7 @@ Lõi của game là một **bàn cờ nước**. Việc gì đàn làm cũng đ�
 | Nền tảng | PC trước, điện thoại sau khi luật đã ổn |
 | Một vòng | 60 tới 90 phút, khoảng 30 mùa. Chơi nhiều vòng, biển nhớ những gì vòng trước để lại |
 | Công cụ | Godot 4.8, GDScript, nền dựng bằng Blender, sinh vật vẽ bằng shader |
-| Đang chơi được | Một mạch: [Năm phút đầu](features/nam-phut-dau/design.md), [Nuôi đàn](features/nuoi-dan/design.md) qua sáu dạng, [đánh Kẻ Nuốt](features/chien-dau/design.md). Thêm ba thế cờ và buổi tập đánh. Bản đang chơi là 5.1. Luồng mới 5.2 đã ghi vào các trang này, [chờ duyệt](#chờ-duyệt) và chưa có code |
+| Đang chơi được | Một mạch: [Năm phút đầu](features/nam-phut-dau/design.md), [Nuôi đàn](features/nuoi-dan/design.md) qua sáu dạng, [đánh Kẻ Nuốt](features/chien-dau/design.md). Thêm ba thế cờ và buổi tập đánh. |
 
 | Giai đoạn | Sinh vật | Nội dung chính |
 |---|---|---|
@@ -222,11 +222,11 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-053 | 2026-12-24 | Đội hình có nhiều hình dạng, chọn tùy đối thủ. Sửa phần "xếp ba hàng" của D-033 | Chỉ ba hàng trước, giữa, sau | Người thiết kế đặt luật | [chien-dau](features/chien-dau/design.md) |
 | D-054 | 2026-12-25 | Góc nhìn là của người chơi. Game chỉ mượn máy quay cho cảnh truyện hoặc chuyện lớn ngoài khung, mượn xong trả đúng chỗ cũ | Máy tự bay theo nhóm đang chọn | Người thiết kế muốn lia như Liên Minh Huyền Thoại | [goc-nhin](features/goc-nhin/design.md) |
 | D-055 | 2026-12-25 | Bản 5 làm hai phái còn lại trước, ngay trong Vùng 1: Trườn và Vòm mỗi thân hai ngả, việc đã làm quyết định ngả nào. Claude đặt, người thiết kế chưa chơi thử | Làm Rừng Tảo Trôi hoặc Lưỡi Hái trước | Năm phái cho bốn đội khác nhau và lý do chơi vòng hai, mà không cần vẽ vùng mới | [phai-he](features/phai-he/design.md) |
-| D-056 | 2026-12-25 | **Chờ duyệt.** Khóa trước, chìa sau: Kẻ Nuốt nằm chắn Cửa Vực từ cuối chặng một, bảng Đội đánh Kẻ Nuốt cho thấy mỗi đòn cần nhóm nào, và mục tiêu nào cũng nói để làm gì. Bỏ chuyện đàn bị đánh tan làm ba | Kẻ Nuốt lướt qua rồi đánh tan đàn, như bản 5.1 | Người thiết kế chơi 5.1 mà không biết mình đang làm gì. Về tới nhà rồi mất sạch, và chưa bao giờ thấy thứ mình phải chuẩn bị cho | [nuoi-dan](features/nuoi-dan/design.md), [nam-phut-dau](features/nam-phut-dau/design.md), [giong-ke](features/giong-ke/design.md) |
-| D-057 | 2026-12-25 | **Chờ duyệt.** Nuôi đội qua ba chuyến theo thứ tự Trườn, Vòm, Lướt, mỗi chuyến một nhóm, bấm là đi. Điều khiển ba nhóm cùng lúc (mốc 2.1) dời sang Vùng 2 | Giữ ba nhóm cùng lúc và thêm lời dẫn. Mở dần từng nhóm. Cho chọn thứ tự | Ba nhóm, hai ngả, năm chiêu dồn vào cùng một phút thì không ai học kịp | [nuoi-dan](features/nuoi-dan/design.md), [thoi-gian](features/thoi-gian/design.md), [goc-nhin](features/goc-nhin/design.md) |
-| D-058 | 2026-12-25 | **Chờ duyệt.** Vừa mọc thân thì chọn ngả bằng hai thẻ, rồi vẫn phải làm đủ việc mới lên phái. Lên phái là lột xác, máu loang ra đánh thức Bầy Mút. Sửa D-047 | Phái đến từ số đếm ngầm như 5.1. Chọn thẻ là có phái ngay | Cách chơi của mình vẫn quyết định mình là ai, nhưng giờ là chọn có chủ ý, và chiêu mới có việc để làm ngay | [phai-he](features/phai-he/design.md), [nuoi-dan](features/nuoi-dan/design.md) |
-| D-059 | 2026-12-25 | **Chờ duyệt.** Trong trận, mỗi lệnh thuộc về một nhóm: Dồn là Trườn, Giữ là Vòm, Vòng sườn là Lướt. Mất nhóm nào mất lệnh đó | Chỉ Vòng sườn cần Mũi Lao, như 5.1 | Nối thẳng việc nuôi với việc đánh. Thử 300 trận mỗi đội thì độ khó gần như không đổi | [chien-dau](features/chien-dau/design.md) |
-| D-060 | 2026-12-25 | **Chờ duyệt.** Sau mỗi chuyến có buổi tập chừng nửa phút, dùng chính nhóm vừa nuôi để đỡ đúng đòn của nó | Để tới trận thật mới gặp cả ba đòn cùng lúc | Nuôi xong là thấy dùng được ngay | [chien-dau](features/chien-dau/design.md) |
+| D-056 | 2026-12-25 | Khóa trước, chìa sau: Kẻ Nuốt nằm chắn Cửa Vực từ cuối chặng một, bảng Đội đánh Kẻ Nuốt cho thấy mỗi đòn cần nhóm nào, và mục tiêu nào cũng nói để làm gì. Bỏ chuyện đàn bị đánh tan làm ba | Kẻ Nuốt lướt qua rồi đánh tan đàn, như bản 5.1 | Người thiết kế chơi 5.1 mà không biết mình đang làm gì. Về tới nhà rồi mất sạch, và chưa bao giờ thấy thứ mình phải chuẩn bị cho | [nuoi-dan](features/nuoi-dan/design.md), [nam-phut-dau](features/nam-phut-dau/design.md), [giong-ke](features/giong-ke/design.md) |
+| D-057 | 2026-12-25 | Nuôi đội qua ba chuyến theo thứ tự Trườn, Vòm, Lướt, mỗi chuyến một nhóm, bấm là đi. Điều khiển ba nhóm cùng lúc (mốc 2.1) dời sang Vùng 2 | Giữ ba nhóm cùng lúc và thêm lời dẫn. Mở dần từng nhóm. Cho chọn thứ tự | Ba nhóm, hai ngả, năm chiêu dồn vào cùng một phút thì không ai học kịp | [nuoi-dan](features/nuoi-dan/design.md), [thoi-gian](features/thoi-gian/design.md), [goc-nhin](features/goc-nhin/design.md) |
+| D-058 | 2026-12-25 | Vừa mọc thân thì chọn ngả bằng hai thẻ, rồi vẫn phải làm đủ việc mới lên phái. Lên phái là lột xác, máu loang ra đánh thức Bầy Mút. Sửa D-047 | Phái đến từ số đếm ngầm như 5.1. Chọn thẻ là có phái ngay | Cách chơi của mình vẫn quyết định mình là ai, nhưng giờ là chọn có chủ ý, và chiêu mới có việc để làm ngay | [phai-he](features/phai-he/design.md), [nuoi-dan](features/nuoi-dan/design.md) |
+| D-059 | 2026-12-25 | Trong trận, mỗi lệnh thuộc về một nhóm: Dồn là Trườn, Giữ là Vòm, Vòng sườn là Lướt. Mất nhóm nào mất lệnh đó | Chỉ Vòng sườn cần Mũi Lao, như 5.1 | Nối thẳng việc nuôi với việc đánh. Thử 300 trận mỗi đội thì độ khó gần như không đổi | [chien-dau](features/chien-dau/design.md) |
+| D-060 | 2026-12-25 | Sau mỗi chuyến có buổi tập chừng nửa phút, dùng chính nhóm vừa nuôi để đỡ đúng đòn của nó | Để tới trận thật mới gặp cả ba đòn cùng lúc | Nuôi xong là thấy dùng được ngay | [chien-dau](features/chien-dau/design.md) |
 
 ## Chờ duyệt
 
@@ -234,9 +234,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
-| **5.2** | **Cả luồng mới, D-056 tới D-060.** Duyệt xong mới được sửa game. Chỗ nào khác điều đã chốt thì có bảng riêng ở trang Nuôi đàn | [nuoi-dan](features/nuoi-dan/design.md#đổi-gì-so-với-bản-51), [từng màn](features/nuoi-dan/man-hinh.md) |
 | 5.2 | Mọi con số của ba chuyến nuôi: 2 mùa ở đúng nhà thì mọc thân, việc của từng ngả 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
-| 5.2 | Từ lúc đàn có nhà, Khe Đá hiện trên màn hình là Tổ | [ban-do](features/ban-do/design.md) |
 | 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
@@ -269,7 +267,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.5 (2026-12-25, chờ duyệt):** viết lại mạch từ chặng một tới Kẻ Nuốt cho người chơi biết mình đang làm gì và để làm gì. Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn. D-056 tới D-060, trang mới [Từng màn](features/nuoi-dan/man-hinh.md). Chưa có code.
+**0.5 (2026-12-25):** viết lại mạch từ chặng một tới Kẻ Nuốt cho người chơi biết mình đang làm gì và để làm gì. Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn. D-056 tới D-060, trang mới [Từng màn](features/nuoi-dan/man-hinh.md). Người thiết kế duyệt cả năm.
 
 **0.4 (2026-12-24):** nối các bản thành một mạch nuôi đàn thật, trang mới [Nuôi đàn](features/nuoi-dan/design.md). Năm đội hình, trận thật không chờ. Chốt D-049 tới D-053. Bản 4.4 thêm trang [Âm thanh](features/am-thanh/design.md).
 

@@ -51,7 +51,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 
 Đã thử gdlint (gdtoolkit) và không lấy: nó chỉ bắt chuyện trình bày. Cảnh báo có sẵn của Godot bắt được lỗi thật nên dùng cái đó. Cảnh báo `missing_await` để tắt, vì nhiều cảnh diễn cố ý chạy song song.
 
-## Thêm khi làm bản 5.2 (chờ duyệt)
+## Thêm khi làm bản 5.2
 
 - Cứ bấm theo Gợi ý thì xong cả ba chuyến. Mùa nào Gợi ý bảo đứng yên thì phải nói đang đợi gì và mấy mùa.
 - Người gác báo hỏng khi hai giọng cùng hiện trong một hình, hoặc khi dòng mục tiêu thiếu phần "để làm gì".

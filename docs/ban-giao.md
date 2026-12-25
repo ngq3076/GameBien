@@ -11,15 +11,15 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang dở: mốc 5.2, chờ duyệt
+## Đang dở: mốc 5.2, đang sửa game
 
-Người thiết kế chơi 5.1 mà không biết mình đang làm gì, và dặn: ghi luồng mới vào sổ thiết kế rồi dừng, duyệt xong mới sửa game.
+Người thiết kế chơi 5.1 mà không biết mình đang làm gì. Luồng mới đã viết vào sổ và được duyệt ngày 25/12/2026, giờ sửa game theo đúng sổ.
 
-- Luồng mới: [Nuôi đàn](features/nuoi-dan/design.md), [Từng màn](features/nuoi-dan/man-hinh.md), D-056 tới D-060. Trang nào có chỗ ghi **5.2** là chỗ đó chờ duyệt.
+- Luồng mới: [Nuôi đàn](features/nuoi-dan/design.md), [Từng màn](features/nuoi-dan/man-hinh.md), D-056 tới D-060. Việc chia thành 70 tới 77 trong `backlog/`, mỗi việc có tiêu chí riêng.
 - Tất cả nằm trên nhánh `phu/ba-chuyen-nuoi`. `main` vẫn là 5.1 và là bản người thiết kế đang có.
-- **Nhánh này chưa chơi được.** Luật và số đã đổi, màn chơi, chữ và phép thử thì chưa, nên `kiem_tra.py` báo hỏng phần Godot. Phần sổ, bảng việc và file dữ liệu thì phải sạch.
+- **Chưa xong việc 77 thì nhánh này chưa giao được.** Trong lúc làm dở, `kiem_tra.py` có thể báo hỏng phần Godot. Phần sổ, bảng việc và file dữ liệu thì lúc nào cũng phải sạch.
 
-Duyệt rồi thì làm lần lượt: luật và số, màn chơi, chữ, file lưu, phép thử, tự chơi lại từ đầu như người mới, rồi mới giao. Những chỗ đã biết là sẽ vấp:
+Những chỗ đã biết là sẽ vấp:
 
 - `turn.start()` trong bản nháp chưa đọc `groups` của file thế cờ, nên thế cờ đứng sai chỗ.
 - Đổi ngả trong tổ khi việc của ngả kia đã đủ thì đổ máu ngay trong tổ. Phải có phép thử cho thấy Bầy Mút không vào tổ, vì giờ chỉ `_flee` trong `hunters.gd` xét tới tổ.

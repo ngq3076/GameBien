@@ -22,8 +22,6 @@ Mỗi phái có một chiêu mà phái khác không làm thay được. Chiêu n
 
 ### Chọn ngả, rồi làm việc của ngả đó
 
-> **Luật 5.2, chờ người thiết kế duyệt, chưa có code.** Bản đang chơi (5.1) không cho chọn: làm xong việc nào trước thì theo phái đó, và phải có từ 3 con mới lên.
-
 Nhóm phải mọc [thân](../nuoi-dan/design.md) trước. Vừa có thân thì hai thẻ ngả hiện ra, nói rõ chiêu, cách đỡ đòn trong trận và việc phải làm. **Chọn thẻ mới chỉ là chọn đường, làm đủ việc mới lên phái**, và ở lại phái đó tới hết vòng:
 
 | Thân | Phái | Việc | Vì sao |
@@ -357,7 +355,7 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
-- 2026-12-25: chọn ngả bằng hai thẻ rồi mới làm việc, lên phái là lột xác, bớt điều kiện để khỏi kẹt. Bản 5.2, chờ duyệt.
+- 2026-12-25: chọn ngả bằng hai thẻ rồi mới làm việc, lên phái là lột xác, bớt điều kiện để khỏi kẹt. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc vào game ở Bản 5.1. Trườn và Vòm có hai ngả. Gieo nọc thả tại chỗ rồi trôi, thay cho thả ở ô kề, để đọc được y như đọc máu và khỏi thêm một bước bấm.
 - 2026-12-24: Mai Đá vào game sớm, từ Bản 5 lên Bản 4. Lên phái phải qua thân trước.
 - 2026-12-24: trang mới. Chỉ số của ba nhánh bậc 2 chuyển từ [Tiến hóa](../tien-hoa/design.md) về đây và cân lại, chưa có code.

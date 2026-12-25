@@ -1,6 +1,6 @@
 # Nuôi đàn: từng màn
 
-Phần nhìn thấy, bấm được và nghe được của [Nuôi đàn](design.md) bản 5.2. Luật và số thì nằm ở trang đó. **Chờ người thiết kế duyệt, chưa có code.** Các hình ở đây là hình phác: nền và con vật lấy từ bản 5.1, chữ và nút thì đặt lên trên, để thấy cái gì nằm đâu chứ không phải hình cuối.
+Phần nhìn thấy, bấm được và nghe được của [Nuôi đàn](design.md) bản 5.2. Luật và số thì nằm ở trang đó. Các hình ở đây là hình phác lúc thiết kế, để thấy cái gì nằm đâu, không phải ảnh chụp game.
 
 ## Năm luật chung
 

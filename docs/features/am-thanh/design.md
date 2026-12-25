@@ -15,7 +15,7 @@ Nhắm mắt vẫn phải biết phái nào vừa ra chiêu, và nghe thấy ngu
 | Hàm Cát | Piano rất trầm, bịt dây, kèm tiếng cát rít | Một nốt, im thật lâu, rồi một tràng dồn dập | Nằm rình rồi đớp |
 | Hoa Nọc | Chuông tay cao, kèm vibraphone kéo vĩ | Ngân dài, run nhẹ, nốt sau chồng lên nốt trước | Đẹp mà không yên, như nọc loang |
 
-Mới mọc thân thì mượn luôn nhạc cụ của phái mình sẽ thành. Từ 5.2 (chờ duyệt) đó là phái ở thẻ ngả vừa chọn. Mọi câu nhạc nằm trong năm nốt Mi, Fa thăng, Sol thăng, Si, Đô thăng, nên câu nào chồng lên câu nào cũng thuận tai.
+Mới mọc thân thì mượn luôn nhạc cụ của phái mình sẽ thành. Từ 5.2 đó là phái ở thẻ ngả vừa chọn. Mọi câu nhạc nằm trong năm nốt Mi, Fa thăng, Sol thăng, Si, Đô thăng, nên câu nào chồng lên câu nào cũng thuận tai.
 
 Không hai phái nào được giống nhau cả ba điểm: cao hay trầm, ngắn hay ngân, thưa hay dày. Đo trên file thật:
 
@@ -71,6 +71,6 @@ Trong menu có hai nút riêng, Nhạc và Tiếng động, mỗi nút bốn m�
 
 ## History
 
-- 2026-12-25: mới mọc thân thì nhạc theo thẻ ngả đã chọn. Bản 5.2, chờ duyệt.
+- 2026-12-25: mới mọc thân thì nhạc theo thẻ ngả đã chọn. Bản 5.2.
 - 2026-12-25: thêm nhạc cụ cho Hàm Cát và Hoa Nọc, Bản 5.1.
 - 2026-12-24: trang mới, Bản 4.4.

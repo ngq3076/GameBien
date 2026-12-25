@@ -13,7 +13,7 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 | Con cá bị thương | Trôi qua và để lại 3 vết Máu mỗi ô. Bầy nào đuổi kịp thì no tới hết đoạn này |
 | Kẻ Nuốt | Lướt qua ba lần trong lúc đàn lớn, rồi đánh ở [màn riêng](../chien-dau/design.md) |
 
-**Bản 5.2 đổi ba điều, chờ người thiết kế duyệt:**
+**Bản 5.2 đổi ba điều:**
 
 - **Hạt Trôi** trong chuyến nuôi mọc lại sau 3 mùa thay vì 2.
 - **Bầy Mút** trong chuyến nuôi thì ngủ say từ đầu và chỉ tỉnh khi có con lột xác. Tỉnh rồi mà 3 mùa không ngửi thấy gì thì ngủ lại 3 mùa. Đâm vào chỗ Khép tổ thì choáng 2 mùa.
@@ -129,7 +129,7 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
-- 2026-12-25: Kẻ Nuốt nằm chắn cửa, Bầy Mút ngủ và choáng, Hạt Trôi mọc chậm hơn trong chuyến nuôi. Bản 5.2, chờ duyệt.
+- 2026-12-25: Kẻ Nuốt nằm chắn cửa, Bầy Mút ngủ và choáng, Hạt Trôi mọc chậm hơn trong chuyến nuôi. Bản 5.2.
 - 2026-12-24: Hạt Trôi và Bầy Mút chạy trong game.
 - 2026-12-24: thêm loài nào theo vết gì, con số của quái hai vùng đầu, nối với phái, lưới thức ăn và cơ quan.
 - 2026-12-23: chép từ bản thiết kế, chưa có code.

@@ -13,7 +13,7 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 ### Ai ra trận
 
 - Đúng ba nhóm vừa về tổ ở [Nuôi đàn](../nuoi-dan/design.md): giữ tên, phái và số con. Không bù con nào.
-- **5.2, chờ duyệt: mỗi lệnh thuộc về một nhóm.** Nút ghi luôn tên nhóm sẽ làm: "Dồn, nhóm Dạt", "Giữ, nhóm Trôi", "Vòng sườn, nhóm Khách". Bấm nút nào thì nhóm đó xông lên trước.
+- **Từ 5.2 mỗi lệnh thuộc về một nhóm.** Nút ghi luôn tên nhóm sẽ làm: "Dồn, nhóm Dạt", "Giữ, nhóm Trôi", "Vòng sườn, nhóm Khách". Bấm nút nào thì nhóm đó xông lên trước.
 
 | Lệnh | Nhóm nào làm | Đỡ đòn gì |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
 - **Đáp đúng:** đòn chỉ còn 20% sức, đàn đánh mạnh thêm 25%.
 - **Đáp sai:** chịu trọn đòn, và đàn đánh hụt, chỉ còn 20% sức.
 - **Không kịp ra lệnh:** chịu trọn đòn và không đánh được gì.
-- **Mất nhóm nào thì mất lệnh của nhóm đó** (5.2, chờ duyệt). Gặp đúng đòn ấy thì không còn lệnh nào đúng: bấm nút khác vẫn đánh trả được một chút, nhưng chịu trọn đòn. Bản 5.1 thì chỉ Vòng sườn cần còn Mũi Lao, mất thì Giữ thay.
+- **Mất nhóm nào thì mất lệnh của nhóm đó** (từ 5.2). Gặp đúng đòn ấy thì không còn lệnh nào đúng: bấm nút khác vẫn đánh trả được một chút, nhưng chịu trọn đòn. Bản 5.1 thì chỉ Vòng sườn cần còn Mũi Lao, mất thì Giữ thay.
 - **Dốc sức** mỗi trận một lần, chỉ bấm được ngay sau khi vừa đáp đúng. Đòn đúng kế tiếp mạnh gấp rưỡi, đáp sai thì phí mất.
 - Trận dài nhất 16 nhịp. Hạ được nó thì những con bị nuốt thoát ra.
 
@@ -74,7 +74,7 @@ Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
 
 Mở từ màn đầu bất cứ lúc nào, không cần hạ trùm hay nuôi đàn trước. Đội mượn mỗi nhóm 4 con. Kẻ Nuốt đứng chờ, lời dẫn chỉ rõ nên bấm gì, có Gợi ý. Sau mỗi nhịp hai bên đầy lại nên không ai thắng thua. Đáp đúng mỗi đòn 2 lần là xong. Không để lại gì cho ván thật.
 
-**Buổi tập ngắn sau mỗi chuyến nuôi (5.2, chờ duyệt).** Nhóm nào vừa về tổ thì được thử ngay với đúng đòn nó đỡ:
+**Buổi tập ngắn sau mỗi chuyến nuôi (từ 5.2).** Nhóm nào vừa về tổ thì được thử ngay với đúng đòn nó đỡ:
 
 | Sau chuyến | Nó ra đòn theo thứ tự | Người chơi dùng |
 | --- | --- | --- |
@@ -237,7 +237,7 @@ Màn `battle.tscn`.
 
 ## History
 
-- 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2, chờ duyệt.
+- 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.
 - 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.
 - 2026-12-24: đội hình lấy từ ba nhóm của lượt hai.

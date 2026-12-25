@@ -10,7 +10,7 @@ Lúc chơi, nhiệm vụ hiện ra như một cơn thèm hay một nỗi sợ c�
 
 Ba mục tiêu nối nhau, luôn nằm ở mép trên màn hình và tự đếm: đưa 3 con về Khe Đá, nuôi đủ 12 con và 3 phái, hạ Kẻ Nuốt. Luật nằm ở [Nuôi đàn](../nuoi-dan/design.md). Phần dưới là bản đầy đủ để dành.
 
-**5.2, chờ người thiết kế duyệt:** mục tiêu giữa tách thành ba chuyến, và câu nào cũng nói luôn để làm gì. "Chuyến 1 trên 3: nuôi nhóm Trườn để đỡ cú nuốt" thay cho "Nuôi đàn đánh Kẻ Nuốt: 4/12 con, 1/3 phái". Luật 7 ở dưới đã đòi trả lời "làm xong được gì" từ đầu, bản đang chơi thì chưa làm được.
+**Từ 5.2** mục tiêu giữa tách thành ba chuyến, và câu nào cũng nói luôn để làm gì. "Chuyến 1 trên 3: nuôi nhóm Trườn để đỡ cú nuốt" thay cho "Nuôi đàn đánh Kẻ Nuốt: 4/12 con, 1/3 phái". Luật 7 ở dưới đã đòi trả lời "làm xong được gì" từ đầu, tới bản này mới làm được.
 
 ## Năm loại
 
@@ -174,5 +174,5 @@ Nấc Khai và nấc Luyện của năm phái: Mũi Lao và Rễ Xương ở B�
 
 ## History
 
-- 2026-12-25: mục tiêu của chặng nuôi đàn tách thành ba chuyến, câu nào cũng kèm lý do. Bản 5.2, chờ duyệt.
+- 2026-12-25: mục tiêu của chặng nuôi đàn tách thành ba chuyến, câu nào cũng kèm lý do. Bản 5.2.
 - 2026-12-24: trang mới, chưa có code.

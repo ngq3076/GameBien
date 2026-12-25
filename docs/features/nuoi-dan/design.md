@@ -2,7 +2,7 @@
 
 **Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
-> **Chờ người thiết kế duyệt.** Trang này là luồng mới cho bản 5.2. Game đang chơi vẫn là 5.1, luật cũ đọc ở [trang này của bản 5.1](https://github.com/ngq3076/GameBien/blob/68a3feef8ed494c831df161f3f65d0c8dce81664/docs/features/nuoi-dan/design.md).
+> Người thiết kế duyệt ngày 2026-12-25 (D-056 tới D-060). Luật cũ, ba nhóm cùng lúc, đọc ở [trang này của bản 5.1](https://github.com/ngq3076/GameBien/blob/68a3feef8ed494c831df161f3f65d0c8dce81664/docs/features/nuoi-dan/design.md).
 
 Trang này giữ **mạch luật từ con vi khuẩn đầu tiên tới Kẻ Nuốt**. Màn nào trông thế nào, nói câu gì thì xem [Từng màn](man-hinh.md).
 
@@ -183,7 +183,7 @@ Thử bằng máy, đúng luật và số ở trên. Chưa phải người thậ
 
 ## Đổi gì so với bản 5.1
 
-**Khác điều người thiết kế từng chốt hoặc từng có, cần duyệt:**
+**Khác điều người thiết kế từng chốt hoặc từng có, đã duyệt ngày 2026-12-25:**
 
 | Trước | Giờ | Vì sao |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Thử bằng máy, đúng luật và số ở trên. Chưa phải người thậ
 
 ## Số nằm ở đâu
 
-`game/data/trip_crawler.json`, `trip_dome.json` và `trip_glider.json` cho từng chuyến, `kins.json` cho thân và phái, `creatures.json` cho Bầy Mút. Luật ở `game/systems/turn.gd`, `kins.gd` và `hunters.gd`. Bản nháp của tất cả đang nằm trên nhánh `phu/ba-chuyen-nuoi`, chưa nối vào màn chơi. `second_run.json` bỏ đi khi code xong.
+`game/data/trip_crawler.json`, `trip_dome.json` và `trip_glider.json` cho từng chuyến, `kins.json` cho thân và phái, `creatures.json` cho Bầy Mút. Luật ở `game/systems/turn.gd`, `kins.gd` và `hunters.gd`.
 
 ## Tình huống xấu
 
@@ -252,6 +252,6 @@ Màn `second_run.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
-- 2026-12-25: viết lại cả mạch cho bản 5.2, chờ duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
+- 2026-12-25: viết lại cả mạch cho bản 5.2, người thiết kế duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
 - 2026-12-25: Trườn và Vòm có hai ngả lên phái (Bản 5.1). Việc đã xong thì không mất.
 - 2026-12-24: trang mới, thay cho "lượt hai" của Bản 2.
