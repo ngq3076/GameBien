@@ -48,9 +48,7 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 Vị trí, bán kính và lối đi giữa các ô nằm trong `game/data/zone_1.json`. Đáy biển được dựng từ chính file đó, nên dời một ô thì chạy lại `art/zone_1/build_sea_floor.py` là hình khớp theo.
 
-Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác nằm ở `game/data/second_run.json`: ba nhóm đứng ở đâu, ba ô nào có thêm mồi, và hai con cá bị thương trôi qua lúc nào.
-
-**Từ 5.2** file đó được thay bằng ba file, mỗi chuyến nuôi một file: `trip_crawler.json`, `trip_dome.json`, `trip_glider.json`. Mỗi file ghi ô nào có mồi, Bầy Mút ngủ ở đâu và khung nhìn. Chuyến nào cũng bắt đầu từ Khe Đá, và từ lúc đàn có nhà thì Khe Đá hiện trên màn hình là **Tổ**, vì Vùng 1 có tới sáu tên na ná nhau: Trước Khe, Khe Hẹp, Khe Thứ Hai, Khe Đá, Cửa Đá, Cửa Vực. Tên trong code giữ nguyên.
+Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác nằm ở ba file, mỗi chuyến nuôi một file: `trip_crawler.json`, `trip_dome.json`, `trip_glider.json`. Mỗi file ghi ô nào có mồi, Bầy Mút ngủ ở đâu và khung nhìn. Chuyến nào cũng bắt đầu từ Khe Đá, và từ lúc đàn có nhà thì Khe Đá hiện trên màn hình là **Tổ**, vì Vùng 1 có tới sáu tên na ná nhau: Trước Khe, Khe Hẹp, Khe Thứ Hai, Khe Đá, Cửa Đá, Cửa Vực. Tên trong code giữ nguyên.
 
 ## Ô và tầm nhìn
 

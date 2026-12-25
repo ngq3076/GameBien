@@ -1,6 +1,6 @@
 # Điểm thuộc tính
 
-**Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Giữ được nhiều con ở lượt đầu thì lượt sau mạnh hơn. Người thiết kế đặt luật này, ngày 24/12: "số lương sua khi người chơi vượt qua lượt đầu sẽ cộng điểm cho lượt sau (mỗi con tăng 1 điểm thuộc tính tự do có thể phân phối, tối đa 5 điểm)".
 

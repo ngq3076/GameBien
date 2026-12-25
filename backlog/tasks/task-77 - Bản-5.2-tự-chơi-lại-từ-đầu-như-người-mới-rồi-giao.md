@@ -1,9 +1,12 @@
 ---
 id: TASK-77
 title: Bản 5.2, tự chơi lại từ đầu như người mới rồi giao
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-25T10:56:26Z'
+updated_date: '2026-12-25T17:46:12Z'
+field_updated_at:
+  status: '2026-12-25T17:46:12.806Z'
 labels: []
 milestone: m-13
 dependencies:
@@ -13,6 +16,9 @@ ordinal: 31000
 workflow_history:
   - at: '2026-12-25T10:56:26Z'
     status: To Do
+  - at: '2026-12-25T17:46:12Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

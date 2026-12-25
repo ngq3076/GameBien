@@ -40,11 +40,12 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 
 ## Các công cụ
 
-- `game/tests/watch.gd`: người gác. Soi màn hình đang chạy và báo điều không bao giờ được phép xảy ra: chữ lộ ruột như `<null>`, nút trống, nút đè nhau hoặc lòi ra ngoài, một màn có hai bảng, sổ và hình lệch nhau, tốc độ kẹt, đứng quá lâu không có gì để bấm, phao đè nhau, bảng hứa điều luật không cho, bản đồ nhỏ báo trước kết quả, và mọi lỗi của engine. Người gác đi cùng người chơi quậy, từng nút, và cả phim tự chơi `film.gd`, `film_second.gd`.
+- `game/tests/watch.gd`: người gác. Soi màn hình đang chạy và báo điều không bao giờ được phép xảy ra: chữ lộ ruột như `<null>`, nút trống, nút đè nhau hoặc lòi ra ngoài, một màn có hai bảng, sổ và hình lệch nhau, tốc độ kẹt, đứng quá lâu không có gì để bấm, phao đè nhau, bảng hứa điều luật không cho, bản đồ nhỏ báo trước kết quả, và mọi lỗi của engine. Người gác đi cùng người chơi quậy, từng nút, và cả phim tự chơi `film.gd`, `film_trip.gd`.
 - `game/tests/every_button.gd`: mở từng chỗ, bấm dồn từng nút, bấm hai nút liền nhau, rồi chơi lại mười lần để tìm thứ không được dọn.
 - `game/tests/monkey.gd`: bấm bừa bằng chuột, chạm, phím, đổi cửa sổ. Chạy lại đúng `from` và `seed` trong báo lỗi là ra y như cũ.
+- `game/tests/newcomer.gd`: người mới. Đọc hết chữ vừa hiện rồi chỉ làm đúng điều màn hình đang mời, từ màn đầu tới lúc hạ Kẻ Nuốt. Tới lượt mình mà không có gì mời, hoặc mời hai thứ, thì in "PHẢI ĐOÁN". `say=yes` in từng bước kèm giây, `sure=0.1` là người vụng tay, thua rồi nuôi lại.
 - `game/tests/steer.gd`: lia map như tay người rồi đo: có mượt không, có tự đi không, chữ có đi cùng biển không.
-- `game/tests/situations.gd`: mở thẳng tới một chỗ bất kỳ. Thêm chỗ mới trong game thì thêm vào đây, rồi thêm tên chỗ đó vào `PLACES` của `every_button.gd` và `tools/kiem_sau.py`. `others:<n>` và `rivals:<n>` là đàn có Hàm Cát và Hoa Nọc.
+- `game/tests/situations.gd`: mở thẳng tới một chỗ bất kỳ. Thêm chỗ mới trong game thì thêm vào đây, rồi thêm tên chỗ đó vào `PLACES` của `every_button.gd` và `tools/kiem_sau.py`. `others1:<n>`, `others2:<n>` và `rivals:<n>` là đàn có Hàm Cát và Hoa Nọc.
 - `game/tests/hand.gd`: bấm qua đúng đường tay người đi. Đừng gọi thẳng `pressed.emit()` khi muốn kiểm một cái nút, vì cách đó bỏ qua đúng những lỗi người chơi gặp.
 - `tools/thu_trinh_duyet.js`: mở file `.html` thật bằng Chromium. Cần Node và Playwright.
 - F8 trong game: chép báo lỗi. Trong đó chỉ có chuyện trong game, tên hệ máy và tên card đồ họa.
@@ -56,7 +57,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 - Cứ bấm theo Gợi ý thì xong cả ba chuyến. Mùa nào Gợi ý bảo đứng yên thì phải nói đang đợi gì và mấy mùa.
 - Người gác báo hỏng khi hai giọng cùng hiện trong một hình, hoặc khi dòng mục tiêu thiếu phần "để làm gì".
 - Mở từng chỗ trong `game/tests/situations.gd`, chỗ nào cũng phải có đúng một nút chính.
-- Claude tự chơi từ màn đầu tới lúc hạ Kẻ Nuốt bằng chuột, chỉ được biết những gì màn hình cho biết, và ghi lại từng chỗ phải đoán.
+- Người mới (`game/tests/newcomer.gd`) chơi từ màn đầu tới lúc hạ Kẻ Nuốt bằng chuột, không có chỗ nào phải đoán.
 
 ## Chưa làm được
 

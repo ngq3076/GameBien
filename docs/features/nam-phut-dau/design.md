@@ -1,6 +1,6 @@
 # Năm phút đầu
 
-**Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 > Bản 5.2 đổi cảnh cuối và sáu chỗ cho rõ. Vì sao đổi thì xem [Nuôi đàn](../nuoi-dan/design.md).
 

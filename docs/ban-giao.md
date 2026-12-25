@@ -11,39 +11,19 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang dở: mốc 5.2, đang sửa game
+## Vừa xong: mốc 5.2, luồng chơi cho rõ
 
-Người thiết kế chơi 5.1 mà không biết mình đang làm gì. Luồng mới đã viết vào sổ và được duyệt ngày 25/12/2026, giờ sửa game theo đúng sổ.
+Người thiết kế chơi 5.1 mà không biết mình đang làm gì (L-015). Bản này thấy khóa trước rồi mới đi tìm chìa: Kẻ Nuốt nằm chắn Cửa Vực, có ba đòn, mỗi chuyến nuôi một nhóm để đỡ một đòn.
 
-- Luồng mới: [Nuôi đàn](features/nuoi-dan/design.md), [Từng màn](features/nuoi-dan/man-hinh.md), D-056 tới D-060. Việc chia thành 70 tới 77 trong `backlog/`, mỗi việc có tiêu chí riêng.
-- Tất cả nằm trên nhánh `phu/ba-chuyen-nuoi`. `main` vẫn là 5.1 và là bản người thiết kế đang có.
-- **Chưa xong việc 77 thì nhánh này chưa giao được.** Trong lúc làm dở, `kiem_tra.py` có thể báo hỏng phần Godot. Phần sổ, bảng việc và file dữ liệu thì lúc nào cũng phải sạch.
-
-**Dừng ở đây ngày 25/12/2026, sau commit `e97cd00`.** Nhánh chưa chơi được: các màn cũ `second_run.gd`, `run_panel.gd`, `run_guide.gd`, `battle_screen.gd`, `first_minutes.gd` còn gọi luật cũ nên không biên dịch.
-
-Đã xong phần code, có phép thử: luật ba chuyến (70), đội và cách lưu (71), Gợi ý (72). Trên bảng việc ba việc này chưa được đổi trạng thái. Đã có `trip_guide.gd` (lời dẫn), `voices.gd` (mỗi lúc một giọng), `trip_panel.gd` (bốn việc), và chữ nhóm `trip`, `fork`, `cheer`, `board`, `points`, `blow`.
-
-Đã viết nhưng **chưa nối vào màn nào, chưa có phép thử riêng**, mới xem bằng ảnh: `portrait.gd`, `fork_cards.gd`, `cheer_card.gd`.
-
-Làm tiếp theo thứ tự này:
-
-1. `stage.gd`: khung đứng yên lấy từ `"frame": [x, y, độ phóng]` trong `trip_*.json`. Ở 1280×720 là chuyến 1 (2785, 1160, 0.55), chuyến 2 (2600, 690, 0.55), chuyến 3 (2155, 950, 0.43). Máu trôi phải diễn đúng chỗ của nó trong báo cáo, vì lên phái đổ thêm máu sau lúc trôi. Thêm tín hiệu báo từng chuyện vừa diễn để bảng bốn việc đầy dần, tên hai dòng, và Kẻ Nuốt nằm ở Cửa Vực.
-2. `trip_screen.gd` và `trip.tscn` thay hẳn `second_run`: chứa bảng đội, mang theo gì, ba chuyến và cả thế cờ. Ai hiện thẻ thì đặt `_hud.voices.hushed = true`, cất thẻ thì trả lại.
-3. `roster_screen.gd` (bảng đội) và viết lại `points_screen.gd` theo nhóm chữ mới.
-4. `first_minutes.gd`: màn đầu có biển sống, cảnh Kẻ Nuốt chắn cửa, rồi sang màn chuyến nuôi. Gọi `tip.best()` và `tip.played(ô)`.
-5. `battle_screen.gd`: lấy quân từ `trips.crew()`, tập ngắn một đòn, nút lệnh có tên nhóm, thua thì `trips.after_battle()` rồi về bảng đội.
-6. Chữ cũ còn lại, sáu trang Hướng dẫn chơi (1, 5, 6, 7, 9, 10), rồi robot và `kiem_tra.py`: thay `film_second`, thêm một robot chỉ làm theo lời mời trên màn hình. Xong thì làm việc 77.
-
-Những chỗ đã biết là sẽ vấp:
-
-- `turn.start()` trong bản nháp chưa đọc `groups` của file thế cờ, nên thế cờ đứng sai chỗ.
-- Đổi ngả trong tổ khi việc của ngả kia đã đủ thì đổ máu ngay trong tổ. Phải có phép thử cho thấy Bầy Mút không vào tổ, vì giờ chỉ `_flee` trong `hunters.gd` xét tới tổ.
-- `_threaten` trong `boss_battle.gd` cấm ra một đòn hai nhịp liền. Buổi tập sau chuyến 1 chỉ có cú nuốt nên phải chừa ra.
-- `fit()` trong bản nháp chưa đòi nhóm phải đang có đầu đàn. Sổ thì đòi, nếu không nút lệnh trong trận sẽ không có tên.
-- Chú thích đầu `kins.gd` còn ghi Hàm Cát cần nước sạch.
-- Con đi đầu mỗi chuyến lấy tên trong nhóm `wave` của `names.json`. Bỏ tên "Sóng Đánh" ở đó, vì giờ không còn con sóng nào đánh tan đàn.
-- File lưu lên `VERSION` 3, luật chuyển ván cũ ở bảng Tình huống xấu của trang Nuôi đàn.
-- File html đang 24,2 MB, quá 25 là không chép sang máy người thiết kế được. Màn mới thì dùng lại hình đã có.
+- Luật: [Nuôi đàn](features/nuoi-dan/design.md). Từng màn và câu mẫu: [Từng màn](features/nuoi-dan/man-hinh.md). Quyết định D-056 tới D-060.
+- **Các mốc 2.1 tới 5.1 ghi ở dưới là chuyện cũ.** Màn ba nhóm (`second_run`, `run_panel`, `run_guide`, `film_second`) đã bỏ. Khác nhau thì theo mục này.
+- Màn nuôi là `trip.tscn` và `ui/trip_screen.gd`, chứa cả bảng đội, mang theo gì, ba chuyến và thế cờ. Luật chuyến ở `systems/trips.gd`, sổ đội ở `state/roster.gd`, mỗi chuyến một file `data/trip_*.json`.
+- Ai nói thì qua `voices.gd`, mỗi lúc một giọng. Hiện thẻ thì đặt `_hud.voices.hushed = true`, cất thẻ thì trả lại. Mỗi màn chỉ một nút chính, tạo bằng `Buttons.make_main`, `watch.gd` canh.
+- Luật vẫn chơi được nhiều nhóm một lúc, để dành cho Vùng 2. Vùng 1 không dùng nữa.
+- Người mới (`tests/newcomer.gd`) đọc hết chữ rồi chỉ làm điều màn hình mời, từ màn đầu tới lúc hạ Kẻ Nuốt mất chừng 13 phút, thua một trận thì chừng 20 phút. Chỗ nào không có lời mời thì nó in "PHẢI ĐOÁN". Đó là máy: nó biết chỗ nào thiếu lời mời, không biết người chơi có hiểu và có thấy vui không. Câu đó phải nhờ người lạ.
+- Máy chạy không màn hình mở cửa sổ vuông 64 điểm, nên phép thử nào bấm theo tọa độ thì gọi `Hand.real_window` trước.
+- Đổi hình con trỏ thì Godot tự gửi thêm một sự kiện chuột ở chỗ cũ. Phép thử dời chuột đúng hình đó thì cú dời bị đè mất.
+- File html 24,2 MB, quá 25 là không chép sang máy người thiết kế được. Màn mới thì dùng lại hình đã có.
 
 ## Vừa xong: Bản 1
 
@@ -122,7 +102,7 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - `Journey` (state/journey.gd) giữ đội hình và giờ bắt đầu, chỉ trong lúc mở game. Lưu xuống máy là việc của 4.2.
 - `BossBattle.muster()` đổi ba nhóm thành ba hàng. `Journey.crew` rỗng thì là đánh thử.
 - Cảnh sau Cửa Vực: `door_view.gd`, `husk.gdshader`, do `arena_view.enter_door()` và `battle_screen._through_door()` điều khiển.
-- Quay thử: `film_second.gd onward=yes`, `film_battle.gd crew=5,4,5 door=yes`.
+- Quay thử: `film_trip.gd`, `film_battle.gd crew=5,4,5 door=yes`.
 
 ## Mốc 4.2: lưu game
 
@@ -131,7 +111,7 @@ Nguyên văn: "phần giải thích của game vẫn chưa đủ thuyết phục
 - Trên trình duyệt, file được chép xuống máy sau đó một chút. Máy mây không có card đồ họa thì chậm tới vài giây, nên thử tắt mở bằng Chrome ở đó phải đợi rồi mới tải lại trang.
 - `RunState` thêm mục mới thì ván cũ vẫn đọc được, mục thiếu lấy giá trị mặc định. Đổi nghĩa một mục đang có thì tăng `VERSION` và thêm bước trong `_upgrade()`.
 - Trận chỉ lưu hạt giống và các lệnh, mở lại thì đánh lại từng lệnh. Vì vậy đổi số trong `boss.json` sẽ làm trận đang dở ra khác đi.
-- Thử: `film_save.gd at=second:5`, `at=battle:3`, `at=battle:99`, `at=first:6`.
+- Thử: `film_save.gd at=trip2:5`, `at=battle:3`, `at=battle:99`, `at=first:6`.
 
 ## Mốc 4.3: mạch nuôi đàn và đội hình
 
@@ -157,7 +137,7 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 
 - Luật và lý do ở [Âm thanh](features/am-thanh/design.md). Nhạc cụ thu thật lấy từ kho mở, câu nhạc soạn bằng `art/sound/build_music.py`.
 - Bài học: bản thu đầu cho thấy ván nào cũng căng suốt, vì lấy bầy săn gần bất kỳ nhóm nào. Giờ tính theo nhóm đang chọn, nhóm khác chỉ nghe thoáng qua.
-- Nghe thử không cần loa: chạy `film_second.gd` với `--write-movie x.avi` thì Godot ghi cả tiếng, rồi soi phổ bằng ffmpeg.
+- Nghe thử không cần loa: chạy `film_trip.gd` với `--write-movie x.avi` thì Godot ghi cả tiếng, rồi soi phổ bằng ffmpeg.
 - File chơi phải dưới 25 MB thì mới chép được từ máy mây sang máy người thiết kế. Bản 4.4 lên 27 MB, nên 4.4.1 đổi cách nhét dữ liệu (7 bit một chữ thay cho base64), còn 23,8 MB. Bản 5 thêm một vùng nữa thì phải tính tiếp: bớt hình nền hoặc hạ chất lượng nhạc.
 - Kế tiếp là cổng Bản 4, việc 64: năm người lạ chơi thử. Việc này cần người thật.
 

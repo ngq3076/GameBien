@@ -111,9 +111,9 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
-| Năm phút đầu | changed — code pending | 1, 5 | Bản chơi đầu tiên, bảy nhịp, hai bài đố. 5.2: Kẻ Nuốt chắn cửa, đàn không bị đánh tan | [design](features/nam-phut-dau/design.md) |
-| Nuôi đàn | changed — code pending | 4, 5 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp. 5.2: ba chuyến, mỗi chuyến một nhóm để đỡ một đòn | [design](features/nuoi-dan/design.md), [từng màn](features/nuoi-dan/man-hinh.md) |
-| Góc nhìn | changed — code pending | 4, 5 | Lia map bằng đẩy mép, kéo, lăn chuột, phím và bản đồ nhỏ. Máy không bao giờ tự đi. 5.2: mỗi chuyến một khung đứng yên | [design](features/goc-nhin/design.md) |
+| Năm phút đầu | implemented | 1, 5 | Bản chơi đầu tiên, bảy nhịp, hai bài đố. 5.2: Kẻ Nuốt chắn cửa, đàn không bị đánh tan | [design](features/nam-phut-dau/design.md) |
+| Nuôi đàn | implemented | 4, 5 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp. 5.2: ba chuyến, mỗi chuyến một nhóm để đỡ một đòn | [design](features/nuoi-dan/design.md), [từng màn](features/nuoi-dan/man-hinh.md) |
+| Góc nhìn | implemented | 4, 5 | Lia map bằng đẩy mép, kéo, lăn chuột, phím và bản đồ nhỏ. Máy không bao giờ tự đi. 5.2: mỗi chuyến một khung đứng yên | [design](features/goc-nhin/design.md) |
 | Âm thanh | implemented | 4 | Mỗi phái một nhạc cụ, nghe thấy nguy trước khi nhìn thấy, chỉnh riêng nhạc và tiếng động | [design](features/am-thanh/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu, vết Độc của Hoa Nọc. Vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
@@ -124,7 +124,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 
 | Feature | Status | Bản | Bản đầu lấy gì | Docs |
 |---|---|---|---|---|
-| Điểm thuộc tính | changed — code pending | 2, 5 | Mỗi con còn lại ở chặng một cho 1 điểm, nhiều nhất 5, chia trước lúc nuôi đàn. 5.2: hỏi sau khi đã thấy Kẻ Nuốt, chia sẵn | [design](features/diem-thuoc-tinh/design.md) |
+| Điểm thuộc tính | implemented | 2, 5 | Mỗi con còn lại ở chặng một cho 1 điểm, nhiều nhất 5, chia trước lúc nuôi đàn. 5.2: hỏi sau khi đã thấy Kẻ Nuốt, chia sẵn | [design](features/diem-thuoc-tinh/design.md) |
 | Phái hệ | in progress | 2, 4, 5 | Năm phái, mỗi phái một chiêu, khắc nhau trong trận, hợp mùa hợp kỷ | [design](features/phai-he/design.md) |
 | Nhiệm vụ | designed | 2, 4, 6 | Việc để mở từng phái, và trục truyện rút gọn | [design](features/nhiem-vu/design.md) |
 | Cơ quan | designed | 5 | Tám cơ quan đầu, lắp cho đầu đàn | [design](features/co-quan/design.md) |

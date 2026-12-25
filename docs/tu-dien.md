@@ -60,7 +60,12 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Lối mòn | `worn_path` |
 | Linh trí | `sentience` |
 | Thế cờ | `puzzle` |
-| Nuôi đàn | `growing, second_run` |
+| Nuôi đàn | `growing` |
+| Chuyến nuôi | `trip` |
+| Sổ đội, bảng Đội | `roster` |
+| Ngả lên phái | `fork` |
+| Thẻ mừng | `cheer_card` |
+| Người mới (phép thử) | `newcomer` |
 | Việc để lên phái | `deed` |
 | Gây lại một nhóm | `founded` |
 | Về nuôi tiếp | `regroup` |

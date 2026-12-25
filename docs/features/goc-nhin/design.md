@@ -1,6 +1,6 @@
 # Góc nhìn
 
-**Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Người thiết kế góp ý khi chơi bản 4.6: góc nhìn cứ giật và đi không theo ý, muốn lia được như bản đồ của Liên Minh Huyền Thoại.
 

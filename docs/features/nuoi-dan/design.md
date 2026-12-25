@@ -1,6 +1,6 @@
 # Nuôi đàn
 
-**Status:** changed — code pending · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 > Người thiết kế duyệt ngày 2026-12-25 (D-056 tới D-060). Luật cũ, ba nhóm cùng lúc, đọc ở [trang này của bản 5.1](https://github.com/ngq3076/GameBien/blob/68a3feef8ed494c831df161f3f65d0c8dce81664/docs/features/nuoi-dan/design.md).
 
