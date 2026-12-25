@@ -5,9 +5,12 @@ class_name SaveGame
 ## Cất bản cũ sang một bên rồi mới ghi, nên mất điện giữa lúc ghi cũng chỉ lùi một bước.
 
 ## Đổi cách lưu mà bản cũ không tự hiểu được nữa thì tăng số này, rồi thêm một bước vào _upgrade().
-const VERSION := 2
+const VERSION := 3
+## Chặng một, bảng đội, giữa một chuyến nuôi, buổi tập ngắn sau chuyến đó, và trận Kẻ Nuốt.
 const FIRST := "first"
-const SECOND := "second"
+const HOME := "home"
+const TRIP := "trip"
+const LESSON := "lesson"
 const BATTLE := "battle"
 ## Những tên gọi tắt của RunState, có trong groups rồi nên không lưu.
 const SHORTCUTS: Array[String] = ["group_at", "group_size", "food", "safe_at"]
@@ -26,7 +29,6 @@ static func before() -> String:
 
 static func write(data: Dictionary) -> void:
 	data.played = Journey.elapsed()
-	data.flock = Journey.flock
 	var body := Marshalls.variant_to_base64(data)
 	# Bản đang có mà hỏng thì đừng để nó đè lên bản trước còn lành
 	if _open(file).how == FINE:
@@ -87,20 +89,47 @@ static func _open(path: String) -> Dictionary:
 
 ## Đưa ván của bản cũ lên cách lưu bây giờ, từng bước một.
 static func _upgrade(data: Dictionary, from: int) -> Dictionary:
+	if data.get("stage", "") == FIRST or from >= VERSION:
+		return data
 	# Bản 4.2 trở về trước chưa có thân và chưa phải nuôi đủ đàn, nên từ chặng hai là không nối tiếp được
-	return data if from >= 2 or data.get("stage", "") == FIRST else {}
+	return _to_trips(data) if from == 2 else {}
+
+
+## Bản 5.1 nuôi ba nhóm cùng lúc, giờ là ba chuyến. Nhóm nào đã có phái thì vào chỗ của nó trên bảng đội, thiếu con thì
+## đi nuôi lại. Trận đang dở thì về ngay trước trận. moved là để nói cho người chơi biết vì sao màn hình khác lúc tắt.
+static func _to_trips(old: Dictionary) -> Dictionary:
+	var trips := Trips.new()
+	var flock: Dictionary = old.get("base", old.get("state", {}))
+	var roster := trips.begin(int(old.get("flock", 0)), int(flock.get("name_seed", old.get("played", 0))))
+	var data := {"stage": HOME, "moved": true, "played": old.get("played", -1)}
+	if not flock.is_empty():
+		trips.pack_bags(roster, {"armor": flock.get("armor", 0), "recall": flock.get("recall", 0)})
+		trips.adopt(roster, flock.get("groups", []), flock.get("named", []))
+	if old.get("stage", "") == BATTLE and old.get("rewarded", false) and trips.next(roster) == "":
+		# Đã hạ được Kẻ Nuốt rồi thì giữ nguyên trận thắng
+		data.merge({"stage": BATTLE, "places": [], "shape": old.shape, "seed": old.seed, "orders": old.orders, "rewarded": true, "hero": old.get("hero", 0)}, true)
+		for place: int in old.places:
+			data.places.append(flock.groups[place].body)
+	data.roster = roster.pack()
+	return data
 
 
 static func _usable(data: Dictionary) -> bool:
-	match data.get("stage", ""):
-		FIRST:
-			return data.has("state") and unpack(data.state, Board.new("zone_1", "")) != null
-		SECOND:
-			# Chưa có state là vừa xong chặng một, chưa chia điểm
-			return int(data.get("flock", 0)) > 0 and (not data.has("state") or unpack(data.state, Board.new("zone_1", "second_run")) != null)
+	if data.get("stage", "") == FIRST:
+		return data.has("state") and unpack(data.state, Board.new("zone_1", "")) != null
+	var roster: Roster = Roster.unpack(data.roster) if data.get("roster") is Dictionary else null
+	if roster == null:
+		return false
+	var body: String = data.get("body", "")
+	match data.stage:
+		HOME:
+			return true
+		TRIP:
+			return body in Trips.ORDER and data.has("state") and unpack(data.state, Board.new("zone_1", Trips.level(body))) != null
+		LESSON:
+			return body in Trips.ORDER and roster.slots[body].kin != ""
 		BATTLE:
-			var kins: Dictionary = DataFiles.read("kins")
-			return data.has("base") and data.get("crew", []).size() == 3 and data.crew.all(func(row: Dictionary) -> bool: return kins.has(row.get("kin", "")))
+			return Trips.new().next(roster) == "" and data.get("places", []).size() == Trips.ORDER.size() and data.has_all(["seed", "orders"])
 	return false
 
 

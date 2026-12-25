@@ -10,15 +10,20 @@ var names: Dictionary = DataFiles.read("names")
 
 ## Đặt cho nhóm một đầu đàn. why là chuyện khiến nó có tên: wave, alone, blood, grown.
 func crown(state: RunState, index: int, why: String) -> String:
-	var left: Array = names[why].filter(func(name_: String) -> bool: return not name_ in state.named)
-	if left.is_empty():
-		for key: String in ["grown", "alone", "blood", "wave"]:
-			left += names[key].filter(func(name_: String) -> bool: return not name_ in state.named)
-	var chosen: String = left[absi(hash([state.name_seed, state.named.size()])) % left.size()]
+	var chosen := choose_name(state.named, state.name_seed, why)
 	state.named.append(chosen)
 	state.groups[index].leader = chosen
 	state.groups[index].heir = 0
 	return chosen
+
+
+## Một tên chưa con nào mang. Hết tên hợp chuyện thì lấy tên ở các bảng khác.
+func choose_name(named: Array[String], name_seed: int, why: String) -> String:
+	var left: Array = names[why].filter(func(name_: String) -> bool: return not name_ in named)
+	if left.is_empty():
+		for key: String in ["grown", "alone", "blood", "wave"]:
+			left += names[key].filter(func(name_: String) -> bool: return not name_ in named)
+	return left[absi(hash([name_seed, named.size()])) % left.size()]
 
 
 ## Nhóm đông thì những con khác che được đầu đàn. Ít con quá thì nó bị bắt trước.

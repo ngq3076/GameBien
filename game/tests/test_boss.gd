@@ -274,16 +274,8 @@ func test_the_coach_wins() -> bool:
 	return true
 
 
-## Ra trận đúng những con đã nuôi: không bù, đông quá thì để lại nhà, thua thì nhóm nào cũng còn một con.
-func test_the_flock_musters() -> bool:
-	var groups: Array[Dictionary] = [RunState.new_group("nest", 7), RunState.new_group("nest", 4), RunState.new_group("nest", 5)]
-	for i in 3:
-		groups[i].leader = ["Trôi", "Dạt", "Khách"][i]
-		groups[i].kin = RIGHT[i]
-	var crew := battle.muster(groups)
-	equal(crew.map(func(row: Dictionary) -> int: return row.size), [5, 4, 5], "Số con vào sân")
-	equal(crew.map(func(row: Dictionary) -> int: return row.home), [2, 0, 0], "Số con ở nhà")
-	equal([crew[0].name, crew[0].kin], ["Trôi", SHELL], "Đầu đàn và phái đi theo nhóm")
+## Đứng im thì thua, mà thua thì nhóm nào cũng còn một con. Đông hết cỡ vẫn phải biết đọc đòn mới thắng.
+func test_losing_leaves_someone() -> bool:
 	var state := battle.line_up(RIGHT, 2)
 	while not state.over:
 		battle.play(state, Battle.NONE)

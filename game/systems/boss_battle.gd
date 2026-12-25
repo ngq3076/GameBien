@@ -9,6 +9,8 @@ extends Battle
 const GULP := "gulp"
 const SWEEP := "sweep"
 const LUNGE := "lunge"
+## Ghi vào danh sách lệnh của trận mỗi khi Dốc sức, để dựng lại đúng trận.
+const FIRE := "fire"
 
 var boss: Dictionary = DataFiles.read("boss")
 var formations := Formations.new()
@@ -25,15 +27,6 @@ func _init() -> void:
 
 func last_beat() -> int:
 	return int(boss.beats)
-
-
-## Ba nhóm ra trận đúng như lúc ở tổ, không bù con nào. Đông quá thì chỉ chừng ấy con vào được sân,
-## phần còn lại ở nhà.
-func muster(groups: Array[Dictionary]) -> Array[Dictionary]:
-	var crew: Array[Dictionary] = []
-	for group in groups:
-		crew.append({"name": group.leader, "kin": group.kin, "size": mini(group.size, int(boss.row_most)), "home": maxi(0, group.size - int(boss.row_most))})
-	return crew
 
 
 ## Xếp trận từ tên phái của ba chỗ đứng. sizes rỗng thì nhóm nào cũng bằng nhau. Chỗ nào chưa có nhóm thì tên phái
@@ -166,6 +159,14 @@ func play(state: BattleState, order: String = NONE) -> Dictionary:
 	if not state.over:
 		_threaten(state)
 	return report
+
+
+## Làm lại một bước đã ghi trong ván lưu: một lệnh, hoặc một lần Dốc sức.
+func redo(state: BattleState, order: String) -> Dictionary:
+	if order == FIRE:
+		fire_up(state)
+		return {}
+	return play(state, order)
 
 
 func _refill(state: BattleState) -> void:
