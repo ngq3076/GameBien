@@ -81,8 +81,8 @@ func _on_input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER] and _choices.is_empty() and _age > Buttons.SHIELD_TIME:
-		close("")
 		get_viewport().set_input_as_handled()
+		close("")
 
 
 func _exit_tree() -> void:

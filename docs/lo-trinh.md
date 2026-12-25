@@ -4,12 +4,11 @@
 
 ## Đang ở đây
 
-**Đang ở mốc 5.2: viết lại luồng chơi để người chơi biết mình đang làm gì và để làm gì. Người thiết kế đã duyệt sổ ngày 25/12/2026, đang sửa game trên nhánh `phu/ba-chuyen-nuoi`. Bản đang chơi ở `main` vẫn là 5.1 cho tới khi 5.2 xong hẳn.**
+**Vừa xong 5.2: thấy Kẻ Nuốt trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Mốc kế tiếp là 5.3 Rừng Tảo Trôi, nhưng nên chờ người thiết kế chơi 5.2 và nói đã biết mình đang làm gì chưa rồi mới bắt đầu.**
 
-- Đọc luồng mới ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md). Năm quyết định đã duyệt là D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
-- Làm theo thứ tự các việc 70 tới 77: luật, sổ đội và file lưu, Gợi ý, bảng Đội, màn chuyến nuôi, tập ngắn và trận, chữ và màn đầu, rồi tự chơi lại từ đầu như người mới trước khi giao.
-- Rừng Tảo Trôi lùi sang 5.3.
-- Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Nên đợi 5.2 rồi mới mời người lạ, vì chơi 5.1 thì họ sẽ vướng đúng chỗ người thiết kế đã vướng.
+- Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
+- Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
+- Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
 
 Còn chờ người thiết kế chơi thẳng một lần để biết hết mấy phút. Màn cuối tự báo.
 
@@ -46,8 +45,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 4.7 Góc nhìn | 68 | Lia map như Liên Minh, bản đồ nhỏ, máy không tự đi nữa | `ban-4.7` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ✓ | 5.1 Hàm Cát và Hoa Nọc | 69 | Đủ năm phái, bốn đội khác nhau ra trận, có lý do chơi vòng hai | `ban-5.1` |
-| ▶ | 5.2 Luồng chơi cho rõ | 70 tới 77 | Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn của nó | |
-| ○ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
+| ✓ | 5.2 Luồng chơi cho rõ | 70 tới 77 | Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn của nó | `ban-5.2` |
+| ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
@@ -97,7 +96,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 
 | Nhánh | Ý | Rẽ từ | Tình trạng |
 |---|---|---|---|
-| `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Đã duyệt, đang làm. Xong mốc 5.2 thì nhập vào `main` |
+| `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Đã nhập vào `main` ở mốc 5.2 |
 
 ## Chờ người thiết kế quyết
 
@@ -111,4 +110,6 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Cổng Bản 4 | Câu kết: sáu chiếc vỏ trống và một chỗ chừa lại, "Ai đã chừa sẵn chỗ đó?" có làm muốn chơi tiếp không |
 | 4.4 | Nhạc cụ của ba phái nghe có hợp không, có muốn đổi kiểu nhạc không |
 | 5.1 | Trong năm phái, phái nào không muốn chơi lại. Giăng bẫy và Gieo nọc có đáng dùng không |
+| 5.2 | Chơi tới đâu cũng nói được mình đang làm gì và để làm gì chưa. Chỗ nào còn phải đoán |
+| 5.2 | Mỗi chuyến nuôi dài vừa chưa, khung nhìn của chuyến thứ ba có rộng quá không |
 | 4.5 | Bấm F3 giữa trận: máy hiện bao nhiêu hình mỗi giây. Mức nhắm tới là 60 trên laptop |

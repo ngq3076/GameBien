@@ -219,8 +219,9 @@ func _draw_dashes(card: Control, tone: Color) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _age > Buttons.SHIELD_TIME and not main.disabled:
-		choose(main.get_meta("key"))
+		# Bấm xong là bảng có thể đã rời màn hình, nên nhận phím trước rồi mới làm
 		get_viewport().set_input_as_handled()
+		choose(main.get_meta("key"))
 
 
 func _exit_tree() -> void:

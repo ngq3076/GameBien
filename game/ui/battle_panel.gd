@@ -56,12 +56,12 @@ func _ready() -> void:
 	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.offset_bottom = -20.0
 	_row.offset_top = -20.0
-	_row.add_theme_constant_override("separation", 10)
+	_row.add_theme_constant_override("separation", 8)
 	add_child(_row)
 	for order in ORDERS:
-		_buttons[order] = _add("", func() -> void: ordered.emit(order))
+		_buttons[order] = _add("", func() -> void: ordered.emit(order), 140.0 if order == Battle.RETREAT else 186.0)
 	_plain = _buttons[Battle.PRESS].get_theme_stylebox("normal")
-	_ask = _add(Words.of("tip", "button"), func() -> void: asked.emit())
+	_ask = _add(Words.of("tip", "button"), func() -> void: asked.emit(), 140.0)
 	for one in Formations.new().names():
 		_shapes[one] = _add("%s\n%s" % [Words.of("formation", one), Words.of("formation", one + "_note")], func() -> void: shaped.emit(one))
 	_start = Buttons.make_main(Words.of("battle", "fight"), Vector2(190.0, 70.0))
@@ -70,8 +70,8 @@ func _ready() -> void:
 	_row.add_child(_start)
 
 
-func _add(text: String, act: Callable) -> Button:
-	var button := Buttons.make(text, Vector2(186.0, 70.0), 16)
+func _add(text: String, act: Callable, wide: float = 186.0) -> Button:
+	var button := Buttons.make(text, Vector2(wide, 70.0), 16)
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(act)
 	_row.add_child(button)

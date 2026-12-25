@@ -126,8 +126,8 @@ func shielded() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2]:
 		if event.keycode - KEY_1 < kins.size():
-			_pick(kins[event.keycode - KEY_1])
 			get_viewport().set_input_as_handled()
+			_pick(kins[event.keycode - KEY_1])
 
 
 func _exit_tree() -> void:
