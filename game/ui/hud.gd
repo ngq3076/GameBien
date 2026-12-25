@@ -7,6 +7,8 @@ signal chosen(key: String)
 const VOICE := preload("res://art/fonts/Literata-Italic.ttf")
 const MACHINE := preload("res://art/fonts/JetBrainsMono.ttf")
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
+## Phao dò chỗ trống dọc mép màn hình, mỗi bước chừng này.
+const RIM_STEP := 12.0
 
 var cells: int = 1
 var food: int = 0
@@ -66,6 +68,8 @@ func _ready() -> void:
 	_marks.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
+	# Đổi cỡ cửa sổ lúc đang dừng thì _process không chạy, phao phải tự xếp lại (L-014)
+	_marks.resized.connect(_refloat.call_deferred)
 	add_child(_marks)
 
 
@@ -214,6 +218,11 @@ func _process(delta: float) -> void:
 	_marks.queue_redraw()
 
 
+func _refloat() -> void:
+	_float_beacons()
+	_marks.queue_redraw()
+
+
 ## Xếp phao dọc mép màn hình, tránh các bảng và tránh nhau.
 func _float_beacons() -> void:
 	_afloat.clear()
@@ -228,9 +237,7 @@ func _float_beacons() -> void:
 	for one in beacons:
 		if Rect2(Vector2.ZERO, view).grow(-24.0).has_point(one.spot):
 			continue
-		var pin := _to_rim(one.spot, room)
-		for i in 4:
-			pin = _step_aside(pin, walls, room)
+		var pin := _free_rim(_to_rim(one.spot, room), walls, room)
 		walls.append(Rect2(pin, Vector2.ZERO).grow_individual(62.0, 62.0, 62.0, 62.0))
 		_afloat.append({"at": one.at, "pin": pin, "way": pin.direction_to(one.spot), "name": one.name, "tone": one.tone, "loud": one.loud})
 
@@ -244,18 +251,41 @@ static func _to_rim(spot: Vector2, room: Rect2) -> Vector2:
 	return middle + off * minf(by, 1.0)
 
 
-static func _step_aside(pin: Vector2, walls: Array[Rect2], room: Rect2) -> Vector2:
-	for wall in walls:
-		if not wall.has_point(pin):
-			continue
-		var best := pin
-		var least := INF
-		for way: Vector2 in [Vector2(wall.position.x - 1.0, pin.y), Vector2(wall.end.x + 1.0, pin.y), Vector2(pin.x, wall.position.y - 1.0), Vector2(pin.x, wall.end.y + 1.0)]:
-			if room.grow(2.0).has_point(way) and way.distance_to(pin) < least:
-				least = way.distance_to(pin)
-				best = way
-		return best
+## Chỗ trống gần nhất dọc mép, dò dần ra hai phía. Né từng bảng một thì có lúc bị đẩy qua đẩy lại giữa hai bảng (L-014).
+static func _free_rim(pin: Vector2, walls: Array[Rect2], room: Rect2) -> Vector2:
+	var whole := 2.0 * (room.size.x + room.size.y)
+	var from := _along(pin, room)
+	for i in int(whole / RIM_STEP) + 1:
+		# 0, +1, -1, +2, -2 bước
+		var spot := pin if i == 0 else _rim_at(from + RIM_STEP * ceilf(i * 0.5) * (1.0 if i % 2 == 1 else -1.0), room)
+		if not walls.any(func(wall: Rect2) -> bool: return wall.has_point(spot)):
+			return spot
 	return pin
+
+
+## Quãng đường từ góc trên trái tới một điểm trên mép, đi theo chiều kim đồng hồ.
+static func _along(pin: Vector2, room: Rect2) -> float:
+	var at := pin - room.position
+	if at.y <= 0.5:
+		return at.x
+	if at.x >= room.size.x - 0.5:
+		return room.size.x + at.y
+	if at.y >= room.size.y - 0.5:
+		return 2.0 * room.size.x + room.size.y - at.x
+	return 2.0 * (room.size.x + room.size.y) - at.y
+
+
+static func _rim_at(along: float, room: Rect2) -> Vector2:
+	var wide := room.size.x
+	var tall := room.size.y
+	var s := fposmod(along, 2.0 * (wide + tall))
+	if s < wide:
+		return room.position + Vector2(s, 0.0)
+	if s < wide + tall:
+		return room.position + Vector2(wide, s - wide)
+	if s < 2.0 * wide + tall:
+		return room.position + Vector2(2.0 * wide + tall - s, tall)
+	return room.position + Vector2(0.0, 2.0 * (wide + tall) - s)
 
 
 ## Chỗ trong biển mà phao dưới điểm này chỉ tới. INF là không bấm trúng phao nào.

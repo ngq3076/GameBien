@@ -7,6 +7,8 @@
  "missed": 0.2,
  "opening": 1.25,
  "clumsy": 0.2,
+ "pounce": 1.35,
+ "sting": 0.35,
  "morale_loss": 200,
  "clock": {"pose": 0.75, "react": 3.2, "react_low": 2.2, "low": 0.5, "rest": 1.0, "calm": 1.8, "lessons": 2},
  "moves": {

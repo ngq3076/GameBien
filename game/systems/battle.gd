@@ -24,6 +24,8 @@ class Blow:
 	var flanked: bool = false
 	## Đòn quét: sát thương riêng cho từng hàng còn đứng, thay cho hurt. Rỗng là đòn thường.
 	var spread: Array[float] = []
+	## Nọc ngấm được bao nhiêu phần. Bằng 0 là đòn này không chạm tới da.
+	var sting: float = 1.0
 
 
 var rules: Dictionary = DataFiles.read("battle")
@@ -236,9 +238,9 @@ func _poison(blow: Blow, rows: Array, many: int) -> float:
 		bite = maxf(bite, row.stats.venom)
 		corrode = maxf(corrode, row.stats.corrode)
 	bite += float(_instincts.venom_bloom.venom) * minf(1.0, float(_instincts.crowd) * blooms / many)
-	if bite > 0.0:
+	if bite > 0.0 and blow.sting > 0.0:
 		hit.venom = mini(int(_instincts.venom_bloom.stacks), hit.venom + 1)
-		blow.hurt += hit.pool * bite * hit.venom
+		blow.hurt += hit.pool * bite * hit.venom * blow.sting
 	hit.stats.armor = maxf(0.0, hit.stats.armor - corrode)
 	return blow.hurt * hit.stats.thorns
 

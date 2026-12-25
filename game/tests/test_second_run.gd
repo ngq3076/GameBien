@@ -7,15 +7,23 @@ var turn := Turn.new("zone_1", "second_run")
 
 
 func test_solution_brings_everyone_home() -> bool:
-	var state := turn.start()
-	for season: String in Film.SOLUTION.split("/"):
-		var orders := {}
-		for order in season.split(","):
-			orders[int(order.get_slice(":", 0))] = order.get_slice(":", 1)
-		var report := turn.play_all(state, orders)
-		ok(not report.is_empty(), "mùa %d không đi được: %s" % [state.season + 1, turn.clash(state, orders)])
-		ok(not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "mùa %d có nhóm bị cắn" % state.season)
-	ok(state.reached_nest, "đi đúng lời giải mà chưa về tổ")
+	for way: Array in [[Film.SOLUTION, [Kins.ROOT, Kins.SHELL, Kins.LANCE], ["clean", "seal"]],
+			[Film.OTHERS, [Kins.MAW, Kins.BLOOM, Kins.LANCE], ["trap", "caught", "venom", "venom_drift"]]]:
+		var state := turn.start()
+		var seen := {}
+		for season: String in (way[0] as String).split("/"):
+			var orders := {}
+			for order in season.split(","):
+				orders[int(order.get_slice(":", 0))] = order.get_slice(":", 1)
+			var report := turn.play_all(state, orders)
+			ok(not report.is_empty(), "mùa %d không đi được: %s" % [state.season + 1, turn.clash(state, orders)])
+			ok(not _bitten(report), "mùa %d có nhóm bị cắn" % state.season)
+			for one in report:
+				seen[one.type] = true
+		ok(state.reached_nest, "đi đúng lời giải mà chưa về tổ")
+		for kin: String in way[1]:
+			ok(state.groups.any(func(group: Dictionary) -> bool: return group.kin == kin), "lời giải phải nuôi ra %s" % kin)
+		ok(seen.has_all(way[2] as Array), "lời giải phải có đủ các chuyện %s" % [way[2]])
 	return true
 
 
@@ -67,7 +75,7 @@ func test_forecast_matches_play() -> bool:
 			ok(places.all(func(at: String) -> bool: return places.count(at) == 1), "seed %d mùa %d: hai nhóm chung một ô" % [seed_, season])
 			for i in 3:
 				if state.active(i):
-					ok(state.hunter_in(state.groups[i].at).get("mood", "fed") == "fed", "seed %d mùa %d: nhóm %d đứng cùng bầy còn đói" % [seed_, season, i + 1])
+					ok(not Hunters.hungry(state.hunter_in(state.groups[i].at)), "seed %d mùa %d: nhóm %d đứng cùng bầy còn đói" % [seed_, season, i + 1])
 			if state.reached_nest or state.lost:
 				break
 	return true
@@ -166,7 +174,7 @@ func test_regrouping_after_a_lost_battle() -> bool:
 	var bodies: Array[String] = ["glider", "crawler", "dome"]
 	for i in 3:
 		old.groups[i].body = bodies[i]
-		old.groups[i].kin = turn.kins.rules.bodies[bodies[i]].kin
+		old.groups[i].kin = turn.kins.rules.bodies[bodies[i]].kins[i % turn.kins.rules.bodies[bodies[i]].kins.size()]
 		old.groups[i].size = 4
 	var state := turn.regroup(old, [1, 3, 1])
 	equal(state.groups.map(func(group: Dictionary) -> int: return group.size), [1, 3, 1], "Số con còn lại")
@@ -300,6 +308,126 @@ func test_stone_shell() -> bool:
 			ok(int(trial.blood.get("moss_shelf", 0)) > 0, "Máu dồn lại trong ô")
 			_rests(trial, 2, Kins.SHELL)
 	return true
+
+
+## Trườn nằm rình hai mùa liền trong nước sạch thì lên Hàm Cát. Bầy săn bơi vào bẫy thì không cắn được, nằm lại hai mùa.
+func test_sand_maw() -> bool:
+	var state := turn.start()
+	var pack := state.hunters[0]
+	state.hunters.clear()
+	state.groups[0].merge({"body": "crawler", "size": 3, "at": "gravel_flat"}, true)
+	equal(turn.refusal(state, Turn.TRAP, 0), "tired", "chưa vào phái mà đã giăng bẫy được, lý do")
+	turn.play_all(state, {})
+	equal(state.groups[0].kin, "", "rình một mùa, phái")
+	turn.play_all(state, {})
+	equal(state.groups[0].kin, Kins.MAW, "rình hai mùa liền thì phái")
+	state.hunters.append(pack)
+	pack.at = "before_gap"
+	state.blood["gravel_flat"] = 3
+	var plain := state.copy()
+	ok(_bitten(turn.play_all(plain, {})), "Không giăng bẫy mà bầy đói bơi vào thì phải bị cắn")
+	var seen := turn.forecast_all(state, {0: Turn.TRAP})
+	var report := turn.play_all(state, {0: Turn.TRAP})
+	equal(str(seen.report), str(report), "xem trước cú giăng bẫy")
+	ok(not _bitten(report) and report.any(func(one: Dictionary) -> bool: return one.type == "caught"), "Bẫy phải giữ được bầy săn: %s" % [report])
+	equal([pack.at, pack.mood, state.groups[0].size], ["gravel_flat", "held", 3], "Bầy mắc bẫy nằm ở")
+	ok(not turn.kins.ready(state.groups[0], Kins.MAW), "Giăng bẫy xong phải nghỉ")
+	var stays := state.copy()
+	ok(not _bitten(turn.play_all(stays, {})), "Mùa đầu bầy còn kẹt")
+	ok(_bitten(turn.play_all(stays, {})), "Hết hạn mà còn nằm chung thì bị cắn")
+	turn.play_all(state, {0: "warm_pool"})
+	equal(turn.refusal(state, "gravel_flat", 0), "", "Ô có bầy mắc bẫy thì vẫn đi qua được, lý do")
+	turn.play_all(state, {})
+	equal(pack.mood, "return", "Hết hạn thì bầy vùng ra")
+	return true
+
+
+## Ăn ở nhà thì có máu, nên không tính là rình. Vừa bơi tới cũng không tính.
+func test_lurking_needs_clean_water() -> bool:
+	var state := turn.start()
+	state.hunters.clear()
+	state.groups[0].merge({"body": "crawler", "size": 2}, true)
+	turn.play_all(state, {})
+	equal(state.groups[0].lurk, 0, "Vừa ăn xong, số mùa rình")
+	turn.play_all(state, {0: "gravel_flat"})
+	equal(state.groups[0].lurk, 0, "Vừa bơi tới, số mùa rình")
+	turn.play_all(state, {})
+	equal([state.groups[0].lurk, state.groups[0].in_blood], [1, 1], "Rình và đứng giữa máu đếm riêng")
+	return true
+
+
+## Vòm ở sát bầy đói hai mùa thì lên Hoa Nọc. Nọc trôi như máu, bầy săn không vào và không ở lại được ô có nọc.
+func test_venom_bloom() -> bool:
+	var state := turn.start()
+	state.groups[2].merge({"body": "dome", "size": 3, "at": "stone_door"}, true)
+	# Dọn hết mồi để cả vùng không có giọt máu nào kéo bầy đi chỗ khác
+	for area in state.prey:
+		state.prey[area] = 0
+	turn.play_all(state, {})
+	equal(state.groups[2].kin, "", "ở sát một mùa, phái")
+	turn.play_all(state, {})
+	equal(state.groups[2].kin, Kins.BLOOM, "ở sát hai mùa thì phái")
+	var pack := state.hunters[1]
+	equal([pack.at, pack.mood], ["second_gap", "guard"], "Bầy chắn Khe Thứ Hai")
+	turn.play_all(state, {2: Turn.VENOM})
+	equal(int(state.venom.get("second_gap", 0)), 2, "Nọc trôi xuống khe, còn")
+	equal(int(state.venom.get("stone_door", 0)), 0, "Chỗ cũ sạch nọc, còn")
+	turn.play_all(state, {})
+	ok(pack.at != "second_gap" and pack.at != "stone_door", "Nọc tới thì bầy phải bỏ khe, đang ở %s" % pack.at)
+	equal(turn.refusal(state, "second_gap", 2), "", "Khe trống rồi thì vào được, lý do")
+	equal(int(state.venom.get("blind_hollow", 0)), 1, "Nọc trôi tiếp, còn")
+	turn.play_all(state, {})
+	ok(state.venom.is_empty(), "Ba mùa thì nọc tan hết: %s" % state.venom)
+	return true
+
+
+func test_venom_stops_hunters_and_food() -> bool:
+	var state := turn.start()
+	var pack := state.hunters[1]
+	state.hunters.remove_at(0)
+	state.blood["stone_door"] = 5
+	state.venom["stone_door"] = 2
+	turn.play_all(state, {})
+	equal(pack.at, "second_gap", "Máu gọi mà ô đó có nọc thì bầy đứng ngoài, ở")
+	state.venom = {"moss_shelf": 3}
+	state.groups[2].at = "moss_shelf"
+	var had: int = state.prey["moss_shelf"]
+	turn.play_all(state, {})
+	equal(state.prey["moss_shelf"], had, "Ô có nọc thì không ai ăn được, mồi còn")
+	# Không còn ô nào trống thì nằm im, và không cắn ai
+	var boxed := turn.start()
+	var held := boxed.hunters[1]
+	boxed.hunters.remove_at(0)
+	boxed.venom = {"second_gap": 3, "stone_door": 3, "blind_hollow": 3}
+	var report := turn.play_all(boxed, {})
+	equal(held.at, "second_gap", "Bị nọc vây thì nằm im ở")
+	ok(not _bitten(report), "Đang trúng nọc mà vẫn cắn được")
+	return true
+
+
+## Hai ngả đếm riêng, xong trước theo trước, và việc đã xong thì không mất.
+func test_the_first_deed_wins_and_stays() -> bool:
+	var state := turn.start()
+	state.hunters.clear()
+	state.groups[2].merge({"body": "dome", "size": 2, "at": "slant"}, true)
+	for i in 3:
+		turn.play_all(state, {})
+	equal([state.groups[2].kin, state.groups[2].calling], ["", Kins.SHELL], "Hai con thì đợi, việc đã xong")
+	turn.play_all(state, {2: "stone_door"})
+	equal([state.groups[2].still, state.groups[2].calling], [0, Kins.SHELL], "Bơi đi thì việc đã xong vẫn còn")
+	state.groups[2].size = 3
+	turn.play_all(state, {})
+	equal(state.groups[2].kin, Kins.SHELL, "Đủ ba con là lên ngay")
+	# Hai việc xong cùng mùa thì theo việc khó hơn
+	var both := turn.start()
+	both.groups[2].merge({"body": "dome", "size": 3, "at": "stone_door", "still": 2, "near": 1}, true)
+	turn.play_all(both, {2: "stone_door"})
+	equal(both.groups[2].kin, Kins.BLOOM, "Xong cả hai việc cùng mùa thì")
+	return true
+
+
+func _bitten(report: Array[Dictionary]) -> bool:
+	return report.any(func(one: Dictionary) -> bool: return one.type == "attack")
 
 
 ## Ra chiêu xong phải nghỉ đúng hai mùa.

@@ -195,11 +195,11 @@ func act(order: String, report: Dictionary) -> void:
 	await boss.pose("rest", 0.6)
 
 
-## Mỗi lệnh có một phái xướng lên trước: Dồn là Rễ Xương, Giữ là Mai Đá, Vòng sườn là Mũi Lao.
+## Mỗi lệnh có một phái xướng lên trước: Dồn là phái của Trườn, Giữ là phái của Vòm, Vòng sườn là Mũi Lao.
 func _lead_call(order: String) -> void:
-	var kin: String = sound.music.rules.orders.get(order, "")
-	if rows.any(func(flock: CellGroupView) -> bool: return flock.kin == kin and not flock.cells.is_empty()):
-		sound.music.call_kin(kin)
+	for kin: String in sound.music.rules.orders.get(order, []):
+		if rows.any(func(flock: CellGroupView) -> bool: return flock.kin == kin and not flock.cells.is_empty()):
+			sound.music.call_kin(kin)
 
 
 ## Những con ngã ở từng hàng. Bị nuốt thì bay vào miệng, trúng đòn thì tan ra thành máu.

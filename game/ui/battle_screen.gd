@@ -144,7 +144,7 @@ func _bodies() -> Array[String]:
 	var found: Array[String] = []
 	for one in crew:
 		for body: String in _kins.bodies:
-			if _kins.bodies[body].kin == one.kin:
+			if one.kin in _kins.bodies[body].kins:
 				found.append(body)
 	return found
 
@@ -385,8 +385,11 @@ func _process(delta: float) -> void:
 		var many := arena.rows[i].cells.size()
 		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
 		if many > 0 and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
-			panel.names.append({"lines": [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("run", "size") % many]],
-				"at": arena.label_at(i), "hot": i in arena.threatened})
+			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("run", "size") % many]]
+			if state == null:
+				# Đang xếp đội thì nói luôn phái này giỏi gì, vào trận rồi thì thôi cho đỡ rối
+				lines.append(Words.of("battle", "role_" + str(crew[i].kin)))
+			panel.names.append({"lines": lines, "at": arena.label_at(i), "hot": i in arena.threatened})
 
 
 ## Rời cửa sổ giữa trận thật thì dừng lại, khỏi bị đánh lúc không nhìn.

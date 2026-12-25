@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --headless --path game --fixed-fps 24 --script res://tests/every_button.gd -- part=1/4
 
-const PLACES: Array[String] = ["start", "first:5", "points", "second:0", "second:12", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "puzzle", "question"]
+const PLACES: Array[String] = ["start", "first:5", "points", "second:0", "second:12", "others:14", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "puzzle", "question"]
 const AFTER := 72
 const REPLAYS := 10
 ## Đợi quá chừng này hình mà chưa có gì để bấm thì thôi, khỏi treo máy.

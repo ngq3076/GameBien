@@ -3,45 +3,14 @@
  "rest": 2,
  "kin_size": 3,
  "bodies": {
-  "crawler": {
-   "name": "Trườn",
-   "home": [
-    "sand",
-    "cave"
-   ],
-   "seasons": 3,
-   "kin": "bone_root"
-  },
-  "dome": {
-   "name": "Vòm",
-   "home": [
-    "reef",
-    "kelp"
-   ],
-   "seasons": 3,
-   "kin": "stone_shell"
-  },
-  "glider": {
-   "name": "Lướt",
-   "home": [
-    "open_water",
-    "stream"
-   ],
-   "seasons": 3,
-   "kin": "lance_fin"
-  }
+  "crawler": {"name": "Trườn", "home": ["sand", "cave"], "seasons": 3, "kins": ["bone_root", "sand_maw"]},
+  "dome": {"name": "Vòm", "home": ["reef", "kelp"], "seasons": 3, "kins": ["stone_shell", "venom_bloom"]},
+  "glider": {"name": "Lướt", "home": ["open_water", "stream"], "seasons": 3, "kins": ["lance_fin"]}
  },
  "home_food": 1,
- "lance_fin": {
-  "name": "Mũi Lao",
-  "swims": 3
- },
- "bone_root": {
-  "name": "Rễ Xương",
-  "in_blood": 2
- },
- "stone_shell": {
-  "name": "Mai Đá",
-  "still": 3
- }
+ "lance_fin": {"name": "Mũi Lao", "swims": 3},
+ "bone_root": {"name": "Rễ Xương", "in_blood": 2},
+ "stone_shell": {"name": "Mai Đá", "still": 3},
+ "sand_maw": {"name": "Hàm Cát", "lurk": 2, "hold": 2},
+ "venom_bloom": {"name": "Hoa Nọc", "near": 2, "venom": 3}
 }

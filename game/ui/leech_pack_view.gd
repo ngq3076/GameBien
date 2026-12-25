@@ -1,6 +1,7 @@
 class_name LeechPackView
 extends Node2D
 ## Bầy Mút: vài thân dài quấn nhau chắn khe. Ngửi thấy máu thì đèn đỏ chạy dọc thân, rồi cả bầy đi.
+## Mắc bẫy của Hàm Cát thì cả bầy bị ghìm thành một búi, giãy mà không đi được.
 
 const SHADER := preload("res://ui/shaders/strand.gdshader")
 
@@ -41,7 +42,7 @@ func sniff() -> void:
 
 func set_mood(value: String) -> void:
 	mood = value
-	_want_alert = {"follow": 1.0, "search": 0.45, "return": 0.25, "guard": 0.12}.get(value, 0.0)
+	_want_alert = {"follow": 1.0, "held": 0.7, "search": 0.45, "return": 0.25, "guard": 0.12}.get(value, 0.0)
 
 
 func travel(points: PackedVector2Array, seconds: float) -> Signal:
@@ -94,6 +95,8 @@ func _swim(delta: float) -> void:
 		var wide := Vector2(cos(spin) * (62.0 + 9.0 * i), sin(spin * 1.31 + i) * (54.0 + 6.0 * i))
 		if mood == "fed":
 			wide = Vector2(cos(spin * 0.35), sin(spin * 0.35)) * (38.0 + 11.0 * i)
+		elif mood == "held":
+			wide = Vector2.from_angle(i * TAU / eels.size() + 0.5 * sin(_clock * 6.0 + i * 1.7)) * (26.0 + 8.0 * sin(_clock * 9.0 + i * 2.9))
 		# Lúc đuổi thì xòe ra thành hàng, mỗi con một nhịp, không dính vào nhau thành một khúc
 		var rank := i - (eels.size() - 1) * 0.5
 		var fan := _way.orthogonal() * rank * 44.0 - _way * (absf(rank) * 46.0 + 14.0 * sin(_clock * 5.0 + i * 1.9))

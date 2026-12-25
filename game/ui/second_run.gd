@@ -97,6 +97,20 @@ func _graves() -> String:
 		return Words.of("run", "grave") % [one.name, turn.board.areas[one.at].name, one.season]))
 
 
+## Đã nuôi ra những phái nào qua mọi ván, còn phái nào chưa gặp. Ghi luôn ba phái vừa về tổ.
+func _met() -> String:
+	Progress.meet(state.groups.map(func(group: Dictionary) -> String: return group.kin))
+	var known := Progress.kins_met()
+	var all: Array[String] = []
+	for body: String in turn.kins.rules.bodies:
+		all.append_array(turn.kins.rules.bodies[body].kins)
+	var called := func(one: String) -> String: return turn.kins.rules[one].name
+	var left := all.filter(func(one: String) -> bool: return not one in known)
+	if left.is_empty():
+		return Words.of("run", "met_all").replace("{all}", str(all.size()))
+	return Words.of("run", "met").replace("{have}", str(all.size() - left.size())).replace("{all}", str(all.size())).replace("{kins}", ", ".join(left.map(called)))
+
+
 func _on_chosen(key: String) -> void:
 	match key:
 		"recall":
@@ -450,7 +464,7 @@ func _finish() -> void:
 	_crew = BossBattle.new().muster(state.groups)
 	Journey.crew = _crew
 	SaveGame.write({"stage": SaveGame.BATTLE, "crew": _crew, "base": SaveGame.pack(state), "orders": []})
-	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves(), Words.of("run", "rising_blood" if _bites > 0 else "rising_light")] as Array[String],
+	_hud.title([Words.of("run", "won"), Words.of("run", "won_line") % [state.season, state.total()], Words.of("run", "bites") % _bites if _bites > 0 else Words.of("run", "no_bites"), _graves(), _met(), Words.of("run", "rising_blood" if _bites > 0 else "rising_light")] as Array[String],
 		{"swallower": Words.of("run", "swallower"), "drill": Words.of("run", "drill")})
 
 

@@ -38,10 +38,12 @@ Nhóm có thân và từ **3 con** trở lên, làm đủ việc thì lên phái
 | Thân | Việc | Thành |
 | --- | --- | --- |
 | Trườn | Đứng giữa máu 2 mùa, kể cả máu do mình ăn | Rễ Xương |
+| Trườn | Nằm yên 2 mùa liền ở nhà mình, nước sạch máu | Hàm Cát |
 | Vòm | Nằm yên 3 mùa liền | Mai Đá |
+| Vòm | 2 mùa ở ô kề một bầy săn còn đói | Hoa Nọc |
 | Lướt | Bơi 3 mùa liền | Mũi Lao |
 
-Việc đếm từ lúc có thân. Đủ việc mà chưa đủ con thì đợi, đủ con là lên ngay. Riêng bơi liền và nằm yên mà đứt quãng thì đếm lại từ đầu.
+Việc đếm từ lúc có thân, xong việc nào trước thì theo phái đó. Việc nào cần làm liền mà đứt quãng thì đếm lại từ đầu, nhưng đã xong rồi thì không mất nữa: chưa đủ con thì đợi, đủ con là lên ngay. Mỗi vòng vẫn đúng ba thân và ba phái, nên phải chơi ít nhất hai vòng mới gặp đủ năm phái.
 
 ### Ăn và đẻ
 
@@ -101,4 +103,5 @@ Màn `second_run.tscn`.
 
 ## History
 
+- 2026-12-25: Trườn và Vòm có hai ngả lên phái (Bản 5.1). Việc đã xong thì không mất.
 - 2026-12-24: trang mới, thay cho "lượt hai" của Bản 2.

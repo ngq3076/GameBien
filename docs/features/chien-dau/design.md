@@ -1,6 +1,6 @@
 # Chiến đấu
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài khoảng 3 nhịp, nên mỗi lệnh đều nặng. Phái nào đánh kiểu gì, khắc ai, hợp lúc nào thì xem [Phái hệ](../phai-he/design.md).
 
@@ -79,6 +79,24 @@ Mỗi ô là phần trăm thắng trong 300 trận, cả ba phái, mỗi nhóm 4
 | Vòng tròn | 100 (100) | 52 (77) | 29 (52) | 2 (3) | 3 (40) |
 
 Đánh giỏi thì xong sau 7 tới 10 nhịp, khoảng một phút. Không bấm gì thì thua sau 4 tới 10 nhịp.
+
+Từ Bản 5.1 có bốn đội khác nhau có thể ra trận. Cùng đội hình Vành trăng, mỗi nhóm 4 con, 150 trận mỗi ô. Cột "7 trên 10" dễ hơn bảng trên, vì ba lần còn lại là bấm bừa nên vẫn có lúc trúng:
+
+| Đội, ngoài Mũi Lao | Đáp đúng hết | Đúng 7 trên 10 | Bấm bừa | Bấm mãi một lệnh |
+| --- | --- | --- | --- | --- |
+| Rễ Xương, Mai Đá | 100 | 79 | 3 | 0 |
+| Rễ Xương, Hoa Nọc | 100 | 92 | 9 | 1 |
+| Hàm Cát, Mai Đá | 100 | 80 | 6 | 0 |
+| Hàm Cát, Hoa Nọc | 100 | 83 | 7 | 0 |
+
+Rễ Xương đi với Hoa Nọc dễ hơn một chút, vì một bên hồi Máu còn một bên rút Máu nó dần. `test_all_four_teams_are_fair` giữ cho bốn đội không lệch nhau quá 25 điểm.
+
+Hai phái mới trong trận này:
+
+- **Hàm Cát** đánh mạnh gấp 1,35 ở nhịp cả đàn đáp đúng. Đáp sai thì như thường.
+- **Hoa Nọc** để lại nọc ngấm dần, nhưng chỉ bằng 0,35 sức nọc của trận thường, và chỉ ngấm đủ khi đáp đúng. Để nguyên thì đội có Hoa Nọc đứng Giữ mãi cũng thắng.
+
+Lúc xếp đội, dưới tên mỗi nhóm có một dòng nói phái đó giỏi gì.
 
 Số nằm ở `game/data/boss.json`. Trong trận này Kẻ Nuốt có 800 Máu và đàn hoảng chậm hơn trận thường (200 thay vì 290), khác với bảng quái, vì bảng đó tính cho máy tự đánh.
 
@@ -183,6 +201,7 @@ Màn `battle.tscn`.
 
 ## History
 
+- 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.
 - 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.
 - 2026-12-24: đội hình lấy từ ba nhóm của lượt hai.
 - 2026-12-24: người thiết kế muốn miệng Kẻ Nuốt chi tiết và rùng rợn hơn. Vẽ lại: bốn vòng răng móc lùi vào họng, môi thịt, râu cảm, nhớt, dưới đáy còn le lói đèn của những kẻ đã bị nuốt. Ngậm miệng răng vẫn chìa ra.

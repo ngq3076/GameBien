@@ -97,7 +97,7 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 	for i in state.groups.size():
 		var group := state.groups[i]
 		if state.active(i) and group.kin == "" and turn.board.is_growing():
-			_note.text += "\n" + _next_form(turn, group, i)
+			_note.text += "\n" + _next_form(turn, state, i)
 		elif state.active(i) and group.kin != "":
 			var how := "kin_ready" if turn.kins.ready(group, group.kin) else ("kin_lost" if group.leader == "" else "kin_tired")
 			var line := Words.of("run", how).replace("{n}", str(i + 1)).replace("{kin}", turn.kins.rules[group.kin].name)
@@ -116,24 +116,39 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 
 
 ## Nhóm này còn thiếu gì thì lên dạng kế tiếp.
-func _next_form(turn: Turn, group: Dictionary, index: int) -> String:
+func _next_form(turn: Turn, state: RunState, index: int) -> String:
 	var kins := turn.kins
+	var group := state.groups[index]
 	var line := ""
 	if group.body == "":
 		var best := ""
 		for body: String in group.lived:
+			# Thân đã có nhóm khác mang thì sống bao lâu ở đó cũng không thành được nữa
+			if kins.taken(state, body):
+				continue
 			if best == "" or group.lived[body] > group.lived[best]:
 				best = body
 		if best == "":
 			return Words.of("run", "form_none").replace("{n}", str(index + 1))
 		line = Words.of("run", "form_body").replace("{form}", kins.rules.bodies[best].name).replace("{have}", str(mini(group.lived[best], int(kins.rules.bodies[best].seasons)))).replace("{all}", str(int(kins.rules.bodies[best].seasons)))
 	else:
-		var kin := kins.next_kin(group)
-		var all := int(kins.rules[kin][Kins.DEEDS[kin]])
-		line = Words.of("run", "form_" + kin).replace("{have}", str(all - kins.deed_left(group))).replace("{all}", str(all))
+		if group.calling != "":
+			line = Words.of("run", "form_called").replace("{kin}", kins.rules[group.calling].name)
+		else:
+			var ways: Array = kins.paths(group).map(_way.bind(kins, group))
+			line = Words.of("run", "form_two" if ways.size() > 1 else "form_one").replace("{first}", ways[0]).replace("{second}", ways[-1])
+		line = line.replace("{body}", kins.rules.bodies[group.body].name)
 		if group.size < int(kins.rules.kin_size):
 			line += Words.of("run", "form_few") % int(kins.rules.kin_size)
+		elif group.leader == "":
+			line += Words.of("run", "form_leader")
 	return line.replace("{n}", str(index + 1))
+
+
+## Một ngả lên phái: tên phái và đã làm được mấy phần việc.
+func _way(kin: String, kins: Kins, group: Dictionary) -> String:
+	var all := int(kins.rules[kin][Kins.DEEDS[kin]])
+	return Words.of("run", "form_" + kin).replace("{have}", str(all - kins.deed_left(group, kin))).replace("{all}", str(all))
 
 
 func thinking(on: bool) -> void:

@@ -98,7 +98,7 @@ func _say(line: String, task: String, at: String) -> Dictionary:
 
 func _open(state: RunState) -> bool:
 	var pack := state.hunter_in(GAP)
-	return pack.is_empty() or pack.mood == "fed"
+	return not Hunters.hungry(pack)
 
 
 ## Đi nước này thì mùa sau bầy chắn khe có bỏ đi không. Hỏi thẳng luật, không đoán.

@@ -13,6 +13,8 @@ var boss: Dictionary = DataFiles.read("boss")
 var formations := Formations.new()
 ## Buổi tập: sau mỗi nhịp hai bên đầy lại như cũ, nên không ai thắng, không ai thua.
 var practice: bool = false
+## Nhịp đang tính có được đáp đúng không.
+var _answered: bool = false
 
 
 func _init() -> void:
@@ -168,14 +170,21 @@ func _threaten(state: BattleState) -> void:
 
 func _share(state: BattleState, row: BattleState.Row, at: int) -> float:
 	var place := state.sides[0].find(row)
-	return formations.deal(state.shape, place) if place >= 0 else super(state, row, at)
+	if place < 0:
+		return super(state, row, at)
+	# Hàm Cát rình cả trận chỉ để chờ lúc nó hở sườn
+	var pounce := float(boss.pounce) if _answered and row.stats.lineage == "sand_maw" else 1.0
+	return formations.deal(state.shape, place) * pounce
 
 
 func _aim(state: BattleState, live: Array[Array], side: int, order: String) -> Blow:
 	var move: Dictionary = boss.moves[state.move]
 	var answered: bool = order == move.answer
 	if side == 0:
+		_answered = answered
 		var mine := super(state, live, side, order)
+		# Thân nó to nên nọc ngấm chậm. Đánh hụt thì nọc cũng hụt theo
+		mine.sting = float(boss.sting) * (1.0 if answered else (0.0 if order == NONE else float(boss.clumsy)))
 		if order == NONE:
 			mine.hurt = 0.0
 			mine.grabbed = 0.0

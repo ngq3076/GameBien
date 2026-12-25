@@ -114,7 +114,7 @@ func _choices(state: RunState) -> Array[Dictionary]:
 		if not state.active(i):
 			continue
 		var more: Array[Dictionary] = []
-		for pick: String in _turn.reach(state, i) + ([state.groups[i].at, Turn.CLEAN, Turn.SEAL] as Array[String]):
+		for pick: String in _turn.reach(state, i) + ([state.groups[i].at] + Turn.SKILLS.keys()):
 			if _turn.refusal(state, pick, i) != "":
 				continue
 			for old in all:
@@ -136,7 +136,7 @@ func _far(state: RunState) -> float:
 			var path := _turn.board.path(state.groups[i].at, nest)
 			far += path.size()
 			for hunter in state.hunters:
-				if hunter.at in path and hunter.mood != "fed":
+				if hunter.at in path and Hunters.hungry(hunter):
 					far += GUARDED if _brave else 1.5
 	return far
 
@@ -197,10 +197,10 @@ func _to_food(state: RunState, from: String) -> int:
 
 
 func _key(state: RunState) -> String:
-	var parts: Array = [state.blood, state.prey, state.fish]
+	var parts: Array = [state.blood, state.venom, state.prey, state.fish]
 	for group in state.groups:
 		parts.append([group.at, group.size, group.food, group.home, group.tired, group.kin,
-			group.body, group.lived, group.swims, group.in_blood, group.still])
+			group.body, group.lived, group.swims, group.in_blood, group.still, group.lurk, group.near, group.calling])
 	for hunter in state.hunters:
 		parts.append([hunter.at, hunter.mood, hunter.patience, mini(hunter.rest, 9)])
 	return str(parts)

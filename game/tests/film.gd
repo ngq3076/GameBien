@@ -17,6 +17,9 @@ var _stage: Stage
 var _time: float = 0.0
 var _next: float = 0.0
 var _count: int = 0
+## Người gác ngồi xem trọn ván. Người quậy hay bỏ đi giữa chừng nên ít khi thấy một mùa diễn tới cuối.
+var _watch := Watch.new()
+var _told := {}
 
 
 func _read_args() -> void:
@@ -37,6 +40,7 @@ func _initialize() -> void:
 	_game.scripted = true
 	_stage = _game.stage
 	root.add_child(_game)
+	current_scene = _game
 	_play()
 
 
@@ -112,7 +116,7 @@ func _play_blindly(how: PackedStringArray) -> void:
 	quit()
 
 
-## Trên màn hình có đúng bằng trong luật không: mấy con, đứng ở đâu, bầy săn ở đâu, còn bao nhiêu mồi, máu ở ô nào.
+## Trên màn hình có đúng bằng trong luật không: mấy con, đứng ở đâu, bầy săn ở đâu, còn bao nhiêu mồi, máu và nọc ở ô nào.
 func _compare() -> void:
 	compare(_stage, _game.state)
 
@@ -126,12 +130,18 @@ func compare(stage: Stage, state: RunState) -> void:
 			_same("nhóm %d lệch chỗ" % (i + 1), int(stage.flocks[i].center.distance_to(board.position(state.groups[i].at)) > 190.0), 0)
 	for hunter in state.hunters:
 		var pack := stage.packs[hunter.id]
-		_same("bầy %s lệch chỗ" % hunter.id, int(pack._progress >= 1.0 and pack.center.distance_to(board.position(hunter.at)) > 5.0), 0)
+		_same("bầy %s lệch chỗ" % hunter.id, int(pack._progress >= 1.0 and pack.center.distance_to(stage.den(hunter)) > 5.0), 0)
 	for id in state.prey:
 		_same("mồi ở " + id, stage.drifters.count(id), state.prey[id])
 	for id in board.areas:
-		var puffs := stage.blood._puffs.filter(func(puff: BloodView.Puff) -> bool: return puff.area == id and puff.target > 0.0).size()
-		_same("máu ở " + id, roundi(puffs / float(BloodView.PER_LEVEL)), int(state.blood.get(id, 0)))
+		_same("máu ở " + id, _cloud(stage.blood, id), int(state.blood.get(id, 0)))
+		_same("nọc ở " + id, _cloud(stage.venom, id), int(state.venom.get(id, 0)))
+
+
+## Đám khói ở ô này đang vẽ mấy vết.
+func _cloud(view: BloodView, area: String) -> int:
+	var puffs := view._puffs.filter(func(puff: BloodView.Puff) -> bool: return puff.area == area and puff.target > 0.0)
+	return roundi(puffs.size() / float(BloodView.PER_LEVEL))
 
 
 func _same(what: String, shown: int, real: int) -> void:
@@ -141,6 +151,10 @@ func _same(what: String, shown: int, real: int) -> void:
 
 func _process(delta: float) -> bool:
 	_time += delta
+	for wrong in _watch.look(self, delta):
+		if not _told.has(wrong):
+			_told[wrong] = true
+			print("LỆCH giây %.1f: %s" % [_time, wrong])
 	# Không quay phim thì chỉ vẽ vài hình ngay trước mỗi tấm ảnh: nhanh hơn nhiều mà ảnh vẫn y như cũ.
 	var idle := float(_args.every) > 0.0 and not OS.has_feature("movie") and _time + 3.0 * delta < _next
 	RenderingServer.render_loop_enabled = _time >= float(_args.skip) and not idle

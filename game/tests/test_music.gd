@@ -1,16 +1,24 @@
 extends TestCase
 ## Nhạc: phái nào cũng có tiếng riêng, nghe lâu không quen tai, và báo nguy trước khi đàn kịp bơi.
 
-const KINS: Array[String] = ["bone_root", "stone_shell", "lance_fin"]
+## Lấy thẳng từ bảng phái, để thêm phái mới mà quên nhạc là đỏ ngay.
+var kins: Array[String] = _all_kins()
+
+
+static func _all_kins() -> Array[String]:
+	var found: Array[String] = []
+	for body: Dictionary in DataFiles.read("kins").bodies.values():
+		found.append_array(body.kins)
+	return found
 
 
 func test_every_kin_has_its_recordings() -> bool:
 	var music := Music.new()
 	var names: Array[String] = ["hunt", "war_low", "war_high"]
-	for one in KINS + ([Music.NOBODY] as Array[String]):
+	for one in kins + ([Music.NOBODY] as Array[String]):
 		for i in int(music.rules.phrases):
 			names.append("%s_%d" % [one, i + 1])
-	for one in KINS:
+	for one in kins:
 		for i in int(music.rules.calls):
 			names.append("%s_call_%d" % [one, i + 1])
 	for i in int(music.rules.far.count):
@@ -18,14 +26,18 @@ func test_every_kin_has_its_recordings() -> bool:
 	for name_ in names:
 		ok(ResourceLoader.exists(Music.DIR % name_), "thiếu câu nhạc " + name_)
 	for order: String in music.rules.orders:
-		ok(music.rules.orders[order] in KINS, "lệnh %s không có phái xướng" % order)
+		for body: Dictionary in DataFiles.read("kins").bodies.values():
+			var callers: Array = music.rules.orders[order]
+			ok(callers.all(func(kin: String) -> bool: return kin in kins), "lệnh %s có người xướng lạ" % order)
+			# Đội nào cũng phải có người xướng: hoặc cả hai ngả của một thân, hoặc không ngả nào
+			ok(callers.filter(func(kin: String) -> bool: return kin in body.kins).size() in [0, body.kins.size()], "lệnh %s im lặng với một ngả" % order)
 	music.free()
 	return true
 
 
 ## Mười lăm phút đứng yên ở một nhóm: không nghe lại một câu trong vòng ba câu, và có nhiều khoảng lặng.
 func test_fifteen_minutes_do_not_wear_out() -> bool:
-	for kin in KINS:
+	for kin in kins:
 		var music := Music.new()
 		var clock := 0.0
 		var last := {}

@@ -230,5 +230,7 @@ func _process(delta: float) -> void:
 		skin.set_shader_parameter("carapace", cell.kin if kin == Kins.SHELL else 0.0)
 		skin.set_shader_parameter("lance", cell.kin if kin == Kins.LANCE else 0.0)
 		skin.set_shader_parameter("root", cell.kin if kin == Kins.ROOT else 0.0)
+		skin.set_shader_parameter("maw", cell.kin if kin == Kins.MAW else 0.0)
+		skin.set_shader_parameter("bloom", cell.kin if kin == Kins.BLOOM else 0.0)
 	_show_crest()
 	_speed = before.distance_to(center) / maxf(delta, 0.001)

@@ -8,8 +8,9 @@ const RIM := 24.0
 
 var _stage: Stage
 var _held: bool = false
-## Máu trên bản đồ chỉ đổi khi mùa đã diễn xong, không báo trước kết quả.
+## Máu và nọc trên bản đồ chỉ đổi khi mùa đã diễn xong, không báo trước kết quả. Phải chép ra, vì luật sửa thẳng trên sổ.
 var _blood: Dictionary[String, int] = {}
+var _venom: Dictionary[String, int] = {}
 
 
 func setup(stage: Stage) -> void:
@@ -31,7 +32,8 @@ func _process(_delta: float) -> void:
 		_held = false
 		return
 	if not _stage.playing:
-		_blood = _stage.state.blood
+		_blood = _stage.state.blood.duplicate()
+		_venom = _stage.state.venom.duplicate()
 	queue_redraw()
 
 
@@ -65,8 +67,9 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size).grow(3.0), Color(0.01, 0.05, 0.075, 0.9))
 	draw_texture_rect(PICTURE, Rect2(Vector2.ZERO, size), false)
 	for id in _blood:
-		if int(_blood[id]) > 0:
-			Soft.dot(self, board.position(id) * k, 5.0 + 1.6 * int(_blood[id]), Color(0.75, 0.05, 0.08, 0.55))
+		Soft.dot(self, board.position(id) * k, 5.0 + 1.6 * _blood[id], Color(0.75, 0.05, 0.08, 0.55))
+	for id in _venom:
+		Soft.dot(self, board.position(id) * k + Vector2(4.0, 0.0), 4.0 + 1.6 * _venom[id], Color(0.72, 0.58, 1.0, 0.60))
 	var nest := board.position(board.data.nest) * k
 	draw_arc(nest, 6.0, 0.0, TAU, 24, Water.GOLD, 2.0, true)
 	for pack: LeechPackView in _stage.packs.values():

@@ -39,11 +39,11 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 
 ## Các công cụ
 
-- `game/tests/watch.gd`: người gác. Soi màn hình đang chạy và báo điều không bao giờ được phép xảy ra: chữ lộ ruột như `<null>`, nút trống, nút đè nhau hoặc lòi ra ngoài, một màn có hai bảng, sổ và hình lệch nhau, tốc độ kẹt, đứng quá lâu không có gì để bấm, và mọi lỗi của engine.
+- `game/tests/watch.gd`: người gác. Soi màn hình đang chạy và báo điều không bao giờ được phép xảy ra: chữ lộ ruột như `<null>`, nút trống, nút đè nhau hoặc lòi ra ngoài, một màn có hai bảng, sổ và hình lệch nhau, tốc độ kẹt, đứng quá lâu không có gì để bấm, phao đè nhau, bảng hứa điều luật không cho, bản đồ nhỏ báo trước kết quả, và mọi lỗi của engine. Người gác đi cùng người chơi quậy, từng nút, và cả phim tự chơi `film.gd`, `film_second.gd`.
 - `game/tests/every_button.gd`: mở từng chỗ, bấm dồn từng nút, bấm hai nút liền nhau, rồi chơi lại mười lần để tìm thứ không được dọn.
 - `game/tests/monkey.gd`: bấm bừa bằng chuột, chạm, phím, đổi cửa sổ. Chạy lại đúng `from` và `seed` trong báo lỗi là ra y như cũ.
 - `game/tests/steer.gd`: lia map như tay người rồi đo: có mượt không, có tự đi không, chữ có đi cùng biển không.
-- `game/tests/situations.gd`: mở thẳng tới một chỗ bất kỳ. Thêm chỗ mới trong game thì thêm vào đây, hai công cụ trên tự đi qua.
+- `game/tests/situations.gd`: mở thẳng tới một chỗ bất kỳ. Thêm chỗ mới trong game thì thêm vào đây, rồi thêm tên chỗ đó vào `PLACES` của `every_button.gd` và `tools/kiem_sau.py`. `others:<n>` và `rivals:<n>` là đàn có Hàm Cát và Hoa Nọc.
 - `game/tests/hand.gd`: bấm qua đúng đường tay người đi. Đừng gọi thẳng `pressed.emit()` khi muốn kiểm một cái nút, vì cách đó bỏ qua đúng những lỗi người chơi gặp.
 - `tools/thu_trinh_duyet.js`: mở file `.html` thật bằng Chromium. Cần Node và Playwright.
 - F8 trong game: chép báo lỗi. Trong đó chỉ có chuyện trong game, tên hệ máy và tên card đồ họa.

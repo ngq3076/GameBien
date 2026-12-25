@@ -13,6 +13,11 @@ var _clock: float = 0.0
 var _wall: float = 0.0
 var _wall_at: Vector2
 var _wall_wide: float = 0.0
+var _snare: float = 0.0
+var _snare_at: Vector2
+var _snare_wide: float = 0.0
+## Bẫy đã sập hay còn đang há chờ.
+var _snare_shut: bool = false
 var _tap: float = 0.0
 var _tap_at: Vector2
 ## Độ phóng của máy quay, để chữ và nét vẽ luôn to như nhau trên màn hình.
@@ -72,6 +77,7 @@ func _process(delta: float) -> void:
 	_shown = minf(_shown + delta * 5.0, 1.0)
 	_tap = move_toward(_tap, 0.0, delta * 1.8)
 	_wall = move_toward(_wall, 0.0, delta * 0.7)
+	_snare = move_toward(_snare, 0.0, delta * 0.8)
 	queue_redraw()
 	captions.queue_redraw()
 
@@ -82,6 +88,8 @@ func _draw() -> void:
 		draw_arc(_tap_at, 26.0 + 74.0 * wide, 0.0, TAU, 56, Color(Water.GOLD, 0.85 * _tap), 3.5 * _tap + 0.5, true)
 	if _wall > 0.0:
 		_stones(_wall_at, _wall_wide, minf(1.0, _wall))
+	if _snare > 0.0:
+		_teeth(_snare_at, _snare_wide, 0.8 if _snare_shut else 0.0, minf(1.0, _snare))
 	if pointer != Vector2.INF:
 		_point(pointer)
 	for id in _choices:
@@ -102,7 +110,7 @@ func _draw() -> void:
 	for one: Dictionary in _forecast.get("report", []):
 		match one.type:
 			"drift":
-				_blood_step(one)
+				_drift_step(one, Color(1.0, 0.36, 0.34))
 			"hunter":
 				_hunter_step(one)
 			"clean":
@@ -111,11 +119,18 @@ func _draw() -> void:
 						_drain(tag.at)
 			"seal":
 				_stones(_board.position(one.at), float(_board.areas[one.at].radius), _shown)
+			"trap":
+				# Có bầy sẽ mắc thì vòng răng khép dần cho thấy
+				var full: bool = _forecast.report.any(func(other: Dictionary) -> bool: return other.type == "caught" and other.at == one.at)
+				_teeth(_board.position(one.at), float(_board.areas[one.at].radius), (0.4 + 0.4 * sin(_clock * 3.0)) if full else 0.0, _shown)
+			"venom_drift":
+				_drift_step(one, Color(0.80, 0.70, 1.0))
 			"attack":
 				_jaws(_board.position(one.at), one.blocked)
 
 
 func _write() -> void:
+	_marks()
 	for id in places:
 		if id != _target:
 			_name(id, Water.GOLD if id == _board.data.nest else Color(0.80, 0.92, 0.95), 0.82)
@@ -217,25 +232,38 @@ func _dots(path: PackedVector2Array, color: Color, start: float, end: float) -> 
 		Soft.dot(self, Water.along(path, t), 3.4, Color(color, 0.90 * fade))
 
 
+## Vết sẽ trôi theo đường này. Dấu ở đầu kia do _marks vẽ.
+func _drift_step(move: Dictionary, tone: Color) -> void:
+	if move.to != "":
+		_dots(Water.path(_board, move.from, move.to), tone, 0.08, 0.86)
+
+
+## Dấu của vết nằm ở lớp chữ, vì ở lớp này thì đám máu đang có sẵn trong ô che mất.
+func _marks() -> void:
+	for one: Dictionary in _forecast.get("report", []):
+		if one.type == "venom":
+			_venom_mark(_board.position(one.at), int(one.level))
+		elif one.type in ["drift", "venom_drift"] and one.to != "" and int(one.left) > 0:
+			if one.type == "drift":
+				_blood_mark(one)
+			else:
+				_venom_mark(_board.position(one.to), int(one.left))
+
+
 ## Giọt máu: nơi vết sẽ nằm sau mùa này. Số vạch dưới giọt là độ đậm còn lại.
-func _blood_step(move: Dictionary) -> void:
-	if move.to == "":
-		return
-	_dots(Water.path(_board, move.from, move.to), Color(1.0, 0.36, 0.34), 0.08, 0.86)
-	if int(move.left) <= 0:
-		return
+func _blood_mark(move: Dictionary) -> void:
 	var at := _board.position(move.to) + Vector2(0.0, -10.0 + 4.0 * sin(_clock * 2.2))
 	var drop := PackedVector2Array()
 	for i in 25:
 		var a := i / 24.0 * TAU
 		var r := 21.0 * (1.0 + 0.62 * pow(maxf(0.0, -sin(a)), 5.0))
 		drop.append(at + Vector2(cos(a) * r * (1.0 - 0.42 * maxf(0.0, -sin(a))), sin(a) * r))
-	draw_colored_polygon(drop, Color(0.55, 0.02, 0.05, 0.55 * _shown))
+	captions.draw_colored_polygon(drop, Color(0.55, 0.02, 0.05, 0.55 * _shown))
 	drop.append(drop[0])
-	draw_polyline(drop, Color(1.0, 0.42, 0.40, 0.95 * _shown), 2.4, true)
+	captions.draw_polyline(drop, Color(1.0, 0.42, 0.40, 0.95 * _shown), 2.4, true)
 	for i in int(move.left):
 		var x := (i - (int(move.left) - 1) * 0.5) * 13.0
-		Soft.line(self, at + Vector2(x - 4.0, 36.0), at + Vector2(x + 4.0, 36.0), Color(1.0, 0.45, 0.42, _shown), 3.0)
+		Soft.line(captions, at + Vector2(x - 4.0, 36.0), at + Vector2(x + 4.0, 36.0), Color(1.0, 0.45, 0.42, _shown), 3.0)
 
 
 func _hunter_step(one: Dictionary) -> void:
@@ -277,6 +305,56 @@ func _stones(at: Vector2, wide: float, power: float) -> void:
 		draw_colored_polygon(block, Color(0.30, 0.37, 0.40, 0.62 * power))
 		block.append(block[0])
 		draw_polyline(block, Color(0.80, 0.90, 0.92, 0.85 * power), 2.6, true)
+
+
+## Hàm Cát giăng bẫy ở đây: vòng răng cát đứng đó một lúc rồi chìm. shut là bẫy vừa sập.
+func snare(at: Vector2, wide: float, shut: bool = false) -> void:
+	_snare = 2.2
+	_snare_at = at
+	_snare_wide = wide
+	_snare_shut = shut
+
+
+## Vòng răng cong chĩa vào giữa ô. closed là 0 thì há, gần 1 thì khép.
+func _teeth(at: Vector2, wide: float, closed: float, power: float) -> void:
+	var ring := wide * 0.80
+	draw_arc(at, ring + 7.0, 0.0, TAU, 72, Color(0.96, 0.84, 0.62, 0.35 * power), 3.0, true)
+	for i in 14:
+		var root := i * TAU / 14.0 + 0.12
+		var long := ring * lerpf(0.34, 0.66, closed) * (0.86 + 0.14 * sin(i * 2.7))
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		var tones := PackedColorArray()
+		for k in 7:
+			# Răng cong như lưỡi câu: càng gần đầu càng lệch và càng thon
+			var t := k / 6.0
+			var middle := root + 0.34 * t * t
+			var half := 0.066 * (1.0 - t * t) + 0.004
+			outer.append(at + Vector2.from_angle(middle + half) * (ring + 9.0 - long * t))
+			inner.append(at + Vector2.from_angle(middle - half) * (ring + 9.0 - long * t))
+			tones.append(Color(0.42, 0.30, 0.20, 0.45 * power).lerp(Color(1.0, 0.92, 0.74, 0.90 * power), t))
+		var edge := outer.duplicate()
+		inner.reverse()
+		edge.append_array(inner)
+		var lit := tones.duplicate()
+		lit.reverse()
+		tones.append_array(lit)
+		draw_polygon(edge, tones)
+		draw_polyline(outer, Color(1.0, 0.95, 0.82, 0.90 * power), 2.2, true)
+
+
+## Nơi nọc sẽ nằm sau mùa này. Gai nhọn chứ không tròn như giọt máu, và đứng lệch sang phải để cả hai cùng đọc được.
+func _venom_mark(area: Vector2, level: int) -> void:
+	var at := area + Vector2(58.0, -10.0 + 4.0 * sin(_clock * 2.2 + 1.0))
+	var star := PackedVector2Array()
+	for i in 16:
+		star.append(at + Vector2.from_angle(i * TAU / 16.0 + _clock * 0.15) * (27.0 if i % 2 == 0 else 13.0))
+	captions.draw_colored_polygon(star, Color(0.24, 0.12, 0.44, 0.65 * _shown))
+	star.append(star[0])
+	captions.draw_polyline(star, Color(0.86, 0.78, 1.0, 0.95 * _shown), 2.4, true)
+	for i in level:
+		var x := (i - (level - 1) * 0.5) * 13.0
+		Soft.line(captions, at + Vector2(x - 4.0, 36.0), at + Vector2(x + 4.0, 36.0), Color(0.86, 0.78, 1.0, _shown), 3.0)
 
 
 ## Ô này sẽ sạch máu: ba vòng nhạt co vào giữa.

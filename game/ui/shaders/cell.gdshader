@@ -17,6 +17,8 @@ uniform float crawler = 0.0;    // thân Trườn: dẹt, dài, có chân
 uniform float dome = 0.0;       // thân Vòm: mũ dù phía trước, tua phía sau
 uniform float glider = 0.0;     // thân Lướt: hai cánh vây hai bên
 uniform float carapace = 0.0;     // phái Mai Đá: mũ hóa thành mai nhiều tấm
+uniform float maw = 0.0;        // phái Hàm Cát: cặp hàm cong có răng cưa trước đầu, thêm râu dò
+uniform float bloom = 0.0;      // phái Hoa Nọc: vòng tua hải quỳ quanh thân, đầu tua sáng tím
 uniform int form = 0;           // dáng của đầu đàn: 1 con thoi có đuôi, 2 ba thùy, 3 sao gai
 
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
@@ -204,6 +206,46 @@ void fragment() {
 			col = mix(col, vec3(0.98, 0.93, 0.80), strand * 0.85);
 			a = max(a, strand * 0.85);
 		}
+	}
+
+	// Hàm Cát: cặp hàm há rồi khép rất chậm, răng cưa ở mép trong. Năm sợi râu có khoang thò ra dò
+	if (maw > 0.0) {
+		for (int i = 0; i < 5; i++) {
+			float way = (float(i) - 2.0) * 0.40;
+			vec2 out_dir = vec2(cos(way), sin(way));
+			float along = (dot(tail, out_dir) - 0.36) / (0.46 * maw);
+			float bend = 0.050 * along * sin(along * 5.0 - clock * 1.9 + float(i) * 2.3);
+			float off = abs(dot(tail, vec2(-out_dir.y, out_dir.x)) - bend);
+			float feeler = smoothstep(0.017 * (1.2 - clamp(along, 0.0, 1.0)), 0.003, off) * step(along, 1.0) * smoothstep(0.0, 0.12, along) * (1.0 - inside * 0.9);
+			col = mix(col, mix(vec3(0.34, 0.17, 0.12), vec3(1.0, 0.86, 0.66), step(0.5, fract(along * 4.0))), feeler * 0.85);
+			a = max(a, feeler * 0.8);
+		}
+		float t = clamp((tail.x - 0.30) / (0.56 * maw), 0.0, 1.0), open = 0.80 + 0.20 * sin(clock * 0.9 + seed);
+		float arc = 0.07 + 0.27 * open * sin(2.9 * t);
+		float slope = 0.27 * open * 2.9 * cos(2.9 * t) / 0.56;
+		float off = (abs(tail.y) - arc) / sqrt(1.0 + slope * slope);
+		float wide = 0.060 * (1.0 - t * t) + 0.004;
+		float saw = 0.030 * abs(fract(t * 6.5) - 0.5) * 2.0 * smoothstep(0.12, 0.30, t);
+		float jaw = smoothstep(wide + 0.008, wide - 0.006, off) * smoothstep(-wide - saw - 0.008, -wide - saw + 0.006, off) * smoothstep(0.30, 0.42, tail.x) * step(tail.x, 0.30 + 0.56 * maw);
+		vec3 horn = mix(vec3(0.20, 0.09, 0.07), vec3(1.0, 0.83, 0.58), clamp(0.25 + 0.50 * sun + 0.55 * off / wide, 0.0, 1.0));
+		horn += vec3(1.0, 0.95, 0.85) * smoothstep(0.012, 0.0, abs(off - wide * 0.45)) * 0.35;
+		col = mix(col, horn, jaw * 0.95);
+		a = max(a, jaw * 0.94);
+	}
+	// Hoa Nọc: mười tám tua vòng quanh thân, vẫy so le theo nước, đầu tua phình và sáng
+	if (bloom > 0.0) {
+		float way = atan(tail.y, tail.x) / 6.28319 * 18.0, far = length(tail);
+		float id = floor(way), along = clamp((far - 0.40) / ((0.40 + 0.07 * sin(id * 2.7)) * bloom), 0.0, 1.2);
+		float sway = 0.30 * along * sin(along * 3.2 - clock * 1.7 + id * 1.3);
+		float off = abs(fract(way) - 0.5 + sway) * 6.28319 / 18.0 * far;
+		float wide = 0.030 * (1.0 - 0.62 * along) + 0.020 * exp(-(along - 0.90) * (along - 0.90) * 160.0);
+		float arm = smoothstep(wide + 0.007, wide - 0.006, off) * step(0.40, far) * smoothstep(0.0, 0.16, along) * step(along, 1.0) * (1.0 - inside * 0.85);
+		float tip = smoothstep(0.62, 0.95, along);
+		vec3 flesh = mix(vec3(0.16, 0.30, 0.42), vec3(0.62, 0.42, 0.86), along) * (0.65 + 0.6 * sun);
+		flesh = mix(flesh, vec3(0.97, 0.86, 1.0), tip) + vec3(0.30, 0.22, 0.40) * smoothstep(wide, 0.0, off) * 0.5;
+		col = mix(col, flesh, arm * 0.92);
+		a = max(a, arm * 0.88);
+		col += vec3(0.62, 0.40, 0.95) * exp(-(along - 0.90) * (along - 0.90) * 60.0) * exp(-off * 26.0) * bloom * 0.30 * step(0.40, far) * step(along, 1.19);
 	}
 
 	// Quầng sáng ra nước

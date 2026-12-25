@@ -80,7 +80,7 @@ func reason(index: int) -> String:
 	return "go" if _turn.board.distance(pick, nest) < _turn.board.distance(here, nest) else "back"
 
 
-## Đứng yên ở đây là để tiến hóa: vi khuẩn đang ở nhà của một thân, Vòm đang nằm yên, hay Trườn đang đứng giữa máu.
+## Đứng yên ở đây là để tiến hóa: vi khuẩn đang ở nhà của một thân, Vòm đang nằm yên, Trườn đang đứng giữa máu hay đang rình ở nhà.
 func _changing(index: int) -> bool:
 	var group := _state.groups[index]
 	if not _turn.board.is_growing() or group.kin != "":
@@ -88,7 +88,10 @@ func _changing(index: int) -> bool:
 	if group.body == "":
 		var home := _turn.kins.home_of(_turn.board.areas[group.at].terrain)
 		return home != "" and not _turn.kins.taken(_state, home)
-	return group.body == "dome" or (group.body == "crawler" and int(_state.blood.get(group.at, 0)) > 0)
+	if group.calling != "":
+		return false
+	return group.body == "dome" or (group.body == "crawler" and (int(_state.blood.get(group.at, 0)) > 0
+			or _turn.kins.home_of(_turn.board.areas[group.at].terrain) == "crawler"))
 
 
 ## Trong ba mùa tới có bầy nào đang chắn khe mà bỏ đi không.

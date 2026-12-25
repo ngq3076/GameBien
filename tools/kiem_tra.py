@@ -134,6 +134,8 @@ def check_code():
             if re.search(rf"^\t+{held} = ", code, re.M):
                 bad.append(f"{name}: {held} tạo sẵn rồi lại bị thay, cái đầu nằm lại trong máy mãi (L-004)")
         for part in re.split(r"\n(?=(?:static )?func )", code):
+            if re.match(r"func _\w+_mark\(", part) and re.search(r"[^.\w]draw_\w+\(|\(self,", part):
+                bad.append(f"{name}: {part[5:part.index('(')]} vẽ ở lớp biển. Dấu báo trước phải vẽ lên captions, không thì máu che mất (L-013)")
             if re.match(r"(?:static )?func _draw", part):
                 own = set(re.findall(r"\tvar (\w+)", part))
                 bad += [f"{name}: hàm vẽ sửa dữ liệu, dòng {line.strip()} (L-003)" for line in part.splitlines()
@@ -217,15 +219,17 @@ def check_godot():
         runs += [film("film", "touch=yes")]
         # Nuôi đàn: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
         runs += [film("film_second", how, "gifts=2,1,2") for how in ("onward=yes", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
+        # Lời giải thứ hai, nuôi ra Hàm Cát và Hoa Nọc
+        runs += [film("film_second", "steps=others", "onward=yes")]
         runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
                  for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
         # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, không bấm gì thì thua rồi về nuôi tiếp, và buổi tập
-        runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes"), ("orders=late", "shape=ball"),
+        runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes", "others=yes"), ("orders=late", "shape=ball"),
                  ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"))]
         # Tắt rồi mở lại giữa từng chặng
         runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "second:5", "battle:4", "battle:99")]
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
-        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "points", "second:12", "battle:3")]
+        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "points", "second:12", "others:14", "battle:3")]
         wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fallen")]
         # Lia map như tay người, đo xem máy có mượt và có tự đi không
         wild += [("--fixed-fps", "60", "--script", "res://tests/steer.gd")]
@@ -236,7 +240,7 @@ def check_godot():
         crashed = ["Engine sập khi chạy: " + " ".join(args[1:]) for args, (_, log_) in zip(runs, done) if "Program crashed" in log_]
         out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
         play, *logs = [log_ for _, log_ in done[PARTS:]]
-        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:11], logs[11:15], logs[15:-len(wild)]
+        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:12], logs[12:16], logs[16:-len(wild)]
     except subprocess.TimeoutExpired as stuck:
         return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
     bad = crashed + [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -252,7 +256,7 @@ def check_godot():
     bad += [line for line in touch.splitlines() if line.startswith("LỆCH")][:3]
     if "chạm: tới Khe Đá" not in touch:
         bad.append("Đi bằng cách chạm thì không tới được Khe Đá")
-    for chunk, wanted in zip(second, ("cả đàn về tổ", "cả đàn về tổ", "bấm bừa seed", "bấm bừa seed", *["cả đàn về tổ"] * 3)):
+    for chunk, wanted in zip(second, ("cả đàn về tổ", "cả đàn về tổ", "bấm bừa seed", "bấm bừa seed", *["cả đàn về tổ"] * 4)):
         bad += ["Nuôi đàn: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Nuôi đàn hoặc thế cờ không chạy tới cuối")

@@ -14,6 +14,17 @@ func create(entry: Dictionary) -> Dictionary:
 		"size": int(entry.size), "mood": "guard", "patience": 0, "rest": 0}
 
 
+## Bầy này lúc này có làm hại ai không. Đã no hay đang mắc bẫy thì đi ngang qua cũng không sao.
+static func hungry(hunter: Dictionary) -> bool:
+	return not hunter.is_empty() and not hunter.mood in ["fed", "held"]
+
+
+## Bầy bơi trúng bẫy: không cắn được ai, nằm lại đó rest mùa.
+func hold(hunter: Dictionary, rest: int) -> void:
+	hunter.mood = "held"
+	hunter.rest = rest
+
+
 ## Chỗ có máu đậm nhất trong tầm. Bằng nhau thì chọn chỗ gần hơn.
 func scent(state: RunState, board: Board, hunter: Dictionary) -> String:
 	var best := ""
@@ -31,7 +42,9 @@ func scent(state: RunState, board: Board, hunter: Dictionary) -> String:
 
 ## Một mùa của một bầy. Trả về đường nó đã đi, rỗng là nằm yên.
 func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
-	if hunter.mood == "fed":
+	if hunter.mood != "held" and state.venom.get(hunter.at, 0) > 0:
+		return _flee(state, board, hunter)
+	if not hungry(hunter):
 		hunter.rest -= 1
 		if hunter.rest <= 0:
 			hunter.mood = "return"
@@ -52,10 +65,24 @@ func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 	return _walk(state, board, hunter, hunter.home)
 
 
+## Nọc trôi tới chỗ nằm thì phải sang ô kề, không ô nào trống thì nằm im chịu trận.
+func _flee(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
+	for step: String in board.links(hunter.at):
+		if board.is_locked(step) or step == board.data.nest or step in state.sealed or state.venom.get(step, 0) > 0 \
+				or _taken(state, hunter, step) or state.group_in(step) >= 0:
+			continue
+		hunter.at = step
+		if hungry(hunter):
+			hunter.mood = "search"
+			hunter.patience = int(kinds[hunter.kind].search)
+		return [step]
+	return []
+
+
 func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) -> Array[String]:
 	var walked: Array[String] = []
 	for step in board.path(hunter.at, target):
-		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or step in state.sealed:
+		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or step in state.sealed or state.venom.get(step, 0) > 0:
 			break
 		walked.append(step)
 		hunter.at = step

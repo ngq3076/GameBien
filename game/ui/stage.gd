@@ -19,6 +19,8 @@ var sea := SeaView.new()
 var preview := PreviewView.new()
 var drifters := DrifterView.new()
 var blood := BloodView.new()
+## Nọc của Hoa Nọc, vẽ như máu mà khác màu.
+var venom := BloodView.new()
 ## Mỗi nhóm một hình. Lượt đầu chỉ có một.
 var flocks: Array[CellGroupView] = []
 ## Nhóm đang được chọn, máy quay và lời dẫn đi theo nhóm này.
@@ -89,6 +91,8 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	drifters.setup(board, state.prey)
 	_layer(blood, 5)
 	blood.setup(board, NOISE)
+	_layer(venom, 5)
+	venom.setup(board, NOISE, true)
 	for hunter in state.hunters:
 		var pack := LeechPackView.new()
 		_layer(pack, 6)
@@ -129,7 +133,7 @@ func resync(to: RunState) -> void:
 		_add_flock(i)
 	for hunter in state.hunters:
 		packs[hunter.id].set_mood(hunter.mood)
-		packs[hunter.id].travel(PackedVector2Array([packs[hunter.id].center, turn.board.position(hunter.at)]), 0.5)
+		packs[hunter.id].travel(PackedVector2Array([packs[hunter.id].center, den(hunter)]), 0.5)
 	if is_instance_valid(fish):
 		fish.queue_free()
 	if not state.fish.is_empty():
@@ -140,6 +144,13 @@ func resync(to: RunState) -> void:
 				_layer(fish, 6)
 	drifters.sync(state.prey)
 	blood.reset(state.blood)
+	venom.reset(state.venom)
+
+
+## Bầy săn nằm ở đâu trong ô của nó. Mắc bẫy thì bị ghìm ở rìa, vì giữa ô là nhóm Hàm Cát.
+func den(hunter: Dictionary) -> Vector2:
+	var at := turn.board.position(hunter.at)
+	return at + Vector2(0.72, 0.42) * float(turn.board.areas[hunter.at].radius) * 0.62 if hunter.mood == "held" else at
 
 
 func _layer(node: Node2D, height: int) -> void:
@@ -289,7 +300,7 @@ func _words_on_arrival(here: String) -> void:
 		return
 	if here in ["gravel_flat", "open_sky"] and once("at_" + here):
 		hud.say(Words.of("voice", here), 2.6)
-	elif packs.values().any(func(pack: LeechPackView) -> bool: return pack.mood != "fed" and pack.middle().distance_to(cells.center) < 620.0) and once("near_hunter"):
+	elif packs.values().any(func(pack: LeechPackView) -> bool: return not pack.mood in ["fed", "held"] and pack.middle().distance_to(cells.center) < 620.0) and once("near_hunter"):
 		hud.say(Words.of("voice", "near_hunter"), 1.6)
 
 
@@ -305,7 +316,7 @@ func once(key: String) -> bool:
 func threat(index: int) -> float:
 	var worst := 0.0
 	for hunter in state.hunters:
-		if hunter.mood != "fed":
+		if Hunters.hungry(hunter):
 			worst = maxf(worst, {0: 1.0, 1: 1.0, 2: 0.45}.get(turn.board.distance(state.groups[index].at, hunter.at), 0.0))
 	return worst if state.active(index) else 0.0
 
@@ -314,6 +325,7 @@ func threat(index: int) -> float:
 
 func perform(report: Array[Dictionary]) -> void:
 	var drifts: Array[Dictionary] = []
+	var poison: Array[Dictionary] = []
 	if many():
 		await _show_moves(report.filter(func(one: Dictionary) -> bool: return one.type == "move"))
 	for one in report:
@@ -341,6 +353,12 @@ func perform(report: Array[Dictionary]) -> void:
 				await _show_clean(one)
 			"seal":
 				await _show_seal(one)
+			"trap":
+				await _show_trap(one)
+			"caught":
+				await _show_caught(one)
+			"venom":
+				await _show_venom(one)
 			"body":
 				await _show_body(one)
 			"founded":
@@ -349,8 +367,10 @@ func perform(report: Array[Dictionary]) -> void:
 				await _show_kin(one)
 			"drift":
 				drifts.append(one)
-	if not drifts.is_empty():
-		await _show_drift(drifts)
+			"venom_drift":
+				poison.append(one)
+	if not drifts.is_empty() or not poison.is_empty():
+		await _show_drift(drifts, poison)
 
 
 ## Cả ba nhóm bơi cùng lúc, đúng như luật tính.
@@ -464,16 +484,21 @@ func _show_hunter(one: Dictionary) -> void:
 		sound.play("scent", 1.0 if seen else 0.35)
 		await _wait(0.55 if seen else 0.15)
 	if (one.path as Array).is_empty():
+		if one.mood != "held" and pack.center.distance_to(turn.board.position(one.from)) > 5.0:
+			# Vừa vùng ra khỏi bẫy thì từ rìa bơi vào giữa ô
+			pack.travel(PackedVector2Array([pack.center, turn.board.position(one.from)]), 0.6)
 		return
 	var stops: Array = [one.from]
 	stops.append_array(one.path)
 	if _near(stops) and not many():
 		_look_at([cells.center, turn.board.position(stops[stops.size() - 1])])
 	var seconds := 0.95 + 0.55 * (one.path as Array).size()
+	var way := Water.route(turn.board, stops)
+	way[0] = pack.center
 	if _near(stops):
-		await pack.travel(Water.route(turn.board, stops), seconds)
+		await pack.travel(way, seconds)
 	else:
-		pack.travel(Water.route(turn.board, stops), seconds)
+		pack.travel(way, seconds)
 		await _wait(0.25)
 	if not many() and one.from == "narrow_gap" and once("gap_open"):
 		hud.say(Words.of("voice", "gap_open"), 1.8)
@@ -511,6 +536,43 @@ func _show_seal(one: Dictionary) -> void:
 	await _wait(1.1)
 
 
+## Hàm Cát chìm xuống nằm chờ: một vòng răng cát mở ra quanh ô.
+func _show_trap(one: Dictionary) -> void:
+	sound.play("wait", 1.0, 0.85)
+	sound.music.call_kin(Kins.MAW)
+	flocks[one.group].answer()
+	preview.snare(turn.board.position(one.at), float(turn.board.areas[one.at].radius))
+	hud.say(Words.of("voice", "trap"), 1.2)
+	await _wait(1.0)
+
+
+## Vòng răng sập lại, cả bầy săn bị ghìm ở rìa ô, không cắn được ai.
+func _show_caught(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	var at := turn.board.position(one.at)
+	await _bring_into_view(at)
+	preview.snare(at, float(turn.board.areas[one.at].radius), true)
+	sound.play("bite", 0.7, 0.6)
+	sound.music.call_kin(Kins.MAW)
+	if motion:
+		sea.shake = 0.4
+	pack.set_mood("held")
+	pack.travel(PackedVector2Array([pack.center, den({"at": one.at, "mood": "held"})]), 0.45)
+	hud.say(Words.of("voice", "caught"), 1.6)
+	await _wait(1.2)
+
+
+## Hoa Nọc bung tua, nọc loang ra quanh nó rồi cuối mùa trôi đi.
+func _show_venom(one: Dictionary) -> void:
+	var flock := flocks[one.group]
+	sound.play("blood", 0.7, 1.35)
+	sound.music.call_kin(Kins.BLOOM)
+	flock.answer()
+	venom.raise(one.at, flock.center, one.level)
+	hud.say(Words.of("voice", "venom"), 1.2)
+	await _wait(1.2)
+
+
 ## Vi khuẩn sống đủ lâu ở một nơi thì mọc thân của nơi đó.
 func _show_body(one: Dictionary) -> void:
 	await _bring_into_view(flocks[one.group].center)
@@ -535,7 +597,7 @@ func _show_founded(one: Dictionary) -> void:
 	await _wait(1.6)
 
 
-## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ hoặc mọc mai.
+## Làm đủ việc rồi thì cả nhóm mọc lao, mọc rễ, mọc hàm, mọc mai hoặc mọc tua.
 func _show_kin(one: Dictionary) -> void:
 	await _bring_into_view(flocks[one.group].center)
 	sound.play("split")
@@ -597,11 +659,13 @@ func _show_reborn(one: Dictionary) -> void:
 	await create_tween().tween_property(self, "dark", 0.0, 1.6).finished
 
 
-func _show_drift(moves: Array[Dictionary]) -> void:
-	var close := moves.any(func(one: Dictionary) -> bool: return _sees(turn.board.position(one.from)))
+## Máu và nọc trôi cùng một lúc, trên cùng một dòng.
+func _show_drift(moves: Array[Dictionary], poison: Array[Dictionary]) -> void:
+	var close := (moves + poison).any(func(one: Dictionary) -> bool: return _sees(turn.board.position(one.from)))
 	if close:
 		sound.play("current", 0.8)
 	blood.drift(moves, 1.5, state.blood)
+	venom.drift(poison, 1.5, state.venom)
 	var tween := create_tween()
 	tween.tween_property(sea, "rush", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(sea, "rush", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
@@ -703,6 +767,7 @@ func _process(delta: float) -> void:
 	sea.motion = motion
 	_aim_camera()
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
+	venom.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	preview.zoom = sea.camera.zoom.x
 	_point()
 	_write_names()
@@ -741,7 +806,7 @@ func _write_names() -> void:
 	if over or dark > 0.5:
 		return
 	for id in packs:
-		preview.beasts.append({"at": packs[id].middle(), "name": Words.of("screen", "leech_pack")})
+		preview.beasts.append({"at": packs[id].middle(), "name": Words.of("screen", "leech_pack") + _calm(packs[id])})
 	if not playing and _opened and eaten >= 2 and (sea.zoom < 0.5 or not sees_lead()):
 		# Đang ngó ra xa thì chỗ nào cũng có tên, khỏi lạc
 		preview.places.assign(turn.board.areas.keys())
@@ -751,6 +816,16 @@ func _write_names() -> void:
 			for id: String in turn.reach(state, lead):
 				if not id in preview.places:
 					preview.places.append(id)
+
+
+## Bầy đã no hay đang mắc bẫy thì ghi luôn, kèm còn mấy mùa. Đang diễn thì chưa ghi số, để khỏi báo trước.
+func _calm(pack: LeechPackView) -> String:
+	if not pack.mood in ["fed", "held"]:
+		return ""
+	for hunter in state.hunters:
+		if hunter.id == pack.id and hunter.mood == pack.mood and not playing and int(hunter.rest) < 50:
+			return Words.of("screen", "pack_%s_for" % pack.mood) % int(hunter.rest)
+	return Words.of("screen", "pack_" + pack.mood)
 
 
 ## Những thứ quan trọng mà nằm ngoài khung thì có phao ở mép màn hình, bấm vào là tới.

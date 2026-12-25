@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 4.7, tiếp theo là cổng Bản 4: năm người lạ chơi thử. Cổng Bản 3 vẫn mở.** Đàn có gì là do tự nuôi: ba thân, ba phái, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
+**Xong mốc 5.1: đủ năm phái trong Vùng 1. Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật chơi.** Việc làm được tiếp mà không phải chờ ai là 5.2, Rừng Tảo Trôi. Đàn có gì là do tự nuôi: ba thân, hai thân có hai ngả, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
 
 Còn chờ người thiết kế chơi thẳng một lần để biết hết mấy phút. Màn cuối tự báo.
 
@@ -40,7 +40,9 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 4.6 Quy trình kiểm thử | 67 | Sáu cửa bắt lỗi, sửa bảy lỗi, F8 chép báo lỗi | `ban-4.6` |
 | ✓ | 4.7 Góc nhìn | 68 | Lia map như Liên Minh, bản đồ nhỏ, máy không tự đi nữa | `ban-4.7` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
-| ○ | Bản 5, 6, 7 | nháp 12, 13, 14 | Chia việc nhỏ sau cổng Bản 4 | |
+| ✓ | 5.1 Hàm Cát và Hoa Nọc | 69 | Đủ năm phái, bốn đội khác nhau ra trận, có lý do chơi vòng hai | `ban-5.1` |
+| ○ | 5.2 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
+| ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
 
@@ -101,4 +103,5 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Cổng Bản 4 | Nuôi đủ 12 con có lâu quá không, và 3,2 giây chọn lệnh có kịp không |
 | Cổng Bản 4 | Câu kết: sáu chiếc vỏ trống và một chỗ chừa lại, "Ai đã chừa sẵn chỗ đó?" có làm muốn chơi tiếp không |
 | 4.4 | Nhạc cụ của ba phái nghe có hợp không, có muốn đổi kiểu nhạc không |
+| 5.1 | Trong năm phái, phái nào không muốn chơi lại. Giăng bẫy và Gieo nọc có đáng dùng không |
 | 4.5 | Bấm F3 giữa trận: máy hiện bao nhiêu hình mỗi giây. Mức nhắm tới là 60 trên laptop |

@@ -9,7 +9,11 @@ extends RefCounted
 const CLEAN := "clean"
 ## Lệnh đặc biệt của Mai Đá: ở lại và bịt ô, nước và kẻ săn không qua được.
 const SEAL := "seal"
-const SKILLS := {CLEAN: Kins.ROOT, SEAL: Kins.SHELL}
+## Lệnh đặc biệt của Hàm Cát: ở lại và giăng bẫy, bầy săn bơi vào thì bị ghìm lại.
+const TRAP := "trap"
+## Lệnh đặc biệt của Hoa Nọc: ở lại và thả nọc, nọc trôi theo dòng, bầy săn phải tránh.
+const VENOM := "venom"
+const SKILLS := {CLEAN: Kins.ROOT, SEAL: Kins.SHELL, TRAP: Kins.MAW, VENOM: Kins.BLOOM}
 
 var board: Board
 var traces: Traces
@@ -88,7 +92,7 @@ func refusal(state: RunState, target: String, index: int = 0) -> String:
 	if target == board.data.nest and not fit(state.groups[index]):
 		return "young"
 	var hunter := state.hunter_in(target)
-	return "" if hunter.is_empty() or hunter.mood == "fed" else "hunter"
+	return "hunter" if Hunters.hungry(hunter) else ""
 
 
 ## Đủ điều kiện ở trong tổ chưa: đủ con, và ở chặng nuôi đàn thì phải lên phái rồi.
@@ -108,8 +112,7 @@ func dash_via(state: RunState, index: int, target: String) -> String:
 		return ""
 	for middle: String in board.links(here):
 		if target in board.links(middle) and not board.is_locked(middle):
-			var hunter := state.hunter_in(middle)
-			if hunter.is_empty() or hunter.mood == "fed":
+			if not Hunters.hungry(state.hunter_in(middle)):
 				return middle
 	return ""
 
@@ -164,6 +167,7 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 		return report
 	state.season += 1
 	state.sealed.clear()
+	state.traps.clear()
 	var came_from: Array[String] = []
 	var goals := targets(state, orders)
 	for i in state.groups.size():
@@ -179,20 +183,17 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 		if state.active(i):
 			_eat(state, i, report)
 			if board.is_growing():
-				kins.watch(state, state.groups[i], came_from[i] != goals[i], board.areas[goals[i]].terrain)
-			if orders.get(i, "") == CLEAN:
-				kins.spend(state.groups[i])
-				state.blood.erase(goals[i])
-				report.append({"type": "clean", "group": i, "at": goals[i]})
-			elif orders.get(i, "") == SEAL:
-				kins.spend(state.groups[i])
-				state.sealed.append(goals[i])
-				report.append({"type": "seal", "group": i, "at": goals[i]})
+				kins.watch(state, state.groups[i], came_from[i] != goals[i], board.areas[goals[i]].terrain, _hunted(state, goals[i]))
+			if SKILLS.has(orders.get(i, "")):
+				report.append(_use_skill(state, i, orders[i]))
 	_drift_fish(state, report)
 	for hunter in state.hunters:
 		_hunt(state, hunter, came_from, report)
 	for move in traces.drift(state, board):
 		move.type = "drift"
+		report.append(move)
+	for move in traces.drift_venom(state, board):
+		move.type = "venom_drift"
 		report.append(move)
 	_regrow(state)
 	leaders.grow(state, report)
@@ -216,6 +217,28 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	return report
 
 
+## Chiêu tại chỗ. Nhóm đã ăn xong rồi mới ra chiêu.
+func _use_skill(state: RunState, index: int, skill: String) -> Dictionary:
+	var here: String = state.groups[index].at
+	kins.spend(state.groups[index])
+	match skill:
+		CLEAN:
+			state.blood.erase(here)
+		SEAL:
+			state.sealed.append(here)
+		TRAP:
+			state.traps.append(here)
+		VENOM:
+			traces.poison(state, here, int(kins.rules[Kins.BLOOM].venom))
+			return {"type": skill, "group": index, "at": here, "level": state.venom[here]}
+	return {"type": skill, "group": index, "at": here}
+
+
+## Có bầy săn còn đói ở ô kề không.
+func _hunted(state: RunState, area: String) -> bool:
+	return board.links(area).any(func(near: String) -> bool: return Hunters.hungry(state.hunter_in(near)))
+
+
 func forecast(state: RunState, target: String) -> Dictionary:
 	return forecast_all(state, {0: target})
 
@@ -228,7 +251,8 @@ func forecast_all(state: RunState, orders: Dictionary) -> Dictionary:
 func _eat(state: RunState, index: int, report: Array[Dictionary]) -> void:
 	var group := state.groups[index]
 	var here: String = group.at
-	if state.prey.get(here, 0) <= 0:
+	# Ô có nọc thì mồi cũng hỏng, kể cả với đàn mình
+	if state.prey.get(here, 0) <= 0 or state.venom.get(here, 0) > 0:
 		return
 	var drifter: Dictionary = hunters.kinds.drifter
 	var cell: Dictionary = hunters.kinds.first_cell
@@ -296,8 +320,12 @@ func _hunt(state: RunState, hunter: Dictionary, came_from: Array[String], report
 		hunter.mood = "fed"
 		hunter.rest = 99
 		report.append({"type": "feast", "id": hunter.id, "at": hunter.at})
-	elif met >= 0 and hunter.mood != "fed":
-		_attack(state, hunter, met, came_from[met], report)
+	elif met >= 0 and Hunters.hungry(hunter):
+		if hunter.at in state.traps:
+			hunters.hold(hunter, int(kins.rules[Kins.MAW].hold))
+			report.append({"type": "caught", "id": hunter.id, "group": met, "at": hunter.at})
+		else:
+			_attack(state, hunter, met, came_from[met], report)
 
 
 func _attack(state: RunState, hunter: Dictionary, index: int, came_from: String, report: Array[Dictionary]) -> void:

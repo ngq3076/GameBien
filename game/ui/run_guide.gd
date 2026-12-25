@@ -105,9 +105,13 @@ func _grow(turn: Turn, state: RunState, lead: int) -> Dictionary:
 	elif group.kin == "" and group.size < int(kins.rules.kin_size):
 		now = _say("small", "order_next", "", lead)
 		now.line = now.line.replace("{body}", kins.rules.bodies[group.body].name).replace("{left}", str(int(kins.rules.kin_size)))
+	elif group.kin == "" and group.calling != "":
+		now = _say("called", "order_next", "", lead)
+		now.line = now.line.replace("{kin}", kins.rules[group.calling].name)
 	elif group.kin == "":
-		now = _say("deed_" + kins.next_kin(group), "order_next", "", lead)
-		now.line = now.line.replace("{left}", str(maxi(1, kins.deed_left(group))))
+		now = _say("deed_" + str(group.body), "order_next", "", lead)
+		for kin in kins.paths(group):
+			now.line = now.line.replace("{%s}" % kin, str(kins.deed_left(group, kin)))
 	else:
 		now = _say("hungry", "order_next", "", lead)
 		now.line = now.line.replace("{left}", str(int(turn.board.data.need) - int(group.size)))
@@ -136,8 +140,7 @@ func _say(line: String, task: String, at: String, index: int = 0) -> Dictionary:
 
 
 func _open(state: RunState, gap: String) -> bool:
-	var pack := state.hunter_in(gap)
-	return pack.is_empty() or pack.mood == "fed"
+	return not Hunters.hungry(state.hunter_in(gap))
 
 
 ## Không chỉ vào chỗ đi không được, chỗ đã có nhóm khác, hay chỗ bước vào là có nhóm bị cắn.

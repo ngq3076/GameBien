@@ -22,17 +22,18 @@ func _orders(season: String) -> Dictionary:
 ## Tắt rồi mở lại sau mỗi mùa, chơi tiếp tới tổ: phải giống hệt ván chơi một lèo.
 func test_closing_every_season_changes_nothing() -> bool:
 	_use("tung-mua")
-	var straight := turn.start({"armor": 1, "recall": 2}, 11)
-	var stopped := straight.copy()
-	for season: String in Film.SOLUTION.split("/"):
-		turn.play_all(straight, _orders(season))
-		turn.play_all(stopped, _orders(season))
-		SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(stopped)})
-		var found := SaveGame.read()
-		equal(found.how, SaveGame.FINE, "Đọc lại được mùa %d" % straight.season)
-		stopped = SaveGame.unpack(found.data.state, turn.board)
-		equal(SaveGame.pack(stopped), SaveGame.pack(straight), "Mùa %d giống hệt" % straight.season)
-	ok(stopped.reached_nest, "Vẫn về tới tổ")
+	for way: String in [Film.SOLUTION, Film.OTHERS]:
+		var straight := turn.start({"armor": 1, "recall": 2}, 11)
+		var stopped := straight.copy()
+		for season in way.split("/"):
+			turn.play_all(straight, _orders(season))
+			turn.play_all(stopped, _orders(season))
+			SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(stopped)})
+			var found := SaveGame.read()
+			equal(found.how, SaveGame.FINE, "Đọc lại được mùa %d" % straight.season)
+			stopped = SaveGame.unpack(found.data.state, turn.board)
+			equal(SaveGame.pack(stopped), SaveGame.pack(straight), "Mùa %d giống hệt" % straight.season)
+		ok(stopped.reached_nest, "Vẫn về tới tổ")
 	SaveGame.clear()
 	equal(SaveGame.read().how, SaveGame.NONE, "Xóa rồi thì không còn ván nào")
 	return true

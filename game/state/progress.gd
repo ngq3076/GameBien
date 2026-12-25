@@ -1,5 +1,5 @@
 class_name Progress
-## Thứ còn lại qua mọi ván: đã từng về tới Khe Đá chưa, tên những con đã mất, thế cờ đã giải.
+## Thứ còn lại qua mọi ván: đã từng về tới Khe Đá chưa, tên những con đã mất, phái đã gặp, thế cờ đã giải.
 ##
 ## Con đã tiến hóa thì không nằm ở đây: ván mới luôn bắt đầu sạch, từ một con vi khuẩn.
 
@@ -34,6 +34,23 @@ static func remember(names: Array[Dictionary]) -> void:
 	var saved := ConfigFile.new()
 	saved.load(file)
 	saved.set_value("bien_nho", "fallen", all.slice(maxi(0, all.size() - 100)))
+	saved.save(file)
+
+
+## Những phái người chơi đã từng nuôi ra, để cuối ván nói còn phái nào chưa gặp.
+static func kins_met() -> Array:
+	var saved := ConfigFile.new()
+	return saved.get_value("phai", "met", []) if saved.load(file) == OK else []
+
+
+static func meet(kins: Array) -> void:
+	var all := kins_met()
+	var fresh := kins.filter(func(kin: String) -> bool: return not kin in all)
+	if fresh.is_empty():
+		return
+	var saved := ConfigFile.new()
+	saved.load(file)
+	saved.set_value("phai", "met", all + fresh)
 	saved.save(file)
 
 

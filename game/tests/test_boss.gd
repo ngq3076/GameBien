@@ -71,6 +71,38 @@ func test_reading_wins_and_luck_does_not() -> bool:
 	return true
 
 
+## Đội nào người chơi nuôi ra được cũng phải thắng nhờ đọc đòn, không nhờ phái mạnh sẵn.
+func test_all_four_teams_are_fair() -> bool:
+	_shape = "crescent"
+	var slips: Array[int] = []
+	for crawler: String in fighters_of("crawler"):
+		for dome: String in fighters_of("dome"):
+			var team: Array[String] = [dome, LANCE, crawler]
+			ok(_wins(team, _read) >= 95, "Đọc đúng hết thì đội %s phải thắng" % [team])
+			ok(_wins(team, _guess) < 25, "Bấm bừa mà đội %s vẫn thắng nhiều" % [team])
+			for order: String in [Battle.PRESS, Battle.HOLD, Battle.NONE]:
+				ok(_wins(team, func(_state: BattleState) -> String: return order) < 35, "Cứ bấm mãi '%s' mà đội %s vẫn thắng nhiều" % [order, team])
+			slips.append(_wins(team, _slip))
+	equal(slips.size(), 4, "Số đội")
+	ok(slips.max() - slips.min() <= 25, "Bốn đội lệch nhau quá: %s" % [slips])
+	return true
+
+
+func fighters_of(body: String) -> Array:
+	return DataFiles.read("kins").bodies[body].kins
+
+
+## Nọc cũng phải theo luật chung: không kịp ra lệnh thì không chạm được vào nó.
+func test_venom_needs_a_hit() -> bool:
+	var team: Array[String] = ["venom_bloom", LANCE, BONE]
+	var state := battle.line_up(team, 4)
+	var foe: BattleState.Row = state.sides[1][0]
+	var before := foe.pool
+	battle.play(state, Battle.NONE)
+	equal(foe.pool, before, "Khựng lại mà nọc vẫn ngấm, Máu của nó")
+	return true
+
+
 ## Mỗi đội hình phải có một kiểu đòn mà nó đỡ giỏi nhất hoặc dở nhất, không thì chọn cũng như không.
 func test_formations_matter() -> bool:
 	var shapes := battle.formations

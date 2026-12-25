@@ -247,6 +247,11 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Đầu đàn, con kế thừa, đầu đàn đã chết | `leader, heir, fallen` |
 | Phái của nhóm, đang nghỉ chiêu | `kin, tired` |
 | Đột kích, Rút xương, Khép tổ | `dash, clean, seal` |
+| Giăng bẫy, Gieo nọc | `trap, venom` |
+| Bầy đang mắc bẫy, còn mấy mùa | `held, hold` |
+| Nằm rình ở nước sạch, ở sát bầy đói | `lurk, near` |
+| Việc xong trước, quyết định ngả nào | `calling` |
+| Đáp đúng thì Hàm Cát đánh mạnh hơn, sức nọc của Hoa Nọc trong trận trùm | `pounce, sting` |
 | Đội hình: Ba hàng, Mũi nhọn, Vành trăng | `shape: ranks, wedge, crescent` |
 | Vòng tròn, Tản rộng | `ball, scatter` |
 | Kiểu đòn: cắn, quét, lao | `kind: bite, sweep, charge` |
@@ -265,6 +270,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Độ nét của biển | `clarity` |
 | Chấm và nét vẽ nhẹ | `soft` |
 | Chữ gắn vào chỗ trong biển | `captions` |
+| Hàm của Hàm Cát, tua của Hoa Nọc | `maw, bloom` |
 | Lối đi giữa các màn | `passage` |
 | Lớp che một nhịp khi lựa chọn vừa hiện | `shield` |
 | Dọn thứ chưa kịp gắn vào màn | `tidy` |

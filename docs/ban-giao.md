@@ -2,7 +2,7 @@
 
 Đang ở mốc nào thì xem [Lộ trình](lo-trinh.md). Trang này ghi việc đang dở, lý do và chỗ dễ vấp.
 
-**Cập nhật tối 24/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
+**Cập nhật ngày 25/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
 
 **Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới nằm ở https://github.com/ngq3076/GameBien, hoặc trong `GameBien.zip` cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
 
@@ -153,6 +153,16 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 - Đặt mới lớp nào đọc vị trí biển ngay trong hình thì phải chạy sau `SeaView` (thứ tự -10), nếu không chữ đi sau biển một hình.
 - `mini.webp` chụp từ game. Dựng lại nền vùng 1 thì chụp lại.
 - Kiểm lúc được lúc không thì đừng chạy lại cho qua. Lần này dấu vết chỉ ra engine sập ở luồng tiếng (L-010).
+
+## Mốc 5.1: Hàm Cát và Hoa Nọc
+
+- Luật ở [Phái hệ](features/phai-he/design.md): Trườn và Vòm mỗi thân hai ngả, việc nào xong trước thì theo phái đó. `Kins.next_kin` là chỗ duy nhất quyết định, bảng góc trái chỉ hỏi nó.
+- Chiêu mới là `Turn.TRAP` và `Turn.VENOM`. Thêm chiêu thì ghi vào `Turn.SKILLS`, máy gợi ý tự biết thử.
+- Nọc là vết thứ hai, đi chung luật trôi với máu trong `traces.gd`. Ô có nọc thì bầy săn không vào và không ai ăn được.
+- `traces.gd` sửa thẳng lên sổ. Phần vẽ nào muốn giữ máu hay nọc của mùa trước thì phải `duplicate()` (L-012).
+- Lời giải mẫu thứ hai nằm ở `OTHERS` trong `film_second.gd`, 26 mùa, ra Hàm Cát và Hoa Nọc.
+- Phao ở mép màn hình dò chỗ trống dọc mép. Thêm bảng mới thì chỉ cần cho vào `Hud.crowded`.
+- Cổng Bản 4 cần năm người lạ nên vẫn mở. Bản 5.1 làm trước vì không cần vẽ vùng mới (D-055).
 
 ## Đã định trước đây, nay đổi
 

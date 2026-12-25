@@ -8,6 +8,7 @@ var season: int = 0
 ## kin (phái, rỗng là chưa có), tired (còn mấy mùa nữa mới dùng lại được chiêu),
 ## body (thân, rỗng là còn là vi khuẩn), lived (đã sống mấy mùa ở nhà của từng thân),
 ## swims (đã bơi liền mấy mùa), in_blood (đã mấy mùa đứng giữa máu), still (đã nằm yên liền mấy mùa),
+## lurk (đã rình liền mấy mùa trong nước sạch), near (đã mấy mùa ở sát bầy săn), calling (việc đã xong là của phái nào),
 ## leader (tên đầu đàn, rỗng là không có), heir (còn mấy mùa nữa thì con kế thừa lên, 0 là không đợi).
 var groups: Array[Dictionary] = [new_group("", 1)]
 ## Lượt đầu chỉ có một nhóm. Bốn tên dưới là lối gọi tắt tới nhóm đó.
@@ -37,9 +38,13 @@ var prey: Dictionary[String, int] = {}
 var eaten_season: Dictionary[String, int] = {}
 ## Vết Máu theo ô. Ô không có trong từ điển là ô sạch.
 var blood: Dictionary[String, int] = {}
+## Vết Độc theo ô, do Hoa Nọc gieo.
+var venom: Dictionary[String, int] = {}
 ## Những ô đang bị Mai Đá bịt trong mùa vừa rồi.
 var sealed: Array[String] = []
-## Mỗi bầy: id, kind, home, at, size, mood (guard, follow, search, return, fed), patience, rest.
+## Những ô Hàm Cát giăng bẫy trong mùa vừa rồi.
+var traps: Array[String] = []
+## Mỗi bầy: id, kind, home, at, size, mood (guard, follow, search, return, fed, held), patience, rest.
 var hunters: Array[Dictionary] = []
 ## Con cá bị thương đang trôi qua: id, step. Rỗng là không có.
 var fish: Dictionary = {}
@@ -52,7 +57,8 @@ var lost: bool = false
 
 static func new_group(at: String, size: int) -> Dictionary:
 	return {"at": at, "size": size, "food": 0, "safe_at": at, "home": false, "leader": "", "heir": 0,
-		"body": "", "lived": {}, "kin": "", "tired": 0, "swims": 0, "in_blood": 0, "still": 0}
+		"body": "", "lived": {}, "kin": "", "tired": 0, "swims": 0, "in_blood": 0, "still": 0,
+		"lurk": 0, "near": 0, "calling": ""}
 
 
 func copy() -> RunState:
@@ -67,7 +73,9 @@ func copy() -> RunState:
 	other.prey = prey.duplicate()
 	other.eaten_season = eaten_season.duplicate()
 	other.blood = blood.duplicate()
+	other.venom = venom.duplicate()
 	other.sealed = sealed.duplicate()
+	other.traps = traps.duplicate()
 	other.hunters = hunters.duplicate(true)
 	other.fish = fish.duplicate(true)
 	other.seen = seen.duplicate()

@@ -1,6 +1,6 @@
 class_name BloodView
 extends Node2D
-## Vết Máu. Mỗi ô có máu là một đám khói mực gồm nhiều cụm nhỏ, trôi đúng theo luật vết.
+## Một loại vết, Máu hoặc nọc của Hoa Nọc. Mỗi ô có vết là một đám khói mực gồm nhiều cụm nhỏ, trôi đúng theo luật vết.
 ##
 ## Các cụm được cộng dồn vào một khung hình phụ, rồi shader xé mép và tô màu.
 
@@ -37,7 +37,8 @@ var _bounds: Rect2
 var _rng := RandomNumberGenerator.new()
 
 
-func setup(board: Board, noise: Texture2D) -> void:
+## poison là nọc: tím nhạt, có gai lấp lánh, để không lẫn với máu kể cả khi người chơi không phân biệt được màu đỏ.
+func setup(board: Board, noise: Texture2D, poison: bool = false) -> void:
 	_board = board
 	_rng.seed = 5
 	_viewport = SubViewport.new()
@@ -68,6 +69,11 @@ func setup(board: Board, noise: Texture2D) -> void:
 	_skin.set_shader_parameter("noise_tex", noise)
 	_skin.set_shader_parameter("smoke_tex", preload("res://art/water/smoke.png"))
 	_skin.set_shader_parameter("density_tex", _viewport.get_texture())
+	if poison:
+		_skin.set_shader_parameter("thin", Vector3(0.62, 0.50, 0.95))
+		_skin.set_shader_parameter("thick", Vector3(0.20, 0.10, 0.42))
+		_skin.set_shader_parameter("edge", Vector3(0.80, 0.78, 0.95))
+		_skin.set_shader_parameter("sting", 1.0)
 	_cover.material = _skin
 	add_child(_cover)
 
@@ -94,11 +100,11 @@ func drain(area: String, to: Vector2) -> void:
 
 
 ## Lùi lại một mùa: xóa hết rồi đặt lại đúng như luật nhớ.
-func reset(blood: Dictionary[String, int]) -> void:
+func reset(levels: Dictionary[String, int]) -> void:
 	for puff in _puffs:
 		puff.target = 0.0
-	for area in blood:
-		raise(area, _board.position(area), blood[area])
+	for area in levels:
+		raise(area, _board.position(area), levels[area])
 
 
 ## Cả đám trôi theo dòng tới ô kế. after là số vết luật tính cho mùa sau, trên màn hình phải đúng bằng vậy.

@@ -6,6 +6,7 @@ const Second := preload("res://tests/film_second.gd")
 
 
 ## where: start, points, puzzles, drill, puzzle, hoặc first:4, second:12, battle:3 là ván lưu ở mùa hay nhịp đó.
+## others:14 như second:14, rivals:3 như battle:3, nhưng là đàn có Hàm Cát và Hoa Nọc.
 static func open(tree: SceneTree, where: String) -> void:
 	var many := int(where.get_slice(":", 1)) if ":" in where else 0
 	Journey.start()
@@ -14,9 +15,13 @@ static func open(tree: SceneTree, where: String) -> void:
 		"first":
 			_save_first(many)
 		"second":
-			_save_second(many)
+			_save_second(Second.SOLUTION, many)
+		"others":
+			_save_second(Second.OTHERS, many)
 		"battle":
-			_save_battle(many)
+			_save_battle(["stone_shell", "lance_fin", "bone_root"], many)
+		"rivals":
+			_save_battle(["venom_bloom", "lance_fin", "sand_maw"], many)
 		"points":
 			tree.change_scene_to_file("res://second_run.tscn")
 			return
@@ -55,7 +60,7 @@ static func arrive(tree: SceneTree, where: String) -> void:
 			break
 		await tree.process_frame
 	await tree.process_frame
-	if stage in ["first", "second", "battle", "home", "fallen", "lost", "won", "question"]:
+	if stage in ["first", "second", "others", "battle", "rivals", "home", "fallen", "lost", "won", "question"]:
 		(tree.current_scene as FirstMinutes)._hud.chosen.emit("resume")
 		await _calm(tree)
 	elif stage in ["puzzle", "drill"]:
@@ -121,11 +126,11 @@ static func _save_first(many: int) -> void:
 	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been})
 
 
-static func _save_second(many: int) -> void:
+static func _save_second(way: String, many: int) -> void:
 	var turn := Turn.new("zone_1", "second_run")
 	var state := turn.start({"recall": 2}, 7)
 	var past: Array = []
-	for season in Second.SOLUTION.split("/").slice(0, many):
+	for season in way.split("/").slice(0, many):
 		past.append(SaveGame.pack(state))
 		var orders := {}
 		for order in season.split(","):
@@ -134,9 +139,8 @@ static func _save_second(many: int) -> void:
 	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(state), "bites": 0, "past": past.slice(-2)})
 
 
-static func _save_battle(many: int) -> void:
+static func _save_battle(team: Array[String], many: int) -> void:
 	var battle := BossBattle.new()
-	var team: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
 	var sizes: Array[int] = [5, 4, 4]
 	var base := Turn.new("zone_1", "second_run").start({}, 5)
 	base.season = 23

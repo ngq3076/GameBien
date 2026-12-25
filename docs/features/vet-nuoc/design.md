@@ -12,7 +12,9 @@ Bảng này là tất cả những gì đang chạy trong game. Phần còn lạ
 
 | Luật | Bản đang chơi | Trong kho |
 | --- | --- | --- |
-| Loại vết | Chỉ có Máu | Đủ sáu loại |
+| Loại vết | Máu, và Độc do Hoa Nọc gieo | Đủ sáu loại |
+| Độc làm gì | Bầy săn không vào, không ở lại được. Ô có nọc thì không ai ăn được | Mất quân theo mức |
+| Gieo một lần | 3 vết Độc, trôi và phai y như Máu | 2 tới 5 tùy nguồn |
 | Ăn một con mồi | Để lại 3 vết Máu | 1 |
 | Cuối mùa | Cả vết xuôi một ô rồi phai 1 | Một nửa xuôi dòng, một nửa ở lại, rồi phai 1 |
 | Ô nước đứng | Vết tan luôn trong mùa đó | Vết ở lại rồi phai dần |

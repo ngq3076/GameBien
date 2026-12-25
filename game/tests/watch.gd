@@ -15,6 +15,10 @@ var _busy_for: float = 0.0
 var _choices: Array = []
 ## Phao đã lệch khỏi biển bao nhiêu lần soi liền.
 var _late: int = 0
+## Vết mà bản đồ nhỏ được phép vẽ trong lúc diễn: đúng như lúc mùa chưa diễn.
+var _stains: Array[String] = []
+var _stained: Stage
+var _buried: int = 0
 
 
 ## Nghe mọi lỗi engine và lỗi code, kể cả lỗi mà game vẫn chạy tiếp được.
@@ -62,6 +66,12 @@ func look(tree: SceneTree, delta: float) -> Array[String]:
 	if scene is SecondRun and scene.state != null:
 		wrong.append_array(_second(scene))
 	wrong.append_array(_camera(scene))
+	var hud: Hud = scene.get("_hud")
+	if hud != null:
+		wrong.append_array(_buoys(hud))
+	for one: Node in hud.get_children() if hud != null else [] as Array[Node]:
+		if one is MiniMap:
+			wrong.append_array(_spoiler(scene.get("stage") as Stage, one as MiniMap))
 	wrong.append_array(_fresh_choices(tree, scene))
 	wrong.append_array(_clock(tree, scene, buttons, delta))
 	return wrong
@@ -89,6 +99,22 @@ func _space(tree: SceneTree, buttons: Array[BaseButton]) -> Array[String]:
 			if both.size.x > 2.0 and both.size.y > 2.0 and _layer(buttons[i]) == _layer(buttons[j]):
 				wrong.append("nút \"%s\" đè lên nút \"%s\"" % [name_of(buttons[i]), name_of(buttons[j])])
 	return wrong
+
+
+## Phao chỉ đường không đè lên nhau, cũng không nằm lên bảng nào (L-014).
+func _buoys(hud: Hud) -> Array[String]:
+	for i in hud._afloat.size():
+		var pin: Vector2 = hud._afloat[i].pin
+		for j in i:
+			if pin.distance_to(hud._afloat[j].pin) < 40.0:
+				return ["phao \"%s\" đè lên phao \"%s\"" % [hud._afloat[i].name, hud._afloat[j].name]] as Array[String]
+	# Bảng vừa hiện thì phao tránh sau một hình, nên phải thấy hai lần liền mới tính là lỗi
+	var under := hud._afloat.filter(func(one: Dictionary) -> bool: return hud.crowded.any(func(box: Control) -> bool:
+		return is_instance_valid(box) and box.is_visible_in_tree() and box.get_global_rect().has_point(one.pin)))
+	_buried = _buried + 1 if not under.is_empty() else 0
+	if _buried > 1:
+		return ["phao \"%s\" nằm lên một bảng" % under[0].name] as Array[String]
+	return [] as Array[String]
 
 
 ## Mỗi màn chỉ có một biển, một bảng, một menu. Có hai là màn đã bị dựng chồng.
@@ -153,8 +179,34 @@ func _camera(scene: Node) -> Array[String]:
 	return wrong
 
 
+## Đang diễn một mùa thì bản đồ nhỏ giữ nguyên vết cũ, không để lộ kết quả trước (L-012).
+func _spoiler(stage: Stage, map: MiniMap) -> Array[String]:
+	var now := str(map._blood) + str(map._venom)
+	if stage != _stained:
+		# Vừa sang màn khác, vết đã nhớ là của biển cũ
+		_stained = stage
+		_stains.clear()
+	if not map.visible or not stage.playing:
+		# Bản đồ có thể chậm một hình, nên cả vết nó đang vẽ lẫn vết thật lúc này đều được
+		_stains.assign([now, str(stage.state.blood) + str(stage.state.venom)] if map.visible else [])
+	return ["bản đồ nhỏ báo trước kết quả của mùa"] as Array[String] if not _stains.is_empty() and not now in _stains else [] as Array[String]
+
+
+## Bảng góc trái không hứa một thân đã có nhóm khác mang (L-011).
+func _promises(run: SecondRun) -> Array[String]:
+	var kins := run.turn.kins
+	for i in run.state.groups.size():
+		var line := "\n" + Words.of("run", "form_body").replace("{n}", str(i + 1))
+		for body: String in kins.rules.bodies:
+			if run.state.groups[i].body == "" and kins.taken(run.state, body) and line.get_slice("{form}", 0) + str(kins.rules.bodies[body].name) in run._panel._note.text:
+				return ["bảng nói nhóm %d sắp thành %s, mà thân đó đã có nhóm khác mang" % [i + 1, kins.rules.bodies[body].name]] as Array[String]
+	return [] as Array[String]
+
+
 func _second(run: SecondRun) -> Array[String]:
 	var wrong: Array[String] = []
+	if not run.busy and run._panel.visible:
+		wrong.append_array(_promises(run))
 	if run._panel._rows.size() != run.state.groups.size():
 		wrong.append("bảng có %d dòng mà đàn có %d nhóm" % [run._panel._rows.size(), run.state.groups.size()])
 	if run.stage.flocks.size() != run.state.groups.size():

@@ -4,7 +4,8 @@
 
 Mỗi phái một nhạc cụ và một cách chơi, để nhắm mắt vẫn phân biệt được:
 Rễ Xương là kalimba trầm, khô, gõ thưa và đi xuống. Mai Đá là đàn ống trầm, ngân dài.
-Mũi Lao là đàn hạc cao, chạy nhanh đi lên. Đàn chưa lên phái là ly thủy tinh, một hai nốt lẻ.
+Mũi Lao là đàn hạc cao, chạy nhanh đi lên. Hàm Cát là dây piano rất trầm bị chặn tay: một tiếng, im, rồi dồn dập.
+Hoa Nọc là chuông tay cao, ngân dài, rung như tua. Đàn chưa lên phái là ly thủy tinh, một hai nốt lẻ.
 Mọi câu nhạc cùng nằm trong năm nốt Mi, Fa thăng, Sol thăng, Si, Đô thăng nên câu nào chồng lên câu nào cũng thuận.
 """
 import functools, json, pathlib, subprocess, sys, tempfile
@@ -199,6 +200,64 @@ for i, (parts, sec) in enumerate([
     save(f"lance_fin_{i + 1}", wet(place(parts, sec), .28), PHRASE)
 save("lance_fin_call_1", wet(place(run(0, 6, 7, .052, gain=.8), 1.6), .22), CALL)
 save("lance_fin_call_2", wet(place(run(0, 8, 7, .052, gain=.8), 1.6), .22), CALL)
+
+
+# --- Hàm Cát: dây piano rất trầm bị chặn, một tiếng, im thật lâu, rồi dồn dập như cú chộp ---
+grit = np.random.default_rng(9)
+
+
+def muted(note, gain):
+    """Gõ rồi chặn dây ngay, kèm tiếng cát sột rất ngắn."""
+    x = pitch("piano", note)[:int(.42 * SR)]
+    s = np.arange(len(x)) / SR
+    sand = band(grit.standard_normal(len(x)), 900, 3800) * np.exp(-s * 38) * .16
+    return (x * np.exp(-s * 8.5) + sand) * gain
+
+
+def pounce(at, notes, first=.30, last=.075):
+    """Các nốt sát dần lại và to dần lên."""
+    parts = []
+    for k, note in enumerate(notes):
+        u = k / max(len(notes) - 1, 1)
+        parts.append((at, muted(note, .45 + .55 * u), -.35 + .7 * (k % 2), 1))
+        at += first + (last - first) * u
+    return parts
+
+
+for i, (parts, sec) in enumerate([
+    (pounce(0, [37]) + pounce(2.6, [37, 37, 40, 37, 37, 40, 42, 37, 32]), 5.6),
+    (pounce(0, [35, 35], .16) + pounce(3.0, [35, 42, 35, 42, 35, 44, 35, 44, 47, 35]), 6.0),
+    (pounce(0, [40]) + pounce(1.5, [40]) + pounce(3.6, [40, 40, 37, 40, 40, 37, 35, 35, 28]), 6.6),
+    (pounce(0, [32, 44], .18) + pounce(2.8, [32, 32, 32, 44, 32, 32, 44, 47, 49, 44, 32], .24, .07), 5.6),
+    (pounce(0, [42]) + pounce(2.2, [42, 37, 42, 37, 42, 37], .22, .09) + pounce(4.4, [37, 37, 30]), 6.0),
+    (pounce(0, [28]) + pounce(3.2, [40, 42, 40, 44, 40, 47, 40, 49, 40, 28], .26, .08), 6.0)]):
+    save(f"sand_maw_{i + 1}", wet(place(parts, sec), .16), PHRASE)
+save("sand_maw_call_1", wet(place(pounce(0, [44, 44, 40, 37, 32], .12, .05), 1.5), .16), CALL)
+save("sand_maw_call_2", wet(place(pounce(0, [47, 47, 42, 35, 35], .12, .05), 1.5), .16), CALL)
+
+
+# --- Hoa Nọc: chuông tay cao, ngân dài, to nhỏ chập chờn như tua vẫy, thưa -----------
+def tendril(note, sec, gain):
+    x = pitch("chimes", note)
+    x = np.pad(x, (0, max(0, int(sec * SR) - len(x))))[:int(sec * SR)].copy()
+    s = np.arange(len(x)) / SR
+    x *= 1 - (.16 + .30 * np.minimum(s / 1.5, 1)) * (.5 + .5 * np.sin(TAU * (5.6 - .5 * s) * s))
+    x[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR))
+    glow = held("bowedvibes", note - 12, sec, sec * .45, sec * .45)
+    return (x + .30 * glow) * gain
+
+
+for i, (notes, sec) in enumerate([
+    ([(0, 80, 3.6, .8), (2.9, 85, 4.2, .9)], 7.6),
+    ([(0, 88, 3.2, .7), (.34, 83, 3.8, .8), (4.2, 78, 4.0, .9)], 8.6),
+    ([(0, 76, 4.0, .9), (3.6, 78, 1.8, .6), (4.4, 83, 4.0, .8)], 8.8),
+    ([(0, 85, 3.4, .8), (3.2, 80, 4.4, .9)], 8.0),
+    ([(0, 78, 3.6, .8), (.40, 85, 3.4, .7), (4.6, 88, 3.4, .7)], 8.4),
+    ([(0, 83, 5.0, .9), (4.4, 76, 4.0, .8)], 8.8)]):
+    parts = [(at, tendril(note, long, gain), (-.55, .55, 0)[k % 3], .8) for k, (at, note, long, gain) in enumerate(notes)]
+    save(f"venom_bloom_{i + 1}", wet(place(parts, sec), .42), PHRASE)
+for i, (a, b) in enumerate([(88, 83), (85, 78)]):
+    save(f"venom_bloom_call_{i + 1}", wet(place([(0, tendril(a, 1.7, .9), -.3, 1), (.10, tendril(b, 1.7, .9), .3, 1)], 1.8), .30), CALL)
 
 
 # --- Đàn chưa lên phái: ly thủy tinh, một hai nốt lẻ -----------------------------

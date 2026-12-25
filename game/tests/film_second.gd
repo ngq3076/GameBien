@@ -3,6 +3,7 @@ extends "res://tests/film.gd"
 ##
 ## steps là các mùa cách nhau bằng dấu gạch chéo, mỗi mùa là "nhóm:ô,nhóm:ô"
 ## steps=random:60:7  đặt lệnh bừa 60 mùa, thỉnh thoảng lùi lại, rồi so màn hình với luật
+## steps=others      nuôi ra Hàm Cát và Hoa Nọc, dùng cả hai chiêu, rồi về tổ
 ## touch=yes          đặt mọi lệnh và bấm Qua mùa bằng ngón tay
 ## gifts=2,1,2        số điểm cho Giáp, Sinh sản, Lý trí
 ## onward=yes         về tổ rồi thì ra đánh Kẻ Nuốt luôn, và so đội hình với ba nhóm
@@ -35,12 +36,42 @@ const SOLUTION := "0:warm_pool,1:slant,2:deep_run" \
 	+ "/0:second_gap,1:rock_cleft" \
 	+ "/0:rock_cleft"
 
+## Ngả còn lại: Hàm Cát giăng bẫy bắt được bầy săn, Hoa Nọc gieo nọc, không nhóm nào bị cắn.
+const OTHERS := "0:warm_pool,1:slant,2:moss_shelf" \
+	+ "/0:warm_pool,1:stone_door,2:slant" \
+	+ "/0:warm_pool,1:stone_door,2:slant" \
+	+ "/0:warm_pool,1:second_gap,2:slant" \
+	+ "/0:warm_pool,1:second_gap,2:slant" \
+	+ "/0:warm_pool,1:stone_door,2:slant" \
+	+ "/0:gravel_flat,1:slant,2:moss_shelf" \
+	+ "/0:trap,1:moss_shelf,2:slant" \
+	+ "/0:before_gap,1:slant,2:stone_door" \
+	+ "/0:lower_run,1:stone_door,2:second_gap" \
+	+ "/0:trap,1:second_gap,2:stone_door" \
+	+ "/0:before_gap,1:stone_door,2:slant" \
+	+ "/0:lower_run,1:slant,2:stone_door" \
+	+ "/0:lower_run,1:moss_shelf,2:slant" \
+	+ "/0:trap,1:venom,2:slant" \
+	+ "/0:narrow_gap,1:slant,2:open_sky" \
+	+ "/0:narrow_gap,1:stone_door,2:sun_step" \
+	+ "/0:trap,1:second_gap,2:open_sky" \
+	+ "/0:narrow_gap,1:rock_cleft,2:open_sky" \
+	+ "/0:open_sky,2:slant" \
+	+ "/0:slant,2:open_sky" \
+	+ "/0:moss_shelf,2:slant" \
+	+ "/0:slant,2:stone_door" \
+	+ "/0:stone_door,2:rock_cleft" \
+	+ "/0:second_gap" \
+	+ "/0:rock_cleft"
+
 var _run: SecondRun
 
 
 func _initialize() -> void:
 	_args.merge({"steps": SOLUTION, "gifts": "0,0,0", "level": "second_run", "kin": "", "onward": ""}, true)
 	_read_args()
+	if _args.steps == "others":
+		_args.steps = OTHERS
 	Progress.file = "user://tien-do-thu.cfg"
 	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"

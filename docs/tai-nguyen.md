@@ -225,3 +225,4 @@ Lấy món nào vào game thì ghi ngay ở đây. Bảng này cũng là trang c
 | Ngày | Món | Từ | Giấy phép | Nằm ở đâu trong game |
 |---|---|---|---|---|
 | 2026-12-24 | Tiếng kalimba, đàn ống, đàn hạc, ly thủy tinh, vibraphone kéo vĩ | [VCSL](https://github.com/sgossner/VCSL) của Versilian Studios, lấy qua gói `nhac-hush-engine` | CC0 | Nhạc từng phái, `game/art/sound/music/` |
+| 2026-12-25 | Tiếng piano và chuông tay (hand chimes) | [VCSL](https://github.com/sgossner/VCSL) của Versilian Studios | CC0 | Nhạc Hàm Cát và Hoa Nọc, `game/art/sound/music/` |

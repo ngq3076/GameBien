@@ -1,6 +1,6 @@
 # Phái hệ
 
-**Status:** in progress · **Updated:** 2026-12-24 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
 
 Đây là lõi của game. Một con thuộc **phái** nào là do thân và cách sống của nó. Nó mang **hệ** nào là do nó sống sót qua kỷ nào. Không phái nào mạnh ở mọi nơi, mọi lúc, nên thắng thua nằm ở việc đưa đúng phái tới đúng chỗ, đúng thời.
 
@@ -16,26 +16,62 @@ Mỗi phái có một chiêu mà phái khác không làm thay được. Chiêu n
 | --- | --- | --- |
 | Mũi Lao | **Đột kích:** đi hai ô trong một mùa | 2 |
 | Rễ Xương | **Rút xương:** ô đang đứng sạch vết | 2 |
-| Hàm Cát | **Giăng bẫy:** nằm im một mùa, kẻ săn nào vào ô đó thì bị giữ 1 mùa | 5 |
+| Hàm Cát | **Giăng bẫy:** nằm lại một mùa, bầy săn đói nào bơi vào ô đó thì bị ghìm lại 2 mùa | 5.1 |
 | Mai Đá | **Khép tổ:** bịt ô đang đứng 1 mùa, nước và kẻ săn không qua được | 4 |
-| Hoa Nọc | **Gieo nọc:** thả vết Độc ở ô kề, kẻ săn phải tránh | 5 |
+| Hoa Nọc | **Gieo nọc:** thả 3 vết Độc ngay chỗ đứng. Nọc trôi theo dòng như máu, bầy săn không vào được ô có nọc | 5.1 |
 
 ### Vào phái bằng việc đã làm
 
-Không có bảng chọn. Nhóm phải mọc [thân](../nuoi-dan/design.md) trước, có từ 3 con, rồi làm đủ việc của thân mình thì lên phái, và ở lại phái đó tới hết vòng:
+Không có bảng chọn. Nhóm phải mọc [thân](../nuoi-dan/design.md) trước, có từ 3 con, rồi làm đủ việc thì lên phái, và ở lại phái đó tới hết vòng. Trườn và Vòm có hai ngả, làm xong việc nào trước thì theo phái đó:
 
-| Phái | Việc | Vì sao |
-| --- | --- | --- |
-| Mũi Lao, từ Lướt | Bơi liền 3 mùa, không dừng | Ai hay chạy thì chạy giỏi hơn |
-| Rễ Xương, từ Trườn | 2 mùa đứng giữa máu, kể cả máu do mình ăn | Ai hay ăn tại chỗ thì học cách giấu mùi |
-| Mai Đá, từ Vòm | Nằm yên 3 mùa liền | Ai không chịu đi thì phải đủ cứng để ở lại |
+| Thân | Phái | Việc | Vì sao |
+| --- | --- | --- | --- |
+| Trườn | Rễ Xương | 2 mùa đứng giữa máu, kể cả máu do mình ăn | Ai hay ăn tại chỗ thì học cách giấu mùi |
+| Trườn | Hàm Cát | Nằm yên 2 mùa liền ở đồng cát hoặc hang, nước phải sạch máu | Ai nhịn được miếng ăn trước mặt thì biết rình |
+| Vòm | Mai Đá | Nằm yên 3 mùa liền | Ai không chịu đi thì phải đủ cứng để ở lại |
+| Vòm | Hoa Nọc | 2 mùa ở ô kề một bầy săn còn đói | Ai sống sát kẻ săn mà không chạy thì học cách làm nó sợ |
+| Lướt | Mũi Lao | Bơi liền 3 mùa, không dừng | Ai hay chạy thì chạy giỏi hơn |
+
+- Việc đã xong thì không mất nữa. Chưa đủ 3 con thì đợi, đủ là lên ngay.
+- Hai việc xong cùng một mùa thì theo việc khó hơn: Hoa Nọc trước Mai Đá. Trườn không gặp cảnh này, vì một bên cần máu, một bên cần nước sạch.
+- Lướt mới có một ngả. Vây Lụa và Anh Vũ còn trong [Kho](../../kho.md).
 
 - **Đột kích:** bấm thẳng vào ô cách hai ô. Không lao xuyên qua bầy săn còn đói.
 - **Rút xương:** nút riêng hoặc phím Q. Nhóm ở lại, ăn xong thì rút sạch, nên bầy săn không ngửi thấy gì trong mùa đó.
 - **Khép tổ:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Mùa đó máu không trôi ra khỏi ô, máu ngoài không trôi vào, Bầy Mút không vào được mà cũng không đi ngang qua được.
+- **Giăng bẫy:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Bầy đói bơi vào thì không cắn được ai mà mắc kẹt tại chỗ. Trong 2 mùa sau, ô nó bỏ trống và cả ô có bẫy đều đi qua được. Hết 2 mùa thì nó vùng ra, ai còn đứng chung ô là bị cắn.
+- **Gieo nọc:** nút riêng hoặc phím Q. Nhóm ở lại, ăn trước rồi thả nọc. Cuối mùa nọc trôi xuôi một ô và nhạt 1, nên nó chắn ba ô liền nhau trong ba mùa. Nọc trôi trúng chỗ một bầy đang nằm thì bầy đó phải bơi sang ô kề. Đổi lại, ô có nọc thì không ai ăn được, kể cả đàn mình.
 - Phải còn đầu đàn mới dùng được chiêu. Số ở `game/data/kins.json`, luật ở `game/systems/kins.gd`.
 
-Hai chiêu đầu đã được người thiết kế chốt (D-044). Việc để vào phái và số mùa nghỉ là Claude đặt, chưa chơi thử với người. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Các phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
+### Vì sao hai chiêu này không thừa
+
+Bốn chiêu tại chỗ trả lời cùng một câu hỏi, "bầy săn đang ở đó thì sao", theo bốn cách:
+
+| Chiêu | Máu | Bầy săn | Dùng khi |
+| --- | --- | --- | --- |
+| Rút xương | Mất hẳn | Không biết mình ở đâu | Muốn ăn mà không ai hay |
+| Khép tổ | Dồn lại trong ô | Dừng ở ngoài cửa | Nó sắp tới mà mình chưa đi được |
+| Giăng bẫy | Trôi như thường, để làm mồi nhử | Bị ghìm lại 2 mùa | Muốn nó bỏ khe và đừng về vội |
+| Gieo nọc | Trôi như thường | Bị đẩy khỏi chỗ nằm, ở dưới dòng | Nó nằm lì trong khe, không có máu để dụ |
+
+### Hai chiêu mới: tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+| Người chơi làm | Game làm |
+|---|---|
+| Giăng bẫy mà không bầy nào tới | Mất một mùa và vẫn phải nghỉ 2 mùa. Xem trước đã cho thấy không ai tới |
+| Để nhóm nằm chung ô với bầy mắc bẫy tới lúc nó vùng ra | Bị cắn như thường, và xem trước báo trước một mùa |
+| Bầy vừa mắc bẫy thì nọc trôi tới | Nó đang kẹt nên không chạy được, nằm lại tới hết hạn |
+| Nọc trôi tới mà quanh đó không còn ô trống | Bầy săn nằm im tại chỗ, không đuổi theo máu được |
+| Nọc trôi vào ô nhóm khác đang ăn | Nhóm đó không ăn được mùa sau, và xem trước cho thấy vết nọc |
+| Gieo nọc ở nước đứng | Nọc tan cuối mùa, chỉ che được đúng mùa đó |
+| Gieo nọc sát ô có nhóm Mai Đá đang khép | Ô khép chặn cả nọc lẫn máu, nọc dồn lại chỗ cũ |
+| Nhảy qua lại giữa hai ngả | Mỗi việc đếm riêng, xong việc nào trước thì theo việc đó. Bảng góc trái hiện cả hai |
+| Mở lại ván lưu của bản 4.7 | Việc mới đếm từ 0, phái cũ giữ nguyên |
+| Thua Kẻ Nuốt rồi về nuôi tiếp | Giữ phái, sạch nọc, sạch bẫy |
+
+Hai chiêu đầu đã được người thiết kế chốt (D-044). Hai chiêu sau và hai việc để vào phái của chúng là Claude đặt (D-055). Việc để vào phái và số mùa nghỉ là Claude đặt, chưa chơi thử với người. Khắc nhau trong trận, hợp mùa và hợp kỷ giữ nguyên như bên dưới. Các phái còn lại, sáu hệ và ngón riêng bản đầy đủ nằm trong [Kho](../../kho.md).
 
 ## Chín phái
 
@@ -315,5 +351,6 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
+- 2026-12-25: Hàm Cát và Hoa Nọc vào game ở Bản 5.1. Trườn và Vòm có hai ngả. Gieo nọc thả tại chỗ rồi trôi, thay cho thả ở ô kề, để đọc được y như đọc máu và khỏi thêm một bước bấm.
 - 2026-12-24: Mai Đá vào game sớm, từ Bản 5 lên Bản 4. Lên phái phải qua thân trước.
 - 2026-12-24: trang mới. Chỉ số của ba nhánh bậc 2 chuyển từ [Tiến hóa](../tien-hoa/design.md) về đây và cân lại, chưa có code.

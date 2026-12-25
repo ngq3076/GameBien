@@ -7,12 +7,13 @@ extends SceneTree
 ## drill=yes          buổi tập thay vì trận thật
 ## touch=yes          chạm vào nút thay vì gọi thẳng
 ## rise=1             thắng thì cho nhóm ở chỗ này hóa hình, đếm từ 0
-## crew=5,4,5         số con của ba nhóm vừa về tổ: Rễ Xương, Mai Đá, Mũi Lao
+## crew=5,4,5         số con của ba nhóm vừa về tổ: Trườn, Vòm, Lướt
+## others=yes         Trườn đã thành Hàm Cát và Vòm đã thành Hoa Nọc, thay cho Rễ Xương và Mai Đá
 ## door=yes          thắng thì bơi tiếp qua Cửa Vực tới màn hỏi cuối
 ## big=yes           bật chữ to
 ## out=<thư mục> every=0.5 until=60 seed=3
 
-var _args := {"orders": "read", "shape": "crescent", "swap": "", "drill": "", "touch": "", "big": "", "rise": "1", "crew": "5,4,5", "door": "", "out": "", "every": "0.5", "until": "120", "seed": "3"}
+var _args := {"orders": "read", "shape": "crescent", "swap": "", "drill": "", "touch": "", "big": "", "rise": "1", "crew": "5,4,5", "others": "", "door": "", "out": "", "every": "0.5", "until": "120", "seed": "3"}
 var _screen: BattleScreen
 var _time: float = 0.0
 var _next: float = 0.0
@@ -52,7 +53,7 @@ func _base() -> RunState:
 	for i in 3:
 		var group := state.groups[i]
 		group.body = kins.keys()[i]
-		group.kin = kins[group.body].kin
+		group.kin = kins[group.body].kins[-1 if _args.others != "" else 0]
 		group.size = int((_args.crew as String).get_slice(",", i))
 		group.leader = ["Khách", "Dạt", "Trôi"][i]
 		group.home = true
