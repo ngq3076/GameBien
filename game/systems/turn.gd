@@ -41,6 +41,8 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	state.groups = [RunState.new_group(first.at, int(gifts.get("size", first.size)))]
 	for key: String in ["body", "kin", "aim", "leader"]:
 		state.groups[0][key] = gifts.get(key, "")
+	# Phái có sẵn thì chiêu không còn mới nữa, khỏi mời dùng thử
+	state.groups[0].used = int(state.groups[0].kin != "")
 	if not board.is_first_run() and state.groups[0].leader == "":
 		leaders.crown(state, 0, "wave")
 	state.armor = int(gifts.get("armor", 0))

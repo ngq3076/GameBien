@@ -1,33 +1,74 @@
 extends TestCase
-## Nút Gợi ý: cứ làm theo là về được tổ mà không bị cắn, từ đầu lượt hay từ một thế bất kỳ.
+## Nút Gợi ý: cứ làm theo là xong mà không bị cắn, từ đầu lượt hay từ một thế bất kỳ, và lúc nào cũng nói rõ định làm gì.
+
+const Trip := preload("res://tests/test_trip.gd")
+## Đường ngắn nhất đi từ một con, theo bảng "Ba chuyến" trong docs/features/nuoi-dan/design.md.
+const SHORTEST := {Kins.ROOT: 7, Kins.MAW: 7, Kins.SHELL: 10, Kins.BLOOM: 9, Kins.LANCE: 9}
 
 
-func test_tip_brings_everyone_home() -> bool:
-	for level: String in ["", "second_run", "puzzle_1", "puzzle_2", "puzzle_3"]:
-		for kin: String in ([Kins.LANCE, Kins.ROOT] if level.begins_with("puzzle") else [""]):
-			var turn := Turn.new("zone_1", level) if level != "" else Turn.new()
-			_follow(turn, turn.start({"kin": kin} if kin != "" else {}), "%s %s" % [level, kin])
+func test_tip_finishes_the_old_runs() -> bool:
+	_follow(Turn.new(), Turn.new().start(), "", "chặng một")
+	for level: String in ["puzzle_1", "puzzle_2", "puzzle_3"]:
+		for kin: String in [Kins.LANCE, Kins.ROOT]:
+			var turn := Turn.new("zone_1", level)
+			_follow(turn, turn.start({"kin": kin}), "", "%s %s" % [level, kin])
 	return true
 
 
-## Đi bừa vài mùa trước rồi mới hỏi.
+## Cả năm ngả, đi với một, hai hay ba con. Mời dùng chiêu mới trước thì chỉ được chậm thêm một mùa.
+func test_tip_finishes_every_trip() -> bool:
+	for body: String in Trip.TRIPS:
+		for aim: String in Trip.TRIPS[body]:
+			for size: int in [1, 2, 3]:
+				var turn := Trip.trip(body)
+				var spent := _follow(turn, turn.start({"size": size}, size), aim, "%s đi %d con" % [aim, size])
+				ok(spent <= SHORTEST[aim] + 1, "%s đi %d con theo gợi ý mất %d mùa, đường ngắn nhất từ một con là %d" % [aim, size, spent, SHORTEST[aim]])
+	return true
+
+
+func test_tip_raises_a_lost_group_again() -> bool:
+	for body: String in Trip.TRIPS:
+		for kin: String in Trip.TRIPS[body]:
+			for size: int in [1, 2, 3]:
+				var turn := Trip.trip(body)
+				var state := turn.start({"size": size, "body": body, "kin": kin, "aim": kin, "leader": "Dạt"})
+				var spent := _follow(turn, state, kin, "nuôi lại %s từ %d con" % [kin, size])
+				ok(spent <= 9, "Nuôi lại %s từ %d con mất %d mùa" % [kin, size, spent])
+	return true
+
+
+## Đi bừa vài mùa trước rồi mới hỏi, có khi đã mất đầu đàn.
 func test_tip_works_midway() -> bool:
-	var turn := Turn.new("zone_1", "second_run")
-	for luck in 16:
+	for luck in 30:
+		var body: String = Trips.ORDER[luck % 3]
+		var aim: String = Trip.TRIPS[body][floori(luck / 3.0) % Trip.TRIPS[body].size()]
+		var turn := Trip.trip(body)
 		var dice := RandomNumberGenerator.new()
 		dice.seed = luck
 		var state := turn.start({}, luck)
-		for season in 3 + luck % 5:
-			var tried := {}
-			for i in state.groups.size():
-				if state.active(i):
-					var ways := turn.reach(state, i).filter(func(id: String) -> bool: return turn.refusal(state, id, i) == "")
-					ways.append(state.groups[i].at)
-					tried[i] = ways[dice.randi() % ways.size()]
-			if turn.clash(state, tried) == "":
-				turn.play_all(state, tried)
+		for season in 2 + luck % 9:
+			var ways := turn.reach(state, 0).filter(func(id: String) -> bool: return turn.refusal(state, id) == "")
+			ways.append(state.group_at)
+			turn.play(state, ways[dice.randi() % ways.size()])
+			turn.kins.choose(state.groups[0], aim)
 		if not state.lost and not state.reached_nest:
-			_follow(turn, state, "thế bừa số %d" % luck, true)
+			_follow(turn, state, aim, "thế bừa số %d, %s" % [luck, aim])
+	return true
+
+
+## Vừa lên phái xong thì mời dùng ngay chiêu mới, dù có đường khác bằng hoặc ngắn hơn một mùa.
+func test_tip_invites_the_new_skill() -> bool:
+	for body: String in Trip.TRIPS:
+		for aim: String in Trip.TRIPS[body]:
+			for size: int in [1, 2]:
+				var turn := Trip.trip(body)
+				var state := turn.start({"size": size}, 5)
+				var tip := Tip.new()
+				while state.groups[0].kin == "" and state.season < 20:
+					turn.play(state, _ask(tip, turn, state))
+					turn.kins.choose(state.groups[0], aim)
+				var pick := _ask(tip, turn, state)
+				ok(Turn.SKILLS.has(pick) or turn.dash_via(state, 0, pick) != "", "%s đi %d con: vừa lên phái mà gợi ý bảo %s" % [aim, size, pick])
 	return true
 
 
@@ -35,33 +76,53 @@ func test_tip_works_midway() -> bool:
 func test_tip_admits_defeat() -> bool:
 	var turn := Turn.new("zone_1", "puzzle_1")
 	var state := turn.start({"kin": Kins.LANCE})
-	turn.play(state, "narrow_gap")
-	turn.play(state, "narrow_gap")
-	turn.play(state, "narrow_gap")
+	for season in 3:
+		turn.play(state, "narrow_gap")
 	var tip := Tip.new()
-	tip.ask(turn, state)
-	while tip.thinking():
-		tip.think()
-	ok(state.lost or tip.hopeless(), "hết đường mà vẫn gợi ý")
+	ok(state.lost or _ask(tip, turn, state) == "" and tip.hopeless(), "hết đường mà vẫn gợi ý")
 	return true
 
 
-## bites là được phép bị cắn: đi bừa rồi thì có khi không còn đường nào yên.
-func _follow(turn: Turn, state: RunState, where: String, bites: bool = false) -> void:
+## Đứng giữa máy với nhau thì phải đợi. Đợi cái gì, mấy mùa thì nói rõ.
+func test_tip_tells_what_to_wait_for() -> bool:
+	var turn := Trip.trip("dome")
+	var state := turn.start({"size": 4, "body": "dome", "kin": Kins.SHELL, "aim": Kins.SHELL, "leader": ""})
+	state.groups[0].leader = ""
+	state.groups[0].heir = 3
 	var tip := Tip.new()
-	for season in 60:
+	_ask(tip, turn, state)
+	ok("3 mùa" in tip.step(), "Đợi con kế thừa thì nói còn mấy mùa: " + tip.step())
+	return true
+
+
+func _ask(tip: Tip, turn: Turn, state: RunState) -> String:
+	tip.forget()
+	tip.ask(turn, state)
+	while tip.thinking():
+		tip.think()
+	return tip.pick()
+
+
+## Làm theo gợi ý tới khi xong. Trả về số mùa đã đi.
+func _follow(turn: Turn, state: RunState, aim: String, where: String) -> int:
+	var tip := Tip.new()
+	var began := state.season
+	for season in 40:
 		tip.ask(turn, state)
 		while tip.thinking():
 			tip.think()
-		var best := tip.orders()
-		ok(not best.is_empty(), "%s: mùa %d không có gợi ý" % [where, state.season])
-		if best.is_empty():
-			return
-		for i: int in best:
-			ok(not Words.of("tip", tip.reason(i)).begins_with("["), "thiếu lời gợi ý %s" % tip.reason(i))
-		var report := turn.play_all(state, best)
-		ok(bites or not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "%s: theo gợi ý mà bị cắn" % where)
-		tip.played(best)
+		var pick := tip.pick()
+		if pick == "":
+			ok(false, "%s: mùa %d không có gợi ý" % [where, state.season])
+			return 99
+		for line: String in [tip.plan(), tip.step()]:
+			ok(line.length() > 20 and line.length() < 170 and not "[" in line and not "{" in line, "%s: lời gợi ý thiếu chữ hay dài quá: %s" % [where, line])
+		var report := turn.play(state, pick)
+		ok(not report.is_empty(), "%s: gợi ý một nước không đi được, %s" % [where, pick])
+		ok(not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "%s: theo gợi ý mà bị cắn" % where)
+		turn.kins.choose(state.groups[0], aim)
+		tip.played(pick)
 		if state.reached_nest:
-			return
-	ok(false, "%s: theo gợi ý 60 mùa mà chưa về" % where)
+			return state.season - began
+	ok(false, "%s: theo gợi ý 40 mùa mà chưa xong" % where)
+	return 99

@@ -5,7 +5,7 @@ extends RefCounted
 var season: int = 0
 ## Các nhóm của người chơi. Mỗi nhóm: at (đang ở đâu), size (còn mấy con, 0 là mất cả nhóm),
 ## food (đã ăn bao nhiêu mà chưa tách), safe_at (chỗ yên gần nhất), home (đã vào tổ),
-## kin (phái, rỗng là chưa có), tired (còn mấy mùa nữa mới dùng lại được chiêu),
+## kin (phái, rỗng là chưa có), tired (còn mấy mùa nữa mới dùng lại được chiêu), used (đã dùng chiêu mấy lần),
 ## body (thân, rỗng là còn là vi khuẩn), lived (đã sống mấy mùa ở nhà của từng thân),
 ## swims (đã bơi liền mấy mùa), in_blood (đã mấy mùa đứng giữa máu), still (đã nằm yên liền mấy mùa),
 ## lurk (đã nằm rình liền mấy mùa ở cát hoặc hang), near (đã mấy mùa ở sát bầy săn), done (những phái đã làm xong việc),
@@ -58,7 +58,7 @@ var lost: bool = false
 
 static func new_group(at: String, size: int) -> Dictionary:
 	return {"at": at, "size": size, "food": 0, "safe_at": at, "home": false, "leader": "", "heir": 0,
-		"body": "", "lived": {}, "kin": "", "tired": 0, "swims": 0, "in_blood": 0, "still": 0,
+		"body": "", "lived": {}, "kin": "", "tired": 0, "used": 0, "swims": 0, "in_blood": 0, "still": 0,
 		"lurk": 0, "near": 0, "done": [], "aim": ""}
 
 

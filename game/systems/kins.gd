@@ -29,6 +29,7 @@ func ready(group: Dictionary, kin: String) -> bool:
 func spend(group: Dictionary) -> void:
 	# Mùa đang diễn ra không tính là nghỉ, nên cộng một
 	group.tired = int(rules.rest) + 1
+	group.used += 1
 
 
 ## Địa hình này là nhà của thân nào. Rỗng là không của ai.

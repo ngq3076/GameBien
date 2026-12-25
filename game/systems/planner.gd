@@ -1,206 +1,196 @@
 class_name Planner
 extends RefCounted
-## Tìm nước đi để gợi ý: thử trước nhiều mùa bằng đúng luật thật, rồi trả về đường về tổ không bị cắn.
+## Tìm nước đi để gợi ý cho một nhóm: thử trước nhiều mùa bằng đúng luật thật, rồi trả về đường về tổ mà không bị cắn.
 ##
-## Một nhóm thì thử hết. Nhiều nhóm thì mỗi mùa chỉ giữ lại một số thế tốt nhất, không thì quá nhiều.
+## Thế nào trông gần xong nhất thì thử tiếp từ đó trước, nên thường chỉ phải thử vài trăm thế.
+## Vừa có chiêu mới thì mời dùng chiêu đó trước, dù chậm hơn một mùa.
 ## Tính từng chút mỗi khung hình bằng work(), để game không bị khựng.
 
-const KEEP := 14
 const FARTHEST := 26
-## Tìm lần đầu không ra thì tìm lại rộng hơn, và chuộng những thế đã dụ được bầy chắn đường đi chỗ khác.
-const KEEP_BRAVE := 40
-const GUARDED := 6.0
-## Chặng nuôi đàn dài quá để tính tới cùng, nên chỉ nhìn trước chừng này mùa rồi chọn thế tốt nhất.
-const AHEAD := 6
-const KEEP_GROWING := 8
-const ASSIGNMENTS := [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+## Thử chừng này thế mà chưa ra thì thôi, lấy đường tới thế khá nhất đã thấy.
+const MOST := 15000
+## Khi không còn đường nào yên thì một lần bị cắn nặng bằng chừng này mùa.
+const BITE := 8.0
+## Trong chuyến nuôi, đứng yên mà không ăn, không được việc gì, thì coi như mất thêm một mùa. Đường dài hơn chút mà
+## mùa nào cũng có việc thì dễ hiểu hơn.
+const IDLE := 1.0
+## Mỗi mùa chia làm mấy nấc trên kệ, và kệ có mấy nấc.
+const NOTCHES := 4.0
+const SHELF := 400
 
 var done: bool = true
-## Lệnh của từng mùa kể từ thế đang hỏi. Rỗng là không tìm ra đường nào.
-var steps: Array[Dictionary] = []
+## Ô hoặc chiêu của từng mùa kể từ thế đang hỏi. Rỗng là không tìm ra đường nào.
+var steps: Array[String] = []
+## Đã thử bao nhiêu thế, để biết máy yếu có theo nổi không.
+var tried: int = 0
 var _turn: Turn
 var _from: RunState
-var _layer: Array = []
-var _next: Array = []
-var _seen: Dictionary = {}
+## Những thế đang chờ thử, xếp theo số mùa ước chừng tới lúc xong. Mỗi thế là [trạng thái, đường đi, phần phạt cộng thêm].
+var _shelf: Array[Array] = []
 var _at: int = 0
-var _depth: int = 0
-## Đang còn nhóm chưa đủ con hoặc chưa lên phái.
-var _raw: bool = false
+var _seen: Dictionary = {}
 ## Không còn đường nào tránh hết được bầy săn, nên chấp nhận bị cắn, chọn đường mất ít nhất.
 var _brave: bool = false
+var _nearest: float = INF
+var _nearest_steps: Array[String] = []
+## Đường ngắn nhất đã tìm ra, giữ lại trong lúc thử xem mời dùng chiêu mới trước thì có chậm quá không.
+var _plain: Array[String] = []
 
 
 func ask(turn: Turn, state: RunState) -> void:
 	_turn = turn
 	_from = state.copy()
-	_raw = turn.board.is_growing() and state.groups.any(func(group: Dictionary) -> bool: return not turn.fit(group))
+	# Chưa chọn ngả thì tính tạm theo ngả đầu, việc trước khi mọc thân của ngả nào cũng như nhau
+	if turn.board.is_trip() and _from.groups[0].aim == "":
+		_from.groups[0].aim = turn.kins.rules.bodies[turn.board.data.body].kins[0]
 	_brave = false
+	_plain = []
+	steps = []
+	tried = 0
+	done = false
 	_begin()
+	_open_up(_from, [], 0.0, _picks(_from))
 
 
 func _begin() -> void:
-	_layer = [[_from, [] as Array[Dictionary]]]
-	_next = []
-	_seen = {}
+	_shelf = []
+	for i in SHELF:
+		_shelf.append([])
 	_at = 0
-	_depth = 0
-	steps = []
-	done = false
+	_seen = {}
+	_nearest = INF
+	_nearest_steps = []
 
 
 ## Làm trong khoảng chừng ấy mili giây rồi nghỉ. Trả về true khi đã có câu trả lời.
 func work(budget: int) -> bool:
 	var until := Time.get_ticks_msec() + budget
 	while not done and Time.get_ticks_msec() <= until:
-		if _at >= _layer.size():
-			_turn_page()
-		else:
-			_open_up(_layer[_at])
-			_at += 1
+		_try_next()
 	return done
 
 
-func _turn_page() -> void:
-	_depth += 1
-	if _next.is_empty() or _depth >= FARTHEST:
-		# Hết cách nhìn xa hơn thì vẫn chỉ đường tới thế khá nhất đã thấy
-		if _brave and not _next.is_empty():
-			_next.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
-			steps = _next[0][1]
-		done = true
-		# Đang nuôi đàn thì mất một con chưa phải là hết, nên lúc nào cũng phải có một nước để chỉ
-		if _turn.board.is_growing() and not _brave:
-			_brave = true
-			_begin()
+func _try_next() -> void:
+	while _at < SHELF and _shelf[_at].is_empty():
+		_at += 1
+	var late := not _plain.is_empty() and _at > (_plain.size() + 1) * NOTCHES
+	if _at >= SHELF or late or _seen.size() > MOST:
+		_run_out()
 		return
-	if _next[0][0].groups.size() > 1:
-		_next.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
-		_next = _next.slice(0, KEEP_GROWING if _raw else (KEEP_BRAVE if _brave else KEEP))
-		if _raw and _depth >= AHEAD:
-			steps = _next[0][1]
-			done = true
+	var item: Array = _shelf[_at].pop_back()
+	if item[1].size() < FARTHEST:
+		_open_up(item[0], item[1], item[2], _picks(item[0]))
+
+
+## Tìm hết mà không ra.
+func _run_out() -> void:
+	if not _plain.is_empty():
+		steps = _plain
+		done = true
+	elif not _brave and not _turn.board.is_puzzle():
+		_brave = true
+		_begin()
+		_open_up(_from, [], 0.0, _picks(_from))
+	else:
+		# Thế cờ mà bị cắn là thua, nên hết đường thì nói thật. Còn lại thì vẫn chỉ đường tới thế khá nhất
+		if not _turn.board.is_puzzle():
+			steps = _nearest_steps
+		done = true
+
+
+func _found(path: Array[String]) -> void:
+	if not _plain.is_empty():
+		steps = path if path.size() <= _plain.size() + 1 else _plain
+		done = true
+		return
+	var skill := _new_skill()
+	if path[0] in skill or skill.is_empty():
+		steps = path
+		done = true
+		return
+	_plain = path
+	_begin()
+	_open_up(_from, [], 0.0, skill)
+
+
+## Những nước dùng chiêu vừa có mà chưa dùng lần nào. Rỗng là không có gì để mời.
+func _new_skill() -> Array[String]:
+	var group := _from.groups[0]
+	if group.kin == "" or group.used > 0 or not _turn.board.is_trip():
+		return []
+	return _picks(_from).filter(func(pick: String) -> bool: return Turn.SKILLS.has(pick) or _turn.dash_via(_from, 0, pick) != "")
+
+
+func _picks(state: RunState) -> Array[String]:
+	var picks := _turn.reach(state, 0)
+	picks.append(state.group_at)
+	picks.append_array(Turn.SKILLS.keys())
+	return picks.filter(func(pick: String) -> bool: return _turn.refusal(state, pick) == "")
+
+
+## Nước nào ăn được thì xếp lên trên kệ, vì hai đường dài bằng nhau thì nên ăn trước, nghỉ sau.
+func _open_up(state: RunState, path: Array[String], fines: float, picks: Array[String]) -> void:
+	var before := _guess(state)
+	var eating := func(pick: String) -> bool: return state.prey.get(state.group_at if Turn.SKILLS.has(pick) else pick, 0) > 0
+	picks.sort_custom(func(a: String, b: String) -> bool: return int(eating.call(a)) < int(eating.call(b)))
+	for pick in picks:
+		if done:
 			return
-	_layer = _next
-	_next = []
-	_at = 0
-
-
-func _open_up(item: Array) -> void:
-	var state: RunState = item[0]
-	for orders in _choices(state):
 		var later := state.copy()
-		var report := _turn.play_all(later, orders)
+		var report := _turn.play(later, pick)
 		var bitten := report.any(func(one: Dictionary) -> bool: return one.type == "attack")
-		if bitten and not _brave:
+		if later.lost or bitten and not _brave:
 			continue
-		var path: Array[Dictionary] = (item[1] as Array[Dictionary]).duplicate()
-		path.append(orders)
+		var steps_: Array[String] = path.duplicate()
+		steps_.append(pick)
 		if later.reached_nest:
-			steps = path
-			done = true
+			_found(steps_)
 			return
 		var key := _key(later)
-		if later.lost or _seen.has(key):
+		if _seen.has(key):
 			continue
 		_seen[key] = true
-		_next.append([later, path, _far(later) + float(bitten) * 6.0])
+		tried += 1
+		var left := _guess(later)
+		if left < _nearest:
+			_nearest = left
+			_nearest_steps = steps_
+		var idle: bool = _turn.board.is_trip() and later.group_at == state.group_at and not eating.call(pick) and left >= before
+		var fined := fines + int(bitten) * BITE + int(idle) * IDLE
+		var slot := mini(int((steps_.size() + left + fined) * NOTCHES), SHELF - 1)
+		_shelf[slot].append([later, steps_, fined])
+		_at = mini(_at, slot)
 
 
-## Mọi cách đặt lệnh cho cả đàn trong một mùa.
-func _choices(state: RunState) -> Array[Dictionary]:
-	var all: Array[Dictionary] = [{}]
-	for i in state.groups.size():
-		if not state.active(i):
-			continue
-		var more: Array[Dictionary] = []
-		for pick: String in _turn.reach(state, i) + ([state.groups[i].at] + Turn.SKILLS.keys()):
-			if _turn.refusal(state, pick, i) != "":
-				continue
-			for old in all:
-				var new := old.duplicate()
-				new[i] = pick
-				more.append(new)
-		all = more
-	return all.filter(func(orders: Dictionary) -> bool: return _turn.clash(state, orders) == "")
-
-
-## Càng nhỏ càng tốt: quãng đường còn lại của cả đàn, cộng thêm khi bầy săn còn nằm chắn đường.
-func _far(state: RunState) -> float:
-	if _raw:
-		return _unripe(state)
-	var nest: String = _turn.board.data.nest
-	var far := 0.0
-	for i in state.groups.size():
-		if state.active(i):
-			var path := _turn.board.path(state.groups[i].at, nest)
-			far += path.size()
-			for hunter in state.hunters:
-				if hunter.at in path and Hunters.hungry(hunter):
-					far += GUARDED if _brave else 1.5
-	return far
-
-
-## Chặng nuôi đàn: đàn còn thiếu bao nhiêu nữa mới gặp được Kẻ Nuốt.
-func _unripe(state: RunState) -> float:
+## Ước chừng còn mấy mùa nữa thì xong: việc và bữa ăn làm chung một mùa được, rồi còn quãng đường về.
+func _guess(state: RunState) -> float:
 	var board := _turn.board
 	var kins := _turn.kins
-	var need := int(board.data.need)
-	var split := int(_turn.hunters.kinds.first_cell.split_food)
-	var short := 0.0
-	var raw: Array[int] = []
-	for i in state.groups.size():
-		var group := state.groups[i]
-		if group.home:
-			continue
-		var hungry: int = maxi(0, (need - group.size) * split - group.food)
-		short += 4.0 + hungry * 2.0
-		if group.size <= 0:
-			short += 20.0
-		elif group.kin != "":
-			if hungry == 0:
-				short += board.distance(group.at, board.data.nest) * 0.7 - 2.0
-			else:
-				short += _to_food(state, group.at) * 0.4
-		else:
-			short += _to_food(state, group.at) * 0.4
-			if group.body == "":
-				raw.append(i)
-			else:
-				short += 3.0 + kins.deed_left(group) * 2.0
-	if not raw.is_empty():
-		var best := INF
-		var bodies: Array = kins.rules.bodies.keys().filter(func(body: String) -> bool: return not kins.taken(state, body))
-		for order: Array in ASSIGNMENTS:
-			var cost := 0.0
-			for k in raw.size():
-				if order[k] >= bodies.size():
-					cost = INF
-					break
-				var group := state.groups[raw[k]]
-				var body: String = bodies[order[k]]
-				cost += 9.0 + kins.body_left(group, body) * 2.0
-				if kins.home_of(board.areas[group.at].terrain) != body:
-					cost += 1.0
-			best = minf(best, cost)
-		short += best
-	return short
+	var group := state.groups[0]
+	var home := float(board.distance(group.at, board.data.nest))
+	var short: int = maxi(0, (int(board.data.need) - group.size) * int(_turn.hunters.kinds.first_cell.split_food) - group.food)
+	if not board.is_trip():
+		return maxf(short, home * (0.5 if group.kin == Kins.LANCE else 1.0))
+	var chores := float(group.heir)
+	if group.body == "":
+		chores += kins.body_left(group, board.data.body) + kins.deed_all(group.aim)
+	elif group.kin == "":
+		chores += kins.deed_left(group)
+	# Lướt thì vừa làm việc vừa đi đường được, nên quãng đường về gần như không tốn thêm
+	return maxf(chores, short / float(1 + int(kins.rules.home_food))) + home * (0.25 if board.data.body == "glider" else 0.6)
 
 
-## Mấy bước nữa thì tới chỗ còn mồi.
-func _to_food(state: RunState, from: String) -> int:
-	var best := 6
-	for area: String in state.prey:
-		if state.prey[area] > 0:
-			best = mini(best, _turn.board.distance(from, area))
-	return best
-
-
-func _key(state: RunState) -> String:
-	var parts: Array = [state.blood, state.venom, state.prey, state.fish]
-	for group in state.groups:
-		parts.append([group.at, group.size, group.food, group.home, group.tired, group.kin,
-			group.body, group.lived, group.swims, group.in_blood, group.still, group.lurk, group.near, group.calling])
+## Hai thế giống nhau ở mọi thứ còn ảnh hưởng về sau thì chỉ thử một.
+func _key(state: RunState) -> int:
+	var group := state.groups[0]
+	var parts: Array = [state.blood, state.venom, state.prey, state.fish, group.at, group.size, group.food, group.tired, group.kin,
+		group.body, group.lived, mini(group.swims, 3), mini(group.in_blood, 2), mini(group.still, 3), mini(group.lurk, 2),
+		mini(group.near, 2), group.done, group.leader == "", group.heir, state.armor]
+	for area: String in state.eaten_season:
+		if state.prey[area] < int(_turn.board.areas[area].prey):
+			parts.append([area, mini(4, state.season - state.eaten_season[area])])
 	for hunter in state.hunters:
-		parts.append([hunter.at, hunter.mood, hunter.patience, mini(hunter.rest, 9)])
-	return str(parts)
+		parts.append([hunter.at, hunter.mood, hunter.patience, mini(hunter.rest, 9), mini(hunter.get("up", 0), 4)])
+	if _turn.board.is_puzzle():
+		parts.append(state.season)
+	return hash(parts)

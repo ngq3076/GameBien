@@ -16,6 +16,8 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 		areas[area.id] = area
 	for id: String in data.get("prey", {}):
 		areas[id].prey = data.prey[id]
+	for id: String in data.get("names", {}):
+		areas[id].name = data.names[id]
 	for id in areas:
 		_distance[id] = _measure(id)
 

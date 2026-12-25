@@ -4,6 +4,7 @@
  "need": 4,
  "regrow": 3,
  "start": "rock_cleft",
+ "names": {"rock_cleft": "Tổ"},
  "prey": {
   "warm_pool": 0,
   "open_sky": 2,
