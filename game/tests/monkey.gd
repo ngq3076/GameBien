@@ -2,14 +2,14 @@ extends SceneTree
 ## Người chơi quậy: bấm bừa qua đúng đường mà tay thật đi (chuột, phím, chạm, đổi cửa sổ), còn Watch đứng gác.
 ##
 ## godot --headless --path game --fixed-fps 24 --script res://tests/monkey.gd -- from=start seed=1 steps=300
-##   from    start (màn đầu), first:4, second:12, battle:3 (mở lại ván lưu tới mùa hay nhịp đó), points, puzzles, drill
+##   from    start (màn đầu), mọi chỗ trong situations.gd: first:4, trip2:5, board, points, lesson:1, battle:3, puzzles, drill
 ##   seed    cùng seed thì bấm y hệt. Lỗi nào cũng in seed và mười việc vừa làm để lặp lại
 ##   steps   bấm bao nhiêu lần
 ##   say=yes in ra mọi việc
 ##
 ## Tính nết: hay bấm đúp, bấm dồn lúc máy khựng, đang diễn cũng bấm, hay bấm Chơi lại, lia map lung tung. Người thật là như vậy.
 
-const KEYS: Array[Key] = [KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_ENTER, KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_F3, KEY_DOWN, KEY_F, KEY_D, KEY_LEFT]
+const KEYS: Array[Key] = [KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_ENTER, KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_F3, KEY_DOWN, KEY_F, KEY_D, KEY_LEFT, KEY_Q]
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1000, 700), Vector2i(1600, 700), Vector2i(1366, 768)]
 
 var _args := {"from": "start", "seed": "1", "steps": "300", "say": ""}
@@ -36,7 +36,7 @@ func _initialize() -> void:
 func _go() -> void:
 	Situations.open(self, _args.from)
 	await _rest(12)
-	if _args.from.get_slice(":", 0) in ["first", "second", "battle"] and current_scene is FirstMinutes:
+	if not _args.from in ["start", "puzzles", "puzzle", "drill"] and current_scene is FirstMinutes:
 		(current_scene as FirstMinutes)._hud.chosen.emit("resume")
 	for i in int(_args.steps):
 		_act()

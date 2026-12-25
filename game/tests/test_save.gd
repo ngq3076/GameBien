@@ -77,6 +77,28 @@ func test_every_stage_reads_back() -> bool:
 	return true
 
 
+## Nút chơi tiếp nói đúng chỗ đang dở, với đúng số mùa mà góc trái của chuyến đang ghi.
+func test_the_title_says_where() -> bool:
+	var roster := trips.begin(4, 9)
+	var turn := trips.turn_for("dome")
+	var state := trips.set_out(roster, "dome", turn)
+	state.season = 3
+	var told: Array[String] = []
+	for one: Dictionary in [
+		{"stage": SaveGame.FIRST, "state": {"season": 5}},
+		{"stage": SaveGame.TRIP, "roster": roster.pack(), "body": "dome", "state": SaveGame.pack(state)},
+		{"stage": SaveGame.HOME, "roster": roster.pack()},
+		{"stage": SaveGame.HOME, "roster": roster.pack(), "open": "points"},
+		{"stage": SaveGame.LESSON, "roster": roster.pack(), "body": "dome"},
+		{"stage": SaveGame.BATTLE, "roster": roster.pack()}]:
+		told.append(FirstMinutes.where(one))
+	equal(told[1], "Chơi tiếp: chuyến 2, nuôi nhóm Vòm, mùa 4", "Đang trong chuyến")
+	for one in told:
+		ok(one.begins_with("Chơi tiếp") and not "[" in one and not "{" in one and not "%" in one, "Chữ trên nút: " + one)
+		equal(told.count(one), 1, "Hai chỗ dở khác nhau không được ghi giống nhau: " + one)
+	return true
+
+
 func test_a_broken_file_falls_back() -> bool:
 	_use("hong")
 	var state := trips.set_out(_roster([]), "crawler", trips.turn_for("crawler"))

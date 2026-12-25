@@ -59,7 +59,7 @@ func start(state: BattleState) -> void:
 func orders(state: BattleState) -> Array[String]:
 	var found: Array[String] = []
 	for order in super(state):
-		if order != LEADER_SKILL and (not boss.orders.has(order) or _has_doer(state, order)):
+		if order != LEADER_SKILL and (not boss.orders.has(order) or can_call(state, order)):
 			found.append(order)
 	return found
 
@@ -74,7 +74,8 @@ func place_of(state: BattleState, order: String) -> int:
 	return place
 
 
-func _has_doer(state: BattleState, order: String) -> bool:
+## Nhóm làm lệnh này còn con nào không.
+func can_call(state: BattleState, order: String) -> bool:
 	var place := place_of(state, order)
 	return place >= 0 and (state.sides[0][place] as BattleState.Row).alive() > 0
 

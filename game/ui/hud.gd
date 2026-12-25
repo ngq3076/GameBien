@@ -397,7 +397,8 @@ func title(lines: Array[String], choices: Dictionary) -> void:
 
 func _add_choices(box: VBoxContainer, choices: Dictionary) -> void:
 	for key: String in choices:
-		var button := Buttons.make(choices[key])
+		# Lựa chọn đầu là việc nên làm tiếp, nên to và sáng hơn hẳn
+		var button := Buttons.make_main(choices[key]) if key == choices.keys()[0] else Buttons.make(choices[key])
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_choose.bind(box, key))
 		box.add_child(button)

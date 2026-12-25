@@ -148,8 +148,8 @@ func warn(state_move: String, targets: Array[int], flow: int) -> Signal:
 	return boss.pose(move, 0.75, 1.0 if move == "gulp" else (0.18 if move == "lunge" else 0.0))
 
 
-## Diễn một nhịp: đàn làm theo lệnh, rồi đòn rơi xuống.
-func act(order: String, report: Dictionary) -> void:
+## Diễn một nhịp: nhóm được gọi (caller) xông lên trước, cả đàn theo sau, rồi đòn rơi xuống.
+func act(order: String, report: Dictionary, caller: int = -1) -> void:
 	var blocked: bool = report.countered
 	threatened = []
 	if order != Battle.NONE:
@@ -162,14 +162,17 @@ func act(order: String, report: Dictionary) -> void:
 			# Không kịp ra lệnh thì cả đàn khựng lại, co rúm
 			_brace(1.0)
 		Battle.PRESS:
-			_shift(Vector2(120.0, 0.0), 0.35)
+			_shift(Vector2(70.0, 0.0), 0.35)
+			_call_out(caller, Vector2(230.0, 0.0), 0.35)
 			sound.play("move", 0.9, 1.0)
 		Battle.HOLD:
 			_brace(1.0)
+			_call_out(caller, Vector2(130.0, 0.0), 0.3)
 			sound.play("wait", 0.9)
 		Battle.FLANK:
 			for i in rows.size():
-				_send(i, spot(i) + Vector2(150.0, -265.0 if spot(i).y < MIDDLE.y or (spot(i).y == MIDDLE.y and i % 2 == 0) else 265.0), 0.4)
+				var side := -1.0 if spot(i).y < MIDDLE.y or (spot(i).y == MIDDLE.y and i % 2 == 0) else 1.0
+				_send(i, spot(i) + (Vector2(210.0, 285.0 * side) if i == caller or caller < 0 else Vector2(40.0, 190.0 * side)), 0.4)
 				rows[i].rank_gap = _gaps[i] * 0.45
 			sound.play("move", 1.0, 1.3)
 	await _wait(0.40)
@@ -373,6 +376,13 @@ func flee() -> void:
 	for i in rows.size():
 		_send(i, spot(i) + Vector2(-1300.0, 160.0 * (i - 1)), 1.8)
 	await _wait(1.5)
+
+
+## Nhóm được gọi thì đi xa hơn hẳn hai nhóm kia, để thấy đúng nhóm mình vừa bấm.
+func _call_out(caller: int, by: Vector2, seconds: float) -> void:
+	if caller >= 0:
+		_send(caller, spot(caller) + by, seconds)
+		rows[caller].flare = maxf(rows[caller].flare, 0.6)
 
 
 func _shift(by: Vector2, seconds: float) -> void:

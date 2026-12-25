@@ -57,11 +57,7 @@ func _ready() -> void:
 	_hud.add_child(small)
 	_hud.crowded.assign([small, _ask])
 	_hud.chosen.connect(func(key: String) -> void:
-		if key == "onward":
-			SaveGame.waiting = {}
-			SecondRun.level = SecondRun.HOME
-			Passage.go(get_tree(), "res://second_run.tscn")
-		elif key == "start":
+		if key == "start":
 			begin()
 		elif key == "resume":
 			_carry_on()
@@ -76,14 +72,21 @@ func _ready() -> void:
 		else:
 			_restart())
 	_menu.changed.connect(_apply_choices)
-	_menu.replay.connect(_restart)
+	_menu.replay.connect(func() -> void:
+		Journey.anew = true
+		_restart())
 	_menu.left.connect(_restart)
 	add_child(_menu)
 	_add_ask()
+	if Journey.anew:
+		Journey.anew = false
+		begin()
+		return
+	stage.wander()
 	var saved := SaveGame.read()
 	var doors := {"start": Words.of("screen", "start")}
 	if not saved.data.is_empty():
-		doors = {"resume": _saved_at(saved.data), "start": Words.of("save", "over")}
+		doors = {"resume": where(saved.data), "start": Words.of("save", "over")}
 	doors["battle"] = Words.of("battle", "door")
 	if Progress.points() > 0:
 		doors["puzzles"] = Words.of("puzzle", "title")
@@ -125,13 +128,18 @@ func _greeting(how: int) -> String:
 	return Words.of("save", told[how]) if told.has(how) else Words.of("screen", "about")
 
 
-func _saved_at(data: Dictionary) -> String:
-	if data.stage == SaveGame.BATTLE:
-		return Words.of("save", "at_battle")
-	if not data.has("state"):
-		return Words.of("save", "at_points")
-	# Chặng một đếm mùa đã xong, chặng nuôi đàn đếm mùa đang chơi, đúng như số hiện trong từng chặng
-	return Words.of("save", "at_" + str(data.stage)) % (int(data.state.get("season", 0)) + int(data.stage == SaveGame.SECOND))
+## Chữ trên nút chơi tiếp: đang dở ở đâu.
+static func where(data: Dictionary) -> String:
+	var key := "at_" + str(data.stage)
+	var body: String = data.get("body", "")
+	# Mùa đang chơi, đúng như số hiện trong từng chặng
+	var words := {"season": int(data.get("state", {}).get("season", 0)) + int(data.stage == SaveGame.TRIP)}
+	if data.stage == SaveGame.HOME:
+		body = Trips.new().next(Roster.unpack(data.roster))
+		key = "at_points" if data.get("open", "") == "points" else ("at_home_ready" if body == "" else key)
+	if body != "":
+		words.merge({"n": Trips.number(body), "body": str(Kins.new().rules.bodies[body].name), "blow": Words.of("blow", Trips.blow(body))})
+	return Words.of("save", key).format(words)
 
 
 ## Mở lại ván đang dở, ở đúng màn của nó.
@@ -142,8 +150,8 @@ func _carry_on() -> void:
 		_resume(data)
 		return
 	SaveGame.waiting = data
-	SecondRun.level = SecondRun.HOME
-	Passage.go(get_tree(), "res://battle.tscn" if data.stage == SaveGame.BATTLE else "res://second_run.tscn")
+	TripScreen.level = ""
+	Passage.go(get_tree(), "res://battle.tscn" if data.stage in [SaveGame.BATTLE, SaveGame.LESSON] else "res://trip.tscn")
 
 
 func _resume(data: Dictionary) -> void:
@@ -158,14 +166,24 @@ func _resume(data: Dictionary) -> void:
 	_hud.cells = state.group_size
 	_hud.food = state.food
 	_hud.shown = 1.0
+	await _dive()
+	await _wait(1.8)
+	if state.reached_nest:
+		# Tắt game đúng lúc đang xem Kẻ Nuốt chắn cửa: xem lại từ đầu cảnh đó
+		_arrive()
+	else:
+		_settle()
+
+
+## Từ màn đầu xuống biển: tối hẳn, rồi mở mắt ngay cạnh đàn.
+func _dive() -> void:
 	_hud.close_opening()
 	stage.sound.wake()
 	stage.sound.play("page")
 	stage.sound.layer("deep", 0.55)
+	create_tween().tween_property(stage, "dark", 1.0, 0.6)
 	await _wait(0.7)
 	stage.open_eyes()
-	await _wait(1.8)
-	_settle()
 
 
 func _save() -> void:
@@ -195,12 +213,7 @@ func begin() -> void:
 		return
 	_waiting = false
 	Journey.start()
-	_hud.close_opening()
-	stage.sound.wake()
-	stage.sound.play("page")
-	stage.sound.layer("deep", 0.55)
-	await _wait(0.7)
-	stage.open_eyes()
+	await _dive()
 	await _wait(1.8)
 	_hud.say(Words.of("voice", "open"))
 	await _wait(1.6)
@@ -212,18 +225,24 @@ func begin() -> void:
 	_settle()
 
 
-## Một lời mở đầu, ở lại tới khi người chơi bấm. Máy tự chơi thì tự lật sau một lúc.
 func _read(card: String) -> void:
 	stage.point_at = "me" if card == "intro_1" else ""
 	if card == "intro_3":
 		_set_goal()
 	stage.show_at = stage.point_at
-	_hud.tell(Words.of("guide", card), Words.by_hand("guide", "next", _by_touch))
+	await _read_line(Words.of("guide", card), Words.by_hand("guide", "next", _by_touch))
+
+
+## Một câu ở lại tới khi người chơi bấm, lúc đó mọi giọng khác đều im. Máy tự chơi thì tự lật sau một lúc.
+func _read_line(line: String, below: String) -> void:
+	_hud.tell(line, below)
+	_hud.voices.hushed = true
 	_reading = true
 	if scripted:
 		get_tree().create_timer(2.6, false).timeout.connect(func() -> void: read_on.emit(), CONNECT_ONE_SHOT)
 	await read_on
 	_reading = false
+	_hud.voices.hushed = false
 	stage.sound.play("page", 0.6)
 	_hud.tell("", "")
 
@@ -232,7 +251,7 @@ func _read(card: String) -> void:
 func _advise() -> void:
 	_ask.visible = guide.been.has("open_sky") and not stage.over
 	_ask.text = Words.of("tip", "thinking" if tip.thinking() else "button")
-	if tip.hopeless() or not tip.orders().is_empty():
+	if tip.wanted and not tip.thinking():
 		_show_tip()
 		return
 	var now := guide.advise(turn, state) if stage.guided else {}
@@ -258,12 +277,9 @@ func _show_tip() -> void:
 	if tip.hopeless():
 		_hud.tell(Words.of("tip", "none"), Words.of("tip", "none_do"))
 		return
-	var pick: String = tip.orders()[0]
-	stage.point_at = pick
-	stage.show_at = pick
-	var place: String = turn.board.areas[pick].name
-	_hud.tell(Words.of("tip", tip.reason(0)).replace("{place}", place),
-		Words.by_hand("tip", "stay_do" if pick == state.group_at else "go_do", _by_touch).replace("{place}", place))
+	stage.point_at = tip.best()
+	stage.show_at = tip.best()
+	_hud.tell(tip.plan(), tip.step())
 
 
 func _set_goal() -> void:
@@ -273,12 +289,10 @@ func _set_goal() -> void:
 
 ## Bấm vào một ô. Đang diễn dở một mùa thì cú bấm chỉ làm nó nhanh lên.
 func press(area: String) -> void:
-	if stage.over:
-		return
 	if _busy:
 		Engine.time_scale = FAST
 		return
-	if area == "":
+	if stage.over or area == "":
 		return
 	var why := turn.refusal(state, area)
 	if why != "":
@@ -292,7 +306,7 @@ func press(area: String) -> void:
 	stage.cells.answer()
 	_hud.tell("", "")
 	_ask.visible = false
-	tip.played({0: area})
+	tip.played(area)
 	var report := turn.play(state, area)
 	_hud.season = state.season
 	guide.note(state, report)
@@ -302,12 +316,28 @@ func press(area: String) -> void:
 	_hud.cells = state.group_size
 	_hud.food = state.food
 	if state.reached_nest:
-		Progress.earn(Reward.points(state.group_size))
-		Journey.flock = state.group_size
-		SaveGame.write({"stage": SaveGame.SECOND})
-		stage.ending()
+		_save()
+		_arrive()
 	else:
 		_settle()
+
+
+## Đàn đã có nhà. Xem Kẻ Nuốt nằm chắn lối đi tiếp, đọc ba câu, rồi sang bảng đội.
+## Đóng game giữa chừng thì ván lưu vẫn ở lúc vừa tới tổ, nên mở lại là xem lại từ đầu.
+func _arrive() -> void:
+	_busy = true
+	_ask.visible = false
+	_hud.objective = Words.of("goal", "home").format({"n": state.group_size})
+	await stage.door_shut()
+	Engine.time_scale = 1.0
+	_hud.objective = Words.of("goal", "boss")
+	for n: int in [1, 2, 3]:
+		await _read_line(Words.of("door", "line_%d" % n), Words.by_hand("door", "next", _by_touch).format({"n": n}))
+	Progress.earn(Reward.points(state.group_size))
+	Journey.roster = Trips.new().begin(state.group_size, randi())
+	SaveGame.write({"stage": SaveGame.HOME, "roster": Journey.roster.pack()})
+	TripScreen.level = ""
+	Passage.go(get_tree(), "res://trip.tscn")
 
 
 func _refuse(area: String, why: String) -> void:

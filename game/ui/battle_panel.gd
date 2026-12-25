@@ -9,6 +9,9 @@ signal started
 
 const ORDERS: Array[String] = [Battle.PRESS, Battle.HOLD, Battle.FLANK, Battle.LEADER_SKILL, Battle.RETREAT]
 
+## Ba lệnh có nhóm riêng để gọi.
+const CALLED: Array[String] = [Battle.PRESS, Battle.HOLD, Battle.FLANK]
+
 var big_text: bool = false
 var morale: float = 1.0
 var health: float = 1.0
@@ -19,6 +22,10 @@ var names: Array[Dictionary] = []
 var fighting: bool = false
 ## Buổi tập thì có nút Gợi ý, trận thật thì không.
 var can_ask: bool = false
+## Mỗi lệnh gọi nhóm nào: {lệnh: tên}. Lệnh của nhóm chưa nuôi thì không có ở đây, và nút của nó chưa hiện.
+var callers: Dictionary[String, String] = {}
+## Buổi tập ngắn: nút Rút thành nút Bỏ qua, chưa có Dốc sức, không chọn đội hình.
+var lesson: bool = false
 ## Nút mà lời dẫn đang bảo bấm.
 var wanted: String = ""
 ## Phần thời gian còn lại để đáp đòn, từ 1 xuống 0. Âm là không đếm.
@@ -39,6 +46,7 @@ var _start: Button
 
 func _ready() -> void:
 	layer = 62
+	_row.visible = false
 	_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bars.draw.connect(_draw_bars)
@@ -56,10 +64,10 @@ func _ready() -> void:
 	_ask = _add(Words.of("tip", "button"), func() -> void: asked.emit())
 	for one in Formations.new().names():
 		_shapes[one] = _add("%s\n%s" % [Words.of("formation", one), Words.of("formation", one + "_note")], func() -> void: shaped.emit(one))
-	_start = _add(Words.of("battle", "fight"), func() -> void: started.emit())
-	_start.custom_minimum_size = Vector2(190.0, 70.0)
-	_start.add_theme_font_size_override("font_size", 22)
-	_start.add_theme_color_override("font_color", Water.GOLD)
+	_start = Buttons.make_main(Words.of("battle", "fight"), Vector2(190.0, 70.0))
+	_start.focus_mode = Control.FOCUS_NONE
+	_start.pressed.connect(started.emit)
+	_row.add_child(_start)
 
 
 func _add(text: String, act: Callable) -> Button:
@@ -70,21 +78,25 @@ func _add(text: String, act: Callable) -> Button:
 	return button
 
 
-## notes là {lệnh: lý do không bấm được}, lệnh vắng mặt là bấm được.
+## notes là {lệnh: chữ dưới nút}, lệnh vắng mặt thì dùng chữ thường của nó.
 func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
+	_row.visible = true
 	for order in ORDERS:
 		var button := _buttons[order]
-		button.visible = fighting
+		button.visible = fighting and (not order in CALLED or callers.has(order)) and not (lesson and order == Battle.LEADER_SKILL)
 		button.disabled = not on or not order in open
 		# Màn cảm ứng: chạm xong thì nút khỏi giữ viền sáng, kẻo tưởng lời dẫn đang chỉ vào nó
 		button.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
-		var note: String = notes.get(order, order + "_note")
-		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, Words.of("battle", order), Words.of("battle", note)]
+		var word := "skip" if lesson and order == Battle.RETREAT else order
+		var head := Words.of("battle", word)
+		if callers.has(order):
+			head = Words.of("battle", "caller").format({"order": head, "name": callers[order]})
+		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, head, notes.get(order, Words.of("battle", word + "_note"))]
 	for one in _shapes:
-		_shapes[one].visible = not fighting
+		_shapes[one].visible = not fighting and not lesson
 	_ask.visible = fighting and can_ask
 	_ask.disabled = not on
-	_start.visible = not fighting
+	_start.visible = not fighting and not lesson
 	_row.reset_size()
 
 

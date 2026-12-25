@@ -3,21 +3,22 @@ extends Node2D
 ## Trận với Kẻ Nuốt: chọn đội hình, rồi thấy dấu hiệu thì ra lệnh.
 ##
 ## Trận thật nó không đợi ai. Buổi tập (drill) thì đội là đội mượn, nó đứng chờ, có người chỉ, và không để lại gì.
+## Buổi tập ngắn (Journey.lesson) thì đội là những nhóm đã nuôi, ra đúng đòn của nhóm vừa về tổ, xong thì về bảng đội.
 ## Luật nằm ở systems/boss_battle.gd, cách diễn ở arena_view.gd, lời dẫn ở battle_coach.gd.
 
 signal ready_for_input
 signal _picked(row: int)
 signal _read_on
 
-## Ghi vào danh sách lệnh của trận mỗi khi Dốc sức, để dựng lại đúng trận.
-const FIRE := "fire"
-## Đội mượn của buổi tập.
-const SAMPLE: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
+## Đội mượn của buổi tập, mỗi thân một phái.
+const SAMPLE := {"dome": "stone_shell", "glider": "lance_fin", "crawler": "bone_root"}
+## Mới vào thì đứng theo thứ tự này: Vòm đứng mũi đỡ đòn tốt nhất.
+const PLACES: Array[String] = ["dome", "glider", "crawler"]
 
 ## Buổi tập: đội mượn, trùm đứng chờ, không để lại gì.
 static var drill: bool = false
-## Đội hình chọn lần trước, để lần sau khỏi chọn lại.
-static var shape: String = Formations.DEFAULT
+## Đội hình chọn lần trước, để lần sau khỏi chọn lại. Rỗng là chưa chọn lần nào, thì chọn sẵn cái hợp nhất.
+static var shape: String = ""
 
 var battle := BossBattle.new()
 var state: BattleState
@@ -26,11 +27,13 @@ var coach := BattleCoach.new()
 var panel := BattlePanel.new()
 ## Máy tự chơi thì đặt sẵn, để lần nào quay phim cũng ra cùng một trận.
 var seed_: int = -1
-## Ba nhóm theo chỗ đứng: {name, kin, size, home, group}. group là số của nhóm lúc còn ở nhà.
+## Ba nhóm theo chỗ đứng: {body, name, kin, size, home}. Chỗ của nhóm chưa nuôi thì kin rỗng.
 var crew: Array[Dictionary] = []
 
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
+## Buổi tập ngắn đang dạy đòn của thân nào, rỗng là không phải.
+var lesson: String = ""
 var _busy: bool = true
 var _reading: bool = false
 var _by_touch: bool = false
@@ -70,24 +73,35 @@ func _ready() -> void:
 	_hud.chosen.connect(_on_chosen)
 	_apply_choices()
 	var saved := SaveGame.take()
-	if saved.get("stage", "") == SaveGame.BATTLE:
+	if saved.has("roster"):
 		drill = false
-		Journey.flock = saved.flock
-		Journey.base = saved.base
-		Journey.crew.assign(saved.crew)
+		Journey.roster = Roster.unpack(saved.roster)
+		Journey.lesson = saved.body if saved.stage == SaveGame.LESSON else ""
 		shape = saved.get("shape", shape)
-	if Journey.crew.is_empty():
+	if Journey.roster == null:
 		drill = true
-	battle.practice = drill
+	if drill:
+		Journey.lesson = ""
+	lesson = Journey.lesson
+	battle.practice = drill or lesson != ""
 	panel.can_ask = drill
+	panel.lesson = lesson != ""
+	if shape == "":
+		shape = battle.formations.best_for(battle.boss.moves)
 	_gather(saved.get("places", []))
+	_name_callers()
 	arena.shape = shape
 	panel.shape = shape
 	arena.line_up(_bodies(), _lineages(), _sizes())
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
-	if saved.get("orders", []).is_empty():
+	if lesson != "":
+		SaveGame.write({"stage": SaveGame.LESSON, "roster": Journey.roster.pack(), "body": lesson})
+		await _wait(0.9)
+		_busy = false
+		fight()
+	elif saved.get("orders", []).is_empty():
 		_choose_shape()
 	else:
 		_resume(saved)
@@ -98,14 +112,20 @@ func _on_chosen(key: String) -> void:
 		"onward":
 			_through_door()
 		"back":
-			SaveGame.waiting = SaveGame.read().data
-			SecondRun.level = SecondRun.HOME
-			Passage.go(get_tree(), "res://second_run.tscn")
+			_to_board()
+		"lesson":
+			Passage.again(get_tree())
 		"real", "drill":
 			drill = key == "drill"
 			Passage.again(get_tree())
 		_:
 			_leave()
+
+
+func _to_board() -> void:
+	Journey.lesson = ""
+	TripScreen.level = ""
+	Passage.go(get_tree(), "res://trip.tscn")
 
 
 func _apply_choices() -> void:
@@ -115,23 +135,23 @@ func _apply_choices() -> void:
 	_hud.big_text = _menu.big_text
 
 
-## Ai ra trận, theo chỗ đứng. Trận thật là đúng ba nhóm vừa về tổ, buổi tập là đội mượn.
+## Ai ra trận, theo chỗ đứng. Trận thật và buổi tập ngắn là những nhóm đã nuôi, buổi tập là đội mượn.
 func _gather(places: Array) -> void:
-	var from: Array[Dictionary] = []
 	if drill:
-		for kin in SAMPLE:
-			from.append({"name": Words.of("battle", "borrowed"), "kin": kin, "size": int(battle.boss.row), "home": 0})
+		for body: String in SAMPLE:
+			crew.append({"body": body, "name": _kins.bodies[body].name, "kin": SAMPLE[body], "size": int(battle.boss.row), "home": 0})
 	else:
-		from.assign(Journey.crew)
-	for i in from.size():
-		var one := from[places[i] if places.size() == from.size() else i].duplicate()
-		one.group = places[i] if places.size() == from.size() else i
-		if one.name == "":
-			one.name = Words.of("battle", "nameless")
-		crew.append(one)
-	if places.is_empty() and not drill:
-		# Mai Đá đứng mũi thì đỡ đòn tốt nhất, nên xếp sẵn như vậy
-		crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return SAMPLE.find(a.kin) < SAMPLE.find(b.kin))
+		crew = Trips.new().crew(Journey.roster)
+	var order: Array = places if places.size() == crew.size() else PLACES
+	crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return order.find(a.body) < order.find(b.body))
+
+
+## Mỗi lệnh gọi nhóm nào, ghi thẳng lên nút. Nhóm chưa nuôi thì chưa có nút.
+func _name_callers() -> void:
+	for one in crew:
+		if one.kin != "":
+			panel.callers[battle.boss.orders.find_key(one.body)] = one.name
+	coach.names = panel.callers
 
 
 func _lineages() -> Array[String]:
@@ -142,10 +162,7 @@ func _lineages() -> Array[String]:
 
 func _bodies() -> Array[String]:
 	var found: Array[String] = []
-	for one in crew:
-		for body: String in _kins.bodies:
-			if one.kin in _kins.bodies[body].kins:
-				found.append(body)
+	found.assign(crew.map(func(one: Dictionary) -> String: return one.body))
 	return found
 
 
@@ -207,14 +224,14 @@ func fight() -> void:
 		return
 	if seed_ < 0:
 		seed_ = randi()
-	state = battle.line_up(_lineages(), seed_, _sizes(), shape)
+	state = battle.line_up(_lineages(), seed_, _sizes(), shape, lesson)
 	_held = -1
 	arena.picked = -1
 	panel.fighting = true
 	arena.choosing = false
 	arena.sound.play("giant", 0.9)
 	_set_goal()
-	if not drill:
+	if not battle.practice:
 		_busy = true
 		_hud.tell(Words.of("battle", "no_waiting"), "")
 		panel.show_orders([], {}, false)
@@ -226,6 +243,9 @@ func fight() -> void:
 # --- Từng nhịp -----------------------------------------------------------------
 
 func _set_goal() -> void:
+	if lesson != "":
+		_hud.objective = Words.of("battle", "lesson_goal").format({"blow": Words.of("blow", Trips.blow(lesson)), "n": state.step, "all": battle.boss.lessons[lesson].size()})
+		return
 	if not drill:
 		_hud.objective = Words.of("battle", "goal")
 		return
@@ -249,10 +269,9 @@ func _resume(saved: Dictionary) -> void:
 		if state.over:
 			break
 		_orders.append(order)
-		if order == FIRE:
-			battle.fire_up(state)
-		else:
-			coach.after(battle, state, battle.play(state, order))
+		var report := battle.redo(state, order)
+		if not report.is_empty():
+			coach.after(battle, state, report)
 	panel.fighting = true
 	_set_goal()
 	arena.match_counts(_counts())
@@ -266,8 +285,8 @@ func _resume(saved: Dictionary) -> void:
 
 ## Buổi tập thì không lưu gì hết.
 func _save() -> void:
-	if not drill:
-		SaveGame.write({"stage": SaveGame.BATTLE, "crew": Journey.crew, "base": Journey.base, "places": crew.map(func(one: Dictionary) -> int: return one.group),
+	if not battle.practice:
+		SaveGame.write({"stage": SaveGame.BATTLE, "roster": Journey.roster.pack(), "places": _bodies(),
 			"shape": shape, "seed": seed_, "orders": _orders, "rewarded": _rewarded, "hero": _hero})
 
 
@@ -276,14 +295,14 @@ func _next() -> void:
 	_busy = true
 	_show_numbers()
 	_show_orders(false)
-	if drill:
+	if battle.practice:
 		_advise(false)
 	else:
-		_hud.tell(coach.sign_of(state), "")
+		_hud.tell(coach.sign_of(battle, state), "")
 	await arena.warn(state.move, battle.threatened(state), state.water)
 	_busy = false
 	_show_orders(true)
-	if not drill:
+	if not drill and not battle.waits(state):
 		_whole = battle.seconds_to_answer(state, _menu.calm)
 		_left = _whole
 	ready_for_input.emit()
@@ -306,7 +325,7 @@ func ask_tip() -> void:
 func fire_up() -> void:
 	if state == null or not battle.fire_up(state):
 		return
-	_orders.append(FIRE)
+	_orders.append(BossBattle.FIRE)
 	arena.sound.play("reborn", 0.9, 1.3)
 	for flock in arena.rows:
 		flock.answer()
@@ -325,12 +344,16 @@ func give(order: String) -> void:
 	panel.wanted = ""
 	_show_orders(false)
 	if order == Battle.RETREAT:
+		if lesson != "":
+			_end_lesson(false)
+			return
 		if drill:
 			_leave()
 			return
 		battle.play(state, order)
 		_finish()
 		return
+	var caller := battle.place_of(state, order)
 	var report := battle.play(state, order)
 	_orders.append(order)
 	_save()
@@ -338,8 +361,14 @@ func give(order: String) -> void:
 		_show_numbers()
 		_show_orders(false)
 		_hud.tell(coach.after(battle, state, report), ""), CONNECT_ONE_SHOT)
-	await arena.act(order, report)
+	await arena.act(order, report, caller)
 	arena.match_counts(_counts())
+	if lesson != "":
+		_set_goal()
+		if battle.lesson_done(state):
+			await _wait(1.2)
+			_end_lesson(true)
+			return
 	if drill and report.countered:
 		_learned[report.move] = _learned.get(report.move, 0) + 1
 		_set_goal()
@@ -366,7 +395,7 @@ func _set_music() -> void:
 	if state == null:
 		for one in crew:
 			arena.sound.music.voices.append(one.kin)
-	var strength := float(war.drill) if drill else 1.0
+	var strength := float(war.drill) if battle.practice else 1.0
 	arena.sound.layer("music/war_low", float(war.low) * strength if fighting else 0.0)
 	var weak := fighting and panel.health < float(war.high_below)
 	arena.sound.layer("music/war_high", float(war.high) * strength if weak or (fighting and state.fired_up) else 0.0)
@@ -385,7 +414,7 @@ func _process(delta: float) -> void:
 		var many := arena.rows[i].cells.size()
 		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
 		if many > 0 and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
-			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("run", "size") % many]]
+			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("trip", "size").format({"n": many})]]
 			if state == null:
 				# Đang xếp đội thì nói luôn phái này giỏi gì, vào trận rồi thì thôi cho đỡ rối
 				lines.append(Words.of("battle", "role_" + str(crew[i].kin)))
@@ -394,18 +423,38 @@ func _process(delta: float) -> void:
 
 ## Rời cửa sổ giữa trận thật thì dừng lại, khỏi bị đánh lúc không nhìn.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not drill and state != null and not state.over and is_inside_tree():
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and (not battle.practice or _left > 0.0) and state != null and not state.over and is_inside_tree():
 		_menu.hold()
 
 
 # --- Hết trận ------------------------------------------------------------------
 
+## Buổi tập ngắn xong, hoặc bấm Bỏ qua. Không cho gì, không lấy gì, chỉ nhớ là đã học đòn này.
+func _end_lesson(learnt: bool) -> void:
+	var roster := Journey.roster
+	if learnt and not lesson in roster.learnt:
+		roster.learnt.append(lesson)
+	SaveGame.write({"stage": SaveGame.HOME, "roster": roster.pack()})
+	if not learnt:
+		_to_board()
+		return
+	panel.hide_all()
+	_hud.quiet()
+	create_tween().tween_property(arena, "dark", 0.62, 1.0)
+	_hud.title([Words.of("battle", "lesson_done").format({"body": _kins.bodies[lesson].name, "blow": Words.of("blow", Trips.blow(lesson))}),
+		Words.of("battle", "lesson_line")] as Array[String], {"back": Words.of("battle", "to_board"), "lesson": Words.of("battle", "drill_again")})
+	ready_for_input.emit()
+
+
 func _end_drill() -> void:
 	panel.hide_all()
 	_hud.quiet()
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
-	var lines: Array[String] = [Words.of("battle", "drill_done"), Words.of("battle", "drill_line"), Words.of("battle", "drill_real" if not Journey.crew.is_empty() else "drill_not_yet")]
-	var choices := {"real": Words.of("battle", "real")} if not Journey.crew.is_empty() else {}
+	var ready_ := Journey.roster != null and Trips.new().next(Journey.roster) == ""
+	var lines: Array[String] = [Words.of("battle", "drill_done"), Words.of("battle", "drill_line_real" if ready_ else "drill_line")]
+	if ready_:
+		lines.append(Words.of("battle", "drill_real"))
+	var choices := {"real": Words.of("battle", "real")} if ready_ else {}
 	choices.merge({"drill": Words.of("battle", "drill_again"), "home": Words.of("screen", "home")})
 	_hud.title(lines, choices)
 	ready_for_input.emit()
@@ -435,7 +484,7 @@ func _finish() -> void:
 		lines = [Words.of("battle", title), Words.of("battle", "lost_line").replace("{beats}", str(state.beat)).replace("{health}", str(ceili(100.0 * foe.pool / foe.full())))]
 		if state.beat > 0:
 			lines.append(coach.why(battle, state))
-		lines.append(Words.of("battle", "lost_home").replace("{left}", str(left)))
+		lines.append(Words.of("battle", "lost_home").format({"left": left}))
 		choices = {"back": Words.of("battle", "back"), "home": Words.of("screen", "home")}
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
 	_hud.title(lines, choices)
@@ -444,14 +493,13 @@ func _finish() -> void:
 
 ## Thua thì những con chạy thoát dạt về nhà, nuôi tiếp từ đó. Trả về số con còn lại.
 func _go_home() -> int:
-	var turn := Turn.new("zone_1", SecondRun.HOME)
 	var alive := battle.survivors(state)
-	var sizes: Array[int] = [0, 0, 0]
+	var left := {}
 	for i in crew.size():
-		sizes[crew[i].group] = alive[i] + int(crew[i].home)
-	var after := turn.regroup(SaveGame.unpack(Journey.base, turn.board), sizes)
-	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(after), "bites": 0, "past": [], "beaten": true})
-	return after.total()
+		left[crew[i].body] = alive[i]
+	Trips.new().after_battle(Journey.roster, left)
+	SaveGame.write({"stage": SaveGame.HOME, "roster": Journey.roster.pack()})
+	return alive.reduce(func(sum: int, one: int) -> int: return sum + one, 0)
 
 
 ## Hạ được Kẻ Nuốt thì chọn một đầu đàn còn sống để nhận đèn của nó.
@@ -539,7 +587,7 @@ func _show_numbers() -> void:
 	var foe: BattleState.Row = state.sides[1][0]
 	panel.morale = state.morale[0] / 100.0
 	panel.health = foe.pool / foe.full()
-	panel.beat = "" if drill else Words.of("battle", "beat") % [mini(state.beat + 1, battle.last_beat()), battle.last_beat()]
+	panel.beat = "" if battle.practice else Words.of("battle", "beat") % [mini(state.beat + 1, battle.last_beat()), battle.last_beat()]
 	panel.flow = Words.of("battle", Battle.WATERS[state.water])
 
 
@@ -547,13 +595,16 @@ func _show_numbers() -> void:
 func _show_orders(on: bool) -> void:
 	var notes := {}
 	if not battle.can_flank(state, 0):
-		notes[Battle.FLANK] = "flank_rest" if battle.fast_enough(state, 0) else "flank_slow"
+		notes[Battle.FLANK] = Words.of("battle", "flank_rest")
+	for order in panel.callers:
+		if not battle.can_call(state, order):
+			notes[order] = Words.of("battle", "caller_gone").format({"name": panel.callers[order]})
 	if state.fired_up:
-		notes[Battle.LEADER_SKILL] = "leader_skill_on"
+		notes[Battle.LEADER_SKILL] = Words.of("battle", "leader_skill_on")
 	elif state.skill_used:
-		notes[Battle.LEADER_SKILL] = "leader_skill_used"
+		notes[Battle.LEADER_SKILL] = Words.of("battle", "leader_skill_used")
 	elif not battle.can_fire_up(state):
-		notes[Battle.LEADER_SKILL] = "leader_skill_wait"
+		notes[Battle.LEADER_SKILL] = Words.of("battle", "leader_skill_wait")
 	var open: Array[String] = []
 	if on:
 		open = battle.orders(state)

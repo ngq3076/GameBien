@@ -260,17 +260,58 @@ func test_the_coach_wins() -> bool:
 	ok(won > 90, "Theo gợi ý phải thắng là chính, đang là %d" % won)
 	for seed_ in 30:
 		var state := battle.line_up(SLOW if seed_ % 2 else RIGHT, seed_)
-		var coach := BattleCoach.new()
+		var coach := _coach()
 		while not state.over:
 			var words := coach.before(battle, state, true)
 			ok(words[2] in battle.orders(state) or battle.orders(state) == [Battle.RETREAT], "Nút được chỉ phải bấm được")
 			ok(not "[" in words[0] + words[1], "Lời dẫn không được thiếu chữ: " + words[0])
-			ok(not "[" in coach.sign_of(state), "Dấu hiệu phải có chữ")
+			ok(not "[" in coach.sign_of(battle, state), "Dấu hiệu phải có chữ")
 			var pressed := Battle.PRESS if seed_ % 3 and Battle.PRESS in battle.orders(state) else Battle.NONE
 			var told := coach.after(battle, state, battle.play(state, pressed))
 			ok(not "[" in told and not "{" in told, "Lời sau nhịp không được thiếu chữ: " + told)
 		var reason := coach.why(battle, state)
 		ok(not "[" in reason and not "{" in reason, "Lý do thua không được thiếu chữ: " + reason)
+	return true
+
+
+func _coach() -> BattleCoach:
+	var coach := BattleCoach.new()
+	coach.names = {Battle.PRESS: "Dạt", Battle.HOLD: "Trôi", Battle.FLANK: "Khách"}
+	return coach
+
+
+## Buổi tập ngắn: đòn mới thì gọi đúng tên nhóm và chỉ đúng nút, đáp sai thì nói phải gọi ai và chỉ nút đó.
+func test_the_coach_calls_by_name() -> bool:
+	battle.practice = true
+	for body: String in ["crawler", "dome", "glider"]:
+		var state := battle.line_up(RIGHT, 3, [4, 4, 4], "crescent", body)
+		var coach := _coach()
+		var right := battle.answer(state)
+		var words := coach.before(battle, state, false)
+		ok(coach.names[right] in words[0], "Lời gọi phải có tên đầu đàn: " + words[0])
+		equal(words[2], right, "Lần đầu thì chỉ đúng nút")
+		var told := coach.after(battle, state, battle.play(state, Battle.HOLD if right == Battle.PRESS else Battle.PRESS))
+		ok(Words.of("battle", right) in told, "Đáp sai thì nói phải bấm gì: " + told)
+		equal(coach.before(battle, state, false)[2], right, "Làm lại thì lại chỉ nút")
+		coach.after(battle, state, battle.play(state, right))
+		equal(coach.before(battle, state, false)[2], "", "Đáp đúng rồi thì đòn sau tự nhận ra")
+	battle.practice = false
+	return true
+
+
+## Nhóm đỡ đòn đó hết con thì nói thẳng là chịu, không xúi bấm nút đã tắt.
+func test_the_coach_admits_a_lost_group() -> bool:
+	for i in RIGHT.size():
+		var body: String = {SHELL: "sweep", LANCE: "lunge", BONE: "gulp"}[RIGHT[i]]
+		var state := battle.line_up(RIGHT, 5)
+		state.sides[0][i].pool = 0.0
+		state.move = body
+		var coach := _coach()
+		var caller: String = coach.names[battle.answer(state)]
+		ok(not battle.can_call(state, battle.answer(state)), "Nhóm hết con thì không gọi được")
+		ok(caller in coach.sign_of(battle, state), "Phải nói nhóm nào không còn: " + coach.sign_of(battle, state))
+		var told := coach.after(battle, state, battle.play(state, Battle.NONE))
+		ok(not "{" in told and not "[" in told, "Lời sau nhịp thiếu chữ: " + told)
 	return true
 
 

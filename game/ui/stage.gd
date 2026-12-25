@@ -69,6 +69,8 @@ var _kept: Dictionary = {}
 var _near_frame: Dictionary = {}
 ## Đã tới lượt người chơi lần nào chưa.
 var _opened: bool = false
+## Đang trôi chậm sau màn đầu.
+var _wandering: bool = false
 var _said: Dictionary[String, bool] = {}
 ## Cảnh truyện đang gọi tên những gì, rỗng là không.
 var _names: String = ""
@@ -190,7 +192,20 @@ func show_home() -> void:
 	sea.snap_camera()
 
 
+## Sau màn đầu: biển vẫn sống, máy trôi thật chậm qua khoảng giữa bản đồ.
+func wander() -> void:
+	dark = 0.5
+	_wandering = true
+	_film(_wander_spot(), 0.62)
+	sea.snap_camera()
+
+
+func _wander_spot() -> Vector2:
+	return Vector2(turn.board.data.size[0], turn.board.data.size[1]) * Vector2(0.42 + 0.16 * sin(_clock * 0.035), 0.42 + 0.10 * sin(_clock * 0.05 + 0.8))
+
+
 func open_eyes() -> void:
+	_wandering = false
 	_film(cells.center, CLOSE_ZOOM)
 	sea.snap_camera()
 	hold_camera = false
@@ -834,6 +849,8 @@ func _process(delta: float) -> void:
 	grade.set_shader_parameter("dark", dark)
 	grade.set_shader_parameter("hurt", Vector3(0.42, 0.01, 0.02) * _hurt * _hurt * (1.0 if motion else 0.25))
 	sea.motion = motion
+	if _wandering and motion:
+		_glide(_wander_spot(), 0.62, 0.95)
 	_aim_camera()
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	venom.frame(sea.camera.get_screen_center_position(), sea.view_size())

@@ -2,36 +2,47 @@ class_name Situations
 ## Mở thẳng tới một chỗ bất kỳ trong game, để kiểm chỗ đó khỏi phải chơi từ đầu.
 
 const First := preload("res://tests/film.gd")
-const Second := preload("res://tests/film_second.gd")
+const Roads := preload("res://tests/test_trip.gd")
+const TEAM: Array[String] = ["bone_root", "stone_shell", "lance_fin"]
+const OTHER_TEAM: Array[String] = ["sand_maw", "venom_bloom", "lance_fin"]
 
 
-## where: start, points, puzzles, drill, puzzle, hoặc first:4, second:12, battle:3 là ván lưu ở mùa hay nhịp đó.
-## others:14 như second:14, rivals:3 như battle:3, nhưng là đàn có Hàm Cát và Hoa Nọc.
+## where: start, board (bảng đội lần đầu), points, puzzles, puzzle, drill.
+## first:4 là chặng một sau bốn mùa, door là vừa tới tổ, đang xem Kẻ Nuốt chắn cửa.
+## trip1:3, trip2:5, trip3:4 là chuyến đó sau chừng ấy mùa. others1:4, others2:6 như vậy với Hàm Cát và Hoa Nọc.
+## team:1, team:2, team:3 là bảng đội khi đã xong chừng ấy chuyến. lesson:1 tới 3 là buổi tập ngắn sau chuyến đó.
+## battle:3 là trận thật sau ba nhịp, rivals:3 như vậy với hai phái kia.
 static func open(tree: SceneTree, where: String) -> void:
 	var many := int(where.get_slice(":", 1)) if ":" in where else 0
 	Journey.start()
-	Journey.flock = 3
 	match where.get_slice(":", 0):
 		"first":
 			_save_first(many)
-		"second":
-			_save_second(Second.SOLUTION, many)
-		"others":
-			_save_second(Second.OTHERS, many)
+		"door":
+			_save_first(99)
+		"trip1", "trip2", "trip3":
+			_save_trip(TEAM, int(where.substr(4, 1)), many)
+		"others1", "others2":
+			_save_trip(OTHER_TEAM, int(where.substr(6, 1)), many)
+		"team":
+			_save_trip(TEAM, many, 99, SaveGame.HOME)
+		"lesson":
+			_save_trip(TEAM, many, 99, SaveGame.LESSON)
 		"battle":
-			_save_battle(["stone_shell", "lance_fin", "bone_root"], many)
+			_save_battle(TEAM, many)
 		"rivals":
-			_save_battle(["venom_bloom", "lance_fin", "sand_maw"], many)
+			_save_battle(OTHER_TEAM, many)
+		"board":
+			SaveGame.write({"stage": SaveGame.HOME, "roster": Trips.new().begin(4, 7).pack()})
 		"points":
-			tree.change_scene_to_file("res://second_run.tscn")
-			return
+			SaveGame.write({"stage": SaveGame.HOME, "roster": Trips.new().begin(4, 7).pack(), "open": "points"})
 		"puzzles":
 			tree.change_scene_to_file("res://puzzles.tscn")
 			return
 		"puzzle":
-			SecondRun.level = "puzzle_1"
-			SecondRun.kin = Kins.LANCE
-			tree.change_scene_to_file("res://second_run.tscn")
+			TripScreen.level = "puzzle_1"
+			TripScreen.kin = Kins.LANCE
+			tree.change_scene_to_file("res://trip.tscn")
 			return
 		"drill":
 			Journey.stop()
@@ -43,14 +54,14 @@ static func open(tree: SceneTree, where: String) -> void:
 
 
 ## Mở rồi đi tiếp như người chơi, tới lúc có việc để làm thì thôi. Thêm được ba chỗ khó tới:
-## home (đàn vừa về đủ tổ), fallen (mất đàn lúc đang nuôi), lost và won (vừa thua, vừa thắng Kẻ Nuốt), question (câu hỏi cuối).
+## fork (đang chọn ngả), home (nhóm vừa về tổ), fallen (mất cả nhóm giữa chuyến), lost và won (vừa thua, vừa thắng Kẻ Nuốt), question (câu hỏi cuối).
 static func arrive(tree: SceneTree, where: String) -> void:
 	var stage := where.get_slice(":", 0)
 	match stage:
 		"home":
-			open(tree, "second:%d" % (Second.SOLUTION.count("/") + 1))
-		"fallen":
-			open(tree, "second:12")
+			open(tree, "trip1:%d" % (Roads.ROADS.bone_root as String).count(","))
+		"fallen", "fork":
+			open(tree, "trip1:4")
 		"lost", "won", "question":
 			open(tree, "battle:%d" % (2 if stage == "lost" else 99))
 		_:
@@ -60,7 +71,7 @@ static func arrive(tree: SceneTree, where: String) -> void:
 			break
 		await tree.process_frame
 	await tree.process_frame
-	if stage in ["first", "second", "others", "battle", "rivals", "home", "fallen", "lost", "won", "question"]:
+	if not stage in ["start", "puzzles", "puzzle", "drill"]:
 		(tree.current_scene as FirstMinutes)._hud.chosen.emit("resume")
 		await _calm(tree)
 	elif stage in ["puzzle", "drill"]:
@@ -72,11 +83,20 @@ static func arrive(tree: SceneTree, where: String) -> void:
 		# Cứ đứng yên cho nó đánh tới lúc thua, đúng như người chơi bỏ mặc
 		await _titled(tree)
 	elif stage == "fallen":
-		var run: SecondRun = tree.current_scene
+		var run: TripScreen = tree.current_scene
 		run.busy = true
 		run.state.lost = true
 		run._lose()
 		await _titled(tree)
+	elif stage == "fork":
+		(tree.current_scene as TripScreen).open_fork()
+	elif stage == "home":
+		var run: TripScreen = tree.current_scene
+		run.press(run.turn.board.data.nest)
+		for i in 2400:
+			await tree.process_frame
+			if run.card != null:
+				return
 	elif stage in ["won", "question"]:
 		var battle: BattleScreen = tree.current_scene
 		battle.choose(battle.arena.offered[0])
@@ -103,7 +123,9 @@ static func _calm(tree: SceneTree) -> void:
 			scene.emit_signal("_read_on" if scene is BattleScreen else "read_on")
 		elif scene is BattleScreen and (not scene._busy or not scene.arena.offered.is_empty()):
 			return
-		elif scene is SecondRun and scene.state != null and (not scene.busy or scene.state.reached_nest):
+		elif scene is TripScreen and (scene.board != null or scene.points != null or scene.fork != null or scene.card != null):
+			return
+		elif scene is TripScreen and scene.state != null and not scene.busy:
 			return
 		elif scene is FirstMinutes and not scene._busy:
 			return
@@ -126,40 +148,58 @@ static func _save_first(many: int) -> void:
 	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been})
 
 
-static func _save_second(way: String, many: int) -> void:
-	var turn := Turn.new("zone_1", "second_run")
-	var state := turn.start({"recall": 2}, 7)
-	var past: Array = []
-	for season in way.split("/").slice(0, many):
-		past.append(SaveGame.pack(state))
-		var orders := {}
-		for order in season.split(","):
-			orders[int(order.get_slice(":", 0))] = order.get_slice(":", 1)
-		turn.play_all(state, orders)
-	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(state), "bites": 0, "past": past.slice(-2)})
+## Ba chuyến theo thứ tự, mỗi chuyến một ngả trong aims. Đi đường mẫu, rồi dừng ở chuyến trip sau many mùa.
+static func _save_trip(aims: Array[String], trip: int, many: int, stage: String = SaveGame.TRIP) -> void:
+	var trips := Trips.new()
+	var roster := trips.begin(4, 7)
+	trips.pack_bags(roster, trips.split(trips.points(roster)))
+	for i in trip:
+		var body := Trips.ORDER[i]
+		var turn := trips.turn_for(body)
+		var state := trips.set_out(roster, body, turn)
+		var past: Array = []
+		var road := (Roads.ROADS[aims[i]] as String).split(",")
+		for step in road.slice(0, many if i == trip - 1 else road.size()):
+			past.append(SaveGame.pack(state))
+			_choose(turn, state, aims[i])
+			turn.play(state, step)
+		_choose(turn, state, aims[i])
+		if i < trip - 1 or stage != SaveGame.TRIP:
+			trips.bring_home(roster, body, state)
+			roster.learnt.append(body)
+			continue
+		SaveGame.write({"stage": SaveGame.TRIP, "roster": roster.pack(), "body": body, "state": SaveGame.pack(state), "past": past.slice(-2)})
+	if stage != SaveGame.TRIP:
+		var data := {"stage": stage, "roster": roster.pack()}
+		if stage == SaveGame.LESSON:
+			data.body = Trips.ORDER[trip - 1]
+		SaveGame.write(data)
 
 
-static func _save_battle(team: Array[String], many: int) -> void:
+static func _choose(turn: Turn, state: RunState, aim: String) -> void:
+	var group := state.groups[0]
+	if group.body != "" and group.aim == "":
+		turn.kins.choose(group, aim)
+
+
+static func _save_battle(aims: Array[String], many: int) -> void:
+	_save_trip(aims, 3, 99, SaveGame.HOME)
+	var roster := Roster.unpack(SaveGame.read().data.roster)
+	var places: Array[String] = BattleScreen.PLACES.duplicate()
+	var crew := Trips.new().crew(roster)
+	crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return places.find(a.body) < places.find(b.body))
+	var kins: Array[String] = []
+	kins.assign(crew.map(func(one: Dictionary) -> String: return one.kin))
+	var sizes: Array[int] = []
+	sizes.assign(crew.map(func(one: Dictionary) -> int: return one.size))
 	var battle := BossBattle.new()
-	var sizes: Array[int] = [5, 4, 4]
-	var base := Turn.new("zone_1", "second_run").start({}, 5)
-	base.season = 23
-	for i in 3:
-		base.groups[i].leader = ["Khách", "Dạt", "Trôi"][i]
-		base.groups[i].kin = team[i]
-		base.groups[i].body = ["dome", "glider", "crawler"][i]
-		base.groups[i].size = sizes[i]
-	Journey.base = SaveGame.pack(base)
-	var state := battle.line_up(team, 3, sizes, "crescent")
+	var state := battle.line_up(kins, 3, sizes, "crescent")
 	var orders: Array[String] = []
 	var given := 0
 	while given < many and not state.over:
 		if given > 2 and battle.fire_up(state):
-			orders.append(BattleScreen.FIRE)
+			orders.append(BossBattle.FIRE)
 		orders.append(BattleCoach.best(battle, state))
 		battle.play(state, orders[-1])
 		given += 1
-	SaveGame.write({"stage": SaveGame.BATTLE, "crew": battle.muster(base.groups), "base": Journey.base, "places": [0, 1, 2],
-		"shape": "crescent", "seed": 3, "orders": orders})
-
-
+	SaveGame.write({"stage": SaveGame.BATTLE, "roster": roster.pack(), "places": places, "shape": "crescent", "seed": 3, "orders": orders})

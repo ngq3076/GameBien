@@ -29,6 +29,7 @@ var flock: CellGroupView
 var boss: BossView
 var _frame := SubViewport.new()
 var _age: float = 0.0
+var _view: Transform2D
 
 
 func _init(wide: Vector2) -> void:
@@ -79,7 +80,12 @@ static func of_boss(wide: Vector2, move: String) -> Portrait:
 
 
 func _look(at: Vector2, close: float) -> void:
-	_frame.canvas_transform = Transform2D(0.0, Vector2(close, close), 0.0, custom_minimum_size * 0.5 - at * close)
+	_view = Transform2D(0.0, Vector2(close, close), 0.0, custom_minimum_size * 0.5 - at * close)
+
+
+## Khung vẽ chỉ nhận góc nhìn khi đã nằm trong màn hình.
+func _ready() -> void:
+	_frame.canvas_transform = _view
 
 
 func _process(delta: float) -> void:

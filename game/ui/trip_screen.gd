@@ -181,6 +181,7 @@ func _on_board(key: String) -> void:
 ## Tập lại đòn của thân nào, rỗng là ra trận thật.
 func _leave_for(lesson: String) -> void:
 	Journey.lesson = lesson
+	BattleScreen.drill = false
 	Passage.go(get_tree(), "res://battle.tscn")
 
 

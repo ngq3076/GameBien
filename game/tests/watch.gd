@@ -63,12 +63,15 @@ func look(tree: SceneTree, delta: float) -> Array[String]:
 			wrong.append("chữ \"%s\" lòi ra ngoài màn hình" % one.text.left(40))
 	wrong.append_array(_space(tree, buttons))
 	wrong.append_array(_one_of_each(tree, scene))
-	if scene is SecondRun and scene.state != null:
-		wrong.append_array(_second(scene))
+	if scene is TripScreen and scene.state != null:
+		wrong.append_array(_trip(scene))
+	if tree.get_node_count_in_group(Buttons.MAIN) > 0:
+		wrong.append_array(_one_main(buttons))
 	wrong.append_array(_camera(scene))
 	var hud: Hud = scene.get("_hud")
 	if hud != null:
 		wrong.append_array(_buoys(hud))
+		wrong.append_array(_voices(hud))
 	for one: Node in hud.get_children() if hud != null else [] as Array[Node]:
 		if one is MiniMap:
 			wrong.append_array(_spoiler(scene.get("stage") as Stage, one as MiniMap))
@@ -151,7 +154,7 @@ func arrived(scene: Node) -> void:
 static func _shown_choices(scene: Node) -> Array:
 	var hud: Hud = scene.get("_hud")
 	var now: Array = []
-	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points")]:
+	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points"), scene.get("board"), scene.get("fork"), scene.get("card")]:
 		if is_instance_valid(one) and one.is_inside_tree() and not one.is_queued_for_deletion():
 			now.append(one.get_instance_id())
 	return now
@@ -192,23 +195,20 @@ func _spoiler(stage: Stage, map: MiniMap) -> Array[String]:
 	return ["bản đồ nhỏ báo trước kết quả của mùa"] as Array[String] if not _stains.is_empty() and not now in _stains else [] as Array[String]
 
 
-## Bảng góc trái không hứa một thân đã có nhóm khác mang (L-011).
-func _promises(run: SecondRun) -> Array[String]:
-	var kins := run.turn.kins
-	for i in run.state.groups.size():
-		var line := "\n" + Words.of("run", "form_body").replace("{n}", str(i + 1))
-		for body: String in kins.rules.bodies:
-			if run.state.groups[i].body == "" and kins.taken(run.state, body) and line.get_slice("{form}", 0) + str(kins.rules.bodies[body].name) in run._panel._note.text:
-				return ["bảng nói nhóm %d sắp thành %s, mà thân đó đã có nhóm khác mang" % [i + 1, kins.rules.bodies[body].name]] as Array[String]
-	return [] as Array[String]
+## Mỗi lúc chỉ một giọng: lời dẫn, đàn, hay máy, không bao giờ hai câu cùng hiện (L-015).
+func _voices(hud: Hud) -> Array[String]:
+	var talking := hud.voices.shown.keys().filter(func(who: String) -> bool: return hud.voices.shown[who] > 0.05)
+	return ["%s cùng nói một lúc" % " và ".join(talking)] as Array[String] if talking.size() > 1 else [] as Array[String]
 
 
-func _second(run: SecondRun) -> Array[String]:
+## Chỗ nào có nút chính thì chỉ một nút, để biết ngay việc nên làm (L-015).
+func _one_main(buttons: Array[BaseButton]) -> Array[String]:
+	var main := buttons.filter(func(one: BaseButton) -> bool: return one.is_in_group(Buttons.MAIN))
+	return ["%d nút chính cùng lúc: %s" % [main.size(), ", ".join(main.map(name_of))]] as Array[String] if main.size() > 1 else [] as Array[String]
+
+
+func _trip(run: TripScreen) -> Array[String]:
 	var wrong: Array[String] = []
-	if not run.busy and run._panel.visible:
-		wrong.append_array(_promises(run))
-	if run._panel._rows.size() != run.state.groups.size():
-		wrong.append("bảng có %d dòng mà đàn có %d nhóm" % [run._panel._rows.size(), run.state.groups.size()])
 	if run.stage.flocks.size() != run.state.groups.size():
 		wrong.append("biển vẽ %d nhóm mà đàn có %d nhóm" % [run.stage.flocks.size(), run.state.groups.size()])
 	if not run.busy and not run.stage.over:
@@ -225,7 +225,7 @@ func _clock(tree: SceneTree, scene: Node, buttons: Array[BaseButton], delta: flo
 	var open := menu != null and menu.is_inside_tree() and (menu._box.visible or menu._book.visible)
 	if tree.paused != open:
 		wrong.append("game %s mà menu %s" % ["đang dừng" if tree.paused else "vẫn chạy", "đang mở" if open else "không mở"])
-	var busy: Variant = scene.get("busy") if scene is SecondRun else scene.get("_busy")
+	var busy: Variant = scene.get("busy") if scene is TripScreen else scene.get("_busy")
 	var resting: bool = busy != null and not busy
 	# Nút của Hud chỉ có ở màn mở đầu và màn tổng kết, lúc đó cũng là đang chờ người chơi
 	var hud: Hud = scene.get("_hud")
