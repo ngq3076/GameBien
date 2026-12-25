@@ -23,8 +23,7 @@ func _initialize() -> void:
 
 
 func _go() -> void:
-	# Chạy không màn hình thì cửa sổ chỉ là một ô vuông 64 điểm, nút nằm sai chỗ so với máy thật
-	root.size = Vector2i(1280, 720)
+	await Hand.real_window(self)
 	await _open("trip2:3")
 	await _stays_put()
 	await _edges()

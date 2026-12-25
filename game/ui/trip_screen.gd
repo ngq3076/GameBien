@@ -337,7 +337,7 @@ func _set_out_again() -> void:
 
 func _go_back() -> void:
 	tip.forget()
-	guide = TripGuide.new()
+	guide.forget()
 	stage.sound.play("reborn")
 	stage.dark = 0.9
 	stage.resync(state)

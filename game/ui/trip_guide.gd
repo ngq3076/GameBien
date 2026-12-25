@@ -17,6 +17,13 @@ var _rank: int = 0
 var _bites: int = 0
 
 
+## Lùi mùa hay đi lại từ đầu thì chuyện vừa rồi coi như chưa xảy ra.
+func forget() -> void:
+	_news = ""
+	_rank = 0
+	_bites = 0
+
+
 ## Gọi sau mỗi mùa, với trạng thái đã tính xong.
 func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 	_news = ""

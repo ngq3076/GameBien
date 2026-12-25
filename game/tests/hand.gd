@@ -2,6 +2,15 @@ class_name Hand
 ## Bàn tay của máy: bấm, chạm và gõ phím qua đúng đường mà tay thật đi, không gọi thẳng hàm của game.
 
 
+## Chạy không màn hình thì engine mở một cửa sổ vuông 64 điểm, nút nằm khác chỗ so với máy thật. Đặt sớm hơn hai hình là bị engine đặt lại.
+static func real_window(tree: SceneTree) -> void:
+	if DisplayServer.get_name() != "headless":
+		return
+	for i in 2:
+		await tree.process_frame
+	tree.root.size = Vector2i(1280, 720)
+
+
 ## Bấm `many` lần trong cùng một hình, như lúc người chơi bấm dồn khi máy đang khựng.
 static func click(tree: SceneTree, at: Vector2, many: int = 1) -> void:
 	move(tree, at)
