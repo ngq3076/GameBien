@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from kiem_tra import ROOT, find_godot, run_godot, text, wild_faults
 
-PLACES = ("start", "first:4", "first:9", "points", "second:3", "second:12", "second:19", "others:7", "others:14", "battle:0", "battle:3", "rivals:0", "rivals:3", "battle:99", "puzzles", "puzzle", "drill")
+PLACES = ("start", "first:4", "first:9", "door", "board", "points", "trip1:0", "trip1:4", "trip2:5", "trip3:6", "others1:5", "others2:4", "team:2", "team:3", "lesson:1", "lesson:3", "battle:0", "battle:3", "rivals:0", "rivals:3", "battle:99", "puzzles", "puzzle", "drill")
 
 
 def in_browser():

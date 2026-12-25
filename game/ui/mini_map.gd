@@ -1,6 +1,6 @@
 class_name MiniMap
 extends Control
-## Bản đồ nhỏ ở góc dưới bên trái: cả vùng biển, ba nhóm, Bầy Mút, tổ và khung đang nhìn. Bấm hoặc rê thì máy tới đó.
+## Bản đồ nhỏ ở góc dưới bên trái: cả vùng biển, đàn, Bầy Mút, tổ, chỗ Kẻ Nuốt nằm và khung đang nhìn. Bấm hoặc rê thì máy tới đó.
 
 const PICTURE := preload("res://art/zone_1/mini.webp")
 const WIDE := 208.0
@@ -72,6 +72,8 @@ func _draw() -> void:
 		Soft.dot(self, board.position(id) * k + Vector2(4.0, 0.0), 4.0 + 1.6 * _venom[id], Color(0.72, 0.58, 1.0, 0.60))
 	var nest := board.position(board.data.nest) * k
 	draw_arc(nest, 6.0, 0.0, TAU, 24, Water.GOLD, 2.0, true)
+	if _stage.boss != null:
+		draw_arc(board.position("abyss_door") * k, 6.0, 0.0, TAU, 24, Water.RED, 2.0, true)
 	for pack: LeechPackView in _stage.packs.values():
 		Soft.dot(self, pack.middle() * k, 5.0, Water.RED)
 	for i in _stage.flocks.size():

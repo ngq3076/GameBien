@@ -360,7 +360,10 @@ func opening(name_: String, invite: String, keys: String, choices: Dictionary = 
 	create_tween().tween_property(_opening, "modulate:a", 1.0, 0.9)
 
 
+## Bấm Chơi lại thì vào thẳng ván mới, không qua màn mở đầu, nên lúc đó chẳng có gì để đóng.
 func close_opening() -> void:
+	if _opening == null:
+		return
 	Buttons.lock(_opening)
 	var tween := create_tween()
 	tween.tween_property(_opening, "modulate:a", 0.0, 0.7)

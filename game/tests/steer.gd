@@ -8,7 +8,7 @@ const MIDDLE := Vector2(700.0, 330.0)
 const RIGHT := Vector2(1279.0, 330.0)
 const FRAME := 1.0 / 60.0
 
-var _run: SecondRun
+var _run: TripScreen
 var _sea: SeaView
 var _tried := 0
 var _bad := 0
@@ -23,7 +23,9 @@ func _initialize() -> void:
 
 
 func _go() -> void:
-	await _open("second:3")
+	# Chạy không màn hình thì cửa sổ chỉ là một ô vuông 64 điểm, nút nằm sai chỗ so với máy thật
+	root.size = Vector2i(1280, 720)
+	await _open("trip2:3")
 	await _stays_put()
 	await _edges()
 	await _keys()
@@ -40,7 +42,7 @@ func _go() -> void:
 
 func _open(where: String) -> void:
 	await Situations.arrive(self, where)
-	_run = current_scene as SecondRun
+	_run = current_scene as TripScreen
 	_sea = current_scene.stage.sea
 	await _wait(4.0)
 
@@ -59,7 +61,10 @@ func _wait(seconds: float) -> void:
 
 ## Về một khung quen, xa mọi mép bản đồ.
 func _center() -> void:
-	Hand.move(self, MIDDLE)
+	# Đổi hình con trỏ thì engine tự gửi thêm một sự kiện ở chỗ chuột cũ, trùng khung hình là đè mất cú dời. Nên dời hai lần
+	for i in 2:
+		Hand.move(self, MIDDLE)
+		await process_frame
 	while _run.helm.moving():
 		await process_frame
 	await process_frame
@@ -109,16 +114,11 @@ func _stays_put() -> void:
 		Hand.move(self, MIDDLE + Vector2(sin(i * 0.05) * 430.0, cos(i * 0.037) * 210.0))
 		await process_frame
 	_ok(_sea.camera.position == before, "rê chuột giữa màn hình mà máy đi mất %.0f điểm" % _sea.camera.position.distance_to(before))
-	# Đặt lệnh cho cả ba nhóm, đổi nhóm bằng phím: nhóm đang thấy thì máy không nhúc nhích
-	_run.stage.toggle_wide()
-	await _wait(1.5)
-	before = _sea.camera.position
-	for i in 3:
-		var goal: String = _run.turn.reach(_run.state, _run.lead)[0]
-		_run.press(goal)
-		await _wait(0.4)
-	_ok(not _run.orders.is_empty(), "bấm vào ô mà không đặt được lệnh")
-	_ok(_sea.camera.position == before, "đặt lệnh xong máy tự bay %.0f điểm" % _sea.camera.position.distance_to(before))
+	# Hỏi Gợi ý thì chỉ có lời và mũi tên đổi, khung nhìn vẫn của người chơi
+	_run.ask_tip()
+	await _wait(1.0)
+	_ok(_run.tip.wanted, "bấm Gợi ý mà không thấy gợi ý")
+	_ok(_sea.camera.position == before, "hỏi Gợi ý xong máy tự bay %.0f điểm" % _sea.camera.position.distance_to(before))
 
 
 # --- Đẩy mép -------------------------------------------------------------------------
@@ -152,11 +152,11 @@ func _edges() -> void:
 	_ok(not _run.helm.moving(), "chuột rời cửa sổ mà bản đồ vẫn trôi")
 	# Tua nhanh thì tay lia vẫn như thường
 	await _center()
-	Engine.time_scale = SecondRun.FAST
+	Engine.time_scale = TripScreen.FAST
 	Hand.move(self, RIGHT)
 	await _wait(0.4)
 	speeds = await _speeds(0.2)
-	_ok(absf(speeds[-1].x - Helm.SPEED) < Helm.SPEED * 0.05 or absf(speeds[-1].x * SecondRun.FAST - Helm.SPEED) < 40.0, "tua nhanh thì tay lia chạy %.0f" % speeds[-1].x)
+	_ok(absf(speeds[-1].x - Helm.SPEED) < Helm.SPEED * 0.05 or absf(speeds[-1].x * TripScreen.FAST - Helm.SPEED) < 40.0, "tua nhanh thì tay lia chạy %.0f" % speeds[-1].x)
 	Engine.time_scale = 1.0
 	# Máy khựng nửa giây
 	var before := _sea.camera.position
@@ -164,7 +164,7 @@ func _edges() -> void:
 	_ok(absf(_sea.look.x - before.x) * _sea.zoom <= Helm.SPEED * Helm.LONGEST + 1.0, "máy khựng một hình mà bản đồ nhảy %.0f điểm" % (absf(_sea.look.x - before.x) * _sea.zoom))
 	# Trên nút sát mép thì không lia
 	await _center()
-	var button := _run._panel._next.get_global_rect()
+	var button := _run._panel._ask.get_global_rect()
 	Hand.move(self, Vector2(button.end.x - 0.5, button.get_center().y))
 	await _wait(0.4)
 	_ok(not _run.helm.moving(), "chuột đang ở trên nút mà bản đồ vẫn lia")
@@ -192,8 +192,8 @@ func _keys() -> void:
 func _drags() -> void:
 	for button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		await _center()
-		var orders := str(_run.orders)
-		var from := _run.stage.get_canvas_transform() * _run.stage.flocks[2].center if button == MOUSE_BUTTON_LEFT else MIDDLE
+		var season := _run.state.season
+		var from := _run.stage.get_canvas_transform() * _run.stage.cells.center if button == MOUSE_BUTTON_LEFT else MIDDLE
 		from = from.clamp(Vector2(420.0, 200.0), Vector2(900.0, 480.0))
 		Hand.move(self, from)
 		Hand.press(self, from, true, button)
@@ -210,7 +210,7 @@ func _drags() -> void:
 		_ok(held != Vector2.INF and worst < 1.0, "kéo mà chỗ đang giữ trượt khỏi con trỏ %.1f điểm" % worst)
 		Hand.press(self, from + Vector2(-240.0, 120.0), false, button)
 		await _wait(0.05)
-		_ok(str(_run.orders) == orders, "kéo bản đồ mà bị tính là đặt lệnh")
+		_ok(_run.state.season == season and not _run.busy, "kéo bản đồ mà bị tính là bấm đi")
 		var speeds := await _speeds(1.0)
 		_ok(speeds[-1] == Vector2.ZERO, "thả tay một giây rồi mà bản đồ vẫn trôi")
 	# Tay run vẫn là bấm
@@ -327,7 +327,7 @@ func _corners() -> void:
 	await _wait(0.3)
 
 
-# --- Bản đồ nhỏ, phao, phím 1 2 3, F ------------------------------------------------------
+# --- Bản đồ nhỏ, phao, phím F ------------------------------------------------------
 
 func _short_cuts() -> void:
 	var small: MiniMap = _run._hud.get_children().filter(func(one: Node) -> bool: return one is MiniMap)[0]
@@ -337,16 +337,10 @@ func _short_cuts() -> void:
 	var speeds := await _speeds(1.4)
 	_ok(_sea.camera.position.distance_to(goal) < 25.0, "bấm bản đồ nhỏ mà tới %s, đáng ra %s" % [_sea.camera.position.round(), goal])
 	_ok(_roughest(speeds) < 300.0, "máy tự bay mà giật %.0f điểm mỗi giây trong một hình" % _roughest(speeds))
-	for i in 3:
-		_run.stage.go_to(Vector2(3400.0, 1900.0), 1.2)
-		await _wait(1.4)
-		Hand.key([KEY_1, KEY_2, KEY_3][i])
-		await _wait(1.4)
-		_ok(_run.lead == i and _run.stage.sees_lead(), "bấm phím %d mà không thấy nhóm đó" % (i + 1))
 	_run.stage.go_to(Vector2(3400.0, 1900.0), 1.2)
 	await _wait(1.4)
 	var afloat := _run._hud._afloat.duplicate()
-	_ok(afloat.size() >= 4, "ba nhóm và tổ đều ở ngoài khung mà chỉ có %d phao" % afloat.size())
+	_ok(afloat.size() >= 3, "đàn, tổ và Kẻ Nuốt đều ở ngoài khung mà chỉ có %d phao" % afloat.size())
 	for i in afloat.size():
 		for j in i:
 			_ok(afloat[i].pin.distance_to(afloat[j].pin) > 40.0, "hai phao đè lên nhau")
@@ -360,7 +354,7 @@ func _short_cuts() -> void:
 	await _wait(1.0)
 	Hand.key(KEY_F)
 	await _wait(1.4)
-	_ok(_run.stage.sees_lead(), "bấm F mà không về nhóm đang chọn")
+	_ok(_run.stage.sees_lead(), "bấm F mà không thấy lại đàn")
 
 
 func _sees(at: Vector2) -> bool:
@@ -374,15 +368,14 @@ func _seasons() -> void:
 	for i in 2:
 		await _center()
 		var before := _sea.camera.position
-		_run.ask_tip()
-		_run.end_season()
+		_run.press(_run.state.group_at)
 		while _run.busy:
 			await process_frame
 		await _wait(2.5)
 		_ok(_sea.camera.position.distance_to(before) < 2.0, "qua mùa xong góc nhìn lệch khỏi khung cũ %.0f điểm" % _sea.camera.position.distance_to(before))
 	# Lia trong lúc mùa đang diễn: máy là của người chơi, không bị giật về
 	await _center()
-	_run.end_season()
+	_run.press(_run.state.group_at)
 	await _wait(0.3)
 	Hand.move(self, RIGHT)
 	await _wait(0.4)

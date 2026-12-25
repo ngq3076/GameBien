@@ -120,7 +120,7 @@ def check_code():
     """Luật code rút ra từ lỗi đã gặp. Mỗi luật ghi mã lỗi trong docs/so-loi.md để biết vì sao có nó."""
     bad, files = [], sorted((ROOT / "game").rglob("*.gd"))
     owners = {"change_scene_to": {"passage.gd"}, "reload_current_scene": {"passage.gd"},
-              "Engine.time_scale =": {"passage.gd", "first_minutes.gd", "second_run.gd"}}
+              "Engine.time_scale =": {"passage.gd", "first_minutes.gd", "trip_screen.gd"}}
     for file in files:
         code, name = text(file), file.relative_to(ROOT).as_posix()
         if "/ui/" not in name:
@@ -203,6 +203,14 @@ def wild_faults(log):
     return bad[:5]
 
 
+# Ba chuyến nuôi đi bằng những cách nào, và cách đó phải kết ở đâu
+TRIPS = ((("touch=yes",), "ra Cửa Vực"),
+         (("steps=tip", "aims=sand_jaw,venom_bloom,lance_fin", "flock=3"), "ra Cửa Vực"),
+         (("trips=1", "lesson=yes"), "vào buổi tập crawler"),
+         (("steps=random:40:3",), "chuyến nuôi, random:40:3"),
+         (("steps=random:40:8", "touch=yes"), "chuyến nuôi, random:40:8"))
+
+
 def check_godot():
     godot = find_godot()
     if not godot:
@@ -217,20 +225,19 @@ def check_godot():
         runs += [film("film", f"steps=random:60:{seed}") for seed in (3, 9, 12)]
         # Đi trọn ván bằng cách chạm như trên màn cảm ứng: lần đầu xem trước, lần hai mới đi
         runs += [film("film", "touch=yes")]
-        # Nuôi đàn: đi theo lời giải mẫu bằng chuột, bằng ngón tay, rồi đặt lệnh bừa và lùi lại
-        runs += [film("film_second", how, "gifts=2,1,2") for how in ("onward=yes", "touch=yes", "steps=random:40:3", "steps=random:40:8")]
-        # Lời giải thứ hai, nuôi ra Hàm Cát và Hoa Nọc
-        runs += [film("film_second", "steps=others", "onward=yes")]
-        runs += [film("film_second", "level=" + level, "kin=" + kin, touch)
+        # Ba chuyến nuôi: đi theo Gợi ý bằng chuột, bằng ngón tay và chọn ngả kia, rồi bấm bừa và lùi lại
+        runs += [film("film_trip", *how) for how, _ in TRIPS]
+        runs += [film("film_trip", "level=" + level, "kin=" + kin, touch)
                  for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
         # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, không bấm gì thì thua rồi về nuôi tiếp, và buổi tập
         runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes", "others=yes"), ("orders=late", "shape=ball"),
-                 ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"))]
+                 ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"),
+                 ("lesson=crawler",), ("lesson=glider", "touch=yes"))]
         # Tắt rồi mở lại giữa từng chặng
-        runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "second:5", "battle:4", "battle:99")]
+        runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "board", "trip2:5", "lesson:2", "battle:4", "battle:99")]
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
-        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "points", "second:12", "others:14", "battle:3")]
-        wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fallen")]
+        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "board", "trip1:2", "trip2:5", "others2:4", "team:3", "battle:3")]
+        wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fork", "fallen")]
         # Lia map như tay người, đo xem máy có mượt và có tự đi không
         wild += [("--fixed-fps", "60", "--script", "res://tests/steer.gd")]
         runs += wild
@@ -240,7 +247,8 @@ def check_godot():
         crashed = ["Engine sập khi chạy: " + " ".join(args[1:]) for args, (_, log_) in zip(runs, done) if "Program crashed" in log_]
         out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
         play, *logs = [log_ for _, log_ in done[PARTS:]]
-        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:12], logs[12:16], logs[16:-len(wild)]
+        blind, touch, logs = logs[:3], logs[3], logs[4:]
+        trips, fights, saves = logs[:len(TRIPS) + 3], logs[len(TRIPS) + 3:len(TRIPS) + 9], logs[len(TRIPS) + 9:-len(wild)]
     except subprocess.TimeoutExpired as stuck:
         return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
     bad = crashed + [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -256,11 +264,11 @@ def check_godot():
     bad += [line for line in touch.splitlines() if line.startswith("LỆCH")][:3]
     if "chạm: tới Khe Đá" not in touch:
         bad.append("Đi bằng cách chạm thì không tới được Khe Đá")
-    for chunk, wanted in zip(second, ("cả đàn về tổ", "cả đàn về tổ", "bấm bừa seed", "bấm bừa seed", *["cả đàn về tổ"] * 4)):
+    for chunk, wanted in zip(trips, [wanted for _, wanted in TRIPS] + ["thế cờ: cả đàn về tổ"] * 3):
         bad += ["Nuôi đàn: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Nuôi đàn hoặc thế cờ không chạy tới cuối")
-    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong: thua", "trận xong", "buổi tập xong")):
+    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong: thua", "trận xong", "buổi tập xong", "buổi tập ngắn xong", "buổi tập ngắn xong")):
         bad += ["Trận Kẻ Nuốt: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Trận Kẻ Nuốt không ra kết quả đáng ra phải có")
