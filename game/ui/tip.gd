@@ -44,7 +44,12 @@ func think(budget: int = 10) -> bool:
 
 
 func thinking() -> bool:
-	return wanted and not _planner.done
+	return wanted and busy()
+
+
+## Còn đang tính, dù người chơi có hỏi hay không.
+func busy() -> bool:
+	return not _planner.done
 
 
 ## Đã tính xong mà không có đường nào về tổ mà không bị cắn.
@@ -52,9 +57,14 @@ func hopeless() -> bool:
 	return wanted and _asked and _planner.done and _steps.is_empty()
 
 
-## Ô hoặc chiêu nên chọn cho mùa này. Rỗng là chưa có.
+## Ô hoặc chiêu nên chọn cho mùa này. Rỗng là chưa tính xong, hoặc không còn đường nào.
+func best() -> String:
+	return _steps[0] if not _steps.is_empty() else ""
+
+
+## Như trên, nhưng chỉ khi người chơi đang hỏi.
 func pick() -> String:
-	return _steps[0] if wanted and not _steps.is_empty() else ""
+	return best() if wanted else ""
 
 
 ## Gọi khi một mùa vừa trôi qua với nước này.
@@ -105,57 +115,78 @@ func plan() -> String:
 
 ## Bước này làm gì.
 func step() -> String:
+	var now := reading()
+	return Words.of("tip", "step") + " " + Words.of("tip", "step_" + str(now.key)).format(now.words) if not now.is_empty() else ""
+
+
+## Trong hai việc còn dở, đường đang đi nhắm tới việc nào trước: "feed" là ăn cho đủ con, "kin" là lên phái.
+func purpose() -> String:
+	var later := _state.copy()
+	for one in _steps:
+		var before := _turn.kins.deed_left(later.groups[0])
+		var report := _turn.play(later, one)
+		if _has(report, "kin") or _turn.kins.deed_left(later.groups[0]) < before:
+			return "kin"
+		if _has(report, "eat"):
+			return "feed"
+	return ""
+
+
+## Nước nên đi thuộc loại nào (key) và những chữ để điền vào câu (words). Rỗng là chưa biết đi đâu.
+func reading() -> Dictionary:
+	if best() == "":
+		return {}
 	var board := _turn.board
 	var group := _state.groups[0]
 	var here: String = group.at
-	var to := pick()
+	var to := best()
 	var skill := _skill()
 	var place: String = here if Turn.SKILLS.has(to) else to
 	var next := _next_stop()
 	var words := {"place": _name(place), "nest": _name(board.data.nest), "n": int(_state.prey.get(place, 0)), "next": _name(next)}
 	if skill == "dash" and Hunters.hungry(_state.hunter_in(_turn.dash_via(_state, 0, to))):
-		return _step("dash_over", words)
+		return _read("dash_over", words)
 	if skill != "":
-		return _step(skill, words)
+		return _read(skill, words)
 	var after := _ahead(1)
 	if place == board.data.nest and to != here:
-		return _step("in" if not board.is_trip() else ("home" if after.state.reached_nest else "hide"), words)
+		return _read("in" if not board.is_trip() else ("home" if after.state.reached_nest else "hide"), words)
 	if _has(after.report, "eat"):
 		if board.is_first_run() and group.size >= int(board.data.need) and _guarded() != "":
-			return _step("lure", words)
-		return _step("eat_here" if to == here else "eat_there", words)
+			return _read("lure", words)
+		return _read("eat_here" if to == here else "eat_there", words)
 	if board.is_trip() and group.body == "" and _turn.kins.home_of(board.areas[to].terrain) == board.data.body:
 		words.body = _turn.kins.rules.bodies[board.data.body].name
-		return _step("live_here" if to == here else "live_there", words)
+		return _read("live_here" if to == here else "live_there", words)
 	var aim := _turn.kins.next_kin(group)
 	var working: bool = board.is_trip() and group.kin == "" and aim != "" and _turn.kins.deed_left(after.state.groups[0], aim) < _turn.kins.deed_left(group, aim)
 	if to == here:
-		return _step("still_" + aim, words) if working else _wait(words)
+		return _read("still_" + aim, words) if working else _wait(words)
 	var pack := _state.hunter_in(to)
 	if not pack.is_empty() and not Hunters.hungry(pack):
-		return _step("past_asleep", words)
+		return _read("past_asleep", words)
 	if working and aim in [Kins.LANCE, Kins.BLOOM]:
-		return _step("go_" + aim, words)
+		return _read("go_" + aim, words)
 	if _has(_turn.forecast(_state, here).report, "attack"):
-		return _step("dodge", words)
-	return _step("toward" if next != to and next != here else "go", words)
+		return _read("dodge", words)
+	return _read("toward" if next != to and next != here else "go", words)
 
 
 ## Đứng yên mà không ăn, không làm được việc gì, thì phải nói rõ đợi cái gì và mấy mùa.
-func _wait(words: Dictionary) -> String:
+func _wait(words: Dictionary) -> Dictionary:
 	var here := _state.group_at
 	var many := _waits()
 	words.n = many
 	if _state.groups[0].heir > 0:
 		words.n = int(_state.groups[0].heir)
-		return _step("wait_heir", words)
+		return _read("wait_heir", words)
 	var later: RunState = _ahead(many).state
 	if later.prey.get(here, 0) > _state.prey.get(here, 0):
-		return _step("wait_food", words)
+		return _read("wait_food", words)
 	for i in _state.hunters.size():
 		if Hunters.hungry(_state.hunters[i]):
-			return _step("wait_pack" if Hunters.hungry(later.hunters[i]) else "wait_nap", words)
-	return _step("wait_skill" if _state.groups[0].kin != "" else "wait", words)
+			return _read("wait_pack" if Hunters.hungry(later.hunters[i]) else "wait_nap", words)
+	return _read("wait_skill" if _state.groups[0].kin != "" else "wait", words)
 
 
 ## Còn đứng yên mấy mùa nữa thì mới đi, tính theo đường đã tìm ra.
@@ -169,16 +200,16 @@ func _waits() -> int:
 ## Chỗ kế tiếp trên đường mà khác chỗ sắp tới. Không có thì là tổ.
 func _next_stop() -> String:
 	for one in _steps:
-		if one != pick() and not Turn.SKILLS.has(one):
+		if one != best() and not Turn.SKILLS.has(one):
 			return one
 	return _turn.board.data.nest
 
 
 ## Nước này dùng chiêu gì: tên lệnh chiêu tại chỗ, "dash" là lao, rỗng là không dùng.
 func _skill() -> String:
-	if Turn.SKILLS.has(pick()):
-		return pick()
-	return "dash" if _turn.dash_via(_state, 0, pick()) != "" else ""
+	if Turn.SKILLS.has(best()):
+		return best()
+	return "dash" if _turn.dash_via(_state, 0, best()) != "" else ""
 
 
 ## Như trên, nhưng chỉ khi đây là lần đầu dùng chiêu đó.
@@ -215,5 +246,5 @@ func _plan(key: String, words: Dictionary) -> String:
 	return Words.of("tip", "plan") + " " + Words.of("tip", "plan_" + key).format(words)
 
 
-func _step(key: String, words: Dictionary) -> String:
-	return Words.of("tip", "step") + " " + Words.of("tip", "step_" + key).format(words)
+func _read(key: String, words: Dictionary) -> Dictionary:
+	return {"key": key, "words": words}

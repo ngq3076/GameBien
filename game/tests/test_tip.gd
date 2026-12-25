@@ -26,6 +26,28 @@ func test_tip_finishes_every_trip() -> bool:
 	return true
 
 
+## Bầy Mút còn ngủ thì không việc gì phải bơi sang chỗ khác rồi quay về tay không. Dắt như vậy là người chơi không hiểu.
+func test_tip_never_wanders() -> bool:
+	for body: String in Trip.TRIPS:
+		for aim: String in Trip.TRIPS[body]:
+			for size: int in [1, 2, 3]:
+				var turn := Trip.trip(body)
+				var state := turn.start({"size": size}, size)
+				var tip := Tip.new()
+				var came := ""
+				var gained := true
+				while state.groups[0].kin == "" and state.season < 20:
+					var pick := _ask(tip, turn, state)
+					var left := turn.kins.deed_left(state.groups[0], aim)
+					var here := state.group_at
+					ok(gained or pick != came, "%s đi %d con: mùa %d quay về %s mà chẳng được gì" % [aim, size, state.season, pick])
+					var report := turn.play(state, pick)
+					turn.kins.choose(state.groups[0], aim)
+					gained = Tip._has(report, "eat") or Tip._has(report, "body") or turn.kins.deed_left(state.groups[0], aim) < left
+					came = here if pick != here else ""
+	return true
+
+
 func test_tip_raises_a_lost_group_again() -> bool:
 	for body: String in Trip.TRIPS:
 		for kin: String in Trip.TRIPS[body]:

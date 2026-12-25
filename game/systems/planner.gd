@@ -11,8 +11,8 @@ const FARTHEST := 26
 const MOST := 15000
 ## Khi không còn đường nào yên thì một lần bị cắn nặng bằng chừng này mùa.
 const BITE := 8.0
-## Trong chuyến nuôi, đứng yên mà không ăn, không được việc gì, thì coi như mất thêm một mùa. Đường dài hơn chút mà
-## mùa nào cũng có việc thì dễ hiểu hơn.
+## Trong chuyến nuôi, đứng yên mà không ăn, không được việc gì, thì coi như mất thêm một mùa. Bơi đi rồi quay về tay
+## không cũng vậy. Đường dài hơn chút mà mùa nào cũng có việc thì dễ hiểu hơn.
 const IDLE := 1.0
 ## Mỗi mùa chia làm mấy nấc trên kệ, và kệ có mấy nấc.
 const NOTCHES := 4.0
@@ -25,7 +25,8 @@ var steps: Array[String] = []
 var tried: int = 0
 var _turn: Turn
 var _from: RunState
-## Những thế đang chờ thử, xếp theo số mùa ước chừng tới lúc xong. Mỗi thế là [trạng thái, đường đi, phần phạt cộng thêm].
+## Những thế đang chờ thử, xếp theo số mùa ước chừng tới lúc xong. Mỗi thế là [trạng thái, đường đi, phần phạt cộng thêm,
+## chỗ đứng mùa trước nếu mùa vừa rồi bơi đi mà chẳng được gì].
 var _shelf: Array[Array] = []
 var _at: int = 0
 var _seen: Dictionary = {}
@@ -49,7 +50,7 @@ func ask(turn: Turn, state: RunState) -> void:
 	tried = 0
 	done = false
 	_begin()
-	_open_up(_from, [], 0.0, _picks(_from))
+	_open_up(_from, [], 0.0, "", _picks(_from))
 
 
 func _begin() -> void:
@@ -79,7 +80,7 @@ func _try_next() -> void:
 		return
 	var item: Array = _shelf[_at].pop_back()
 	if item[1].size() < FARTHEST:
-		_open_up(item[0], item[1], item[2], _picks(item[0]))
+		_open_up(item[0], item[1], item[2], item[3], _picks(item[0]))
 
 
 ## Tìm hết mà không ra.
@@ -90,7 +91,7 @@ func _run_out() -> void:
 	elif not _brave and not _turn.board.is_puzzle():
 		_brave = true
 		_begin()
-		_open_up(_from, [], 0.0, _picks(_from))
+		_open_up(_from, [], 0.0, "", _picks(_from))
 	else:
 		# Thế cờ mà bị cắn là thua, nên hết đường thì nói thật. Còn lại thì vẫn chỉ đường tới thế khá nhất
 		if not _turn.board.is_puzzle():
@@ -110,7 +111,7 @@ func _found(path: Array[String]) -> void:
 		return
 	_plain = path
 	_begin()
-	_open_up(_from, [], 0.0, skill)
+	_open_up(_from, [], 0.0, "", skill)
 
 
 ## Những nước dùng chiêu vừa có mà chưa dùng lần nào. Rỗng là không có gì để mời.
@@ -129,8 +130,9 @@ func _picks(state: RunState) -> Array[String]:
 
 
 ## Nước nào ăn được thì xếp lên trên kệ, vì hai đường dài bằng nhau thì nên ăn trước, nghỉ sau.
-func _open_up(state: RunState, path: Array[String], fines: float, picks: Array[String]) -> void:
+func _open_up(state: RunState, path: Array[String], fines: float, came: String, picks: Array[String]) -> void:
 	var before := _guess(state)
+	var chores := _chores(state)
 	var eating := func(pick: String) -> bool: return state.prey.get(state.group_at if Turn.SKILLS.has(pick) else pick, 0) > 0
 	picks.sort_custom(func(a: String, b: String) -> bool: return int(eating.call(a)) < int(eating.call(b)))
 	for pick in picks:
@@ -155,10 +157,11 @@ func _open_up(state: RunState, path: Array[String], fines: float, picks: Array[S
 		if left < _nearest:
 			_nearest = left
 			_nearest_steps = steps_
-		var idle: bool = _turn.board.is_trip() and later.group_at == state.group_at and not eating.call(pick) and left >= before
+		var gained: bool = eating.call(pick) or _chores(later) < chores
+		var idle: bool = _turn.board.is_trip() and (later.group_at == state.group_at and not gained and left >= before or later.group_at == came)
 		var fined := fines + int(bitten) * BITE + int(idle) * IDLE
 		var slot := mini(int((steps_.size() + left + fined) * NOTCHES), SHELF - 1)
-		_shelf[slot].append([later, steps_, fined])
+		_shelf[slot].append([later, steps_, fined, "" if gained else state.group_at])
 		_at = mini(_at, slot)
 
 
@@ -171,13 +174,18 @@ func _guess(state: RunState) -> float:
 	var short: int = maxi(0, (int(board.data.need) - group.size) * int(_turn.hunters.kinds.first_cell.split_food) - group.food)
 	if not board.is_trip():
 		return maxf(short, home * (0.5 if group.kin == Kins.LANCE else 1.0))
-	var chores := float(group.heir)
-	if group.body == "":
-		chores += kins.body_left(group, board.data.body) + kins.deed_all(group.aim)
-	elif group.kin == "":
-		chores += kins.deed_left(group)
 	# Lướt thì vừa làm việc vừa đi đường được, nên quãng đường về gần như không tốn thêm
-	return maxf(chores, short / float(1 + int(kins.rules.home_food))) + home * (0.25 if board.data.body == "glider" else 0.6)
+	return maxf(_chores(state), short / float(1 + int(kins.rules.home_food))) + home * (0.25 if board.data.body == "glider" else 0.6)
+
+
+## Còn mấy mùa việc nữa mới mọc thân, lên phái và có đầu đàn.
+func _chores(state: RunState) -> float:
+	var group := state.groups[0]
+	if not _turn.board.is_trip():
+		return 0.0
+	if group.body == "":
+		return group.heir + _turn.kins.body_left(group, _turn.board.data.body) + _turn.kins.deed_all(group.aim)
+	return float(group.heir + (_turn.kins.deed_left(group) if group.kin == "" else 0))
 
 
 ## Hai thế giống nhau ở mọi thứ còn ảnh hưởng về sau thì chỉ thử một.
