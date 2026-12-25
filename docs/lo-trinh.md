@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Xong mốc 4.5, tiếp theo là cổng Bản 4: năm người lạ chơi thử. Cổng Bản 3 vẫn mở.** Đàn có gì là do tự nuôi: ba thân, ba phái, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
+**Xong mốc 4.6, tiếp theo là cổng Bản 4: năm người lạ chơi thử. Cổng Bản 3 vẫn mở.** Đàn có gì là do tự nuôi: ba thân, ba phái, đủ 12 con rồi mới gặp Kẻ Nuốt. Luật cả mạch nằm ở [Nuôi đàn](features/nuoi-dan/design.md).
 
 Còn chờ người thiết kế chơi thẳng một lần để biết hết mấy phút. Màn cuối tự báo.
 
@@ -37,6 +37,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 4.3 Mạch nuôi đàn và đội hình | 65 | Sáu dạng, đủ 12 con mới gặp trùm, năm đội hình, trận thật không chờ | `ban-4.3` |
 | ✓ | 4.4 Nhạc từng phái | 63 | Mỗi phái một nhạc cụ, nhạc báo nguy trước, nút chỉnh riêng nhạc và tiếng động | `ban-4.4` |
 | ✓ | 4.5 Tối ưu | 66 | Vẽ nhẹ hơn, máy yếu thì tự hạ độ nét, file nhỏ hơn, luật chơi giữ nguyên | `ban-4.5` |
+| ✓ | 4.6 Quy trình kiểm thử | 67 | Sáu cửa bắt lỗi, sửa bảy lỗi, F8 chép báo lỗi | `ban-4.6` |
 | ○⛩ | Cổng Bản 4 | 64 | Năm người lạ chơi thử | `ban-4` |
 | ○ | Bản 5, 6, 7 | nháp 12, 13, 14 | Chia việc nhỏ sau cổng Bản 4 | |
 

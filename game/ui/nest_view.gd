@@ -24,13 +24,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var count := 6 + 12 * level + int(70.0 * bloom)
 	for i in count:
-		var seed := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
-		var far := (0.18 + 0.82 * sqrt(seed)) * lerpf(110.0 + 26.0 * level, 330.0, bloom)
-		var spin := i * 2.399 + _clock * (0.10 + 0.22 * (1.0 - seed)) * (1.0 + bloom)
+		var luck := fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+		var far := (0.18 + 0.82 * sqrt(luck)) * lerpf(110.0 + 26.0 * level, 330.0, bloom)
+		var spin := i * 2.399 + _clock * (0.10 + 0.22 * (1.0 - luck)) * (1.0 + bloom)
 		var at := Vector2.from_angle(spin) * far * Vector2(1.0, 0.86) + Vector2(0.0, sin(_clock * 0.8 + i) * 9.0)
-		var twinkle := 0.55 + 0.45 * sin(_clock * (1.1 + seed) + i * 1.9)
-		var size := lerpf(20.0, 62.0, seed * seed) * (0.7 + 0.3 * twinkle)
-		var tint := Water.GOLD.lerp(Color(1.0, 0.93, 0.80), 0.35 * seed)
+		var twinkle := 0.55 + 0.45 * sin(_clock * (1.1 + luck) + i * 1.9)
+		var size := lerpf(20.0, 62.0, luck * luck) * (0.7 + 0.3 * twinkle)
+		var tint := Water.GOLD.lerp(Color(1.0, 0.93, 0.80), 0.35 * luck)
 		draw_texture_rect(HALO, Rect2(at - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(tint, (0.30 + 0.45 * bloom) * twinkle))
 	if level > 0:
 		draw_texture_rect(HALO, Rect2(-300.0, -300.0, 600.0, 600.0), false, Color(Water.GOLD, 0.10 * level * (1.0 - bloom)))

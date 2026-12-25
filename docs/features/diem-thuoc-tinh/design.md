@@ -24,6 +24,18 @@ Về Khe Đá phải có ít nhất 3 con nên ai cũng có từ 3 điểm. Ở 
 
 Con số ở `game/data/attributes.json`, luật ở `game/systems/reward.gd` và `turn.gd`, màn chia điểm ở `game/ui/points_screen.gd`.
 
+## Tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+Màn chia điểm nằm trong `second_run.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn nút đi tiếp | Chỉ tính một lần |
+| Đang bấm dồn từ màn trước thì màn này hiện ra | 0,6 giây đầu chưa nhận bấm, để không lỡ tay bỏ hết điểm |
+| Chơi lại từ chặng nuôi đàn | Được chia lại điểm từ đầu, số điểm như cũ |
+
 ## History
 
 - 2026-12-24: điểm theo ván đang chơi, không giữ lần tốt nhất của ván cũ.

@@ -24,8 +24,9 @@ func _ready() -> void:
 		box.add_child(_row(level))
 	var home := Buttons.make(Words.of("screen", "home"))
 	home.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	home.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://main.tscn"))
+	home.pressed.connect(func() -> void: Passage.go(get_tree(), "res://main.tscn"))
 	box.add_child(home)
+	Buttons.shield(layer)
 
 
 func _row(level: String) -> HBoxContainer:
@@ -51,7 +52,7 @@ func _row(level: String) -> HBoxContainer:
 func _open(level: String, kin: String) -> void:
 	SecondRun.level = level
 	SecondRun.kin = kin
-	get_tree().change_scene_to_file("res://second_run.tscn")
+	Passage.go(get_tree(), "res://second_run.tscn")
 
 
 func _text(text: String, size: int, color: Color, middle: bool) -> Label:

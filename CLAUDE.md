@@ -15,6 +15,8 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 | **Hình, shader, hiệu ứng, sinh vật, map, âm thanh có sẵn của người khác.** Mở trước khi tự làm từ đầu, hoặc khi người thiết kế nói "mở kho tài nguyên" | `docs/tai-nguyen.md` |
 | Tên dùng trong code | `docs/tu-dien.md` |
 | Skill nào đang có, lấy từ đâu | `docs/skill.md` |
+| Cách tìm và chặn lỗi, sáu cửa kiểm | `docs/kiem-thu.md` |
+| Lỗi đã gặp, gốc ở đâu, giờ bắt ở đâu | `docs/so-loi.md` |
 | Code | `game/` |
 | File hình và âm thanh gốc | `art/` |
 
@@ -28,6 +30,8 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
    Cần bất cứ thứ gì thì tìm nguồn mở trước, trong kho rồi trên mạng. Không có món hợp mới tự làm (người thiết kế dặn 2026-12-24). Lấy món nào thì xem giấy phép và ghi vào bảng Đã lấy ra dùng.
 3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`.
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
+   Trước khi giao bản cho người thiết kế thì chạy thêm `python tools/kiem_sau.py`, cũng phải 0 hỏng.
+   Gặp lỗi thì đi đủ sáu bước ở `docs/kiem-thu.md`. Màn mới thì viết mục Tình huống xấu trước khi viết code.
 5. Ý mới nảy ra giữa chừng, hoặc người thiết kế nói "ghi vào nháp", thì `backlog draft create`, rồi quay lại việc đang làm. Chốt làm thì mở nhánh phụ theo `docs/lo-trinh.md`.
 6. Xong một mốc là commit và gắn tag ngay, theo mục Mỗi khi xong một mốc của `docs/lo-trinh.md`.
 

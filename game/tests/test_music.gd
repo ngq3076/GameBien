@@ -52,7 +52,7 @@ func test_fifteen_minutes_do_not_wear_out() -> bool:
 ## Bốn mức của nút Nhạc và nút Tiếng động, và lựa chọn cũ chỉ có bật tắt.
 func test_levels() -> bool:
 	var board := SoundBoard.new()
-	for bus in [SoundBoard.MUSIC_BUS, SoundBoard.SOUND_BUS]:
+	for bus: String in [SoundBoard.MUSIC_BUS, SoundBoard.SOUND_BUS]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)

@@ -7,7 +7,8 @@ signal replay
 signal left
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
-const FILE := "user://lua-chon.cfg"
+## Phần tự kiểm đổi sang file khác để không đụng vào lựa chọn thật.
+static var file_path: String = "user://lua-chon.cfg"
 const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "clarity"]
 ## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
 const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
@@ -150,7 +151,7 @@ func _state_of(key: String) -> String:
 
 func _load() -> void:
 	var file := ConfigFile.new()
-	if file.load(FILE) == OK:
+	if file.load(file_path) == OK:
 		for key in KEYS:
 			var kept: Variant = file.get_value("lua_chon", key, get(key))
 			if get(key) is int and kept is bool:
@@ -160,11 +161,17 @@ func _load() -> void:
 			set(key, clampi(kept, 0, 3) if get(key) is int else kept)
 
 
+## Trả mọi lựa chọn về lúc mới cài.
+static func forget() -> void:
+	if FileAccess.file_exists(file_path):
+		DirAccess.remove_absolute(file_path)
+
+
 func _save() -> void:
 	var file := ConfigFile.new()
 	for key in KEYS:
 		file.set_value("lua_chon", key, get(key))
-	file.save(FILE)
+	file.save(file_path)
 
 
 func _unhandled_input(event: InputEvent) -> void:

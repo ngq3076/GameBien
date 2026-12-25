@@ -85,6 +85,20 @@ Số nằm ở `game/data/second_run.json` và `kins.json`, luật ở `game/sys
 - Nuôi đủ 12 con mất bao nhiêu phút với người chơi thật. Máy chỉ đếm được mùa.
 - Con số nào ở trang này cũng do Claude đặt, trừ những chỗ ghi người thiết kế chọn.
 
+## Tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+Màn `second_run.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn Qua mùa | Một mùa. Mùa đang diễn thì cú bấm chỉ làm nó nhanh lên |
+| Bấm đúp Lùi một mùa | Lùi một mùa, vì lượt lùi có hạn |
+| Bấm dồn lúc màn thua hiện ra | 0,6 giây đầu chưa nhận bấm, để không trúng Làm lại từ đầu |
+| Chơi lại giữa chừng | Về màn chia điểm. Ván cũ chỉ bị thay khi ván mới vào mùa đầu |
+| Đóng game giữa mùa | Mở lại ở đầu mùa đó |
+
 ## History
 
 - 2026-12-24: trang mới, thay cho "lượt hai" của Bản 2.

@@ -60,6 +60,19 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 
 Đàn bị Kẻ Nuốt đánh tan, sang [Nuôi đàn](../nuoi-dan/design.md).
 
+## Tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+Màn `main.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn lúc màn đầu vừa hiện | 0,6 giây đầu chưa nhận bấm, để cú bấm thừa từ màn trước không trúng nút nào |
+| Bấm hai nút ở màn đầu liền nhau | Chỉ nút đầu được tính. Riêng Hướng dẫn chơi thì đọc xong chọn tiếp được |
+| Bấm lúc đang diễn | Diễn nhanh hơn, hết diễn thì trở lại tốc độ thường |
+| Chơi lại hoặc đóng game giữa chừng | Ván lưu ở mùa vừa xong vẫn còn, màn đầu có nút chơi tiếp |
+
 ## History
 
 - 2026-12-24: phải có 3 con mới vào được Khe Đá, để chặng sau có đàn thật mà nuôi.

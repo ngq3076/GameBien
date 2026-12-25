@@ -7,7 +7,7 @@ var angle: float = 0.0
 var speed: float = 0.0
 var length: float
 var width: float
-var seed: float
+var phase_seed: float
 var sway: float = 0.10
 var beat: float = 6.0
 var alert: float = 0.0
@@ -26,7 +26,7 @@ func _init(at: Vector2, facing: float, body_length: float, body_width: float, ow
 	angle = facing
 	length = body_length
 	width = body_width
-	seed = own_seed
+	phase_seed = own_seed
 	var back := Vector2.from_angle(facing + PI) * STEP
 	for i in int(length / STEP) + 4:
 		_trail.append(at + back * i)
@@ -90,14 +90,14 @@ func draw_on(item: RID, count: int, profile: Callable) -> void:
 		var k := mini(int(u * length / STEP), _trail.size() - 2)
 		var point := head if i == 0 else point_at(u)
 		var along := (_trail[maxi(k - 1, 0)] - _trail[mini(k + 2, _trail.size() - 1)]).normalized()
-		var bend := sin(u * 7.5 - _phase + seed * 6.0) * sway * length * 0.16 * (0.12 + 0.88 * u)
+		var bend := sin(u * 7.5 - _phase + phase_seed * 6.0) * sway * length * 0.16 * (0.12 + 0.88 * u)
 		spine.append(point + along.orthogonal() * bend)
 	for i in count:
 		var u := float(i) / (count - 1)
 		var along := (spine[maxi(i - 1, 0)] - spine[mini(i + 1, count - 1)]).normalized()
 		var out := shown_at(u)
 		var side: Vector2 = along.orthogonal() * width * float(profile.call(u)) * (0.6 + 0.4 * out)
-		var tint := Color(alert, fposmod(seed, 1.0), 0.0, opacity * out)
+		var tint := Color(alert, fposmod(phase_seed, 1.0), 0.0, opacity * out)
 		points.append(spine[i] + side)
 		points.append(spine[i] - side)
 		uvs.append(Vector2(u, 0.0))

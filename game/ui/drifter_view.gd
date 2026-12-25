@@ -73,13 +73,13 @@ func count(area: String) -> int:
 
 
 ## Vị trí mấy con gần một điểm nhất, để đặt đèn.
-func spots(near: Vector2, count: int) -> Array[Vector2]:
+func spots(near: Vector2, most: int) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for area in _by_area:
 		for one: Dictionary in _by_area[area]:
 			found.append(_place(area, one))
 	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(near) < b.distance_squared_to(near))
-	return found.slice(0, count)
+	return found.slice(0, most)
 
 
 func _place(area: String, one: Dictionary) -> Vector2:

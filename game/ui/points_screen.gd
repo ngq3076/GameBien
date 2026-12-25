@@ -9,7 +9,7 @@ var gifts: Dictionary = {}
 var _counts: Dictionary[String, Label] = {}
 var _more: Dictionary[String, Button] = {}
 var _less: Dictionary[String, Button] = {}
-var _left := Label.new()
+var _left: Label
 var _go: Button
 
 
@@ -35,9 +35,18 @@ func setup(points: int) -> void:
 		box.add_child(_row(key))
 	_go = Buttons.make("")
 	_go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_go.pressed.connect(func() -> void: done.emit(gifts))
+	_go.pressed.connect(_finish)
 	box.add_child(_go)
+	Buttons.shield(self)
 	_refresh()
+
+
+## Bấm hai lần lúc máy khựng thì cả hai cú tới cùng một lúc, nên khóa nút trước rồi mới báo.
+func _finish() -> void:
+	if _go.disabled:
+		return
+	_go.disabled = true
+	done.emit(gifts)
 
 
 func _row(key: String) -> HBoxContainer:

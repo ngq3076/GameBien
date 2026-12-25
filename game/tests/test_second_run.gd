@@ -83,7 +83,7 @@ func test_one_area_holds_one_group() -> bool:
 
 ## Đi vào ô có máu loang tới khi bị cắn, có Giáp thì không mất con nào.
 func test_armor_takes_one_bite() -> bool:
-	for armor in [0, 1]:
+	for armor: int in [0, 1]:
 		var state := turn.start({"armor": armor})
 		var bite := {}
 		for season in 8:
@@ -179,7 +179,7 @@ func test_regrouping_after_a_lost_battle() -> bool:
 
 ## Nhóm ít con bị cắn thì mất đầu đàn, đúng 3 mùa sau có con khác lên với tên khác.
 func test_leader_falls_and_heir_rises() -> bool:
-	for size in [2, 3, 4]:
+	for size: int in [2, 3, 4]:
 		var state := turn.start()
 		state.groups[0].size = 4
 		state.groups[1].size = size

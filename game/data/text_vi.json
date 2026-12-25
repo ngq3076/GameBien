@@ -52,6 +52,7 @@
   "end_line": "Đàn tới nơi sau %d mùa, còn %d con. Nhưng Kẻ Nuốt vừa bơi ngang, sóng của nó đánh đàn tan làm ba.",
   "again": "Chơi lại từ đầu",
   "menu": "Tạm dừng",
+  "version": "Bản %s.",
   "music": "Nhạc",
   "sound": "Tiếng động",
   "low": "nhỏ",
@@ -77,6 +78,10 @@
   "auto": "tự chỉnh theo máy",
   "high": "cao",
   "light": "nhẹ"
+ },
+ "black_box": {
+  "fault": "Game vừa trục trặc. Bấm F8 để chép báo lỗi, rồi dán vào tin nhắn gửi cho người làm game.",
+  "copied": "Đã chép báo lỗi. Bạn dán vào tin nhắn (Ctrl+V) là gửi được."
  },
  "guide": {
   "intro_1": "Chào bạn. Đây là con vi khuẩn của bạn, vừa sinh ra và chỉ có một mình dưới đáy biển tối này.",

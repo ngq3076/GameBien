@@ -135,7 +135,7 @@ func _state(mine: String, many: int, foe: String, foes: int, seed_: int) -> Batt
 
 
 ## Phần trăm thắng, trung bình của chín phái, phái nào gặp đúng phái đó, địch 40 con.
-func _wins(ratio: float, order: Callable = func(_state: BattleState) -> String: return "") -> float:
+func _wins(ratio: float, order: Callable = func(_battle: BattleState) -> String: return "") -> float:
 	var won := 0
 	for i in BATTLES:
 		var lineage := LINEAGES[i % LINEAGES.size()]

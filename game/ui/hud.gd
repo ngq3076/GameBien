@@ -138,13 +138,13 @@ func _style(label: Label, font: Font, size: int, color: Color) -> void:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func _place(label: Label, preset: Control.LayoutPreset, size: Vector2, offset: Vector2) -> void:
+func _place(label: Label, preset: Control.LayoutPreset, size: Vector2, from: Vector2) -> void:
 	label.set_anchors_preset(preset)
 	add_child(label)
-	label.offset_left = offset.x
-	label.offset_top = offset.y
-	label.offset_right = offset.x + size.x
-	label.offset_bottom = offset.y + size.y
+	label.offset_left = from.x
+	label.offset_top = from.y
+	label.offset_right = from.x + size.x
+	label.offset_bottom = from.y + size.y
 
 
 func say(text: String, hold: float = 2.2) -> void:
@@ -248,6 +248,7 @@ func opening(name_: String, invite: String, keys: String, choices: Dictionary = 
 
 
 func close_opening() -> void:
+	Buttons.lock(_opening)
 	var tween := create_tween()
 	tween.tween_property(_opening, "modulate:a", 0.0, 0.7)
 	tween.tween_callback(_opening.queue_free)
@@ -285,8 +286,16 @@ func _add_choices(box: VBoxContainer, choices: Dictionary) -> void:
 	for key: String in choices:
 		var button := Buttons.make(choices[key])
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		button.pressed.connect(func() -> void: chosen.emit(key))
+		button.pressed.connect(_choose.bind(box, key))
 		box.add_child(button)
+	Buttons.shield(self)
+
+
+## Mỗi màn chỉ được chọn một lần. Riêng sách hướng dẫn đọc xong còn quay lại chọn tiếp.
+func _choose(box: VBoxContainer, key: String) -> void:
+	if key != "book":
+		Buttons.lock(box)
+	chosen.emit(key)
 
 
 func clear_title() -> void:

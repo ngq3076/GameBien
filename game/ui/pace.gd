@@ -76,7 +76,7 @@ func note(now: float, still: bool = false) -> void:
 	if _times.size() < SAMPLE and (_spent < LONGEST or _times.size() < FEWEST):
 		return
 	_times.sort()
-	_middle = _times[_times.size() / 2]
+	_middle = _times[_times.size() >> 1]
 	_forget()
 	if choice == AUTO and not _hopeless:
 		_judge(now)

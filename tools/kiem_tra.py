@@ -116,6 +116,57 @@ def check_battles():
     return f"{fresh.count(chr(10)) - 2} trận", [] if same else ["Trận mẫu đã cũ so với tools/tran_dau.py. Chạy: python tools/tran_dau.py mau"]
 
 
+def check_code():
+    """Luật code rút ra từ lỗi đã gặp. Mỗi luật ghi mã lỗi trong docs/so-loi.md để biết vì sao có nó."""
+    bad, files = [], sorted((ROOT / "game").rglob("*.gd"))
+    owners = {"change_scene_to": {"passage.gd"}, "reload_current_scene": {"passage.gd"},
+              "Engine.time_scale =": {"passage.gd", "first_minutes.gd", "second_run.gd"}}
+    for file in files:
+        code, name = text(file), file.relative_to(ROOT).as_posix()
+        if "/ui/" not in name:
+            continue
+        for call, allowed in owners.items():
+            if call in code and file.name not in allowed:
+                bad.append(f"{name}: dùng {call.strip(' =')}, chỉ {', '.join(sorted(allowed))} được dùng (L-001, L-002)")
+        for held in re.findall(r"^var (\w+) := \w+\.new\(\)", code, re.M):
+            if re.search(rf"^\t+{held} = ", code, re.M):
+                bad.append(f"{name}: {held} tạo sẵn rồi lại bị thay, cái đầu nằm lại trong máy mãi (L-004)")
+        for part in re.split(r"\n(?=(?:static )?func )", code):
+            if re.match(r"(?:static )?func _draw", part):
+                own = set(re.findall(r"\tvar (\w+)", part))
+                bad += [f"{name}: hàm vẽ sửa dữ liệu, dòng {line.strip()} (L-003)" for line in part.splitlines()
+                        if (found := re.match(r"\t+(\w+)\.\w+ [-+*/]?= ", line)) and found[1] not in own]
+    # Màn nào cũng phải có bảng trả lời trước: bấm dồn, chơi lại, thoát giữa chừng thì sao (L-001, L-006)
+    answered = "".join(part for page in (DOCS / "features").glob("*/design.md")
+                       for part in re.findall(r"\n## Tình huống xấu\n(.*?)(?=\n## |\Z)", text(page), re.S))
+    for scene in sorted((ROOT / "game").glob("*.tscn")):
+        if scene.name not in answered:
+            bad.append(f"{scene.name}: chưa design.md nào có mục Tình huống xấu nhắc tới màn này")
+    version = re.search(r'config/version="([^"]+)"', text(ROOT / "game" / "project.godot"))
+    if not version or f"`ban-{version[1]}`" not in text(DOCS / "lo-trinh.md"):
+        bad.append("Số bản trong project.godot chưa có dòng nào trong docs/lo-trinh.md")
+    return f"{len(files)} file", bad
+
+
+def check_bugs():
+    """Lỗi đã đóng thì phải ghi đủ gốc, vì sao lọt và chỗ nào giờ bắt được nó, chỗ đó phải có thật."""
+    bad, many = [], 0
+    for line in text(DOCS / "so-loi.md").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not re.match(r"L-\d+", cells[0]):
+            continue
+        many += 1
+        if len(cells) != 7 or not all(cells):
+            bad.append(f"{cells[0]}: thiếu ô, mỗi lỗi phải đủ bảy ô")
+            continue
+        for place in re.findall(r"`([\w/]+\.(?:gd|py|js|md))`", cells[6]):
+            if not (ROOT / place).exists():
+                bad.append(f"{cells[0]}: chỗ bắt lỗi {place} không có")
+        if "`" not in cells[6]:
+            bad.append(f"{cells[0]}: chưa chỉ ra chỗ nào bắt được lỗi này lần sau")
+    return f"{many} lỗi đã ghi", bad
+
+
 def find_godot():
     """Bản _console của Windows in được chữ ra cửa sổ lệnh nên thử trước."""
     for name in (os.environ.get("GODOT_BIN"), "godot_console", "godot", "godot4"):
@@ -131,12 +182,21 @@ def find_godot():
     return None
 
 
-def run_godot(godot, *args):
+def run_godot(godot, *args, patience=100):
     """Mỗi lần chạy có chỗ ghi riêng, để chạy cùng lúc không giẫm lên file lưu của nhau."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
-        done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=300,
+        done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=patience,
                               env={**os.environ, "XDG_DATA_HOME": home, "APPDATA": home})
     return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace")
+
+
+def wild_faults(log):
+    """Lỗi mà Watch thấy, kèm việc vừa làm để lặp lại được."""
+    lines = log.splitlines()
+    bad = [line + (" | " + lines[i + 1].strip() if "vừa làm" in "".join(lines[i + 1:i + 2]) else "") for i, line in enumerate(lines) if line.startswith("LỖI")]
+    if "quậy xong" not in log and "bấm thử" not in log:
+        bad.append("Người chơi quậy không chạy tới cuối")
+    return bad[:5]
 
 
 def check_godot():
@@ -162,13 +222,17 @@ def check_godot():
                  ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"))]
         # Tắt rồi mở lại giữa từng chặng
         runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "second:5", "battle:4", "battle:99")]
+        # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
+        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "points", "second:12", "battle:3")]
+        wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fallen")]
+        runs += wild
         with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
             done = list(pool.map(lambda args: run_godot(godot, *args), runs))
         out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
         play, *logs = [log_ for _, log_ in done[PARTS:]]
-        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:11], logs[11:15], logs[15:]
-    except subprocess.TimeoutExpired:
-        return "treo", ["Godot chạy quá 5 phút, có thể một test đang đợi mãi"]
+        blind, touch, second, fights, saves = logs[:3], logs[3], logs[4:11], logs[11:15], logs[15:-len(wild)]
+    except subprocess.TimeoutExpired as stuck:
+        return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
     bad = [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
     passed = [int(many) for many in re.findall(r"Results: (\d+) passed", out)]
     if len(passed) < PARTS:
@@ -194,6 +258,8 @@ def check_godot():
         bad += ["Mở lại ván: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if "mở lại" not in chunk:
             bad.append("Tắt rồi mở lại mà không vào được ván")
+    for chunk in logs[-len(wild):]:
+        bad += wild_faults(chunk)
     for name, chunk in (("nạp hình", log), ("mở game", play)):
         errors = [e.strip() for e in chunk.splitlines() if re.match(r"\s*(SCRIPT ERROR|ERROR|Parse Error):", e)]
         bad += [f"Lúc {name}: {e}" for e in errors[:5]]
@@ -204,7 +270,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     total = 0
-    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Trận mẫu", check_battles), ("Godot", check_godot)):
+    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Trận mẫu", check_battles), ("Luật code", check_code), ("Sổ lỗi", check_bugs), ("Godot", check_godot)):
         try:
             size, bad = check()
         except (OSError, IndexError) as error:

@@ -166,6 +166,21 @@ Luật chạy trong game nằm ở `game/systems/battle.gd`, số ở `game/data
 
 Trận xanh tự giải và chỉ báo kết quả. Trận vàng có nút tự đánh, máy sẽ chơi như người không ra lệnh.
 
+## Tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+Màn `battle.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn một lệnh | Lệnh đầu được tính, tới nhịp sau mới nhận lệnh mới |
+| Bấm lệnh lúc Kẻ Nuốt còn đang vào dáng | Không tính, vì chưa thấy hết dấu hiệu |
+| Rời cửa sổ giữa trận | Tự tạm dừng, đồng hồ đứng lại |
+| Đổi cỡ cửa sổ hoặc bật Chữ to khi đang dừng | Tên nhóm và lời báo vẫn đủ |
+| Đóng game giữa trận | Mở lại đúng nhịp đang dở và đợi người chơi bấm mới chạy tiếp |
+| Bấm Chơi lại từ đầu | Về màn đầu, từ đó chơi tiếp được trận đang dở |
+
 ## History
 
 - 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.

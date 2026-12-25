@@ -149,6 +149,18 @@ Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, 
 - Chants of Sennaar: chữ học từ ngữ cảnh, chốt theo trang. Mỗi ngôn ngữ ở đó cũng chỉ vài chục chữ.
 - Outer Wilds: thứ mở đường là hiểu biết, không phải chìa khóa.
 
+## Tình huống xấu
+
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
+
+Màn `puzzles.tscn`, thế cờ mở trong `second_run.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn vào một thế cờ, hoặc bấm hai thế liền nhau | Mở thế đầu tiên |
+| Bấm đúp Lùi lại một mùa | Lùi một mùa |
+| Chơi lại giữa thế cờ | Về đầu thế cờ đó, ván nuôi đàn đang lưu không bị đụng tới |
+
 ## History
 
 - 2026-12-24: thêm ba thế cờ của Bản 2, đã có code.

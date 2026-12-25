@@ -61,11 +61,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	body.draw_on(get_canvas_item(), 96, shape)
 	# Hai mắt to như cả đàn của người chơi, đặt hai bên đầu
-	var show := body.shown_at(0.045)
+	var seen := body.shown_at(0.045)
 	var along := (body.point_at(0.030) - body.point_at(0.060)).normalized()
 	for side: float in [-1.0, 1.0]:
 		var at := body.point_at(0.045) + along.orthogonal() * side * WIDTH * 0.62
-		_eyes[side] = [at, show, along]
+		_eyes[side] = [at, seen, along]
 	_eye_layer.queue_redraw()
 
 
@@ -79,8 +79,8 @@ static func _profile(u: float) -> float:
 func _draw_fins() -> void:
 	for fin in fins:
 		var root := body.point_at(fin.x)
-		var show := body.shown_at(fin.x)
-		if show <= 0.01:
+		var seen := body.shown_at(fin.x)
+		if seen <= 0.01:
 			continue
 		var along := (body.point_at(fin.x - 0.01) - body.point_at(fin.x + 0.01)).normalized()
 		for side: float in [-1.0, 1.0]:
@@ -100,7 +100,7 @@ func _draw_fins() -> void:
 				points.append(spine - wide)
 				uvs.append(Vector2(u, 0.0))
 				uvs.append(Vector2(u, 1.0))
-				var tint := Color(0.0, 0.1 + 0.3 * float(side > 0.0) + fin.x * 0.2, 0.0, show * 0.95)
+				var tint := Color(0.0, 0.1 + 0.3 * float(side > 0.0) + fin.x * 0.2, 0.0, seen * 0.95)
 				colors.append(tint)
 				colors.append(tint)
 				if i > 0:
@@ -113,12 +113,12 @@ func _draw_eyes() -> void:
 	var blink := smoothstep(0.0, 0.05, absf(sin(_clock * 0.42)))
 	for side in _eyes:
 		var at: Vector2 = _eyes[side][0]
-		var show: float = _eyes[side][1]
+		var seen: float = _eyes[side][1]
 		var along: Vector2 = _eyes[side][2]
-		_eye_layer.draw_circle(at, 27.0, Color(0.0, 0.006, 0.010, 0.95 * show), true, -1.0, true)
-		_eye_layer.draw_circle(at, 19.0, Color(0.10, 0.34, 0.41, 0.95 * show * blink), true, -1.0, true)
-		_eye_layer.draw_circle(at, 12.0, Color(0.30, 0.72, 0.80, 0.80 * show * blink), true, -1.0, true)
-		_eye_layer.draw_line(at - along * 16.0, at + along * 16.0, Color(0.0, 0.004, 0.008, show), 7.5, true)
-		_eye_layer.draw_circle(at + Vector2(-6.0, -7.0), 2.6, Color(0.92, 1.0, 1.0, 0.95 * show * blink), true, -1.0, true)
+		_eye_layer.draw_circle(at, 27.0, Color(0.0, 0.006, 0.010, 0.95 * seen), true, -1.0, true)
+		_eye_layer.draw_circle(at, 19.0, Color(0.10, 0.34, 0.41, 0.95 * seen * blink), true, -1.0, true)
+		_eye_layer.draw_circle(at, 12.0, Color(0.30, 0.72, 0.80, 0.80 * seen * blink), true, -1.0, true)
+		_eye_layer.draw_line(at - along * 16.0, at + along * 16.0, Color(0.0, 0.004, 0.008, seen), 7.5, true)
+		_eye_layer.draw_circle(at + Vector2(-6.0, -7.0), 2.6, Color(0.92, 1.0, 1.0, 0.95 * seen * blink), true, -1.0, true)
 		for ring in 4:
-			_eye_layer.draw_circle(at, 34.0 + 15.0 * ring, Color(0.30, 0.76, 0.90, 0.020 * show * blink), true, -1.0, true)
+			_eye_layer.draw_circle(at, 34.0 + 15.0 * ring, Color(0.30, 0.76, 0.90, 0.020 * seen * blink), true, -1.0, true)

@@ -123,12 +123,13 @@ func _draw_bars() -> void:
 	for one in names:
 		var tint := Water.RED.lightened(0.45) if one.hot else Water.GOLD.lightened(0.3)
 		# Chữ to thì khung lời dẫn cao lên, chỉ còn chỗ cho một dòng
+		var lines: Array = one.lines
 		if big_text and fighting:
-			one.lines = ["%s, %s" % [one.lines[0], (one.lines[1] as String).get_slice(", ", 1)]]
-		for i in one.lines.size():
+			lines = ["%s, %s" % [lines[0], (lines[1] as String).get_slice(", ", 1)]]
+		for i in lines.size():
 			var size := int(16 * (1.15 if big_text else 1.0))
-			var wide := Buttons.PLAIN.get_string_size(one.lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-			_say(one.at + Vector2(-wide * 0.5, i * size * 1.25), one.lines[i], tint, 14 if big_text else 16)
+			var wide := Buttons.PLAIN.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+			_say(one.at + Vector2(-wide * 0.5, i * size * 1.25), lines[i], tint, 14 if big_text else 16)
 
 
 ## Vạch thời gian ngay trên hàng nút: ngắn dần từ hai đầu vào giữa, sắp hết thì đỏ và nháy.

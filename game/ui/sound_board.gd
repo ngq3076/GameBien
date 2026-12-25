@@ -20,7 +20,7 @@ var _next: int = 0
 
 
 func _ready() -> void:
-	for bus in [MUSIC_BUS, SOUND_BUS]:
+	for bus: String in [MUSIC_BUS, SOUND_BUS]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)

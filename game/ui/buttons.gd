@@ -3,6 +3,9 @@ class_name Buttons
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 
+const SHIELD := "shield"
+const SHIELD_TIME := 0.6
+
 
 static func make(text: String, least := Vector2(300.0, 46.0), size: int = 18) -> Button:
 	var button := Button.new()
@@ -22,8 +25,27 @@ static func make(text: String, least := Vector2(300.0, 46.0), size: int = 18) ->
 	var lit: StyleBoxFlat = plain.duplicate()
 	lit.border_color = Color(Water.GOLD, 0.8)
 	lit.set_border_width_all(2)
-	for state in ["normal", "pressed", "disabled"]:
+	for state: String in ["normal", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, plain)
-	for state in ["hover", "focus"]:
+	for state: String in ["hover", "focus"]:
 		button.add_theme_stylebox_override(state, lit)
 	return button
+
+
+## Che cả lớp này một nhịp ngắn khi vừa hiện lựa chọn mới. Người chơi hay bấm dồn cho nhanh qua cảnh diễn,
+## không che thì cú bấm thừa rơi trúng nút vừa hiện ra dưới chuột, có khi là Làm lại từ đầu.
+static func shield(layer: CanvasLayer) -> void:
+	var cover := Control.new()
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	cover.add_to_group(SHIELD)
+	layer.add_child(cover)
+	var tween := cover.create_tween().set_ignore_time_scale().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_interval(SHIELD_TIME)
+	tween.tween_callback(cover.queue_free)
+
+
+## Đã chọn rồi thì cả nhóm nút thôi nhận bấm.
+static func lock(box: Node) -> void:
+	for one in box.find_children("*", "Button", true, false):
+		(one as Button).disabled = true

@@ -111,8 +111,8 @@ func show_state(turn: Turn, state: RunState, orders: Dictionary, lead: int, bitt
 	_recall.disabled = not can_recall
 	_recall.text = Words.of("puzzle", "back") if turn.board.is_puzzle() else Words.of("run", "recall") % state.recall
 	_wide.text = Words.of("run", "near" if wide else "wide")
-	var ready := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
-	_next.add_theme_color_override("font_color", Water.GOLD if ready else Color(0.86, 0.95, 0.96))
+	var all_set := range(state.groups.size()).all(func(i: int) -> bool: return orders.has(i) or not state.active(i))
+	_next.add_theme_color_override("font_color", Water.GOLD if all_set else Color(0.86, 0.95, 0.96))
 
 
 ## Nhóm này còn thiếu gì thì lên dạng kế tiếp.

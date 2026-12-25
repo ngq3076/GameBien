@@ -100,10 +100,10 @@ func _on_chosen(key: String) -> void:
 		"back":
 			SaveGame.waiting = SaveGame.read().data
 			SecondRun.level = SecondRun.HOME
-			get_tree().change_scene_to_file("res://second_run.tscn")
+			Passage.go(get_tree(), "res://second_run.tscn")
 		"real", "drill":
 			drill = key == "drill"
-			get_tree().reload_current_scene()
+			Passage.again(get_tree())
 		_:
 			_leave()
 
@@ -522,7 +522,7 @@ func _turn_page(card: String) -> void:
 
 func _leave() -> void:
 	Journey.stop()
-	get_tree().change_scene_to_file("res://main.tscn")
+	Passage.go(get_tree(), "res://main.tscn")
 
 
 func _counts() -> Array[int]:
@@ -589,3 +589,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _wait(seconds: float) -> Signal:
 	return get_tree().create_timer(seconds, false).timeout
+
+
+func _exit_tree() -> void:
+	Tidy.sweep(self)

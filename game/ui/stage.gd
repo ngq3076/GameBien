@@ -22,7 +22,7 @@ var flocks: Array[CellGroupView] = []
 ## Nhóm đang được chọn, máy quay và lời dẫn đi theo nhóm này.
 var lead: int = 0
 var cells: CellGroupView:
-	get: return flocks[lead]
+	get: return flocks[lead] if lead < flocks.size() else null
 var school := SchoolView.new()
 var nest := NestView.new()
 var sound := SoundBoard.new()

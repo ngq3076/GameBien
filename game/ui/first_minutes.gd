@@ -23,7 +23,12 @@ var scripted: bool = false
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
 var _waiting: bool = true
-var _busy: bool = true
+## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
+var _busy: bool = true:
+	set(value):
+		_busy = value
+		if not value:
+			Engine.time_scale = 1.0
 var _hover: String = ""
 var _touched: String = ""
 var _idle: float = 0.0
@@ -47,7 +52,7 @@ func _ready() -> void:
 		if key == "onward":
 			SaveGame.waiting = {}
 			SecondRun.level = SecondRun.HOME
-			get_tree().change_scene_to_file("res://second_run.tscn")
+			Passage.go(get_tree(), "res://second_run.tscn")
 		elif key == "start":
 			begin()
 		elif key == "resume":
@@ -57,9 +62,9 @@ func _ready() -> void:
 		elif key == "battle":
 			Journey.stop()
 			BattleScreen.drill = true
-			get_tree().change_scene_to_file("res://battle.tscn")
+			Passage.go(get_tree(), "res://battle.tscn")
 		elif key == "puzzles":
-			get_tree().change_scene_to_file("res://puzzles.tscn")
+			Passage.go(get_tree(), "res://puzzles.tscn")
 		else:
 			_restart())
 	_menu.changed.connect(_apply_choices)
@@ -75,7 +80,7 @@ func _ready() -> void:
 	if Progress.points() > 0:
 		doors["puzzles"] = Words.of("puzzle", "title")
 	doors["book"] = Words.of("how_to", "title")
-	_hud.opening(Words.of("screen", "start_title"), _greeting(int(saved.how)), Words.of("screen", "keys"), doors)
+	_hud.opening(Words.of("screen", "start_title"), _greeting(int(saved.how)), "%s   %s" % [Words.of("screen", "keys"), Words.of("screen", "version") % ProjectSettings.get_setting("application/config/version", "?")], doors)
 
 
 ## Nút Gợi ý ở góc dưới bên phải, có từ lúc đàn qua khỏi Khe Hẹp. Trước đó đã có mũi tên chỉ từng bước.
@@ -130,7 +135,7 @@ func _carry_on() -> void:
 		return
 	SaveGame.waiting = data
 	SecondRun.level = SecondRun.HOME
-	get_tree().change_scene_to_file("res://battle.tscn" if data.stage == SaveGame.BATTLE else "res://second_run.tscn")
+	Passage.go(get_tree(), "res://battle.tscn" if data.stage == SaveGame.BATTLE else "res://second_run.tscn")
 
 
 func _resume(data: Dictionary) -> void:
@@ -160,7 +165,7 @@ func _save() -> void:
 
 
 func _restart() -> void:
-	get_tree().reload_current_scene()
+	Passage.again(get_tree())
 
 
 func _apply_choices() -> void:
@@ -426,3 +431,4 @@ func _wait(seconds: float) -> Signal:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	Tidy.sweep(self)

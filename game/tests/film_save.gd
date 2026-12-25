@@ -7,8 +7,6 @@ extends SceneTree
 ## at=first:6         chặng một, sau 6 mùa
 ## out=<thư mục>      chụp màn đầu và màn sau khi mở lại
 
-const First := preload("res://tests/film.gd")
-const Second := preload("res://tests/film_second.gd")
 
 var _args := {"at": "second:5", "out": ""}
 
@@ -20,61 +18,8 @@ func _initialize() -> void:
 	Lens.pace.filming = true
 	SaveGame.file = "user://luu-thu.json"
 	SaveGame.clear()
-	var stage: String = _args.at.get_slice(":", 0)
-	var many := int(_args.at.get_slice(":", 1))
-	Journey.start()
-	Journey.flock = 3
-	call("_save_" + stage, many)
-	Journey.stop()
-	change_scene_to_file("res://main.tscn")
-	_go.call_deferred(stage)
-
-
-func _save_first(many: int) -> void:
-	var turn := Turn.new()
-	var state := turn.start()
-	var guide := Guide.new()
-	for area in First.STEPS.split(",").slice(0, many):
-		guide.note(state, turn.play(state, area))
-	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been})
-
-
-func _save_second(many: int) -> void:
-	var turn := Turn.new("zone_1", "second_run")
-	var state := turn.start({"recall": 2}, 7)
-	var past: Array = []
-	for season in Second.SOLUTION.split("/").slice(0, many):
-		past.append(SaveGame.pack(state))
-		var orders := {}
-		for order in season.split(","):
-			orders[int(order.get_slice(":", 0))] = order.get_slice(":", 1)
-		turn.play_all(state, orders)
-	SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(state), "bites": 0, "past": past.slice(-2)})
-
-
-func _save_battle(many: int) -> void:
-	var battle := BossBattle.new()
-	var team: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
-	var sizes: Array[int] = [5, 4, 4]
-	var base := Turn.new("zone_1", "second_run").start({}, 5)
-	base.season = 23
-	for i in 3:
-		base.groups[i].leader = ["Khách", "Dạt", "Trôi"][i]
-		base.groups[i].kin = team[i]
-		base.groups[i].body = ["dome", "glider", "crawler"][i]
-		base.groups[i].size = sizes[i]
-	Journey.base = SaveGame.pack(base)
-	var state := battle.line_up(team, 3, sizes, "crescent")
-	var orders: Array[String] = []
-	var given := 0
-	while given < many and not state.over:
-		if given > 2 and battle.fire_up(state):
-			orders.append(BattleScreen.FIRE)
-		orders.append(BattleCoach.best(battle, state))
-		battle.play(state, orders[-1])
-		given += 1
-	SaveGame.write({"stage": SaveGame.BATTLE, "crew": battle.muster(base.groups), "base": Journey.base, "places": [0, 1, 2],
-		"shape": "crescent", "seed": 3, "orders": orders})
+	Situations.open(self, _args.at)
+	_go.call_deferred(_args.at.get_slice(":", 0))
 
 
 func _go(stage: String) -> void:

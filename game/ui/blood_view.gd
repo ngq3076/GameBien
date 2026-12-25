@@ -22,7 +22,7 @@ class Puff:
 	var strength: float = 0.0
 	var target: float = 0.0
 	var size: float = 1.0
-	var seed: float = 0.0
+	var phase: float = 0.0
 	var area: String = ""
 
 var _board: Board
@@ -158,7 +158,7 @@ func _new_puff(area: String) -> Puff:
 		_puffs.pop_front()
 	var puff := Puff.new()
 	puff.area = area
-	puff.seed = _rng.randf() * TAU
+	puff.phase = _rng.randf() * TAU
 	puff.offset = Vector2.from_angle(_rng.randf() * TAU) * 104.0 * sqrt(_rng.randf()) * Vector2(1.0, 0.82)
 	puff.size = _rng.randf_range(0.75, 1.65)
 	puff.target = _rng.randf_range(0.10, 0.19)
@@ -189,7 +189,7 @@ func _process(delta: float) -> void:
 			puff.t = minf(puff.t + delta * puff.pace, 1.0)
 			var t := smoothstep(0.0, 1.0, clampf((puff.t - puff.lag) / (1.0 - puff.lag), 0.0, 1.0))
 			puff.anchor = Water.along(puff.path, t)
-		var wander := Vector2(sin(_clock * 0.43 + puff.seed * 3.0), cos(_clock * 0.37 + puff.seed * 5.0)) * 17.0
+		var wander := Vector2(sin(_clock * 0.43 + puff.phase * 3.0), cos(_clock * 0.37 + puff.phase * 5.0)) * 17.0
 		var goal := puff.anchor + puff.offset * (1.0 - 0.45 * sin(PI * puff.t) * float(puff.t < 1.0)) + wander
 		puff.at = puff.at.lerp(goal, 1.0 - exp(-(5.0 if puff.t < 1.0 else 1.5) * delta))
 		puff.strength = lerpf(puff.strength, puff.target, 1.0 - exp(-(1.0 if puff.target == 0.0 else 1.7) * delta))
@@ -204,8 +204,8 @@ func _process(delta: float) -> void:
 		_bounds = _bounds.grow(REACH)
 	for i in _puffs.size():
 		var puff := _puffs[i]
-		var grow := puff.size * (1.0 + 0.10 * sin(_clock * 0.6 + puff.seed))
-		_mesh.set_instance_transform_2d(i, Transform2D(puff.seed + _clock * 0.05, Vector2(grow, grow), 0.0, puff.at))
+		var grow := puff.size * (1.0 + 0.10 * sin(_clock * 0.6 + puff.phase))
+		_mesh.set_instance_transform_2d(i, Transform2D(puff.phase + _clock * 0.05, Vector2(grow, grow), 0.0, puff.at))
 		_mesh.set_instance_color(i, Color(1.0, 0.0, 0.0, puff.strength))
 
 

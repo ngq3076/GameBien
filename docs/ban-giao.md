@@ -138,6 +138,13 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 - Phim soi hình đặt `Lens.pace.filming = true` để luôn nét nhất, nếu không thì máy mây chậm làm hình mờ.
 - Font chữ đã rút về một độ đậm. Muốn chữ đậm thì phải lấy lại bản gốc.
 
+## Mốc 4.6: quy trình kiểm thử
+
+- Cách làm ở [Kiểm thử](kiem-thu.md), lỗi đã gặp ở [Sổ lỗi](so-loi.md). Trước khi giao bản nào cũng chạy `tools/kiem_sau.py`.
+- Đổi màn thì gọi `Passage`, đừng gọi thẳng Godot. Lựa chọn vừa hiện giữa màn thì gọi `Buttons.shield`.
+- Node tạo sẵn trong biến mà gắn vào màn sau thì màn đó phải gọi `Tidy.sweep` lúc rời đi.
+- Đổi số bản ở `config/version` trong `project.godot`, màn đầu và báo lỗi F8 lấy số từ đó.
+
 ## Đã định trước đây, nay đổi
 
 | Từng định | Nay | Vì sao |

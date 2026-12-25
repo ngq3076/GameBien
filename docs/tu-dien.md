@@ -265,6 +265,11 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Độ nét của biển | `clarity` |
 | Chấm và nét vẽ nhẹ | `soft` |
 | Chữ gắn vào chỗ trong biển | `captions` |
+| Lối đi giữa các màn | `passage` |
+| Lớp che một nhịp khi lựa chọn vừa hiện | `shield` |
+| Dọn thứ chưa kịp gắn vào màn | `tidy` |
+| Hộp đen, báo lỗi F8 | `black_box` |
+| Người gác, người chơi quậy | `watch, monkey` |
 
 ## Dễ nhầm
 

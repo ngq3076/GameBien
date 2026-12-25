@@ -31,7 +31,12 @@ var orders: Dictionary = {}
 var lead: int = 0
 var follow_mouse: bool = true
 var scripted: bool = false
-var busy: bool = true
+## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
+var busy: bool = true:
+	set(value):
+		busy = value
+		if not value:
+			Engine.time_scale = 1.0
 
 var _hud := Hud.new()
 var _panel := RunPanel.new()
@@ -71,7 +76,7 @@ func _ready() -> void:
 
 func _restart() -> void:
 	_remember()
-	get_tree().reload_current_scene()
+	Passage.again(get_tree())
 
 
 ## Chỉ ghi khi vòng này đã xong hẳn, vì trước đó còn lùi lại được.
@@ -95,17 +100,17 @@ func _on_chosen(key: String) -> void:
 			_recall()
 		"list", "puzzles":
 			_remember()
-			get_tree().change_scene_to_file("res://puzzles.tscn")
+			Passage.go(get_tree(), "res://puzzles.tscn")
 		"swallower":
 			_to_battle(false)
 		"drill":
 			_to_battle(true)
 		"other":
 			kin = _other_kin()
-			get_tree().reload_current_scene()
+			Passage.again(get_tree())
 		"first":
 			_remember()
-			get_tree().change_scene_to_file("res://main.tscn")
+			Passage.go(get_tree(), "res://main.tscn")
 		_:
 			_restart()
 
@@ -114,7 +119,7 @@ func _to_battle(drill: bool) -> void:
 	Journey.crew = _crew
 	Journey.base = SaveGame.pack(state)
 	BattleScreen.drill = drill
-	get_tree().change_scene_to_file("res://battle.tscn")
+	Passage.go(get_tree(), "res://battle.tscn")
 
 
 func _other_kin() -> String:
@@ -136,6 +141,8 @@ func _apply_choices() -> void:
 
 ## saved là ván đang dở, rỗng là bắt đầu ván mới.
 func begin(gifts: Dictionary, saved: Dictionary = {}) -> void:
+	if state != null:
+		return
 	points.queue_free()
 	if saved.is_empty():
 		if turn.board.is_growing():
@@ -362,6 +369,9 @@ func _recall() -> void:
 	_hud.clear_title()
 	_panel.visible = true
 	create_tween().tween_property(stage, "dark", 0.0, 1.0)
+	# Số lần lùi có hạn, nên bấm đúp chỉ được tính là một
+	busy = true
+	await _wait(0.4)
 	_settle()
 
 
@@ -529,14 +539,14 @@ func _with_tip(now: Dictionary, bitten: Dictionary) -> Dictionary:
 		return now
 	if orders.keys().any(func(i: int) -> bool: return orders[i] != better.get(i, "")):
 		return now
-	var pick: String = better[lead]
-	var skill := Turn.SKILLS.has(pick)
-	var place: String = turn.board.areas[pick].name if not skill else ""
-	var how := pick + "_do" if skill else ("stay_do" if pick == state.groups[lead].at else "go_do")
+	var best: String = better[lead]
+	var skill := Turn.SKILLS.has(best)
+	var place: String = turn.board.areas[best].name if not skill else ""
+	var how := best + "_do" if skill else ("stay_do" if best == state.groups[lead].at else "go_do")
 	var line: String = Words.of("tip", tip.reason(lead)).replace("{place}", place)
 	if now.has("line") and (state.season < 2 and not turn.board.is_puzzle()):
 		line = now.line
-	return {"line": line, "at": pick if not skill else state.groups[lead].at,
+	return {"line": line, "at": best if not skill else state.groups[lead].at,
 		"task": Words.by_hand("tip", how, _by_touch).replace("{place}", place)}
 
 
@@ -647,3 +657,4 @@ func _wait(seconds: float) -> Signal:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	Tidy.sweep(self)

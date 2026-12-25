@@ -45,7 +45,7 @@ func test_a_broken_file_falls_back() -> bool:
 		state.season = season
 		SaveGame.write({"stage": SaveGame.SECOND, "state": SaveGame.pack(state)})
 	var whole := FileAccess.get_file_as_string(SaveGame.file)
-	for bad: String in ["", "{", whole.left(whole.length() / 2), whole.replace("\"body\":\"", "\"body\":\"AAAA"), "[1,2]"]:
+	for bad: String in ["", "{", whole.left(whole.length() >> 1), whole.replace("\"body\":\"", "\"body\":\"AAAA"), "[1,2]"]:
 		_put(SaveGame.file, bad)
 		var found := SaveGame.read()
 		equal(found.how, SaveGame.OLDER_COPY, "File hỏng thì dùng bản trước")
@@ -66,7 +66,7 @@ func test_files_of_other_versions() -> bool:
 	_use("ban-khac")
 	# Bản cũ chưa có vài mục, và có một mục giờ không dùng nữa
 	var old := SaveGame.pack(turn.start({}, 3))
-	for key in ["fallen", "named", "seen"]:
+	for key: String in ["fallen", "named", "seen"]:
 		old.erase(key)
 	for group: Dictionary in old.groups:
 		group.erase("in_blood")
