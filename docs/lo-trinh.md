@@ -91,7 +91,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 
 | Nhánh | Ý | Rẽ từ | Tình trạng |
 |---|---|---|---|
-| Chưa có nhánh nào | | | |
+| `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Nháp luật và số. Chưa nối vào màn chơi, chờ người thiết kế duyệt luồng |
 
 ## Chờ người thiết kế quyết
 

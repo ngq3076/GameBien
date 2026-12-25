@@ -1,0 +1,26 @@
+{
+ "_source": "docs/features/nuoi-dan/design.md",
+ "body": "dome",
+ "need": 4,
+ "regrow": 3,
+ "start": "rock_cleft",
+ "prey": {
+  "warm_pool": 0,
+  "open_sky": 0,
+  "sun_step": 1,
+  "moss_shelf": 0,
+  "stone_door": 2,
+  "slant": 2
+ },
+ "hunters": [
+  {
+   "id": "pack_b",
+   "kind": "leech_pack",
+   "home": "second_gap",
+   "size": 6,
+   "awake": 3,
+   "nap": 3
+  }
+ ],
+ "wounded_fish": []
+}

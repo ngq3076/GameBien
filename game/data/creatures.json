@@ -12,7 +12,8 @@
   "range": 2,
   "speed": 2,
   "search": 2,
-  "fed_rest": 3
+  "fed_rest": 3,
+  "daze": 2
  },
  "first_cell": {
   "name": "Vi khuẩn",

@@ -25,14 +25,14 @@ func is_puzzle() -> bool:
 	return data.has("limit")
 
 
-## Lượt đầu chỉ có một nhóm, không đầu đàn, không phái, và không thua.
+## Một chuyến nuôi: nhóm rời tổ, mọc thân, lên phái, đủ con rồi về. Mỗi chuyến nuôi đúng một thân.
+func is_trip() -> bool:
+	return data.has("body")
+
+
+## Chặng một: không đầu đàn, không phái, và không thua.
 func is_first_run() -> bool:
-	return not data.has("groups")
-
-
-## Chặng nuôi đàn: ba nhóm phải lên phái và đủ con rồi mới được vào tổ.
-func is_growing() -> bool:
-	return data.has("grow")
+	return not is_trip() and not is_puzzle()
 
 
 func links(id: String) -> Array:

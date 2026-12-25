@@ -2,6 +2,9 @@ class_name Hunters
 extends RefCounted
 ## Kẻ săn đói đi theo vết. Nó không thấy người chơi, nó chỉ ngửi thấy máu.
 
+## Ngủ tới hết đoạn này, hoặc tới khi bị đánh thức.
+const FOREVER := 99
+
 var kinds: Dictionary
 
 
@@ -9,9 +12,24 @@ func _init() -> void:
 	kinds = DataFiles.read("creatures")
 
 
-func create(entry: Dictionary) -> Dictionary:
+## rest là đầu chuyến bầy còn ngủ mấy mùa. FOREVER thì có phái mới ra đời mới tỉnh (xem rouse).
+## Bầy có awake và nap thì từ đó ngủ thức theo nhịp: thức awake mùa mà không ngửi thấy gì thì ngủ lại nap mùa. up là đã thức mấy mùa.
+func create(entry: Dictionary, rest: int = 0) -> Dictionary:
 	return {"id": entry.id, "kind": entry.kind, "home": entry.home, "at": entry.home,
-		"size": int(entry.size), "mood": "guard", "patience": 0, "rest": 0}
+		"size": int(entry.size), "mood": "fed" if rest > 0 else "guard", "patience": 0, "rest": rest,
+		"awake": int(entry.get("awake", 0)), "nap": int(entry.get("nap", 0)), "up": 0}
+
+
+## Đánh thức mọi bầy còn ngủ. Trả về tên những bầy vừa tỉnh.
+func rouse(state: RunState) -> Array[String]:
+	var up: Array[String] = []
+	for hunter in state.hunters:
+		if hunter.mood == "fed":
+			hunter.mood = "guard"
+			hunter.rest = 0
+			hunter.up = 0
+			up.append(hunter.id)
+	return up
 
 
 ## Bầy này lúc này có làm hại ai không. Đã no hay đang mắc bẫy thì đi ngang qua cũng không sao.
@@ -48,7 +66,9 @@ func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 		hunter.rest -= 1
 		if hunter.rest <= 0:
 			hunter.mood = "return"
+			hunter.up = 0
 		return []
+	hunter.up = int(hunter.get("up", 0)) + 1
 	var target := scent(state, board, hunter)
 	if target != "":
 		hunter.mood = "follow"
@@ -56,6 +76,9 @@ func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 		return _walk(state, board, hunter, target)
 	if hunter.at == hunter.home:
 		hunter.mood = "guard"
+		if int(hunter.get("nap", 0)) > 0 and hunter.up >= int(hunter.awake):
+			hunter.mood = "fed"
+			hunter.rest = int(hunter.nap)
 		return []
 	if hunter.patience > 0:
 		hunter.patience -= 1
@@ -82,7 +105,11 @@ func _flee(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) -> Array[String]:
 	var walked: Array[String] = []
 	for step in board.path(hunter.at, target):
-		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or step in state.sealed or state.venom.get(step, 0) > 0:
+		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or state.venom.get(step, 0) > 0:
+			break
+		if step in state.sealed:
+			# Đâm đầu vào mai đá thì cả bầy choáng, nằm lại tại chỗ
+			hold(hunter, int(kinds[hunter.kind].daze))
 			break
 		walked.append(step)
 		hunter.at = step

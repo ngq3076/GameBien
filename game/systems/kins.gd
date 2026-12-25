@@ -2,7 +2,8 @@ class_name Kins
 extends RefCounted
 ## Tiến hóa của từng nhóm. Sống ở đâu thì thành thân của nơi đó, sống kiểu nào thì lên phái của kiểu đó.
 ##
-## Vi khuẩn sống đủ mùa ở nhà của một thân thì có thân, mỗi thân chỉ một nhóm theo. Rồi:
+## Vi khuẩn sống đủ mùa ở nhà của một thân thì có thân. Mỗi chuyến nuôi đúng một thân. Có thân rồi thì người chơi
+## chọn ngả (aim), và phải làm đủ việc của ngả đó mới lên phái:
 ## Lướt bơi liền nhiều mùa thành Mũi Lao (lance_fin), chiêu Đột kích, đi hai ô trong một mùa.
 ## Trườn nhiều mùa đứng giữa máu thành Rễ Xương (bone_root), chiêu Rút xương, ô đang đứng sạch vết.
 ## Trườn nằm rình liền nhiều mùa trong nước sạch thành Hàm Cát (sand_maw), chiêu Giăng bẫy, ghìm bầy săn bơi vào.
@@ -38,11 +39,6 @@ func home_of(terrain: String) -> String:
 	return ""
 
 
-## Đã có nhóm khác mang thân này chưa.
-func taken(state: RunState, body: String) -> bool:
-	return state.groups.any(func(group: Dictionary) -> bool: return group.size > 0 and group.body == body)
-
-
 ## Còn mấy mùa nữa thì có thân này.
 func body_left(group: Dictionary, body: String) -> int:
 	return maxi(0, int(rules.bodies[body].seasons) - int(group.lived.get(body, 0)))
@@ -56,10 +52,10 @@ func paths(group: Dictionary) -> Array[String]:
 	return found
 
 
-## Phái nhóm này sắp lên: việc nào xong rồi thì phái đó, chưa xong việc nào thì phái còn ít việc nhất.
+## Phái nhóm này đang nhắm tới. Chưa chọn ngả thì là phái còn ít việc nhất.
 func next_kin(group: Dictionary) -> String:
-	if group.calling != "":
-		return group.calling
+	if group.aim != "":
+		return group.aim
 	var best := ""
 	for kin in paths(group):
 		if best == "" or deed_left(group, kin) < deed_left(group, best):
@@ -67,12 +63,17 @@ func next_kin(group: Dictionary) -> String:
 	return best
 
 
-## Việc của phái này còn phải làm thêm mấy mùa. Bỏ trống tên phái thì tính cho phái sắp lên.
+## Việc của phái này còn phải làm thêm mấy mùa. Bỏ trống tên phái thì tính cho phái đang nhắm tới.
 func deed_left(group: Dictionary, kin: String = "") -> int:
 	kin = kin if kin != "" else next_kin(group)
-	if kin == "" or group.calling == kin:
+	if kin == "" or kin in group.done:
 		return 0
-	return maxi(0, int(rules[kin][DEEDS[kin]]) - int(group[DEEDS[kin]]))
+	return maxi(0, deed_all(kin) - int(group[DEEDS[kin]]))
+
+
+## Việc của phái này gồm mấy mùa.
+func deed_all(kin: String) -> int:
+	return int(rules[kin][DEEDS[kin]])
 
 
 ## Một con mồi cho nhóm này thêm mấy phần thức ăn. Ở đúng nhà thì ăn khỏe hơn.
@@ -80,27 +81,26 @@ func extra_food(group: Dictionary, terrain: String) -> int:
 	return int(rules.home_food) if group.body != "" and home_of(terrain) == group.body else 0
 
 
-## Ghi việc nhóm vừa làm trong mùa. Gọi lúc đã ăn xong mà máu chưa trôi. hunted là có bầy săn còn đói ở ô kề.
-func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, hunted: bool) -> void:
+## Ghi việc nhóm vừa làm trong mùa. Gọi lúc đã ăn xong mà máu chưa trôi. beside là có bầy săn ở sát bên,
+## goal là thân mà chuyến này nuôi.
+func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, beside: bool, goal: String) -> void:
 	if group.body == "":
-		var body := home_of(terrain)
-		if body != "" and not taken(state, body):
-			group.lived[body] = int(group.lived.get(body, 0)) + 1
+		if home_of(terrain) == goal:
+			group.lived[goal] = int(group.lived.get(goal, 0)) + 1
 		return
 	var bloody: bool = state.blood.get(group.at, 0) > 0
 	group.swims = group.swims + 1 if moved else 0
-	group.still = 0 if moved else group.still + 1
-	group.lurk = 0 if moved or bloody or home_of(terrain) != group.body else group.lurk + 1
+	group.still = 0 if moved or home_of(terrain) != group.body else group.still + 1
+	group.lurk = 0 if moved or home_of(terrain) != group.body else group.lurk + 1
 	group.in_blood += int(bloody)
-	group.near += int(hunted)
-	if group.calling == "":
-		# Hai việc xong cùng lúc thì theo việc khó hơn, tức là phái ghi sau
-		for kin in paths(group):
-			if deed_left(group, kin) == 0:
-				group.calling = kin
+	group.near += int(beside)
+	for kin in paths(group):
+		# Việc đã xong thì không mất nữa, dù sau đó đứt quãng
+		if deed_left(group, kin) == 0 and not kin in group.done:
+			group.done.append(kin)
 
 
-## Cuối mùa: bớt một mùa nghỉ, ai sống đủ thì có thân, ai làm đủ việc thì lên phái.
+## Cuối mùa: bớt một mùa nghỉ, ai sống đủ thì có thân, ai làm đủ việc của ngả đã chọn thì lên phái.
 func settle(state: RunState, report: Array[Dictionary]) -> void:
 	for i in state.groups.size():
 		var group := state.groups[i]
@@ -109,9 +109,9 @@ func settle(state: RunState, report: Array[Dictionary]) -> void:
 			continue
 		if group.body == "":
 			for body: String in group.lived:
-				if group.body == "" and body_left(group, body) == 0 and not taken(state, body):
+				if group.body == "" and body_left(group, body) == 0:
 					group.body = body
 					report.append({"type": "body", "group": i, "body": body, "name": group.leader})
-		elif group.leader != "" and group.size >= int(rules.kin_size) and group.calling != "":
-			group.kin = group.calling
+		elif group.leader != "" and deed_left(group) == 0:
+			group.kin = next_kin(group)
 			report.append({"type": "kin", "group": i, "kin": group.kin, "name": group.leader})

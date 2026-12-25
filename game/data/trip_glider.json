@@ -1,0 +1,26 @@
+{
+ "_source": "docs/features/nuoi-dan/design.md",
+ "body": "glider",
+ "need": 4,
+ "regrow": 3,
+ "start": "rock_cleft",
+ "prey": {
+  "warm_pool": 0,
+  "open_sky": 2,
+  "sun_step": 0,
+  "moss_shelf": 1,
+  "deep_run": 3,
+  "slant": 1
+ },
+ "hunters": [
+  {
+   "id": "pack_b",
+   "kind": "leech_pack",
+   "home": "second_gap",
+   "size": 6,
+   "awake": 3,
+   "nap": 3
+  }
+ ],
+ "wounded_fish": []
+}
