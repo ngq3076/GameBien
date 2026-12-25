@@ -8,7 +8,7 @@ var season: int = 0
 ## kin (phái, rỗng là chưa có), tired (còn mấy mùa nữa mới dùng lại được chiêu),
 ## body (thân, rỗng là còn là vi khuẩn), lived (đã sống mấy mùa ở nhà của từng thân),
 ## swims (đã bơi liền mấy mùa), in_blood (đã mấy mùa đứng giữa máu), still (đã nằm yên liền mấy mùa),
-## lurk (đã rình liền mấy mùa trong nước sạch), near (đã mấy mùa ở sát bầy săn), done (những phái đã làm xong việc),
+## lurk (đã nằm rình liền mấy mùa ở cát hoặc hang), near (đã mấy mùa ở sát bầy săn), done (những phái đã làm xong việc),
 ## aim (phái người chơi chọn nhắm tới, rỗng là chưa chọn),
 ## leader (tên đầu đàn, rỗng là không có), heir (còn mấy mùa nữa thì con kế thừa lên, 0 là không đợi).
 var groups: Array[Dictionary] = [new_group("", 1)]

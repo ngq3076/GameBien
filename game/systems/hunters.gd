@@ -1,6 +1,7 @@
 class_name Hunters
 extends RefCounted
-## Kẻ săn đói đi theo vết. Nó không thấy người chơi, nó chỉ ngửi thấy máu.
+## Kẻ săn đói đi theo vết. Nó không thấy người chơi, nó chỉ ngửi thấy máu. Tổ thì kín: nó không vào, và máu đổ
+## trong đó nó cũng không ngửi thấy.
 
 ## Ngủ tới hết đoạn này, hoặc tới khi bị đánh thức.
 const FOREVER := 99
@@ -47,7 +48,7 @@ func hold(hunter: Dictionary, rest: int) -> void:
 func scent(state: RunState, board: Board, hunter: Dictionary) -> String:
 	var best := ""
 	for area: String in state.blood:
-		if board.is_locked(area):
+		if board.is_locked(area) or area == board.data.nest:
 			continue
 		var far := board.distance(hunter.at, area)
 		if far > int(kinds[hunter.kind].range):
@@ -105,7 +106,7 @@ func _flee(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) -> Array[String]:
 	var walked: Array[String] = []
 	for step in board.path(hunter.at, target):
-		if walked.size() >= int(kinds[hunter.kind].speed) or _taken(state, hunter, step) or state.venom.get(step, 0) > 0:
+		if walked.size() >= int(kinds[hunter.kind].speed) or step == board.data.nest or _taken(state, hunter, step) or state.venom.get(step, 0) > 0:
 			break
 		if step in state.sealed:
 			# Đâm đầu vào mai đá thì cả bầy choáng, nằm lại tại chỗ

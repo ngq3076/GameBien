@@ -4,6 +4,7 @@ extends Battle
 ##
 ## state.move là đòn sắp ra. Mỗi đòn có đúng một lệnh đáp. Đáp đúng thì đòn gần như trượt và nó hở sườn.
 ## Đáp sai thì đánh cũng hụt bớt. Không kịp ra lệnh thì cả đàn khựng lại: không đánh được, và chịu trọn đòn.
+## Mỗi lệnh là việc của một nhóm (boss.json, orders). Mất nhóm nào thì mất lệnh của nhóm đó.
 
 const GULP := "gulp"
 const SWEEP := "sweep"
@@ -35,13 +36,18 @@ func muster(groups: Array[Dictionary]) -> Array[Dictionary]:
 	return crew
 
 
-## Xếp trận từ tên phái của ba chỗ đứng. sizes rỗng thì nhóm nào cũng bằng nhau.
-func line_up(lineages: Array[String], seed_: int, sizes: Array[int] = [], shape: String = Formations.DEFAULT) -> BattleState:
+## Xếp trận từ tên phái của ba chỗ đứng. sizes rỗng thì nhóm nào cũng bằng nhau. Chỗ nào chưa có nhóm thì tên phái
+## rỗng, và để trống. lesson là buổi tập ngắn sau chuyến nuôi thân đó, đòn ra theo kịch bản.
+func line_up(lineages: Array[String], seed_: int, sizes: Array[int] = [], shape: String = Formations.DEFAULT, lesson: String = "") -> BattleState:
 	var state := BattleState.new()
 	state.rng.seed = seed_
 	state.shape = shape
+	state.lesson = lesson
 	for i in lineages.size():
-		state.sides[0].append(BattleState.Row.new(fighters.lineage(lineages[i]), int(boss.row) if sizes.is_empty() else sizes[i]))
+		if lineages[i] == "":
+			state.sides[0].append(BattleState.Row.new(fighters.cell(), 0))
+		else:
+			state.sides[0].append(BattleState.Row.new(fighters.lineage(lineages[i]), int(boss.row) if sizes.is_empty() else sizes[i]))
 	var swallower := fighters.beast("swallower")
 	swallower.health = float(boss.health)
 	state.sides[1].append(BattleState.Row.new(swallower, 1))
@@ -58,9 +64,26 @@ func start(state: BattleState) -> void:
 
 ## Dốc sức không phải là một lệnh đáp đòn, nên bấm riêng, xem fire_up().
 func orders(state: BattleState) -> Array[String]:
-	var found := super(state)
-	found.erase(LEADER_SKILL)
+	var found: Array[String] = []
+	for order in super(state):
+		if order != LEADER_SKILL and (not boss.orders.has(order) or _has_doer(state, order)):
+			found.append(order)
 	return found
+
+
+## Lệnh này là việc của nhóm đứng ở chỗ nào, kể cả khi nhóm đó đã hết con. -1 là đội không có nhóm nào làm được.
+func place_of(state: BattleState, order: String) -> int:
+	var place := -1
+	for i in state.sides[0].size():
+		var row: BattleState.Row = state.sides[0][i]
+		if row.count > 0 and row.stats.body == boss.orders.get(order, "?") and (place < 0 or row.alive() > 0):
+			place = i
+	return place
+
+
+func _has_doer(state: BattleState, order: String) -> bool:
+	var place := place_of(state, order)
+	return place >= 0 and (state.sides[0][place] as BattleState.Row).alive() > 0
 
 
 ## Chỉ cần một nhóm còn đứng và đủ nhanh là vòng ra sau được. Cả đàn chậm không kéo nó lại.
@@ -82,6 +105,15 @@ func fire_up(state: BattleState) -> bool:
 	state.skill_used = true
 	state.fired_up = true
 	return true
+
+
+## Trong buổi tập ngắn, lần đầu gặp đòn mới thì nó đứng chờ, không có đồng hồ.
+func waits(state: BattleState) -> bool:
+	return state.lesson != "" and state.step == 0
+
+
+func lesson_done(state: BattleState) -> bool:
+	return state.lesson != "" and state.step >= (boss.lessons[state.lesson] as Array).size()
 
 
 ## Lệnh khắc được đòn sắp ra.
@@ -128,6 +160,7 @@ func play(state: BattleState, order: String = NONE) -> Dictionary:
 	report.hurt = (health - foe.pool) / foe.full()
 	state.opened = report.countered
 	state.fired_up = false
+	state.step += int(state.lesson != "" and report.countered)
 	if practice:
 		_refill(state)
 	if not state.over:
@@ -145,6 +178,8 @@ func _refill(state: BattleState) -> void:
 	state.won = false
 	state.swallowed = 0
 	state.skill_used = false
+	# Tập thì lúc nào cũng phải bấm được nút đang được dạy, nên không ai phải nghỉ
+	state.rest = [0, 0]
 
 
 ## Còn mấy con ở mỗi nhóm khi trận xong. Thua thì nhóm nào cũng còn ít nhất một con chạy thoát.
@@ -156,7 +191,12 @@ func survivors(state: BattleState) -> Array[int]:
 
 
 ## Xáo các đòn rồi ra lần lượt, đòn nào hay dùng thì có nhiều lượt hơn. Không đòn nào ra hai nhịp liền.
+## Buổi tập ngắn thì theo kịch bản, đáp đúng mới sang đòn kế, nên một đòn ra liền mấy nhịp là chuyện thường.
 func _threaten(state: BattleState) -> void:
+	if state.lesson != "":
+		var script: Array = boss.lessons[state.lesson]
+		state.move = script[mini(state.step, script.size() - 1)]
+		return
 	var other := func(name_: String) -> bool: return name_ != state.move
 	if not state.moves_left.any(other):
 		state.moves_left.clear()

@@ -30,14 +30,15 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 	kins = Kins.new()
 
 
-## gifts là thứ nhóm mang theo lúc lên đường: size, body, kin, aim, leader, và armor, recall. Thế cờ thì cho sẵn phái.
-## Chặng một thì chưa có gì.
+## gifts là thứ nhóm mang theo lúc lên đường: size, body, kin, aim, leader, armor, recall, và named là những tên
+## đã có con mang. Thế cờ thì cho sẵn phái. Chặng một thì chưa có gì.
 func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 	var state := RunState.new()
 	state.name_seed = name_seed
-	state.group_at = board.data.start
-	state.safe_at = board.data.start
-	state.group_size = int(gifts.get("size", board.data.get("flock", 1)))
+	state.named.assign(gifts.get("named", []))
+	# Thế cờ ghi sẵn nhóm đứng ở đâu, mấy con. Còn lại thì một con ở chỗ bắt đầu
+	var first: Dictionary = board.data.get("groups", [{"at": board.data.start, "size": 1}])[0]
+	state.groups = [RunState.new_group(first.at, int(gifts.get("size", first.size)))]
 	for key: String in ["body", "kin", "aim", "leader"]:
 		state.groups[0][key] = gifts.get(key, "")
 	if not board.is_first_run() and state.groups[0].leader == "":
@@ -73,9 +74,9 @@ func refusal(state: RunState, target: String, index: int = 0) -> String:
 	return "hunter" if Hunters.hungry(hunter) else ""
 
 
-## Về tổ là xong được chưa: đủ con, và nếu là chuyến nuôi thì phải lên phái rồi.
+## Về tổ là xong được chưa: đủ con, và nếu là chuyến nuôi thì phải lên phái rồi, và đang có đầu đàn để gọi tên.
 func fit(group: Dictionary) -> bool:
-	return group.size >= int(board.data.get("need", 0)) and (group.kin != "" or not board.is_trip())
+	return group.size >= int(board.data.get("need", 0)) and (not board.is_trip() or (group.kin != "" and group.leader != ""))
 
 
 ## Lệnh chiêu tại chỗ của phái này, rỗng là không có.

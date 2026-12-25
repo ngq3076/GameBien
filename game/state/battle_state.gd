@@ -54,6 +54,9 @@ var water: int = 0
 ## Đòn trùm sắp ra ở nhịp này, và những đòn còn lại trong lượt xáo. Rỗng là địch không báo đòn.
 var move: String = ""
 var moves_left: Array[String] = []
+## Buổi tập ngắn sau chuyến nuôi thân nào, và đã đáp đúng mấy đòn trong kịch bản. Rỗng là trận thường.
+var lesson: String = ""
+var step: int = 0
 ## Đội hình của mình, tên trong data/formations.json. Rỗng là ba hàng của luật trận chung.
 var shape: String = ""
 ## Vừa đáp đúng xong thì được Dốc sức. fired_up là đã bấm, đòn đáp đúng kế tiếp mạnh hơn.
@@ -129,6 +132,8 @@ func copy() -> BattleState:
 	other.water = water
 	other.move = move
 	other.moves_left = moves_left.duplicate()
+	other.lesson = lesson
+	other.step = step
 	other.shape = shape
 	other.opened = opened
 	other.fired_up = fired_up

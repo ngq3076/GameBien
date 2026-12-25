@@ -27,7 +27,7 @@ func test_every_move_is_told_first() -> bool:
 			ok(told != last, "Không đòn nào ra hai nhịp liền")
 			var rows := battle.threatened(state)
 			ok(not Battle.LEADER_SKILL in battle.orders(state), "Dốc sức không phải là lệnh đáp đòn")
-			var report := battle.play(state, Battle.PRESS)
+			var report := battle.play(state, Battle.PRESS if Battle.PRESS in battle.orders(state) else Battle.NONE)
 			equal(report.move, told, "Đòn ra đúng như đã báo")
 			for i in 3:
 				var beside := [i - 1, i + 1].any(func(near_: int) -> bool: return near_ in rows and state.sides[0][near_].alive() == 0)
@@ -122,6 +122,61 @@ func test_formations_matter() -> bool:
 	return true
 
 
+## Mỗi lệnh là việc của một nhóm. Nhóm đó hết con thì lệnh mất theo, các lệnh kia vẫn còn, và trận vẫn chạy tiếp được.
+func test_a_lost_group_takes_its_order_along() -> bool:
+	var owners := {Battle.PRESS: "crawler", Battle.HOLD: "dome", Battle.FLANK: "glider"}
+	for crawler: String in fighters_of("crawler"):
+		for dome: String in fighters_of("dome"):
+			var team: Array[String] = [dome, LANCE, crawler]
+			for order: String in owners:
+				var state := battle.line_up(team, 3)
+				var place := team.find_custom(func(kin: String) -> bool: return kin in fighters_of(owners[order]))
+				equal(battle.place_of(state, order), place, "Lệnh %s của đội %s là việc của chỗ" % [order, team])
+				ok(order in battle.orders(state), "Đủ ba nhóm thì phải gọi được lệnh %s" % order)
+				state.sides[0][place].pool = 0.0
+				ok(not order in battle.orders(state), "Nhóm đó hết con mà vẫn gọi được lệnh %s" % order)
+				for other: String in owners:
+					ok(other == order or other in battle.orders(state), "Mất lệnh %s thì vẫn phải còn lệnh %s" % [order, other])
+				var pool := _pool(state)
+				ok(battle.play(state, order).is_empty() and _pool(state) == pool and state.beat == 0, "Bấm lệnh của nhóm đã mất thì không tính là một nhịp")
+				ok(not battle.play(state, Battle.NONE).is_empty(), "Không bấm gì thì trận vẫn đi tiếp")
+	return true
+
+
+## Ba buổi tập ngắn: đòn ra đúng thứ tự, đáp sai hay chậm thì làm lại đòn đó, chỉ nhóm đã nuôi mới ra sân, không để lại gì.
+func test_the_three_lessons() -> bool:
+	battle.practice = true
+	var teams := {"crawler": ["", "", BONE], "dome": [SHELL, "", BONE], "glider": [SHELL, LANCE, BONE]}
+	var scripts := {"crawler": ["gulp", "gulp"], "dome": ["sweep", "gulp", "sweep"], "glider": ["lunge", "sweep", "lunge", "gulp"]}
+	for body: String in teams:
+		var lineages: Array[String] = []
+		var sizes: Array[int] = []
+		for kin: String in teams[body]:
+			lineages.append(kin)
+			sizes.append(4 if kin != "" else 0)
+		var state := battle.line_up(lineages, 7, sizes, "crescent", body)
+		var seen: Array[String] = []
+		var beats := 0
+		while not battle.lesson_done(state) and beats < 40:
+			beats += 1
+			equal(battle.waits(state), seen.is_empty(), "Buổi tập %s: chỉ lần đầu của đòn mới là nó đứng chờ" % body)
+			var move := state.move
+			var wanted := battle.answer(state)
+			ok(wanted in battle.orders(state), "Buổi tập %s ra đòn %s mà không có nhóm nào đỡ" % [body, move])
+			for order: String in battle.orders(state):
+				ok(order == Battle.RETREAT or teams[body][battle.place_of(state, order)] != "", "Nhóm chưa nuôi mà gọi được lệnh %s" % order)
+			# Nhịp nào cũng thử chậm một lần rồi mới đáp đúng
+			battle.play(state, Battle.NONE)
+			equal([state.move, battle.lesson_done(state)], [move, false], "Đáp chậm thì nó làm lại đúng đòn đó")
+			var report := battle.play(state, wanted)
+			ok(report.countered, "Đáp đúng thì phải biết là đúng")
+			seen.append(move)
+			equal(state.alive(0), sizes.reduce(func(sum: int, one: int) -> int: return sum + one, 0), "Tập xong một nhịp thì đầy lại, số con")
+		equal(seen, scripts[body] as Array, "Thứ tự đòn của buổi tập %s" % body)
+	battle.practice = false
+	return true
+
+
 ## Không ra lệnh kịp thì chịu trọn đòn và không đánh được gì.
 func test_being_late_costs() -> bool:
 	var state := battle.line_up(RIGHT, 4)
@@ -162,9 +217,13 @@ func test_practice_leaves_nothing() -> bool:
 	return true
 
 
+## Lệnh đúng. Nhóm đỡ đòn đó hết con rồi thì gọi nhóm nào còn.
 func _read(state: BattleState) -> String:
-	var wanted := battle.answer(state)
-	return wanted if wanted in battle.orders(state) else Battle.HOLD
+	var open := battle.orders(state)
+	for order: String in [battle.answer(state), Battle.HOLD, Battle.PRESS, Battle.FLANK]:
+		if order in open:
+			return order
+	return Battle.NONE
 
 
 ## Mười đòn thì đọc đúng bảy.
@@ -176,7 +235,7 @@ func _guess(state: BattleState) -> String:
 	var open := battle.orders(state)
 	open.erase(Battle.RETREAT)
 	battle.fire_up(state)
-	return open[_dice.randi_range(0, open.size() - 1)]
+	return open[_dice.randi_range(0, open.size() - 1)] if not open.is_empty() else Battle.NONE
 
 
 func _wins(team: Array[String], order: Callable) -> int:
@@ -185,7 +244,8 @@ func _wins(team: Array[String], order: Callable) -> int:
 	for seed_ in BATTLES:
 		var state := battle.line_up(team, seed_, _sizes, _shape)
 		while not state.over:
-			battle.play(state, order.call(state))
+			var wanted: String = order.call(state)
+			battle.play(state, wanted if wanted in battle.orders(state) else Battle.NONE)
 		won += int(state.won)
 	return roundi(100.0 * won / BATTLES)
 
@@ -203,10 +263,11 @@ func test_the_coach_wins() -> bool:
 		var coach := BattleCoach.new()
 		while not state.over:
 			var words := coach.before(battle, state, true)
-			ok(words[2] in battle.orders(state), "Nút được chỉ phải bấm được")
+			ok(words[2] in battle.orders(state) or battle.orders(state) == [Battle.RETREAT], "Nút được chỉ phải bấm được")
 			ok(not "[" in words[0] + words[1], "Lời dẫn không được thiếu chữ: " + words[0])
 			ok(not "[" in coach.sign_of(state), "Dấu hiệu phải có chữ")
-			var told := coach.after(battle, state, battle.play(state, Battle.PRESS if seed_ % 3 else Battle.NONE))
+			var pressed := Battle.PRESS if seed_ % 3 and Battle.PRESS in battle.orders(state) else Battle.NONE
+			var told := coach.after(battle, state, battle.play(state, pressed))
 			ok(not "[" in told and not "{" in told, "Lời sau nhịp không được thiếu chữ: " + told)
 		var reason := coach.why(battle, state)
 		ok(not "[" in reason and not "{" in reason, "Lý do thua không được thiếu chữ: " + reason)

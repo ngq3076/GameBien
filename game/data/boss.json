@@ -11,6 +11,12 @@
  "sting": 0.35,
  "morale_loss": 200,
  "clock": {"pose": 0.75, "react": 3.2, "react_low": 2.2, "low": 0.5, "rest": 1.0, "calm": 1.8, "lessons": 2},
+ "orders": {"press": "crawler", "hold": "dome", "flank": "glider"},
+ "lessons": {
+  "crawler": ["gulp", "gulp"],
+  "dome": ["sweep", "gulp", "sweep"],
+  "glider": ["lunge", "sweep", "lunge", "gulp"]
+ },
  "moves": {
   "gulp": {"kind": "bite", "row": "front", "answer": "press", "often": 2, "power": 1.1, "swallow": 3},
   "sweep": {"kind": "sweep", "row": "all", "answer": "hold", "often": 1, "power": 0.75, "swallow": 0},

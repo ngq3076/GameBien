@@ -8,10 +8,13 @@ var _taken: Dictionary[String, int] = {}
 var _late: int = 0
 
 
-## Lệnh nên ra. Không vòng sườn được thì co lại cho đỡ đau.
+## Lệnh nên ra. Nhóm đỡ đòn này hết con rồi thì co lại cho đỡ đau, không thì gọi nhóm nào còn.
 static func best(battle: BossBattle, state: BattleState) -> String:
-	var wanted := battle.answer(state)
-	return wanted if wanted in battle.orders(state) else Battle.HOLD
+	var open := battle.orders(state)
+	for order: String in [battle.answer(state), Battle.HOLD, Battle.PRESS, Battle.FLANK]:
+		if order in open:
+			return order
+	return Battle.NONE
 
 
 ## Lời trước một nhịp: [câu dẫn, việc cần làm, nút cần sáng].

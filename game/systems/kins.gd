@@ -3,12 +3,12 @@ extends RefCounted
 ## Tiến hóa của từng nhóm. Sống ở đâu thì thành thân của nơi đó, sống kiểu nào thì lên phái của kiểu đó.
 ##
 ## Vi khuẩn sống đủ mùa ở nhà của một thân thì có thân. Mỗi chuyến nuôi đúng một thân. Có thân rồi thì người chơi
-## chọn ngả (aim), và phải làm đủ việc của ngả đó mới lên phái:
+## chọn ngả (aim, xem choose), và phải làm đủ việc của ngả đó mới lên phái:
 ## Lướt bơi liền nhiều mùa thành Mũi Lao (lance_fin), chiêu Đột kích, đi hai ô trong một mùa.
 ## Trườn nhiều mùa đứng giữa máu thành Rễ Xương (bone_root), chiêu Rút xương, ô đang đứng sạch vết.
-## Trườn nằm rình liền nhiều mùa trong nước sạch thành Hàm Cát (sand_maw), chiêu Giăng bẫy, ghìm bầy săn bơi vào.
-## Vòm nằm yên nhiều mùa thành Mai Đá (stone_shell), chiêu Khép tổ, bịt ô đang đứng một mùa.
-## Vòm nhiều mùa ở sát bầy săn thành Hoa Nọc (venom_bloom), chiêu Gieo nọc, thả vết mà bầy săn phải tránh.
+## Trườn nằm yên liền nhiều mùa ở cát hoặc hang thành Hàm Cát (sand_maw), chiêu Giăng bẫy, ghìm bầy săn bơi vào.
+## Vòm nằm yên liền nhiều mùa ở rạn hoặc rừng tảo thành Mai Đá (stone_shell), chiêu Khép tổ, bịt ô đang đứng một mùa.
+## Vòm nhiều mùa ở sát bầy săn, nó ngủ cũng được, thành Hoa Nọc (venom_bloom), chiêu Gieo nọc, thả vết mà bầy phải tránh.
 
 const LANCE := "lance_fin"
 const ROOT := "bone_root"
@@ -50,6 +50,14 @@ func paths(group: Dictionary) -> Array[String]:
 	if group.body != "":
 		found.assign(rules.bodies[group.body].kins)
 	return found
+
+
+## Chọn ngả cho một nhóm vừa mọc thân. Đổi được tới lúc lên phái. Trả về có chọn được không.
+func choose(group: Dictionary, kin: String) -> bool:
+	if group.kin != "" or not kin in paths(group):
+		return false
+	group.aim = kin
+	return true
 
 
 ## Phái nhóm này đang nhắm tới. Chưa chọn ngả thì là phái còn ít việc nhất.
@@ -112,6 +120,6 @@ func settle(state: RunState, report: Array[Dictionary]) -> void:
 				if group.body == "" and body_left(group, body) == 0:
 					group.body = body
 					report.append({"type": "body", "group": i, "body": body, "name": group.leader})
-		elif group.leader != "" and deed_left(group) == 0:
-			group.kin = next_kin(group)
+		elif group.leader != "" and group.aim != "" and deed_left(group) == 0:
+			group.kin = group.aim
 			report.append({"type": "kin", "group": i, "kin": group.kin, "name": group.leader})
