@@ -8,7 +8,7 @@ Quy trình tìm lỗi của dự án. Ý chính: **bắt lỗi ở khâu sớm n
 |---|---|---|---|
 | 1. Thiết kế | Người viết `design.md` | Mục **Tình huống xấu**: trả lời trước xem bấm dồn, chơi lại, thoát giữa chừng thì chuyện gì xảy ra | Trước khi viết code. Màn nào chưa có mục này thì `kiem_tra.py` báo hỏng |
 | 2. Viết code | Trình dịch Godot | Mọi cảnh báo đều tính là lỗi, đặt trong `project.godot` | Ngay lúc lưu file |
-| 3. Soi code | `tools/kiem_tra.py`, phần Luật code | Luật riêng rút từ lỗi đã gặp, mỗi luật ghi mã lỗi sinh ra nó | Trước mỗi commit, chừng một phút |
+| 3. Soi code | `tools/kiem_tra.py`, phần Luật code | Luật riêng rút từ lỗi đã gặp, mỗi luật ghi mã lỗi sinh ra nó | Trước mỗi commit, chừng một phút rưỡi |
 | 4. Luật và màn hình | `tools/kiem_tra.py`, phần Godot | Test luật chơi, máy tự chơi trọn ván, một ít bấm bừa | Trước mỗi commit |
 | 5. Người chơi khó tính | `tools/kiem_sau.py` | Bấm dồn vào từng nút ở mọi chỗ, bấm bừa với seed mới, mở file thật trên trình duyệt | Trước mỗi lần giao bản, chừng ba phút |
 | 6. Người thật | Người thiết kế và người lạ | Vui không, hiểu không, và lỗi máy không nghĩ ra | Sau khi giao. Gặp lỗi thì bấm **F8** rồi dán báo lỗi |

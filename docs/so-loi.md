@@ -14,5 +14,5 @@ Mỗi lỗi một dòng, ghi theo cách ở [Kiểm thử](kiem-thu.md). Mục �
 
 ## Nhìn cả sổ
 
-- **Năm trong bảy lỗi sinh ra từ khâu thiết kế**, không phải do gõ sai. Cả năm đều thiếu cùng một câu hỏi: người chơi làm khác điều mình nghĩ thì sao. Vì vậy cửa 1 giờ là bắt buộc.
+- **Sáu trong bảy lỗi sinh ra từ khâu thiết kế**, chỉ L-003 là do viết code ẩu. Năm trong sáu lỗi đó (trừ L-004) thiếu cùng một câu hỏi: người chơi làm khác điều mình nghĩ thì sao. Vì vậy cửa 1 giờ là bắt buộc.
 - **Lỗ hổng lớn nhất của phần kiểm cũ:** máy tự chơi quá ngoan. Nó đợi đúng lúc, bấm một lần, và đi đúng đường.
