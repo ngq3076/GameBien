@@ -19,13 +19,16 @@ from kiem_tra import ROOT, find_godot, run_godot, text, wild_faults
 PLACES = ("start", "first:4", "first:9", "door", "board", "points", "trip1:0", "trip1:4", "trip2:5", "trip3:6", "others1:5", "others2:4", "team:2", "team:3", "lesson:1", "lesson:3", "battle:0", "battle:3", "rivals:0", "rivals:3", "battle:99", "puzzles", "puzzle", "drill")
 
 
-def in_browser():
+def in_browser(godot):
     """Trả về (câu tóm tắt, danh sách lỗi)."""
     node = shutil.which("node")
     if not node:
         return "chưa kiểm", ["Không có Node nên chưa thử trên trình duyệt thật"]
+    spot = re.search(r"NÚT CHƠI LẠI (\d+,\d+)", run_godot(godot, "--fixed-fps", "24", "--script", "res://tests/where.gd")[1])
+    if not spot:
+        return "hỏng", ["Không tìm thấy nút Chơi lại trong menu tạm dừng"]
     subprocess.run([sys.executable, str(ROOT / "tools" / "dong_goi.py")], check=True, capture_output=True)
-    done = subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html")], capture_output=True, timeout=400)
+    done = subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html"), spot[1]], capture_output=True, timeout=400)
     log = (done.stdout + done.stderr).decode("utf-8", "replace")
     bad = [line for line in log.splitlines() if line.startswith("LỖI")]
     if done.returncode and not bad:
@@ -57,7 +60,7 @@ def main():
     total = 0
     for name, size, bad in (("Từng nút", f"{tried} lần bấm dồn", [f for log in logs[:parts] for f in wild_faults(log)]),
                             ("Người quậy", f"{len(wild)} ván bấm bừa", [f for log in logs[parts:] for f in wild_faults(log)]),
-                            ("Trình duyệt", *in_browser())):
+                            ("Trình duyệt", *in_browser(godot))):
         total += len(bad)
         print(f"{name:12} {size:32} {'ổn' if not bad else str(len(bad)) + ' hỏng'}")
         for line in bad[:20]:

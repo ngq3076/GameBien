@@ -37,7 +37,7 @@ Con số ở `game/data/attributes.json`, luật ở `game/systems/reward.gd` v�
 
 Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
 
-Màn chia điểm nằm trong `second_run.tscn`.
+Màn chia điểm nằm trong `trip.tscn`.
 
 | Người chơi làm | Game làm |
 |---|---|

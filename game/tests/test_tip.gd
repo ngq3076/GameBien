@@ -139,6 +139,9 @@ func _follow(turn: Turn, state: RunState, aim: String, where: String) -> int:
 			return 99
 		for line: String in [tip.plan(), tip.step()]:
 			ok(line.length() > 20 and line.length() < 170 and not "[" in line and not "{" in line, "%s: lời gợi ý thiếu chữ hay dài quá: %s" % [where, line])
+		# Đủ việc rồi mà còn rủ đi ăn thì người chơi không hiểu mình đang về nhà hay đi kiếm mồi
+		if turn.board.is_trip() and turn.fit(state.groups[0]):
+			ok(tip.reading().key != "eat_there", "%s: đủ con đủ phái rồi mà bước này lại nói tới mồi" % where)
 		var report := turn.play(state, pick)
 		ok(not report.is_empty(), "%s: gợi ý một nước không đi được, %s" % [where, pick])
 		ok(not report.any(func(one: Dictionary) -> bool: return one.type == "attack"), "%s: theo gợi ý mà bị cắn" % where)

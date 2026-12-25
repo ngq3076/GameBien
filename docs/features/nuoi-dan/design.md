@@ -229,7 +229,7 @@ Thử bằng máy, đúng luật và số ở trên. Chưa phải người thậ
 
 Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
 
-Màn `second_run.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
+Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 | Người chơi làm | Game làm |
 |---|---|

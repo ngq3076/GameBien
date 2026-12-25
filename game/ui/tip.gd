@@ -153,7 +153,9 @@ func reading() -> Dictionary:
 	var after := _ahead(1)
 	if place == board.data.nest and to != here:
 		return _read("in" if not board.is_trip() else ("home" if after.state.reached_nest else "hide"), words)
-	if _has(after.report, "eat"):
+	# Đủ con đủ phái rồi thì đi đâu cũng là đường về, có ăn dọc đường cũng đừng nói như đang đi kiếm mồi
+	var heading_home: bool = board.is_trip() and _turn.fit(group) and to != here
+	if _has(after.report, "eat") and not heading_home:
 		if board.is_first_run() and group.size >= int(board.data.need) and _guarded() != "":
 			return _read("lure", words)
 		return _read("eat_here" if to == here else "eat_there", words)

@@ -2,7 +2,7 @@ extends SceneTree
 ## Người mới: mở game lần đầu, đọc hết chữ vừa hiện rồi chỉ làm đúng điều màn hình đang mời. Đi từ màn đầu tới lúc hạ Kẻ Nuốt.
 ##
 ## godot --headless --path game --fixed-fps 24 --script res://tests/newcomer.gd -- sure=0.8 seed=1
-##   sure    trong trận thật thì mấy phần mười số lần gọi đúng nhóm, còn lại là lúng túng không kịp bấm
+##   sure    trong trận thật thì mấy phần mười số lần gọi đúng nhóm, còn lại là lúng túng không kịp bấm. Thua thì trận sau khá hơn
 ##   say=yes in từng bước kèm giây
 ## Lúc nào tới lượt mình mà màn hình không mời gì, hoặc mời hai thứ một lúc, thì đó là chỗ người chơi phải đoán. In ra "PHẢI ĐOÁN".
 
@@ -26,6 +26,7 @@ var _letters: int = 0
 var _presses: int = 0
 var _pressed_at: float = 0.0
 var _thought: int = 0
+var _sure: float = 0.0
 var _guessed: int = 0
 var _faults: Dictionary[String, bool] = {}
 ## Mỗi chặng tốn bao nhiêu giây và bao nhiêu cú bấm.
@@ -38,6 +39,7 @@ func _initialize() -> void:
 	for one in OS.get_cmdline_user_args():
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	_dice.seed = int(_args.seed)
+	_sure = float(_args.sure)
 	Progress.file = "user://tien-do-moi.cfg"
 	SaveGame.file = "user://luu-moi.json"
 	PauseMenu.file_path = "user://lua-chon-moi.cfg"
@@ -99,6 +101,9 @@ func _step(scene: Node) -> void:
 		await _wait(Buttons.SHIELD_TIME)
 		if is_instance_valid(main[0]) and main[0].is_visible_in_tree():
 			_note("bấm nút \"%s\"" % main[0].text)
+			if scene is BattleScreen and (scene as BattleScreen).state != null and (scene as BattleScreen).state.over and not (scene as BattleScreen).state.won:
+				# Thua một trận thì trận sau quen tay hơn
+				_sure += 0.45
 			await _press(main[0].get_global_rect().get_center())
 		return
 	var cheer: CheerCard = scene.get("card")
@@ -191,8 +196,9 @@ func _fight(screen: BattleScreen) -> void:
 		await _wait(1.5)
 	if not is_instance_valid(screen) or screen._busy or screen.state.over:
 		return
-	if not patient and _dice.randf() > float(_args.sure):
+	if not patient and _dice.randf() > _sure:
 		_note("lúng túng, không kịp bấm")
+		_pressed_at = _time
 		while is_instance_valid(screen) and not screen._busy and not screen.state.over:
 			await _wait(0.1)
 		return

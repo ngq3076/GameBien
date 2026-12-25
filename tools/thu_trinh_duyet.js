@@ -1,5 +1,6 @@
 // Mở bản .html thật bằng Chromium, bấm như người chơi, xem có lỗi hay màn hình trống không.
-//   node tools/thu_trinh_duyet.js build/NamPhutDau.html [thư mục lưu ảnh]
+//   node tools/thu_trinh_duyet.js build/NamPhutDau.html 640,505 [thư mục lưu ảnh]
+// Số thứ hai là chỗ nút Chơi lại, kiem_sau.py hỏi game rồi đưa vào.
 // Cần Playwright. Biến CHROMIUM trỏ tới file chạy Chromium nếu Playwright không tự tìm thấy.
 const path = require('path');
 const find = () => {
@@ -10,7 +11,8 @@ const find = () => {
   process.exit(1);
 };
 const { chromium } = find();
-const [file, out] = process.argv.slice(2);
+const [file, replay, out] = process.argv.slice(2);
+const [replayX, replayY] = (replay || '').split(',').map(Number);
 const faults = [];
 
 (async () => {
@@ -44,7 +46,7 @@ const faults = [];
   // Tạm dừng, chơi lại bằng bấm đúp, ba lần liền: đúng chỗ người thiết kế từng gặp lỗi
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Escape'); await wait(1500);
-    await click(640, 582, 2); await wait(5000);
+    await click(replayX, replayY, 2); await wait(5000);
   }
   seen.push(await look('choi-lai'));
   await browser.close();

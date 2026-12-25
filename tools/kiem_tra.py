@@ -198,14 +198,15 @@ def wild_faults(log):
     """Lỗi mà Watch thấy, kèm việc vừa làm để lặp lại được."""
     lines = log.splitlines()
     bad = [line + (" | " + lines[i + 1].strip() if "vừa làm" in "".join(lines[i + 1:i + 2]) else "") for i, line in enumerate(lines) if line.startswith("LỖI")]
-    if "quậy xong" not in log and "bấm thử" not in log:
+    bad += ["Người mới: " + line for line in lines if line.startswith("PHẢI ĐOÁN") or "KHÔNG tới đích" in line]
+    if not any(word in log for word in ("quậy xong", "bấm thử", "người mới:")):
         bad.append("Người chơi quậy không chạy tới cuối")
     return bad[:5]
 
 
 # Ba chuyến nuôi đi bằng những cách nào, và cách đó phải kết ở đâu
 TRIPS = ((("touch=yes",), "ra Cửa Vực"),
-         (("steps=tip", "aims=sand_jaw,venom_bloom,lance_fin", "flock=3"), "ra Cửa Vực"),
+         (("steps=tip", "aims=sand_maw,venom_bloom,lance_fin", "flock=3"), "ra Cửa Vực"),
          (("trips=1", "lesson=yes"), "vào buổi tập crawler"),
          (("steps=random:40:3",), "chuyến nuôi, random:40:3"),
          (("steps=random:40:8", "touch=yes"), "chuyến nuôi, random:40:8"))
@@ -238,6 +239,8 @@ def check_godot():
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
         wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "board", "trip1:2", "trip2:5", "others2:4", "team:3", "battle:3")]
         wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fork", "fallen")]
+        # Người mới chỉ làm điều màn hình đang mời, từ màn đầu tới lúc hạ Kẻ Nuốt. Người thứ hai vụng tay nên thua rồi nuôi lại
+        wild += [("--fixed-fps", "24", "--script", "res://tests/newcomer.gd", "--", *how) for how in (("seed=1",), ("seed=3", "sure=0.1"))]
         # Lia map như tay người, đo xem máy có mượt và có tự đi không
         wild += [("--fixed-fps", "60", "--script", "res://tests/steer.gd")]
         runs += wild

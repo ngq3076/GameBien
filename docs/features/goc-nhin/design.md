@@ -66,7 +66,7 @@ Trong phần tạm dừng có hai lựa chọn: **Đẩy mép để lia** (mặc
 
 ## Tình huống xấu
 
-Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md). Dùng ở `main.tscn` và `second_run.tscn`.
+Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md). Dùng ở `main.tscn` và `trip.tscn`.
 
 | Người chơi làm | Game làm |
 |---|---|

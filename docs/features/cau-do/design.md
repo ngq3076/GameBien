@@ -155,7 +155,7 @@ Bản đầu chỉ dùng kiểu "hiểu luật thì qua": hai bài ở Bản 1, 
 
 Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
 
-Màn `puzzles.tscn`, thế cờ mở trong `second_run.tscn`.
+Màn `puzzles.tscn`, thế cờ mở trong `trip.tscn`.
 
 | Người chơi làm | Game làm |
 |---|---|

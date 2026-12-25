@@ -258,14 +258,20 @@ func _float_beacons() -> void:
 	var view := _marks.size
 	var room := Rect2(46.0, 84.0, view.x - 92.0, view.y - 140.0)
 	var shut: Array[Rect2] = []
-	for wall in walls():
+	var seen := walls()
+	for wall in seen:
 		shut.append(wall.grow(34.0))
 	for one in beacons:
-		if Rect2(Vector2.ZERO, view).grow(-24.0).has_point(one.spot):
+		if not needs_buoy(one.spot, one.loud, view, seen):
 			continue
 		var pin := _free_rim(_to_rim(one.spot, room), shut, room)
 		shut.append(Rect2(pin, Vector2.ZERO).grow_individual(62.0, 62.0, 62.0, 62.0))
 		_afloat.append({"at": one.at, "pin": pin, "way": pin.direction_to(one.spot), "name": one.name, "tone": one.tone, "loud": one.loud})
+
+
+## Nằm ngoài màn hình thì cần phao. Chỗ đang mời bấm mà khuất sau một bảng thì cũng cần.
+static func needs_buoy(spot: Vector2, loud: bool, view: Vector2, seen: Array[Rect2]) -> bool:
+	return not Rect2(Vector2.ZERO, view).grow(-24.0).has_point(spot) or (loud and seen.any(func(wall: Rect2) -> bool: return wall.has_point(spot)))
 
 
 ## Chỗ đường thẳng từ giữa màn hình tới đích cắt mép.
