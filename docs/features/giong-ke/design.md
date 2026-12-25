@@ -30,7 +30,7 @@ Lúc nào nhìn màn hình cũng phải trả lời được ba câu, và từ 5
 | --- | --- |
 | Mình đang phải làm gì? | Dòng mục tiêu ở giữa mép trên, luôn có |
 | **Để làm gì?** (5.2) | Ngay trong dòng mục tiêu: "nuôi nhóm Trườn **để đỡ cú nuốt**" |
-| Đi về đâu? | Mũi tên vàng ở mép màn hình chỉ về Khe Đá. Chỗ nào tới được thì hiện tên |
+| Đi về đâu? | Mũi tên vàng ở mép màn hình chỉ về Khe Đá, từ 5.2 thì ghi là Tổ. Chỗ nào tới được thì hiện tên |
 | Bấm vào đâu bây giờ? | Dòng dưới của khung lời dẫn, gọi đúng tên chỗ mũi tên trắng đang chỉ. Bí thì có nút Gợi ý |
 
 Câu thứ hai là thứ bản 5.1 thiếu. Ba câu kia đều có chỗ trả lời mà người thiết kế chơi vẫn không biết mình đang làm gì (L-015 trong [Sổ lỗi](../../so-loi.md)).

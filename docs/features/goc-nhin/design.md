@@ -20,7 +20,15 @@ Người chơi chạm vào góc nhìn lúc game đang mượn (trừ cảnh truy
 
 - Mở chuyến thì máy đặt **một khung vừa đủ thấy Tổ, mọi ô có mồi và chỗ Bầy Mút ngủ**, rồi đứng yên tới hết chuyến. Nhìn một cái là thấy hết chuyện của chuyến đó, không phải lia đi tìm.
 - Người chơi lia và phóng đi đâu cũng được, máy không giật lại. Bấm F là về khung này.
-- Cỡ khung ghi trong file của từng chuyến. Tính từ vị trí các ô thì chuyến 1 và 2 vào khoảng 0,55, chuyến 3 khoảng 0,45 trên màn 1280 × 720. Chưa dựng thử, tên chỗ ở 0,45 còn dễ đọc không thì phải nhìn mới biết.
+- Khung ghi trong file của từng chuyến. Đã dựng thử bằng hình của bản 5.1 trên màn 1280 × 720, đặt cả bảng việc, khung lời dẫn và nút lên, thì ba khung này thấy đủ mọi thứ cần thấy và không con mồi nào bị che:
+
+| Chuyến | Giữa khung | Độ phóng |
+| --- | --- | --- |
+| 1 | 2785, 1160 | 0,55 |
+| 2 | 2600, 690 | 0,55 |
+| 3 | 2155, 950 | 0,43 |
+
+- Màn hình to nhỏ khác nhau thì tính lại theo ba điểm đó, miễn là vẫn thấy đủ.
 - Phao luôn chỉ về Kẻ Nuốt ở Cửa Vực, để lúc nào cũng nhớ mình nuôi để làm gì.
 - Phím 1 2 3, bấm tên nhóm và mục Tự lia tới nhóm kế tiếp chỉ hiện khi có từ hai nhóm trên bàn, tức là từ Vùng 2.
 

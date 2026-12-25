@@ -24,6 +24,7 @@ Duyệt rồi thì làm lần lượt: luật và số, màn chơi, chữ, file 
 - `turn.start()` trong bản nháp chưa đọc `groups` của file thế cờ, nên thế cờ đứng sai chỗ.
 - Đổi ngả trong tổ khi việc của ngả kia đã đủ thì đổ máu ngay trong tổ. Phải có phép thử cho thấy Bầy Mút không vào tổ, vì giờ chỉ `_flee` trong `hunters.gd` xét tới tổ.
 - `_threaten` trong `boss_battle.gd` cấm ra một đòn hai nhịp liền. Buổi tập sau chuyến 1 chỉ có cú nuốt nên phải chừa ra.
+- `fit()` trong bản nháp chưa đòi nhóm phải đang có đầu đàn. Sổ thì đòi, nếu không nút lệnh trong trận sẽ không có tên.
 - Chú thích đầu `kins.gd` còn ghi Hàm Cát cần nước sạch.
 - Con đi đầu mỗi chuyến lấy tên trong nhóm `wave` của `names.json`. Bỏ tên "Sóng Đánh" ở đó, vì giờ không còn con sóng nào đánh tan đàn.
 - File lưu lên `VERSION` 3, luật chuyển ván cũ ở bảng Tình huống xấu của trang Nuôi đàn.

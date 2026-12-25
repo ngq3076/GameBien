@@ -104,7 +104,7 @@ Năm ngả đều theo một nhịp đó: lên phái, mùa sau dùng chiêu, r�
 
 ### Bầy Mút trong chuyến nuôi
 
-- Mỗi chuyến có đúng một bầy 6 con. Nó no nê, **ngủ say** từ đầu chuyến và chỉ tỉnh khi có con lột xác. Máu do ăn mồi không đánh thức được nó. Lời dẫn nói rõ điều này ngay lúc lên đường.
+- Mỗi chuyến có đúng một bầy 6 con. Nó no nê, **ngủ say** từ đầu chuyến và chỉ tỉnh khi có con lột xác. Máu do ăn mồi không đánh thức được nó. Lời dẫn nói rõ điều này ngay đầu chuyến.
 - Bơi qua hay đứng cạnh bầy đang ngủ thì không sao.
 - Tỉnh rồi mà 3 mùa không ngửi thấy gì thì nó ngủ lại 3 mùa. Vì vậy trốn trong tổ mà đợi luôn là một cách.
 - Tên nó trên màn hình luôn ghi tình trạng và còn mấy mùa: đang ngủ, còn thức, choáng, mắc bẫy, no.
@@ -113,7 +113,7 @@ Năm ngả đều theo một nhịp đó: lên phái, mùa sau dùng chiêu, r�
 
 - Hai phần ăn đẻ một con, mỗi nhóm nhiều nhất 12 con. Mồi mọc lại sau **3 mùa**.
 - Tổ là nhà. Vào lúc nào cũng được, ở bao lâu cũng được, không ai vào cắn. Nhưng mùa nằm trong tổ không tính vào việc nào.
-- Đứng trong tổ mà đủ 4 con và đã lên phái thì chuyến đi xong.
+- Đứng trong tổ mà đủ 4 con, đã lên phái và đang có đầu đàn thì chuyến đi xong.
 
 ### Mất cả nhóm giữa chuyến
 
@@ -135,15 +135,21 @@ Thứ tự cố định, mỗi chuyến thêm đúng một điều mới:
 
 ### Đường mẫu
 
-Máy tìm ra năm đường này bằng đúng luật ở trên, đi từ một con. Không đường nào bị cắn.
+Máy tìm ra năm đường này bằng đúng luật ở trên, đi từ một con. Không đường nào bị cắn. Ba hình dưới đây là hình phác, số trong vòng tròn là mùa thứ mấy.
+
+![Đường mẫu chuyến 1, ngả Rễ Xương](chuyen-1.jpg)
 
 **Chuyến 1, Rễ Xương, 7 mùa.** Mùa 1 qua Khe Thứ Hai. Mùa 2 xuống Hốc Cụt ăn, mọc thân. Mùa 3 và 4 ăn tiếp, được 3 con, lên phái. Bầy ở Máng Sâu, sát bên, tỉnh dậy. Mùa 5 **Rút xương**: ăn thêm thành 4 con mà nước sạch trơn, bầy nằm im vì không ngửi thấy gì. Mùa 6 và 7 về nhà.
 
 **Chuyến 1, Hàm Cát, 7 mùa.** Bốn mùa đầu y như trên. Mùa 5 **Giăng bẫy**: ăn thêm thành 4 con, bầy lao vào và mắc kẹt 2 mùa ngay trước mặt. Mùa 6 và 7 về nhà.
 
+![Đường mẫu chuyến 2, ngả Mai Đá](chuyen-2.jpg)
+
 **Chuyến 2, Mai Đá, 10 mùa.** Mùa 1 lẻn qua bầy đang ngủ ở Khe Thứ Hai. Mùa 2 tới 4 ăn ở Cửa Đá, Bậc Nắng rồi Cửa Đá, mọc thân, được 3 con. Mùa 5 tới 7 nằm yên, lên phái, bầy tỉnh ngay ở cửa nhà. Mùa 8 **Khép tổ** và ăn con thứ tư, bầy đâm vào rồi choáng 2 mùa. Mùa 9 bơi ngang qua nó, mùa 10 về nhà.
 
 **Chuyến 2, Hoa Nọc, 9 mùa.** Mùa 1 lẻn qua bầy đang ngủ. Mùa 2 tới 5 ăn ở Cửa Đá, Sườn Nghiêng rồi Cửa Đá, mọc thân, đủ 4 con. Mùa 6 nằm sát bầy, lên phái, nó tỉnh. Mùa 7 **Gieo nọc**: nó không dám lên chỗ có nọc, phải xuống Hốc Cụt, rồi nọc trôi vào Khe Thứ Hai chặn nó quay lại. Mùa 8 qua khe trống, mùa 9 về nhà.
+
+![Đường mẫu chuyến 3, Mũi Lao](chuyen-3.jpg)
 
 **Chuyến 3, Mũi Lao, 9 mùa.** Mùa 1 lẻn qua bầy đang ngủ. Mùa 2 tới 5 xuống Máng Sâu ăn, mọc thân, được 3 con. Mùa 6 tới 8 bơi liền qua Thềm Rêu, Sườn Nghiêng, Cửa Đá, vừa bơi vừa ăn, đủ 4 con và lên phái. Bầy tỉnh dậy, đứng giữa mình và nhà. Mùa 9 nó lao tới thì mình **Đột kích**, vọt qua đầu nó vào thẳng Khe Đá.
 
@@ -237,6 +243,7 @@ Màn `second_run.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 | Bơi ra ngoài vùng của chuyến | Được. Ở đó không có mồi, lời dẫn nhắc đường về |
 | Bấm vào chỗ sắp bị cắn | Xem trước đã báo đỏ. Vẫn bấm thì vẫn đi |
 | Đầu đàn chết trước khi lên phái | Việc đã làm vẫn còn, đợi 3 mùa có con kế thừa thì lên |
+| Về tới tổ với đủ con, đủ phái mà đầu đàn vừa mất | Chưa xong. Nằm trong tổ đợi con kế thừa, lời dẫn nói còn mấy mùa. Nhờ vậy lúc vào trận nút lệnh nào cũng có tên để gọi |
 | Đóng game giữa chuyến | Mở lại ở đầu mùa đó, đúng ngả đã chọn |
 | Đóng game ở bảng đội, màn mang theo, thẻ ngả hay buổi tập | Mở lại đúng chỗ đó |
 | Chơi lại từ đầu | Về chặng một. Ván cũ chỉ bị thay khi ván mới vào mùa đầu |
