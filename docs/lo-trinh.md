@@ -77,6 +77,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-4.5` | Tối ưu | [f0952c2](https://github.com/ngq3076/GameBien/tree/f0952c21cb30c37b53b38a126312b33ef70065c2) |
 | `ban-4.6` | Quy trình kiểm thử | [3370b1c](https://github.com/ngq3076/GameBien/tree/3370b1c4c6d6a91a6573544547665e2877042390) |
 | `ban-4.7` | Góc nhìn, lia map như Liên Minh | [bbf7415](https://github.com/ngq3076/GameBien/tree/bbf741579c25a0cc7d77dc2715ac782a01546093) |
+| `ban-5.1` | Hàm Cát và Hoa Nọc | [68a3fee](https://github.com/ngq3076/GameBien/tree/68a3feef8ed494c831df161f3f65d0c8dce81664) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
