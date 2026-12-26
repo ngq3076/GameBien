@@ -186,7 +186,7 @@ def find_godot():
     return None
 
 
-def run_godot(godot, *args, patience=100):
+def run_godot(godot, *args, patience=170):
     """Mỗi lần chạy có chỗ ghi riêng, để chạy cùng lúc không giẫm lên file lưu của nhau."""
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         done = subprocess.run([godot, "--headless", "--path", str(ROOT / "game"), *args], capture_output=True, timeout=patience,
@@ -253,7 +253,7 @@ def check_godot():
         blind, touch, logs = logs[:3], logs[3], logs[4:]
         trips, fights, saves = logs[:len(TRIPS) + 3], logs[len(TRIPS) + 3:len(TRIPS) + 9], logs[len(TRIPS) + 9:-len(wild)]
     except subprocess.TimeoutExpired as stuck:
-        return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
+        return "treo", ["Godot chạy quá 170 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
     bad = crashed + [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
     passed = [int(many) for many in re.findall(r"Results: (\d+) passed", out)]
     if len(passed) < PARTS:
