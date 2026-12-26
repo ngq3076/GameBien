@@ -20,6 +20,7 @@ var traces: Traces
 var hunters: Hunters
 var leaders: Leaders
 var kins: Kins
+var food: Food
 
 
 func _init(zone: String = "zone_1", level: String = "") -> void:
@@ -28,6 +29,7 @@ func _init(zone: String = "zone_1", level: String = "") -> void:
 	hunters = Hunters.new()
 	leaders = Leaders.new()
 	kins = Kins.new()
+	food = Food.new(board, kins, hunters.kinds.first_cell)
 
 
 ## gifts là thứ nhóm mang theo lúc lên đường: size, body, kin, aim, leader, armor, recall, và named là những tên
@@ -55,6 +57,8 @@ func start(gifts: Dictionary = {}, name_seed: int = 0) -> RunState:
 		if board.is_trip():
 			rest = Hunters.FOREVER if state.groups[0].kin == "" else int(entry.nap)
 		state.hunters.append(hunters.create(entry, rest))
+	if board.is_trip():
+		food.scatter(state)
 	return state
 
 
@@ -182,7 +186,10 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	for move in traces.drift_venom(state, board):
 		move.type = "venom_drift"
 		report.append(move)
-	_regrow(state)
+	if board.is_trip():
+		food.grow(state)
+	else:
+		_regrow(state)
 	leaders.grow(state, report)
 	kins.settle(state, report)
 	for one: Dictionary in report.filter(func(two: Dictionary) -> bool: return two.type == "kin"):
@@ -250,12 +257,14 @@ func _eat(state: RunState, index: int, report: Array[Dictionary]) -> void:
 	var cell: Dictionary = hunters.kinds.first_cell
 	state.prey[here] -= 1
 	state.eaten_season[here] = state.season
-	group.food += int(drifter.food) + kins.extra_food(group, board.areas[here].terrain)
+	# Đủ con rồi thì ăn cũng không để dành được, kẻo lúc mất con biển lại tưởng là không thiếu
+	var full: bool = group.size >= int(cell.max)
+	group.food = 0 if full else int(group.food) + int(drifter.food) + kins.extra_food(group, board.areas[here].terrain)
 	traces.leave(state, here, int(drifter.blood))
 	report.append({"type": "eat", "group": index, "at": here, "blood": state.blood[here], "left": state.prey[here], "food": group.food})
-	if group.food >= int(cell.split_food) and group.size < int(cell.max):
-		group.food -= int(cell.split_food)
+	if group.food >= int(cell.split_food):
 		group.size += 1
+		group.food = 0 if group.size >= int(cell.max) else int(group.food) - int(cell.split_food)
 		report.append({"type": "split", "group": index, "size": group.size, "food": group.food})
 
 

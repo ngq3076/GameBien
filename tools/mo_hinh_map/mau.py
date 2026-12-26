@@ -7,10 +7,10 @@ O=dict(warm_pool='A4',gravel_flat='B5',before_gap='C4',narrow_gap='C3',lower_run
 D=dict(sand='cát',cave='hang',reef='rạn',kelp='rêu',open_water='mở',whirl='xoáy',dark='khóa')
 def phieu(ten,kieu,lv=None):
     d=dict(z); L=json.load(open(G+lv+'.json')) if lv else {}; d.update(L)
-    r=['# '+ten,'kiểu '+kieu,f"cần {d['need']}",f"mọc {d.get('regrow',4)}",'tổ '+O[d['nest']]]
+    r=['# '+ten,'kiểu '+kieu,f"cần {d['need']}",*([] if 'food' in d else [f"mọc {d.get('regrow',4)}"]),'tổ '+O[d['nest']]]
     g=d.get('groups',[{'at':d['start'],'size':1}])[0]; r.append(f"từ {O[g['at']]}"+(f" {g['size']}" if g['size']>1 else ''))
     for a in z['areas']:
-        i=a['id']; p=L.get('prey',{}).get(i,a['prey'])
+        i=a['id']; p=0 if 'food' in d else L.get('prey',{}).get(i,a['prey'])
         r.append(' '.join(x for x in [O[i],D.get(a['terrain'],'.') if i not in z['locked'] else 'khóa',str(p) if p else '','>'+O[a['flows_to']] if a['flows_to'] else '',':',*[O[k] for k in a['links']]] if x))
     for h in d['hunters']: r.append('quái '+O[h['home']]+(f" {h['awake']}/{h['nap']}" if h.get('nap') else ''))
     for c in d['wounded_fish']:

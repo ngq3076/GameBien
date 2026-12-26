@@ -15,7 +15,7 @@ func test_the_panel_follows_the_five_roads() -> bool:
 	for body: String in Sample.TRIPS:
 		var turn := Sample.trip(body)
 		for aim: String in Sample.TRIPS[body]:
-			var state := turn.start()
+			var state := Sample.laid(turn.start())
 			var shown := state.copy()
 			for step: String in Sample.ROADS[aim].split(","):
 				for one in turn.play(state, step):

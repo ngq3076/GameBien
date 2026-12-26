@@ -30,7 +30,7 @@ func test_closing_every_season_changes_nothing() -> bool:
 		for aim: String in Trip.TRIPS[body]:
 			var turn := trips.turn_for(body)
 			var roster := _roster([])
-			var straight := trips.set_out(roster, body, turn)
+			var straight := Trip.laid(trips.set_out(roster, body, turn))
 			var stopped := straight.copy()
 			for step: String in Trip.ROADS[aim].split(","):
 				for state: RunState in [straight, stopped]:

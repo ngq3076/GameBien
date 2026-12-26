@@ -197,7 +197,7 @@ func _key(state: RunState) -> int:
 		group.body, group.lived, mini(group.swims, 3), mini(group.in_blood, 2), mini(group.still, 3), mini(group.lurk, 2),
 		mini(group.near, 2), group.done, group.leader == "", group.heir, state.armor]
 	for area: String in state.eaten_season:
-		if state.prey[area] < int(_turn.board.areas[area].prey):
+		if not _turn.board.is_trip() and state.prey[area] < int(_turn.board.areas[area].prey):
 			parts.append([area, mini(4, state.season - state.eaten_season[area])])
 	for hunter in state.hunters:
 		parts.append([hunter.at, hunter.mood, hunter.patience, mini(hunter.rest, 9), mini(hunter.get("up", 0), 4)])

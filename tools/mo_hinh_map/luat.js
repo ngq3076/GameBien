@@ -10,7 +10,7 @@ var Luat = (function () {
     MD: { ten: 'Mai Đá', viec: 'still', can: 3, chieu: 'Khép tổ', noi: 'nằm yên liền ở vùng sống' },
     HN: { ten: 'Hoa Nọc', viec: 'near', can: 2, chieu: 'Gieo nọc', noi: 'ở sát quái' },
     ML: { ten: 'Mũi Lao', viec: 'swims', can: 3, chieu: 'Đột kích', noi: 'bơi liền không nghỉ' } };
-  const SO = { mau: 3, tran: 6, tach: 2, dong: 12, tam: 2, toc: 2, tim: 2, no: 3, choang: 2, bay: 2, noc: 3, lot: 3, nghi: 2, che: 4, ke: 3, moi: 4, xa: 99 };
+  const SO = { mau: 3, tran: 6, tach: 2, dong: 12, hang: 5, du: 2, day: 2, chua: 2, tam: 2, toc: 2, tim: 2, no: 3, choang: 2, bay: 2, noc: 3, lot: 3, nghi: 2, che: 4, ke: 3, moi: 4, xa: 99 };
   const CHIEU = 'chieu', KIEU = { nuoi: 'nuôi', lon: 'lớn', doi: 'dời', tang: 'tầng' };
   // Cửa riêng nằm trên một lối. Chỉ một thân qua được, và qua là tốn chiêu: Trườn rút mình lách kẽ rễ, Vòm khép mai hay gieo
   // nọc mà đè qua gai, Lướt vọt qua luồng xiết. Quái không qua được cửa nào.
@@ -95,13 +95,23 @@ var Luat = (function () {
   const xa = (m, a, b) => m.xa[a][b] ?? 99;
   function duong(m, a, b) { const r = []; let h = a; while (h !== b) { const k = m.o[h].loi.find(x => xa(m, x, b) < xa(m, h, b)); if (!k) return []; r.push(k); h = k; } return r; }
 
-  function dau(m, dang) {
+  // Kiểu nuôi: biển đếm nhóm còn thiếu bao nhiêu phần ăn rồi mới sinh mồi, ở ô ngẫu nhiên (D-090). Chép từ game/systems/food.gd.
+  // hang: một nhóm nhiều nhất mấy con ở Vùng 1. du: đầu chuyến rải dư mấy con. day: một ô nhiều nhất mấy con. chua: chưa lên dạng thì chừa mấy con.
+  const dongNhat = m => tre(m) ? SO.dong : SO.hang;
+  const xuc = (s, k) => { let n = s.hat % 99991 * 131 + s.mua * 31 + k * 7 + 1; for (let i = 0; i < 3; i++) n = (n * 48271 + 11) % 2147483647; return Math.floor(n / 256); };
+  const thieuAn = s => Math.max(Math.max(0, (SO.hang - s.con) * SO.tach - s.an), s.dang ? 0 : SO.chua);
+  const mocDuoc = (m, s, rieng) => m.thu.filter(o => { const t = thanCua(m.o[o].dat); return t && (!rieng || t === m.than) && s.moi[o] < SO.day && !(conMua(s) && s.at === o) && !quaio(s, o) && !(s.noc.get(o) > 0); });
+  const tha = (s, ds, k) => { if (ds.length) s.moi[ds[xuc(s, k) % ds.length]]++; };
+  function rai(m, s) { for (const o of m.thu) s.moi[o] = 0; const nha = THAN[m.than].dat, n = thieuAn(s) + SO.du; for (let i = 0; i < n; i++) tha(s, i < nha.length ? mocDuoc(m, s, true).filter(o => m.o[o].dat === nha[i]) : mocDuoc(m, s, false), i); }
+  function mocThem(m, s) { if (m.thu.reduce((a, o) => a + s.moi[o], 0) >= thieuAn(s)) return; const tro = !m.thu.some(o => s.moi[o] > 0 && thanCua(m.o[o].dat) === m.than), ds = mocDuoc(m, s, tro); tha(s, ds.length ? ds : mocDuoc(m, s, false), 0); }
+  function dau(m, dang, hat = 7) {
     const s = { mua: 0, at: m.tu, con: m.con, an: 0, yen: m.tu, nha: false, dan: m.kieu !== 'dau', ke: 0, than: '', dang: m.kieu === 'the' ? m.dang : '', ngam: m.kieu === 'the' ? m.dang : '', met: 0,
       song: {}, swims: 0, in_blood: 0, still: 0, lurk: 0, near: 0, xong: [], giap: m.giap, moi: {}, anmua: new Map(), mau: new Map(), noc: new Map(), bit: [], bay: [], quai: [], ca: null, thay: {}, ve: false, thua: false };
     s.bac = false; s.vua = 99; s.go = 0; // bậc hai chưa, đã ở ô này mấy mùa, đã cạy vỏ mấy mùa
     if (tre(m)) { s.than = m.than; s.dang = s.ngam = THAN[m.than].dang.includes(dang) ? dang : THAN[m.than].dang[0]; }
-    for (const id of m.thu) s.moi[id] = m.o[id].moi;
+    for (const id of m.thu) s.moi[id] = m.o[id].moi; s.hat = hat;
     m.quai.forEach(q => { if (q.loai === 'day') { s.quai.push({ loai: 'day', nha: q.o, at: q.o, long: 'canh', kien: 0, nghi: 0, thuc: 0, ngu: 0, up: 0 }); return; } const nghi = nuoi(m) ? (s.dang ? q.ngu : SO.xa) : 0; s.quai.push({ loai: 'mut', nha: q.o, at: q.o, long: nghi > 0 ? 'no' : 'canh', kien: 0, nghi, thuc: q.thuc, ngu: q.ngu, up: 0 }); });
+    if (m.kieu === 'nuoi') rai(m, s);
     return s;
   }
   function chep(s) { return { ...s, song: { ...s.song }, xong: [...s.xong], moi: { ...s.moi }, anmua: new Map(s.anmua), mau: new Map(s.mau), noc: new Map(s.noc), bit: [...s.bit], bay: [...s.bay], quai: s.quai.map(q => ({ ...q })), ca: s.ca && { ...s.ca }, thay: { ...s.thay } }; }
@@ -152,7 +162,7 @@ var Luat = (function () {
     _ca(m, s, r);
     for (const q of s.quai) _san(m, s, q, tu, r);
     _troi(m, s, 'mau'); _troi(m, s, 'noc');
-    for (const [o, mua] of s.anmua) if (s.moi[o] < m.o[o].moi && s.mua - mua >= m.moc) { s.moi[o]++; s.anmua.set(o, s.mua); }
+    if (m.kieu === 'nuoi') mocThem(m, s); else for (const [o, mua] of s.anmua) if (s.moi[o] < m.o[o].moi && s.mua - mua >= m.moc) { s.moi[o]++; s.anmua.set(o, s.mua); }
     if (s.ke > 0 && s.con > 0 && --s.ke === 0) { s.dan = true; r.push(['kethua']); }
     s.met = Math.max(0, s.met - 1);
     if (s.con > 0 && !s.dang) {
@@ -168,8 +178,8 @@ var Luat = (function () {
     const o = s.at; if ((s.moi[o] || 0) <= 0 || (s.noc.get(o) || 0) > 0) return;
     if (co(m, s) && m.o[o].vo && ++s.go < may(co(m, s).cong, m.o[o].vo)) { r.push(['cay', o]); return; } s.go = 0;
     s.moi[o]--; s.anmua.set(o, s.mua);
-    if (hai(m) && thanCua(m.o[o].dat) === s.than && !s.bac) { s.song[m.o[o].dat] = 1; if (THAN[s.than].dat.every(x => s.song[x])) { s.bac = true; r.push(['bac', s.dang]); } } s.an += 1 + (s.than && thanCua(m.o[o].dat) === s.than ? 1 : 0); de(s.mau, o, SO.mau); r.push(['an', o]);
-    const b = bua(m, s); if (s.an >= b && s.con < SO.dong) { s.an -= b; s.con++; r.push(['tach', s.con]); }
+    if (hai(m) && thanCua(m.o[o].dat) === s.than && !s.bac) { s.song[m.o[o].dat] = 1; if (THAN[s.than].dat.every(x => s.song[x])) { s.bac = true; r.push(['bac', s.dang]); } } const no = s.con >= dongNhat(m) && !tre(m); s.an = no ? 0 : s.an + 1 + (s.than && thanCua(m.o[o].dat) === s.than ? 1 : 0); de(s.mau, o, SO.mau); r.push(['an', o]);
+    const b = bua(m, s); if (s.an >= b && s.con < dongNhat(m)) { s.an -= b; s.con++; if (s.con >= dongNhat(m) && !tre(m)) s.an = 0; r.push(['tach', s.con]); }
   }
   function _song(m, s, roi) {
     const dat = m.o[s.at].dat, t = thanCua(dat);
@@ -253,7 +263,7 @@ var Luat = (function () {
       if (hai(m) && !s.bac) for (const ds of noi.filter((_, i) => !s.song[THAN[m.than].dat[i]])) h = Math.max(h, Math.min(...ds.map(o => Math.max(1, rieng(s.at, o)) + rieng(o, m.to))));
       if (m.kieu === 'doi') return rieng(s.at, m.to); const can_ = Math.max(0, (m.can - s.con) * bua(m, s) - s.an); return Math.max(h, Math.ceil(can_ / (nuoi(m) ? 2 : 1)));
     };
-    const ma = s => [s.at, s.con, s.an, s.dan, s.ke, s.than, s.dang, s.met, s.giap, tre(m) ? [s.bac, Object.keys(s.song), Math.min(s.vua, 6), s.go] : '', s.dang ? '' : [Object.keys(s.song), s.xong, Math.min(s.swims, 3), Math.min(s.in_blood, 2), Math.min(s.still, 3), Math.min(s.near, 2)], m.thu.map(o => m.o[o].moi ? s.moi[o] + (s.moi[o] < m.o[o].moi ? '/' + Math.min(m.moc, s.mua - s.anmua.get(o)) : '') : '').join(''), [...s.mau].sort(), [...s.noc].sort(), s.quai.map(q => [q.at, q.long, q.kien, q.nghi, q.up % 50]), s.ca && [s.ca.i, s.ca.b], m.ca.length ? Object.entries(s.thay).map(([k, x]) => k + (s.mua - x)) : '', m.kieu === 'the' ? s.mua : ''].join(';');
+    const ma = s => [s.at, s.con, s.an, s.dan, s.ke, s.than, s.dang, s.met, s.giap, tre(m) ? [s.bac, Object.keys(s.song), Math.min(s.vua, 6), s.go] : '', s.dang ? '' : [Object.keys(s.song), s.xong, Math.min(s.swims, 3), Math.min(s.in_blood, 2), Math.min(s.still, 3), Math.min(s.near, 2)], m.kieu === 'nuoi' ? s.mua + '~' + m.thu.map(o => s.moi[o]).join('') : m.thu.map(o => m.o[o].moi ? s.moi[o] + (s.moi[o] < m.o[o].moi ? '/' + Math.min(m.moc, s.mua - s.anmua.get(o)) : '') : '').join(''), [...s.mau].sort(), [...s.noc].sort(), s.quai.map(q => [q.at, q.long, q.kien, q.nghi, q.up % 50]), s.ca && [s.ca.i, s.ca.b], m.ca.length ? Object.entries(s.thay).map(([k, x]) => k + (s.mua - x)) : '', m.kieu === 'the' ? s.mua : ''].join(';');
     const them = (s, d) => { const f = d.length + uoc(s); (ke[f] || (ke[f] = [])).push([s, d]); };
     them(v0, []); 
     for (let f = 0; f < ke.length; f++) while (ke[f] && ke[f].length) {
@@ -263,6 +273,6 @@ var Luat = (function () {
     }
     return { duong: null, thu, het: true };
   }
-  return { quaiDi: _di1, troi: _troi, yen, de, quaio, TEN, CUA, hai, lapRieng, giai, lap, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, du, xa, khoa, thanCua };
+  return { rai, quaiDi: _di1, troi: _troi, yen, de, quaio, TEN, CUA, hai, lapRieng, giai, lap, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, du, xa, khoa, thanCua };
 })();
 if (typeof module !== 'undefined') module.exports = Luat;

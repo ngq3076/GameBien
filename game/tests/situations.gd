@@ -154,7 +154,7 @@ static func _calm(tree: SceneTree) -> void:
 ## Theo đường mẫu của chuyến 1 thì còn đúng một mùa nữa là mọc thân.
 static func _before_body() -> int:
 	var turn := Trips.new().turn_for(Trips.ORDER[0])
-	var state := turn.start()
+	var state := Roads.laid(turn.start())
 	var road := (Roads.ROADS[TEAM[0]] as String).split(",")
 	for i in road.size():
 		turn.play(state, road[i])
@@ -195,7 +195,7 @@ static func _save_trip(aims: Array[String], trip: int, many: int, stage: String 
 	for i in trip:
 		var body := Trips.ORDER[i]
 		var turn := trips.turn_for(body)
-		var state := trips.set_out(roster, body, turn)
+		var state := Roads.laid(trips.set_out(roster, body, turn))
 		var past: Array = []
 		var road := (Roads.ROADS[aims[i]] as String).split(",")
 		for step in road.slice(0, many if i == trip - 1 else road.size()):

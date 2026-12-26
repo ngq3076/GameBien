@@ -6,7 +6,7 @@ let hat=+process.argv[3]||1;const ng=()=>{hat=(hat*1103515245+12345)%2147483648;
 function game(m){ // phiếu -> file dữ liệu của game
  const j={_source:'mau',need:m.can,start:m.tu,nest:m.to,locked:m.thu.filter(o=>L.khoa(m,o)),regrow:m.moc,areas:m.thu.map(o=>({id:o,name:o,at:[o.charCodeAt(0)-65,+o.slice(1)],terrain:o===m.to?'nest':DAT[m.o[o].dat],flows_to:m.o[o].nuoc,links:m.o[o].loi,prey:m.o[o].moi})),
  hunters:m.quai.map((q,i)=>({id:'q'+i,kind:'leech_pack',home:q.o,size:4,awake:q.thuc,nap:q.ngu})),wounded_fish:m.ca.map((c,i)=>Object.assign({id:'c'+i,path:c.duong.map(x=>x.o),blood:c.duong[0].mau,last_blood:c.duong[c.duong.length-1].mau},c.vao?{enter:c.vao}:{after:c.sau,seasons:c.mua,every:c.moi}))};
- if(m.kieu==='nuoi')j.body=T[m.than]; if(m.kieu==='the'){j.limit=m.gioi} if(m.kieu!=='dau')j.groups=[{at:m.tu,size:m.con}]; return j}
+ if(m.kieu==='nuoi'){j.body=T[m.than];j.food={spare:L.SO.du,pile:L.SO.day,keep:L.SO.chua}} if(m.kieu==='the'){j.limit=m.gioi} if(m.kieu!=='dau')j.groups=[{at:m.tu,size:m.con}]; return j}
 function phieu(i){ // một map ngẫu nhiên
  const n=6+Math.floor(ng()*13),id=[];for(let k=0;k<n;k++)id.push('ABCDE'[k%5]+(1+Math.floor(k/5)));const loi=id.map(()=>new Set());for(let k=1;k<n;k++){const q=Math.floor(ng()*k);loi[k].add(q);loi[q].add(k)}for(let k=0;k<n/2;k++){const a=Math.floor(ng()*n),b=Math.floor(ng()*n);if(a!==b){loi[a].add(b);loi[b].add(a)}}
  const ki=ch(['dau','nuoi','nuoi','nuoi','the']);const d=id.map((o,k)=>k===0?'.':ng()<.05?'khóa':ch(['cát','hang','rạn','rêu','mở','xoáy','.']));
@@ -22,7 +22,7 @@ function in_(m,s,E){const e=o=>o&&E?E[o]:o;const mp=v=>cap(Object.fromEntries([.
 if(process.argv[2]==='game'){const m=L.doc(fs.readFileSync(process.argv[3],'utf8'));if(m.loi.length){console.error(m.loi);process.exit(1)}console.log(JSON.stringify(game(m),null,1));process.exit(0)}
 const M=require('./mau.json');const FILE=['','trip_dome','trip_glider','trip_crawler','puzzle_1','puzzle_2','puzzle_3','puzzle_3','puzzle_2'];
 function chay(chu,E,file,zone,ghi){const m=L.doc(chu);m._ca=m.ca.map((c,i)=>'c'+i);if(E){m._ca=JSON.parse(fs.readFileSync(process.env.GAME+'/data/zone_1.json')).wounded_fish.map(x=>x.id)}
- const s=L.dau(m),nuoi=m.kieu==='nuoi',lai=nuoi&&ng()<.35;const gifts={size:m.con,armor:m.giap};if(m.kieu==='the'){gifts.kin=D[m.dang]}else if(lai){const d=ch(L.THAN[m.than].dang);s.than=m.than;s.dang=s.ngam=d;s.quai.forEach(q=>{q.nghi=q.ngu;q.long=q.ngu>0?'no':'canh'});gifts.body=T[m.than];gifts.kin=gifts.aim=D[d]}
+ const s=L.dau(m),nuoi=m.kieu==='nuoi',lai=nuoi&&ng()<.35;const gifts={size:m.con,armor:m.giap};if(m.kieu==='the'){gifts.kin=D[m.dang]}else if(lai){const d=ch(L.THAN[m.than].dang);s.than=m.than;s.dang=s.ngam=d;s.quai.forEach(q=>{q.nghi=q.ngu;q.long=q.ngu>0?'no':'canh'});L.rai(m,s);gifts.body=T[m.than];gifts.kin=gifts.aim=D[d]}
  if(m.kieu==='the')s.ngam='';const giap=ng()<.2?1:0;s.giap+=giap;gifts.armor+=giap;
  const g=E||null,e=o=>o==='chieu'?CH[s.dang]:g?g[o]:o,buoc=[],ra=[in_(m,s,g)];
  let muon=nuoi&&!lai?ch(L.THAN[m.than].dang):'',san=ng()<.7&&!process.env.NGAU?L.giai(m,muon,8000,s).duong:null,lech=ng()<.5?0:.12;

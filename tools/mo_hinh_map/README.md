@@ -18,6 +18,7 @@ quái C3 3/3
 | Dòng | Nghĩa |
 |---|---|
 | `B5 cát 3 >C4 : A4 C4` | Ô cột B hàng 5, đất cát, 3 mồi, nước chảy sang C4, có lối tới A4 và C4 |
+| `kiểu nuôi` | Không ghi mồi và `mọc`: biển tự đếm nhóm còn thiếu bao nhiêu rồi rải mồi ở ô ngẫu nhiên trong các vùng sống, nhiều nhất 5 con một nhóm (D-090) |
 | Đất | `cát` `hang` cho Trườn, `rạn` `rêu` cho Vòm, `mở` `xoáy` cho Lướt. `.` là lối qua, `khóa` là chưa vào được |
 | `quái C3 3/3` | Bầy Mút ở C3, thức 3 mùa, ngủ 3 mùa |
 | `tổ` `từ` `cần` `mọc` | Tổ ở đâu, xuất phát ở đâu với mấy con, về cần mấy con, mồi mọc lại sau mấy mùa |

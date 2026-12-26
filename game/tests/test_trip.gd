@@ -11,6 +11,16 @@ const ROADS := {
 	Kins.LANCE: "second_gap,stone_door,sun_step,open_sky,narrow_gap,lower_run,whirl_pit,lower_run,narrow_gap,open_sky,moss_shelf,slant,stone_door,rock_cleft",
 }
 
+## Mồi trong chuyến nuôi rải ngẫu nhiên (D-090), nên đường mẫu phải đi trên một lần rải cố định.
+const LAID := {"warm_pool": 3, "blind_hollow": 2, "sun_step": 2, "moss_shelf": 2, "open_sky": 2, "whirl_pit": 3}
+
+
+## Đặt mồi đúng chỗ của đường mẫu.
+static func laid(state: RunState) -> RunState:
+	for id in state.prey:
+		state.prey[id] = LAID.get(id, 0)
+	return state
+
 
 static func trip(body: String) -> Turn:
 	return Turn.new("zone_1", "trip_" + body)
@@ -26,7 +36,7 @@ func test_the_five_sample_roads() -> bool:
 	for body: String in TRIPS:
 		var turn := trip(body)
 		for aim: String in TRIPS[body]:
-			var state := turn.start()
+			var state := laid(turn.start())
 			ok(state.groups[0].leader != "", "Con rời tổ phải có tên ngay")
 			equal([state.group_at, state.group_size], [turn.board.data.nest, 1], "Lên đường từ tổ với một con")
 			for step: String in ROADS[aim].split(","):
@@ -108,8 +118,14 @@ func test_bodies_need_both_places() -> bool:
 func test_food_grows_only_in_living_places() -> bool:
 	for body: String in TRIPS:
 		var turn := trip(body)
+		var seen := {}
+		for luck in 40:
+			var state := turn.start({}, luck)
+			for area in state.prey:
+				if state.prey[area] > 0:
+					seen[area] = true
 		for area: String in turn.board.areas:
-			equal(int(turn.board.areas[area].prey) > 0, turn.kins.home_of(turn.board.areas[area].terrain) != "", "Chuyến %s: %s có mồi" % [body, area])
+			equal(seen.has(area), turn.kins.home_of(turn.board.areas[area].terrain) != "", "Chuyến %s: rải 40 lần, %s có lúc có mồi" % [body, area])
 	return true
 
 
@@ -119,6 +135,7 @@ func test_home_feeds_better() -> bool:
 	for body: String in ["", "crawler"]:
 		var state := turn.start()
 		state.groups[0].merge({"body": body, "at": "blind_hollow"}, true)
+		state.prey["blind_hollow"] = 2
 		turn.play(state, "blind_hollow")
 		equal([state.group_size, state.food], [2, 0] if body != "" else [1, 1], "Ăn ở Hốc Cụt với thân '%s'" % body)
 	return true

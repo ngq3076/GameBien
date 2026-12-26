@@ -7,18 +7,14 @@
   0.48
  ],
  "need": 4,
- "regrow": 3,
+ "food": {
+  "spare": 2,
+  "pile": 2,
+  "keep": 2
+ },
  "start": "rock_cleft",
  "names": {
   "rock_cleft": "Tổ"
- },
- "prey": {
-  "warm_pool": 3,
-  "blind_hollow": 2,
-  "sun_step": 2,
-  "moss_shelf": 2,
-  "open_sky": 2,
-  "whirl_pit": 3
  },
  "hunters": [
   {

@@ -15,6 +15,7 @@ func _fresh() -> Roster:
 
 ## Đi đường mẫu tới đúng mùa mọc thân.
 func _grow(state: RunState) -> void:
+	Roads.laid(state)
 	for step: String in Roads.ROADS[Kins.ROOT].split(","):
 		if state.groups[0].body != "":
 			return

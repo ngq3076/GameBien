@@ -14,7 +14,7 @@ func _kinds(roster: Roster) -> Array:
 ## Đi một chuyến theo đường mẫu rồi mang nhóm đó về bảng.
 func _raise(roster: Roster, body: String) -> RunState:
 	var turn := trips.turn_for(body)
-	var state := trips.set_out(roster, body, turn)
+	var state := Roads.laid(trips.set_out(roster, body, turn))
 	for step: String in Roads.ROADS[SAMPLE[body]].split(","):
 		turn.play(state, step)
 		if trips.asks_name(roster, body, state):
@@ -109,7 +109,7 @@ func test_a_lost_battle_only_costs_cells() -> bool:
 func test_raising_a_group_again() -> bool:
 	var roster := _full([4, 1, 2])
 	var turn := trips.turn_for("crawler")
-	var state := trips.set_out(roster, "crawler", turn)
+	var state := Roads.laid(trips.set_out(roster, "crawler", turn))
 	var group := state.groups[0]
 	equal([group.size, group.leader, group.kin, group.body], [2, "Khách", Kins.ROOT, "crawler"], "Nhóm đi nuôi lại")
 	equal([turn.refusal(state, Turn.CLEAN), state.hunters[0].rest], ["", 3], "Chiêu bấm được không, bầy ngủ mấy mùa")

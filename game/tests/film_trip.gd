@@ -186,6 +186,7 @@ func _next_on_road() -> String:
 		else:
 			for one: String in (_args.aims as String).split(",") if _run.roster.want == "" else PackedStringArray([_run.roster.want]):
 				if one in _run.turn.kins.rules.bodies[_run.body].kins:
+					_run.stage.drifters.sync(Roads.laid(_run.state).prey)
 					_road.assign(Array(Roads.ROADS[one].split(",")))
 	return _road.pop_front() if not _road.is_empty() else ""
 
