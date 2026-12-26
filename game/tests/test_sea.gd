@@ -45,16 +45,19 @@ func test_blood_after_the_drift() -> bool:
 ## Khung của mỗi chuyến phải thấy đủ tổ, mọi chỗ có mồi và chỗ Bầy Mút ngủ, không cái nào nằm dưới bảng hay khung lời dẫn.
 func test_every_trip_fits_its_frame() -> bool:
 	var boxes: Array[Rect2] = [Rect2(20.0, 18.0, 330.0, 205.0), Rect2(240.0, 590.0, 800.0, 104.0), Rect2(1042.0, 500.0, 214.0, 194.0), Rect2(24.0, 579.0, 208.0, 117.0)]
+	var kins := Kins.new()
 	for body in Trips.ORDER:
 		var board := Board.new("zone_1", Trips.level(body))
 		var frame: Array = board.data.frame
 		var places: Array[String] = [board.data.nest]
 		for area: String in board.areas:
-			if int(board.areas[area].prey) > 0:
+			if board.areas[area].terrain in kins.rules.bodies[body].home:
 				places.append(area)
-		places.append(board.data.hunters[0].home)
+		equal(places.size(), 3, "Chuyến %s: tổ và số vùng sống phải tới" % body)
+		for pack: Dictionary in board.data.hunters:
+			places.append(pack.home)
 		for area in places:
 			var at := (board.position(area) - Vector2(frame[0], frame[1])) * float(frame[2]) + SCREEN * 0.5
-			ok(Rect2(Vector2.ZERO, SCREEN).grow(-20.0).has_point(at), "Chuyến %s: %s nằm ngoài khung" % [body, area])
+			ok(Rect2(Vector2.ZERO, SCREEN).grow(-30.0).has_point(at), "Chuyến %s: %s nằm ngoài khung" % [body, area])
 			ok(not boxes.any(func(box: Rect2) -> bool: return box.has_point(at)), "Chuyến %s: %s bị bảng che ở %s" % [body, area, at])
 	return true

@@ -207,7 +207,7 @@ def wild_faults(log):
 # Ba chuyến nuôi đi bằng những cách nào, và cách đó phải kết ở đâu
 TRIPS = ((("touch=yes",), "ra Cửa Vực"),
          (("steps=tip", "aims=sand_maw,venom_bloom,lance_fin", "flock=3"), "ra Cửa Vực"),
-         (("trips=1", "lesson=yes"), "vào buổi tập crawler"),
+         (("trips=1", "lesson=yes"), "vào buổi tập dome"),
          (("steps=random:40:3",), "chuyến nuôi, random:40:3"),
          (("steps=random:40:8", "touch=yes"), "chuyến nuôi, random:40:8"))
 

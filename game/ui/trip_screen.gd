@@ -93,7 +93,7 @@ func _ready() -> void:
 	if resumed:
 		_set_off()
 		return
-	_open_board(saved.get("moved", false))
+	_open_board(saved.get("moved", ""))
 	if saved.get("open", "") == "points" and not roster.packed:
 		_open_points()
 
@@ -157,7 +157,7 @@ func _read(line: String) -> void:
 
 # --- Bảng đội và Mang theo gì ----------------------------------------------------
 
-func _open_board(moved: bool = false) -> void:
+func _open_board(moved: String = "") -> void:
 	_hud.voices.hushed = true
 	stage.sound.play("page")
 	create_tween().tween_property(stage, "dark", BEHIND, 1.2).set_trans(Tween.TRANS_SINE)

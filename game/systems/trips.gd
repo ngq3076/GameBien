@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Chuyến nào cũng bắt đầu và kết thúc ở bảng đội (Roster). Thua trận thì nhóm nào thiếu con đi nuôi lại, vẫn theo thứ tự này.
 
-const ORDER: Array[String] = ["crawler", "dome", "glider"]
+const ORDER: Array[String] = ["dome", "glider", "crawler"]
 ## Bốn kiểu chỗ trên bảng: chưa nuôi, tới lượt, đã đủ, và thiếu con sau khi thua.
 const EMPTY := "empty"
 const DUE := "due"

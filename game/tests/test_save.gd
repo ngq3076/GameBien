@@ -57,8 +57,8 @@ func test_every_stage_reads_back() -> bool:
 	for sheet: Dictionary in [
 			{"stage": SaveGame.FIRST, "state": SaveGame.pack(home)},
 			{"stage": SaveGame.HOME, "roster": trips.begin(3, 1).pack()},
-			_trip(_roster([4]), "dome", trips.set_out(_roster([4]), "dome", trips.turn_for("dome"))),
-			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "crawler"},
+			_trip(_roster([4]), "glider", trips.set_out(_roster([4]), "glider", trips.turn_for("glider"))),
+			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "dome"},
 			{"stage": SaveGame.BATTLE, "roster": full.pack(), "places": ["dome", "glider", "crawler"], "shape": "crescent", "seed": 3, "orders": ["press"]}]:
 		SaveGame.write(sheet.duplicate(true))
 		var found := SaveGame.read()
@@ -68,7 +68,7 @@ func test_every_stage_reads_back() -> bool:
 	# Đội chưa đủ mà ghi là đang đánh, tập với nhóm chưa có: không mở được
 	for sheet: Dictionary in [
 			{"stage": SaveGame.BATTLE, "roster": _roster([4]).pack(), "places": ["dome", "glider", "crawler"], "seed": 3, "orders": []},
-			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "dome"},
+			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "crawler"},
 			{"stage": SaveGame.HOME}]:
 		SaveGame.clear()
 		SaveGame.write(sheet)
@@ -92,7 +92,7 @@ func test_the_title_says_where() -> bool:
 		{"stage": SaveGame.LESSON, "roster": roster.pack(), "body": "dome"},
 		{"stage": SaveGame.BATTLE, "roster": roster.pack()}]:
 		told.append(FirstMinutes.where(one))
-	equal(told[1], "Chơi tiếp: chuyến 2, nuôi nhóm Vòm, mùa 4", "Đang trong chuyến")
+	equal(told[1], "Chơi tiếp: chuyến 1, nuôi nhóm Vòm, mùa 4", "Đang trong chuyến")
 	for one in told:
 		ok(one.begins_with("Chơi tiếp") and not "[" in one and not "{" in one and not "%" in one, "Chữ trên nút: " + one)
 		equal(told.count(one), 1, "Hai chỗ dở khác nhau không được ghi giống nhau: " + one)
@@ -190,7 +190,7 @@ func test_three_groups_become_a_roster() -> bool:
 	var state := _old_flock([["crawler", Kins.MAW, 6, "Dạt"], ["dome", Kins.BLOOM, 2, "Trôi"], ["glider", "", 5, "Khách"]])
 	_write_as(2, {"stage": "second", "state": state, "bites": 1, "past": [], "flock": 4, "played": 90000})
 	var found := SaveGame.read()
-	equal([found.how, found.data.stage, found.data.moved, found.data.played], [SaveGame.FINE, SaveGame.HOME, true, 90000], "Ván 5.1 đang nuôi")
+	equal([found.how, found.data.stage, found.data.moved, found.data.played], [SaveGame.FINE, SaveGame.HOME, "trips", 90000], "Ván 5.1 đang nuôi")
 	var roster := Roster.unpack(found.data.roster)
 	equal([roster.flock, roster.packed, roster.armor, roster.recall, roster.brood], [4, true, 2, 1, 0], "Số con, đã xếp đồ, Giáp, Lý trí, Sinh sản")
 	equal(roster.slots.crawler, {"kin": Kins.MAW, "leader": "Dạt", "size": 6}, "Nhóm đủ con đủ phái")
@@ -236,6 +236,23 @@ func test_an_old_battle_starts_over_full() -> bool:
 	found = SaveGame.read()
 	equal([found.how, found.data.stage, found.data.places, found.data.shape, found.data.seed, found.data.orders, found.data.rewarded],
 		[SaveGame.FINE, SaveGame.BATTLE, ["crawler", "dome", "glider"], "ball", 8, ["press", "hold"], true], "Trận đã thắng")
+	SaveGame.clear()
+	return true
+
+
+## Từ bản 5.2.6 đáy biển đổi chỗ, nên chuyến đang dở của bản cũ phải đi lại từ tổ. Mọi thứ khác vẫn còn nguyên.
+func test_a_trip_on_the_old_map_starts_over() -> bool:
+	_use("map-cu")
+	var roster := _roster([4])
+	roster.given["glider"] = "Trôi"
+	var sheet := _trip(roster, "glider", trips.set_out(roster, "glider", trips.turn_for("glider")))
+	_write_as(3, sheet.merged({"played": 5}))
+	var found := SaveGame.read()
+	equal([found.how, found.data.stage, found.data.moved, found.data.played], [SaveGame.FINE, SaveGame.HOME, "map", 5], "Chuyến dở trên map cũ")
+	equal(Roster.unpack(found.data.roster).pack(), roster.pack(), "Đội, thứ mang theo và tên đã đặt")
+	for stage: Dictionary in [{"stage": SaveGame.HOME, "roster": roster.pack()}, {"stage": SaveGame.LESSON, "roster": roster.pack(), "body": "dome"}]:
+		_write_as(3, stage)
+		equal(SaveGame.read().data.stage, stage.stage, "Không ở giữa chuyến thì mở ra đúng chỗ cũ")
 	SaveGame.clear()
 	return true
 

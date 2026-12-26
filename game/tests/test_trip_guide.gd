@@ -101,29 +101,33 @@ func test_warns_before_a_bite() -> bool:
 	return true
 
 
-## Bốn việc ở góc trái: việc xong có dấu, đúng một việc đang sáng, việc phải đếm mùa thì có chấm.
 ## Chỗ đang tới chỉ là chỗ đi ngang thì phải nói đi ngang để tới đâu.
 func test_passing_through_says_where_to() -> bool:
 	var turn := Trip.trip("glider")
 	var state := turn.start()
 	turn.play(state, "second_gap")
 	var now := _advise(TripGuide.new(), turn, state)
-	equal(now.at, "blind_hollow", "ra nước mở thì đi qua Hốc Cụt")
-	ok("Máng Sâu" in now.task, "đi qua Hốc Cụt để tới đâu: " + now.task)
+	equal(now.at, "stone_door", "ra Khoảng Trời thì đi qua Cửa Đá")
+	ok("Cửa Đá" in now.task and "Bậc Nắng" in now.task, "đi qua Cửa Đá để tới đâu: " + now.task)
 	return true
 
 
+## Bốn việc ở góc trái: việc xong có dấu, đúng một việc đang sáng, việc phải đếm mùa thì có chấm.
 func test_four_tasks() -> bool:
 	var turn := Trip.trip("crawler")
 	var state := turn.start({}, 3)
 	var tasks := TripGuide.tasks(turn, state)
 	equal(tasks.size(), 4, "số việc")
 	equal(tasks.map(func(one: Dictionary) -> bool: return one.done), [false, false, false, false], "lúc mới đi chưa xong việc nào")
-	equal([tasks[0].have, tasks[0].all], [0, 2], "mọc thân đếm hai mùa")
+	equal([tasks[0].have, tasks[0].all], [0, 2], "mọc thân cần hai vùng sống")
 	ok(tasks[0].now, "việc đầu tiên đang sáng")
 	turn.play(state, "second_gap")
-	equal(TripGuide.tasks(turn, state)[0].have, 1, "ở đúng nhà một mùa thì đầy một chấm")
-	turn.play(state, "blind_hollow")
+	equal(TripGuide.tasks(turn, state)[0].have, 0, "đi ngang một lối qua thì chưa được chấm nào")
+	for season in 2:
+		turn.play(state, "blind_hollow")
+		equal(TripGuide.tasks(turn, state)[0].have, 1, "ở một vùng sống mấy mùa thì cũng chỉ đầy một chấm")
+	state.group_at = "warm_pool"
+	turn.play(state, "warm_pool")
 	turn.kins.choose(state.groups[0], Kins.ROOT)
 	tasks = TripGuide.tasks(turn, state)
 	ok(tasks[0].done and not tasks[1].done, "mọc thân xong thì có dấu")
@@ -134,7 +138,9 @@ func test_four_tasks() -> bool:
 	turn.kins.choose(state.groups[0], Kins.MAW)
 	ok("Hàm Cát" in TripGuide.tasks(turn, state)[1].text, "đổi ngả thì việc hai đổi theo")
 	turn.kins.choose(state.groups[0], Kins.ROOT)
+	state.blood["warm_pool"] = 3
 	turn.play(state, state.group_at)
+	state.groups[0].size = 4
 	turn.play(state, Turn.CLEAN)
 	tasks = TripGuide.tasks(turn, state)
 	equal(tasks.map(func(one: Dictionary) -> bool: return one.done), [true, true, true, false], "xong ba việc đầu")

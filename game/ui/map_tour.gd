@@ -5,7 +5,7 @@ extends CanvasLayer
 signal closed
 
 const SPOT := preload("res://ui/shaders/spotlight.gdshader")
-const PAGES: Array[String] = ["all", "crawler", "dome", "glider", "flow"]
+const PAGES: Array[String] = ["all", "dome", "glider", "crawler", "flow"]
 const WIDE := 440.0
 const NARROW := 412.0
 ## Chỗ đặt thẻ của từng trang, để thẻ không đè lên chỗ nào đang nói tới.
