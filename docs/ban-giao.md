@@ -2,7 +2,7 @@
 
 Đang ở mốc nào thì xem [Lộ trình](lo-trinh.md). Trang này ghi việc đang dở, lý do và chỗ dễ vấp.
 
-**Cập nhật ngày 25/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
+**Cập nhật ngày 26/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
 
 **Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới nằm ở https://github.com/ngq3076/GameBien, hoặc trong `GameBien.zip` cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
 
@@ -10,6 +10,15 @@
 Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
+
+## Vừa xong: 5.2.1, thấy dòng nước
+
+Nguyên văn: "k có hướng dòng chảy của nước nên cảm giác không biết tính toán như nào. thay vì đến tận nơi rồi rê chuột thì bây giờ có vài đường mờ mờ để biểu thị dòng chảy của nước thì tốt".
+
+- `ui/current_view.gd` dựng cả bản đồ thành một lưới lúc vào màn (chừng 15 phần nghìn giây), `current.gdshader` cho vệt chạy. Hướng lấy từ `board.flows_to`, không có bản chép nào khác.
+- Muốn đậm nhạt hơn thì sửa `CALM`, `BRIGHT`. Muốn thưa hay dày thì sửa `PER_AREA`.
+- Màu đỏ, tím hỏi `BloodView.lying()`, tức là vết đang thấy trên màn hình chứ không phải sổ, vì lúc diễn sổ đã đi trước (L-012).
+- Màu cộng dồn thì chỗ hai dòng gặp nhau trắng xóa, nên shader trộn màu thường. Nước đứng mà vẽ tròn đều thì trông như vòng của nút bấm, nên phải cho méo.
 
 ## Vừa xong: mốc 5.2, luồng chơi cho rõ
 

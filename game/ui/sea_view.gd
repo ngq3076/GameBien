@@ -16,6 +16,8 @@ const SOFT_START := 0.07
 var board: Board
 var noise: Texture2D = preload("res://art/water/noise.png")
 var rush: float = 0.0
+## Quãng nước đã chảy từ đầu, chạy nhanh lúc qua mùa. Bụi và sợi nước cùng dùng số này.
+var flowed: float = 0.0
 var ambient: float = 1.0
 var shake: float = 0.0
 ## Người chơi tắt được rung màn hình trong phần tạm dừng.
@@ -36,7 +38,6 @@ var _aim_zoom: float = 1.0
 var _zooming: float = 0.0
 var _skin := ShaderMaterial.new()
 var _clock: float = 0.0
-var _drift: float = 0.0
 var _lamps: Dictionary[String, Array] = {}
 var _glow: Dictionary[String, Array] = {}
 var _shafts: Array[ShaderMaterial] = []
@@ -187,7 +188,7 @@ func _spring(gap: float, speed: float, delta: float) -> Vector2:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_drift += delta * (0.42 + 3.2 * rush)
+	flowed += delta * (0.42 + 3.2 * rush)
 	_move_camera(minf(delta, 0.1))
 	shake = move_toward(shake, 0.0, delta * 1.2)
 	camera.offset = Vector2(sin(_clock * 51.0), cos(_clock * 43.0)) * 15.0 * shake * shake * float(motion)
@@ -208,7 +209,7 @@ func _process(delta: float) -> void:
 	_skin.set_shader_parameter("lamp_count", count)
 	_light_rims(delta)
 	_skin.set_shader_parameter("clock", _clock)
-	_skin.set_shader_parameter("drift", _drift)
+	_skin.set_shader_parameter("drift", flowed)
 	_skin.set_shader_parameter("rush", rush)
 	_skin.set_shader_parameter("ambient", ambient)
 	if _snow != null:
@@ -220,7 +221,7 @@ func _process(delta: float) -> void:
 		skin.set_shader_parameter("camera_at", at)
 		skin.set_shader_parameter("view_size", view)
 		skin.set_shader_parameter("clock", _clock)
-		skin.set_shader_parameter("push", _drift - _clock * 0.42)
+		skin.set_shader_parameter("push", flowed - _clock * 0.42)
 	for skin in _shafts:
 		skin.set_shader_parameter("clock", _clock)
 

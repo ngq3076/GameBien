@@ -23,6 +23,7 @@ var hud: Hud
 var sea := SeaView.new()
 var preview := PreviewView.new()
 var drifters := DrifterView.new()
+var currents := CurrentView.new()
 var blood := BloodView.new()
 ## Nọc của Hoa Nọc, vẽ như máu mà khác màu.
 var venom := BloodView.new()
@@ -90,6 +91,8 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	_layer(sea, 0)
 	sea.setup(board)
 	sea.lip = Vector4(60.0, 110.0, 60.0, 170.0)
+	_layer(currents, 1)
+	currents.setup(board)
 	_layer(nest, 1)
 	nest.position = board.position(board.data.nest)
 	var light := Node2D.new()
@@ -857,6 +860,7 @@ func _process(delta: float) -> void:
 		_glide(_wander_spot(), 0.62, 0.95)
 	_aim_camera()
 	blood.frame(sea.camera.get_screen_center_position(), sea.view_size())
+	_run_water(delta)
 	venom.frame(sea.camera.get_screen_center_position(), sea.view_size())
 	preview.zoom = sea.camera.zoom.x
 	preview.walls = hud.walls()
@@ -885,6 +889,17 @@ func _process(delta: float) -> void:
 	sound.layer("music/hunt", alert)
 	sound.music.tense = alert
 	sound.music.voices = [voice_of(lead)] as Array[String]
+
+
+## Nước nhuốm màu vết đang nằm trong ô, để thấy ngay mùa sau vết trôi đi đâu.
+func _run_water(delta: float) -> void:
+	currents.asked = hover
+	currents.stained.clear()
+	for id in venom.lying():
+		currents.stained[id] = CurrentView.VENOM
+	for id in blood.lying():
+		currents.stained[id] = CurrentView.BLOOD
+	currents.frame(sea.flowed, _clock, sea.camera.zoom.x, delta)
 
 
 ## Nhóm này nghe bằng nhạc cụ nào. Mới mọc thân thì đã mượn nhạc cụ của phái mình sẽ thành.

@@ -17,6 +17,7 @@ Mỗi khái niệm có đúng một tên trong game và một tên trong code. �
 | Bức Màn | `veil` |
 | Trữ lượng | `reserve` |
 | Hướng nước chảy, ô cuối dòng | `flows_to, downstream` |
+| Vệt nước vẽ trên biển | `current` |
 
 ## Bàn cờ nước
 

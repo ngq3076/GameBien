@@ -1,6 +1,6 @@
 # Vết trong nước
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 "Biển có ký ức" bắt đầu từ cơ chế nhỏ nhất này. Việc gì đàn làm cũng để lại vết trong nước. Vết trôi theo dòng, kẻ khác đọc được, và vết nào lặp đi lặp lại đủ lâu thì biển không quên nữa.
 
@@ -148,6 +148,18 @@ Kỷ chính là một vết hằn lớn cỡ cả đại dương. Người chơi
 
 Hai vết: Máu từ Bản 1, Độc từ Bản 5 cho chiêu của Hoa Nọc. Vết hằn vào ở Bản 6, vì đó là thứ biển nhớ giữa các vòng. Bốn vết còn lại nằm trong [Kho](../../kho.md).
 
+## Nhìn là biết nước chảy đi đâu
+
+Người thiết kế chơi 5.2 rồi nói: không thấy hướng nước thì không tính toán được gì, phải tới tận nơi rê chuột. Đúng vậy, vì cả luật dụ Bầy Mút dựa vào hướng nước (D-061).
+
+- **Lúc nào cũng thấy.** Biển có những vệt mờ chạy từ mỗi ô sang ô mà nước ở đó chảy tới. Vệt đầu to và sáng, đuôi thuôn nhỏ, nên nhìn ảnh đứng yên cũng biết đi về phía nào.
+- **Nước đứng thì chỉ lượn quanh.** Vũng Ấm, Hố Xoáy và Cửa Vực không có vệt nào chạy ra, nghĩa là máu ở đó không trôi đi đâu.
+- **Máu nhuốm màu dòng nước.** Ô đang có máu thì vệt chảy ra từ đó thành đỏ, có nọc thì tím nhạt. Nhìn là biết mùa sau vết sang ô nào.
+- **Rê chuột vào một ô thì vệt của ô đó sáng hơn**, kèm mũi tên nhỏ như cũ.
+- **Qua mùa thì nước chảy nhanh lên**, cùng lúc máu trôi.
+- Vệt lấy thẳng hướng nước từ `flows_to` của bản đồ, nên không bao giờ nói khác luật. `test_current_view.gd` giữ điều đó. Đổi hướng nước trong file bản đồ thì vệt đổi theo.
+- Vệt nằm sát đáy biển, dưới mọi con vật, chữ và dấu xem trước. Màu nhạt hơn viền các ô bơi tới được.
+
 ## Lấy ý từ đâu
 
 - Rain World: mỗi loài có cách riêng để dò ra con mồi và mối đe dọa.
@@ -156,6 +168,7 @@ Hai vết: Máu từ Bản 1, Độc từ Bản 5 cho chiêu của Hoa Nọc. V�
 
 ## History
 
+- 2026-12-26: vệt nước luôn hiện trên biển, có máu thì nhuốm đỏ. D-061, bản 5.2.1.
 - 2026-12-25: lên phái cũng để lại máu. Bản 5.2.
 - 2026-12-24: vết Máu chạy trong game. Bản đang chơi cho cả vết xuôi một ô thay vì chia đôi, để đoán được bằng mắt.
 - 2026-12-24: trang mới, chưa có code. "Biển có ký ức" thành luật gốc theo quyết định D-015.

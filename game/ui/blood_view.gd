@@ -148,6 +148,15 @@ func _trim(after: Dictionary[String, int]) -> void:
 			puff.anchor = puff.at
 
 
+## Những ô đang có vết trên màn hình. Hỏi hình chứ không hỏi sổ, vì lúc diễn thì sổ đã đi trước.
+func lying() -> Array[String]:
+	var found: Array[String] = []
+	for puff in _puffs:
+		if puff.target > 0.0 and puff.t >= 1.0 and not puff.area in found and _board.areas.has(puff.area):
+			found.append(puff.area)
+	return found
+
+
 ## Vệt máu mỏng rỉ ra sau con cá, chỉ để nhìn, không tính vào luật.
 func bleed(at: Vector2) -> void:
 	var puff := _new_puff("trail")

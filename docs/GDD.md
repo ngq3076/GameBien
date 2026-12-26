@@ -227,6 +227,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-058 | 2026-12-25 | Vừa mọc thân thì chọn ngả bằng hai thẻ, rồi vẫn phải làm đủ việc mới lên phái. Lên phái là lột xác, máu loang ra đánh thức Bầy Mút. Sửa D-047 | Phái đến từ số đếm ngầm như 5.1. Chọn thẻ là có phái ngay | Cách chơi của mình vẫn quyết định mình là ai, nhưng giờ là chọn có chủ ý, và chiêu mới có việc để làm ngay | [phai-he](features/phai-he/design.md), [nuoi-dan](features/nuoi-dan/design.md) |
 | D-059 | 2026-12-25 | Trong trận, mỗi lệnh thuộc về một nhóm: Dồn là Trườn, Giữ là Vòm, Vòng sườn là Lướt. Mất nhóm nào mất lệnh đó | Chỉ Vòng sườn cần Mũi Lao, như 5.1 | Nối thẳng việc nuôi với việc đánh. Thử 300 trận mỗi đội thì độ khó gần như không đổi | [chien-dau](features/chien-dau/design.md) |
 | D-060 | 2026-12-25 | Sau mỗi chuyến có buổi tập chừng nửa phút, dùng chính nhóm vừa nuôi để đỡ đúng đòn của nó | Để tới trận thật mới gặp cả ba đòn cùng lúc | Nuôi xong là thấy dùng được ngay | [chien-dau](features/chien-dau/design.md) |
+| D-061 | 2026-12-26 | Hướng nước chảy luôn hiện trên biển bằng những vệt mờ, máu ở đâu thì vệt chảy ra từ đó nhuốm đỏ | Rê chuột vào từng ô mới thấy | Người thiết kế chơi rồi nói: không thấy hướng nước thì không tính được gì | [vet-nuoc](features/vet-nuoc/design.md) |
 
 ## Chờ duyệt
 
