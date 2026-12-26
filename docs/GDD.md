@@ -114,7 +114,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Năm phút đầu | implemented | 1, 5 | Bản chơi đầu tiên, bảy nhịp, hai bài đố. 5.2: Kẻ Nuốt chắn cửa, đàn không bị đánh tan | [design](features/nam-phut-dau/design.md) |
 | Nuôi đàn | implemented | 4, 5 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp. 5.2: ba chuyến, mỗi chuyến một nhóm để đỡ một đòn | [design](features/nuoi-dan/design.md), [từng màn](features/nuoi-dan/man-hinh.md) |
 | Góc nhìn | implemented | 4, 5 | Lia map bằng đẩy mép, kéo, lăn chuột, phím và bản đồ nhỏ. Máy không bao giờ tự đi. 5.2: mỗi chuyến một khung đứng yên | [design](features/goc-nhin/design.md) |
-| Mức đồ họa | designed | 5 | Năm mức từ Rất nhẹ tới Rất cao, Theo máy và Tự chọn. Map nào cũng phải thiết kế đủ mọi mức | [design](features/do-hoa/design.md) |
+| Mức đồ họa | implemented | 5 | Năm mức từ Rất nhẹ tới Rất cao, Theo máy và Tự chọn. Map nào cũng phải thiết kế đủ mọi mức | [design](features/do-hoa/design.md) |
 | Âm thanh | implemented | 4 | Mỗi phái một nhạc cụ, nghe thấy nguy trước khi nhìn thấy, chỉnh riêng nhạc và tiếng động | [design](features/am-thanh/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu, vết Độc của Hoa Nọc. Vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
@@ -287,6 +287,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.8 (2026-12-26):** năm mức đồ họa, map nào cũng phải thiết kế đủ mọi mức. D-079. Vào game ở 5.2.9.
 
 **0.7 (2026-12-26):** tông tối của map, vũng nhỏ giữa đáy sâu. D-078. Vào game ở 5.2.8.
 **0.6 (2026-12-26):** người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map tối giản, chỉ số bằng số và cách xếp quân. D-068 tới D-074. Map mới, địa hình, giọng lời vào game ở 5.2.6, chỉ số và xếp quân ở 5.2.7.

@@ -1,6 +1,6 @@
 # Mức đồ họa
 
-**Status:** designed · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Người thiết kế dặn: máy đời cũ cũng phải chơi được mà không lỗi hình, máy mạnh thì được đẹp hơn, và **map nào làm sau này cũng phải thiết kế đủ mọi mức** (D-079).
 
@@ -60,4 +60,5 @@ Tạm dừng, chọn **Đồ họa**. Chỉnh được độ nét, đáy biển,
 
 ## History
 
-- 2026-12-26: viết trang này, vẽ thử năm mức, chờ người thiết kế duyệt hình.
+- 2026-12-26: người thiết kế duyệt hình, mức Rất cao làm lại cho đẹp hơn hẳn. Bản 5.2.9.
+- 2026-12-26: viết trang này, vẽ thử năm mức.

@@ -11,7 +11,17 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.8, hết màng xanh và tông tối
+## Vừa xong: 5.2.9, năm mức đồ họa
+
+Nguyên văn: "tôi cần tối ưu đến các đời máy cũ hơn nữa", "Rất cao cần đẹp hơn nữa", "cập nhật quy tắc thiết kế đồ họa cho map để ở các bản sau sẽ thiết kế đầy đủ các mức đồ họa". D-079, trang [Mức đồ họa](features/do-hoa/design.md).
+
+- Bảng mức ở `ui/looks.gd`. Mức Nhẹ và Rất nhẹ vẽ nền một lần vào ảnh rồi đọc lại (`sea_view.gd`, hàm `_bake`), nên đổi nền thì phải vẽ lại ảnh đó.
+- Mọi shader đáy biển dùng chung `sea_floor.gdshaderinc`. Phần riêng của Rất cao nằm trong `#ifdef RICH`, sửa ở đó thì mức khác không đổi.
+- Đá nhô khối dựa vào bề cao đã làm mượt ở kênh lam, hàng cuối của `ground.png`. Dùng bề cao chưa làm mượt thì đá bị xé thành vệt.
+- `#dohoa=4` ở cuối địa chỉ ép một mức. `thu_trinh_duyet.js muc=1,5,2,3,4` mở từng mức, đo độ sáng so với mức Cao, thử cả lúc card sập.
+- Đo trên máy không card thì Rất cao nặng gấp đôi Cao. Chưa ai thử trên card đời cũ thật.
+
+## 5.2.8, hết màng xanh và tông tối
 
 Nguyên văn: "sao cái map của tôi trông như bị lóe xanh vậy", "tôi cần nó có cảm giác là một vùng nước nhỏ sâu dưới biển hơn". D-078, L-029.
 
