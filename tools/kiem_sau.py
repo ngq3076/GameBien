@@ -28,12 +28,18 @@ def in_browser(godot):
     if not spot:
         return "hỏng", ["Không tìm thấy nút Chơi lại trong menu tạm dừng"]
     subprocess.run([sys.executable, str(ROOT / "tools" / "dong_goi.py")], check=True, capture_output=True)
-    done = subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html"), spot[1]], capture_output=True, timeout=400)
-    log = (done.stdout + done.stderr).decode("utf-8", "replace")
-    bad = [line for line in log.splitlines() if line.startswith("LỖI")]
-    if done.returncode and not bad:
-        bad = ["Trình duyệt không chạy tới cuối: " + log.strip()[-400:]]
-    return (re.findall(r"^xong (.+)$", log, re.M) or ["hỏng"])[0], bad
+    # Chơi thật một lượt, và mở ở từng mức đồ họa trên card chỉ có giới hạn thấp nhất. Hai việc chạy cùng lúc
+    with ThreadPoolExecutor(2) as pool:
+        done = list(pool.map(lambda how: subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html"), how], capture_output=True, timeout=400), (spot[1], "muc=5,2,3,4")))
+    said, bad = [], []
+    for one in done:
+        log = (one.stdout + one.stderr).decode("utf-8", "replace")
+        wrong = [line for line in log.splitlines() if line.startswith("LỖI")]
+        if one.returncode and not wrong:
+            wrong = ["Trình duyệt không chạy tới cuối: " + log.strip()[-400:]]
+        bad += wrong
+        said += re.findall(r"^xong (.+)$", log, re.M) or ["hỏng"]
+    return "; ".join(said), bad
 
 
 def main():

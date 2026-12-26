@@ -3,6 +3,14 @@ extends Node2D
 ## Đáy biển, đèn của mọi sinh vật, cột nắng, và máy quay.
 
 const FLOOR := preload("res://ui/shaders/sea_floor.gdshader")
+const FLOOR_RICH := preload("res://ui/shaders/sea_floor_rich.gdshader")
+const FLOOR_LIGHT := preload("res://ui/shaders/sea_floor_light.gdshader")
+const FLOOR_BAKE := preload("res://ui/shaders/sea_floor_bake.gdshader")
+const PAINTINGS: Array[String] = ["floor_light", "floor_color", "floor_shape"]
+## Lens gọi cả nhóm này khi đổi mức đồ họa.
+const GROUP := "dressed_sea"
+## Nền vẽ sẵn cho mức nhẹ nhỏ hơn bản đồ chừng này lần.
+const BAKE_SHRINK := 2.0
 const SHAFTS := preload("res://ui/shaders/shafts.gdshader")
 const SNOW := preload("res://ui/shaders/snow.gdshader")
 const MAX_LAMPS := 14
@@ -41,6 +49,10 @@ var _clock: float = 0.0
 var _lamps: Dictionary[String, Array] = {}
 var _glow: Dictionary[String, Array] = {}
 var _shafts: Array[ShaderMaterial] = []
+var _shaft_rects: Array[ColorRect] = []
+## Ảnh nền vẽ sẵn, chỉ có ở mức nhẹ.
+var _baked: SubViewport
+var _dressed: Dictionary = {}
 var _snow: ColorRect
 
 
@@ -53,9 +65,6 @@ func setup(from: Board) -> void:
 	floor_rect.position = Vector2(-SKIRT, -SKIRT)
 	floor_rect.size = size - floor_rect.position * 2.0
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_skin.shader = FLOOR
-	for name_: String in ["floor_light", "floor_color", "floor_shape"]:
-		_skin.set_shader_parameter(name_, load("res://art/zone_1/%s.webp" % name_))
 	_skin.set_shader_parameter("noise_tex", noise)
 	_skin.set_shader_parameter("caustics_tex", preload("res://art/water/caustics.png"))
 	_skin.set_shader_parameter("dust_tex", preload("res://art/water/dust.png"))
@@ -65,6 +74,8 @@ func setup(from: Board) -> void:
 	_place_water()
 	floor_rect.material = _skin
 	add_child(floor_rect)
+	add_to_group(GROUP)
+	dress(Lens.pace.look())
 	camera.limit_left = int(-SKIRT)
 	camera.limit_top = int(-SKIRT)
 	camera.limit_right = int(size.x + SKIRT)
@@ -73,6 +84,57 @@ func setup(from: Board) -> void:
 	camera.make_current()
 	# Đổi cỡ cửa sổ thì dựng lại khung ngay, kể cả lúc đang tạm dừng
 	get_viewport().size_changed.connect(_process.bind(0.0))
+
+
+## Khoác mức đồ họa lên biển. Mức nào cũng phải còn đủ loại đất, viền ô và chiều xoáy, vì đó là thứ để tính đường.
+func dress(level: Dictionary) -> void:
+	_dressed = level
+	var was := _skin.shader
+	_skin.shader = [FLOOR_LIGHT, FLOOR, FLOOR_RICH][level.floor]
+	if _skin.shader != was:
+		if level.floor == 0:
+			_bake()
+		else:
+			_hang(_skin)
+			_skin.set_shader_parameter("baked", null)
+			if _baked != null:
+				_baked.queue_free()
+				_baked = null
+	_skin.set_shader_parameter("dusty", 1.0 if level.water > 0 else 0.0)
+	for rect in _shaft_rects:
+		rect.visible = level.water > 0
+	if _snow != null:
+		_snow.visible = level.water > 0
+		(_snow.material as ShaderMaterial).set_shader_parameter("rich", level.water > 1)
+
+
+func _hang(skin: ShaderMaterial, on: bool = true) -> void:
+	for name_ in PAINTINGS:
+		skin.set_shader_parameter(name_, load("res://art/zone_1/%s.webp" % name_) if on else null)
+
+
+## Vẽ cả đáy biển đúng một lần vào một ảnh, rồi trả ba bức tranh lớn lại cho bộ nhớ của card.
+func _bake() -> void:
+	var size := Vector2(board.data.size[0], board.data.size[1])
+	_baked = SubViewport.new()
+	_baked.disable_3d = true
+	_baked.size = Vector2i(size / BAKE_SHRINK)
+	_baked.size_2d_override = Vector2i(size)
+	_baked.size_2d_override_stretch = true
+	_baked.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var rect := ColorRect.new()
+	rect.size = size
+	var skin := _skin.duplicate() as ShaderMaterial
+	skin.shader = FLOOR_BAKE
+	skin.set_shader_parameter("skirt", 0.0)
+	skin.set_shader_parameter("baked", null)
+	_hang(skin)
+	rect.material = skin
+	_baked.add_child(rect)
+	add_child(_baked)
+	_skin.set_shader_parameter("baked", _baked.get_texture())
+	_hang(_skin, false)
+	RenderingServer.frame_post_draw.connect(rect.queue_free, CONNECT_ONE_SHOT)
 
 
 ## Chỗ nước xoáy và các máng nước: ở đâu, chảy về đâu. Lấy từ bản đồ nên luôn đúng chiều với luật.
@@ -104,6 +166,8 @@ func add_shafts(parent: Node, at: Vector2, size: float, power: float) -> void:
 	rect.material = skin
 	parent.add_child(rect)
 	_shafts.append(skin)
+	_shaft_rects.append(rect)
+	rect.visible = _dressed.water > 0
 
 
 ## Lớp bụi gần mắt nhất, phủ kín khung hình.
@@ -113,7 +177,10 @@ func add_snow(parent: Node) -> void:
 	var skin := ShaderMaterial.new()
 	skin.shader = SNOW
 	skin.set_shader_parameter("dust_tex", preload("res://art/water/dust.png"))
+	skin.set_shader_parameter("noise_tex", noise)
+	skin.set_shader_parameter("rich", _dressed.water > 1)
 	_snow.material = skin
+	_snow.visible = _dressed.water > 0
 	parent.add_child(_snow)
 
 

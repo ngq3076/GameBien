@@ -60,12 +60,29 @@ html,body{margin:0;height:100%;background:#02070b;overflow:hidden;color:#cfe6ea;
 canvas{display:block;position:absolute;inset:0;outline:none;touch-action:none}
 #wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
 #bar{width:min(320px,60vw);height:3px;background:#12303a;border-radius:2px;overflow:hidden}
+#wait p{margin:0;max-width:34em;color:#9fbcc2}#wait button{font:inherit;color:#ffc26b;background:#1a170d;border:2px solid #ffc26b;border-radius:6px;padding:10px 22px;cursor:pointer}
 #fill{height:100%;width:0;background:#ffc26b;transition:width .25s}
 </style></head><body>
 <canvas id="canvas" tabindex="-1"></canvas>
 <div id="wait"><div id="say">Đang mở nước</div><div id="bar"><div id="fill"></div></div></div>
 /*DATA*/<script>/*ENGINE*/</script>
 <script>
+// Che cả màn bằng một lời báo, kèm một nút nếu có việc để làm. Trình duyệt và card hỏng kiểu gì cũng phải nói rõ cách qua.
+function tell(title, more, button, act) {
+  const box = document.getElementById('wait') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wait' }));
+  box.style.background = '#02070b'; box.replaceChildren();
+  box.appendChild(Object.assign(document.createElement('div'), { textContent: title }));
+  box.appendChild(Object.assign(document.createElement('p'), { textContent: more }));
+  if (button) box.appendChild(Object.assign(document.createElement('button'), { textContent: button, onclick: act }));
+}
+// Card yếu hay hết bộ nhớ thì trình duyệt cắt ngang phần vẽ, engine chỉ biết hiện một câu tiếng Anh. Mở lại ở mức nhẹ hơn.
+const plainAlert = window.alert.bind(window);
+window.alert = (text) => {
+  if (!/context lost/i.test(text)) return plainAlert(text);
+  const lower = /dohoa=(3|4)/.test(location.hash) ? 4 : 3;   // số của Looks: 3 là Nhẹ, 4 là Rất nhẹ
+  tell('Card đồ họa vừa ngắt giữa chừng', 'Máy hết sức hoặc hết bộ nhớ hình. Game mở lại từ chỗ đã lưu gần nhất, với đồ họa nhẹ hơn. Muốn đổi lại thì vào Tạm dừng, chọn Đồ họa.', 'Mở lại ở mức nhẹ',
+    () => { location.hash = 'dohoa=' + lower; location.reload(); });
+};
 const PACKED = /*FILES*/;   // tên file và số byte sau khi nén
 const SIZES = /*SIZES*/;
 const say = (t) => { document.getElementById('say').textContent = t; };
@@ -96,6 +113,12 @@ if (window.AudioWorklet) {
 (async () => {
   try {
     if (!window.WebGL2RenderingContext || !window.WebAssembly || !window.DecompressionStream) { say('Trình duyệt này cũ quá. Mở bằng Chrome hoặc Edge bản mới nhé.'); return; }
+    const probe = document.createElement('canvas').getContext('webgl2');
+    if (!probe) {
+      tell('Trình duyệt chưa dùng được card đồ họa', 'Vào Cài đặt của trình duyệt, tìm chữ "đồ họa", bật mục dùng khả năng tăng tốc đồ họa khi có thể, rồi mở lại trình duyệt. Vẫn không được thì cập nhật trình điều khiển của card, hoặc thử Chrome, Edge, Firefox bản mới.');
+      return;
+    }
+    const drop = probe.getExtension('WEBGL_lose_context'); if (drop) drop.loseContext();
     const names = Object.keys(PACKED); let k = 0;
     for (const n of names) { await unpack(n); fill(0.4 * ++k / names.length); await new Promise((r) => setTimeout(r)); }
     const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });

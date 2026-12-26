@@ -14,8 +14,6 @@ static var file_path: String = "user://lua-chon.cfg"
 const KEYS: Array[String] = ["guide", "music", "sound", "motion", "big_text", "calm", "edges", "clarity"]
 ## Nhạc và tiếng động có bốn mức, bấm là xuống một mức, hết thì vòng lại to nhất.
 const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
-## Độ nét của biển, theo thứ tự của Pace. Chữ và nút lúc nào cũng nét.
-const CLARITY: Array[String] = ["auto", "high", "middle", "light"]
 
 ## Đặt trước khi vào cây: đang ở chuyến nuôi thêm thì có thêm nút bỏ chuyến.
 var can_quit_trip: bool = false
@@ -29,13 +27,14 @@ var big_text: bool = false
 var calm: bool = false
 ## Đẩy chuột ra mép màn hình thì lia bản đồ.
 var edges: bool = true
-## Tự chỉnh thì game canh theo sức máy.
-var clarity: int = Pace.AUTO
+## Mức đồ họa, theo số của Looks. Chữ và nút lúc nào cũng nét.
+var clarity: int = Looks.AUTO
 var _box := VBoxContainer.new()
 var _dim := ColorRect.new()
 var _gear := Button.new()
 var _help := Button.new()
 var _book := HowTo.new()
+var _art := GraphicsSheet.new()
 var _buttons: Dictionary[String, Button] = {}
 
 
@@ -78,6 +77,17 @@ func _ready() -> void:
 	_corner(_help, Words.of("how_to", "button"), 134.0, 78.0, open_book)
 	add_child(_book)
 	_book.closed.connect(func() -> void: get_tree().paused = _box.visible)
+	add_child(_art)
+	_art.level = clarity
+	_art.parts = Lens.pace.parts.duplicate()
+	_art.picked.connect(func() -> void:
+		clarity = _art.level
+		Lens.pace.parts = _art.parts.duplicate()
+		_refresh()
+		_save())
+	_art.closed.connect(func() -> void:
+		_show(true)
+		_buttons["clarity"].grab_focus())
 	_show(false)
 	_refresh()
 
@@ -113,7 +123,7 @@ func toggle() -> void:
 
 ## Rời cửa sổ giữa trận thì tự dừng, khỏi bị đánh lúc không nhìn.
 func hold() -> void:
-	if not _box.visible and not _book.visible:
+	if not _box.visible and not _book.visible and not _art.visible:
 		toggle()
 
 
@@ -144,8 +154,12 @@ func _button(text: String, act: Callable, into: Container = _box, wide: float = 
 
 func _toggle(key: String) -> void:
 	if key == "clarity":
-		clarity = (clarity + 1) % CLARITY.size()
-	elif get(key) is int:
+		_show(false)
+		_gear.visible = false
+		_help.visible = false
+		_art.open()
+		return
+	if get(key) is int:
 		set(key, posmod(int(get(key)) - 1, LEVELS.size()))
 	else:
 		set(key, not get(key))
@@ -155,14 +169,12 @@ func _toggle(key: String) -> void:
 
 func _refresh() -> void:
 	for key in KEYS:
-		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("screen", _state_of(key))]
+		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("graphics", Looks.NAMES[clarity]) if key == "clarity" else Words.of("screen", _state_of(key))]
 	Lens.pace.choice = clarity
 	changed.emit()
 
 
 func _state_of(key: String) -> String:
-	if key == "clarity":
-		return CLARITY[clarity]
 	return LEVELS[get(key)] if get(key) is int else ("on" if get(key) else "off")
 
 
@@ -175,7 +187,12 @@ func _load() -> void:
 				# Bản 4.3 trở về trước chỉ có một nút bật tắt chung
 				kept = 3 if kept else 0
 				music = kept
-			set(key, clampi(kept, 0, 3) if get(key) is int else kept)
+			set(key, clampi(kept, 0, Looks.CUSTOM if key == "clarity" else 3) if get(key) is int else kept)
+		for part in Looks.PARTS:
+			Lens.pace.parts[part] = clampi(int(file.get_value("do_hoa", part, Lens.pace.parts[part])), 0, Looks.PARTS[part] - 1)
+	var forced := Lens.forced()
+	if forced >= 0:
+		clarity = forced
 
 
 ## Trả mọi lựa chọn về lúc mới cài.
@@ -188,6 +205,8 @@ func _save() -> void:
 	var file := ConfigFile.new()
 	for key in KEYS:
 		file.set_value("lua_chon", key, get(key))
+	for part in Looks.PARTS:
+		file.set_value("do_hoa", part, Lens.pace.parts[part])
 	file.save(file_path)
 
 
@@ -195,6 +214,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if _book.visible:
 			_book.close()
+		elif _art.visible:
+			_art.close()
 		else:
 			toggle()
 		get_viewport().set_input_as_handled()

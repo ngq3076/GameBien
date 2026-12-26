@@ -1,6 +1,9 @@
 // Mở bản .html thật bằng Chromium, bấm như người chơi, xem có lỗi hay màn hình trống không.
 //   node tools/thu_trinh_duyet.js build/NamPhutDau.html 640,505 [thư mục lưu ảnh]
 // Số thứ hai là chỗ nút Chơi lại, kiem_sau.py hỏi game rồi đưa vào.
+//   node tools/thu_trinh_duyet.js build/NamPhutDau.html muc=4,3,5 [thư mục lưu ảnh]
+// Mở lần lượt ở từng mức đồ họa (số của Looks) trên một card chỉ đủ giới hạn thấp nhất mà WebGL 2 cho phép,
+// rồi cho card sập giữa chừng xem trang có mời mở lại ở mức nhẹ không.
 // Cần Playwright. Biến CHROMIUM trỏ tới file chạy Chromium nếu Playwright không tự tìm thấy.
 const path = require('path');
 const find = () => {
@@ -21,10 +24,27 @@ const faults = [];
   page.on('console', (m) => { if (m.type() === 'error' || /ERROR/.test(m.text())) faults.push(m.text().split('\n')[0]); });
   page.on('pageerror', (e) => faults.push(String(e)));
   // Máy này cho shader dùng 32 ảnh, card thật thường chỉ có 16. Ép về 16 thì ảnh nào thừa sẽ vẽ sai như trên máy người chơi (L-029)
-  await page.addInitScript(() => {
+  const levels = /^muc=/.test(replay) ? replay.slice(4).split(',') : [];
+  await page.addInitScript((least) => {
     const base = WebGL2RenderingContext.prototype, ask = base.getParameter;
-    base.getParameter = function (what) { return what === this.MAX_TEXTURE_IMAGE_UNITS ? 16 : ask.call(this, what); };
-  });
+    const low = { [base.MAX_TEXTURE_IMAGE_UNITS]: 16 };
+    // Bảng giới hạn thấp nhất của OpenGL ES 3.0, riêng cỡ ảnh lấy 4096 vì card nào chạy được WebGL 2 cũng có
+    if (least) Object.assign(low, { [base.MAX_COMBINED_TEXTURE_IMAGE_UNITS]: 32, [base.MAX_VERTEX_TEXTURE_IMAGE_UNITS]: 16, [base.MAX_TEXTURE_SIZE]: 4096,
+      [base.MAX_FRAGMENT_UNIFORM_VECTORS]: 224, [base.MAX_VERTEX_UNIFORM_VECTORS]: 256, [base.MAX_VARYING_VECTORS]: 15, [base.MAX_UNIFORM_BLOCK_SIZE]: 16384 });
+    base.getParameter = function (what) { return what in low ? low[what] : ask.call(this, what); };
+    // Card thật thì báo lỗi lúc ghép shader. Máy này rộng hơn nên phải tự đếm
+    const link = base.linkProgram;
+    base.linkProgram = function (program) {
+      link.call(this, program);
+      if (!least) return;
+      let images = 0;
+      for (let i = 0; i < this.getProgramParameter(program, this.ACTIVE_UNIFORMS); i++) {
+        const one = this.getActiveUniform(program, i);
+        if ([this.SAMPLER_2D, this.SAMPLER_2D_ARRAY, this.SAMPLER_CUBE, this.SAMPLER_3D].includes(one.type)) images += one.size;
+      }
+      if (images > 16) console.error('một shader dùng ' + images + ' ảnh, card yếu chỉ có 16');
+    };
+  }, levels.length > 0);
   // Hình phải có chỗ sáng chỗ tối. Nền trống thì gần như một màu.
   const look = async (name) => {
     const shot = await page.screenshot(out ? { path: path.join(out, name + '.png') } : {});
@@ -44,10 +64,35 @@ const faults = [];
   };
   const click = (x, y, many = 1) => page.mouse.click(x / 2, y / 2, { clickCount: many });
   const wait = (ms) => page.waitForTimeout(ms);
+  const seen = [];
+  if (levels.length) {
+    for (const level of levels) {
+      await page.goto('about:blank');
+      await page.goto('file://' + path.resolve(file) + '#dohoa=' + level);
+      await page.waitForFunction(() => !document.getElementById('wait'), null, { timeout: 90000 });
+      await wait(3000);
+      await page.keyboard.press('Space'); await wait(7000);
+      seen.push('mức ' + level + ' ' + await look('muc-' + level));
+    }
+    await page.evaluate(() => document.getElementById('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    const button = page.locator('#wait button');
+    await button.waitFor({ timeout: 5000 }).catch(() => faults.push('card sập mà trang không mời mở lại'));
+    if (out) await page.screenshot({ path: path.join(out, 'card-sap.png') });
+    if (await button.count()) {
+      await button.click();
+      await page.waitForFunction(() => !document.getElementById('wait') && /dohoa=[34]/.test(location.hash), null, { timeout: 90000 }).catch(() => faults.push('card sập rồi mở lại không được'));
+    }
+    await browser.close();
+    // Lỗi engine kêu ngay lúc card vừa sập là chuyện đương nhiên
+    const real = [...new Set(faults)].filter((fault) => !/context|CONTEXT_LOST/i.test(fault));
+    for (const fault of real) console.log('LỖI trình duyệt: ' + fault);
+    console.log(`xong ${seen.length} mức đồ họa, ${seen.join(', ')}`);
+    process.exit(real.length ? 1 : 0);
+  }
   await page.goto('file://' + path.resolve(file));
   await page.waitForFunction(() => !document.getElementById('wait'), null, { timeout: 90000 });
   await wait(6000);
-  const seen = [await look('mo-dau')];
+  seen.push(await look('mo-dau'));
   await page.keyboard.press('Space'); await wait(12000);
   seen.push(await look('choi'));
   // Tạm dừng, chơi lại bằng bấm đúp, ba lần liền: đúng chỗ người thiết kế từng gặp lỗi

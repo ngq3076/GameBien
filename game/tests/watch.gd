@@ -222,7 +222,7 @@ func _trip(run: TripScreen) -> Array[String]:
 func _clock(tree: SceneTree, scene: Node, buttons: Array[BaseButton], delta: float) -> Array[String]:
 	var wrong: Array[String] = []
 	var menu: PauseMenu = scene.get("_menu")
-	var open := menu != null and menu.is_inside_tree() and (menu._box.visible or menu._book.visible)
+	var open := menu != null and menu.is_inside_tree() and (menu._box.visible or menu._book.visible or menu._art.visible)
 	if tree.paused != open:
 		wrong.append("game %s mà menu %s" % ["đang dừng" if tree.paused else "vẫn chạy", "đang mở" if open else "không mở"])
 	var busy: Variant = scene.get("busy") if scene is TripScreen else scene.get("_busy")
