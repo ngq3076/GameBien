@@ -13,6 +13,8 @@ const PUFF := preload("res://art/water/puff.png")
 const MIDDLE := Vector2(2560.0, 1370.0)
 const ZOOM := 0.55
 const STREAKS := 46
+## Lúc xếp quân cả sân nhấc lên chừng này, chừa đáy màn hình cho bảng chỉ số.
+const LIFT := 108.0
 
 var formations := Formations.new()
 ## Hình đội hình đang đứng, tên trong data/formations.json.
@@ -106,7 +108,7 @@ func line_up(bodies: Array[String], lineages: Array[String], sizes: Array[int]) 
 ## Chỗ đứng của nhóm thứ mấy trong đội hình.
 func spot(row: int) -> Vector2:
 	var at: Array = formations.shapes[shape].spots[row]
-	return MIDDLE + Vector2(at[0], at[1])
+	return MIDDLE + Vector2(at[0], at[1] - (LIFT if choosing else 0.0))
 
 
 ## Đứng theo hướng nào và cách nhau bao xa ở chỗ đó.
@@ -437,11 +439,22 @@ func in_place(row: int) -> bool:
 	return rows[row].center.distance_to(spot(row)) < 170.0
 
 
+## Bản vẽ thử: lúc xếp quân thì lùi ra và đưa sân lên cao, chừa đáy màn hình cho bảng chỉ số.
+func step_back(on: bool) -> void:
+	choosing = on
+	_sea.zoom = 0.46 if on else ZOOM
+	boss.position.y = -LIFT if on else 0.0
+	for i in rows.size():
+		_send(i, spot(i), 0.7)
+
+
 ## Chỗ đặt tên một hàng, tính trên màn hình.
 func label_at(row: int) -> Vector2:
 	# Nhóm đứng thấp thì tên để phía trên, khỏi đè lên lời dẫn. Lúc chọn đội hình lời dẫn dài hơn nên nhóm xếp dọc cũng vậy
-	var low := spot(row).y > MIDDLE.y + 100.0 or (choosing and absf(rows[row].rank_way.x) < 0.1)
-	return get_canvas_transform() * (spot(row) + Vector2(0.0, -_half(row).y - 60.0 if low else _half(row).y + 34.0))
+	var low := spot(row).y > MIDDLE.y + 100.0 or choosing
+	var at := get_canvas_transform() * (spot(row) + Vector2(0.0, -_half(row).y - 60.0 if low else _half(row).y + 34.0))
+	# Khỏi chui vào dòng tên đội hình ở trên cùng
+	return Vector2(at.x, maxf(at.y, 84.0)) if choosing else at
 
 
 func _process(delta: float) -> void:

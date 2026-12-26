@@ -25,6 +25,8 @@ var state: BattleState
 var arena := ArenaView.new()
 var coach := BattleCoach.new()
 var panel := BattlePanel.new()
+var sheet := LineUpSheet.new()
+var sheet_layer := CanvasLayer.new()
 ## Máy tự chơi thì đặt sẵn, để lần nào quay phim cũng ra cùng một trận.
 var seed_: int = -1
 ## Ba nhóm theo chỗ đứng: {body, name, kin, size, home}. Chỗ của nhóm chưa nuôi thì kin rỗng.
@@ -93,6 +95,10 @@ func _ready() -> void:
 	arena.shape = shape
 	panel.shape = shape
 	arena.line_up(_bodies(), _lineages(), _sizes())
+	sheet.kins = _kins.lineages if _kins.has("lineages") else _kins
+	add_child(sheet_layer)
+	sheet_layer.layer = 61
+	sheet_layer.add_child(sheet)
 	create_tween().tween_property(arena, "dark", 0.0, 0.9)
 	arena.sound.wake()
 	arena.sound.layer("deep", 0.6)
@@ -176,7 +182,7 @@ func _sizes() -> Array[int]:
 
 func _choose_shape() -> void:
 	panel.show_orders([], {}, true)
-	arena.choosing = true
+	arena.step_back(true)
 	_hud.objective = Words.of("battle", "drill_line_up_goal" if drill else "line_up_goal")
 	_tell_shape()
 	_busy = false
@@ -185,10 +191,18 @@ func _choose_shape() -> void:
 
 ## Nói đội hình này đỡ gì giỏi, đỡ gì dở, và Kẻ Nuốt hay ra đòn gì.
 func _tell_shape() -> void:
-	var line := Words.of("battle", "foe") + " " + Words.of("formation", shape + "_does")
-	if shape == battle.formations.best_for(battle.boss.moves):
-		line += " " + Words.of("formation", "fits")
-	_hud.tell(line, Words.by_hand("battle", "line_up_do" if _held < 0 else "trade_do", _by_touch).replace("{kin}", _kins[crew[maxi(_held, 0)].kin].name))
+	sheet.shape = shape
+	sheet.crew = crew
+	_hud.objective = Words.of("line_up", "about_" + shape)
+
+
+## Bản vẽ thử của bài học xếp quân: mỗi bước một đòn, sáng đúng hai nhóm cần đổi chỗ.
+func teach(step: int) -> void:
+	sheet.stats = false
+	sheet.only = ["", "gulp", "sweep", "lunge"][step]
+	arena.offered.assign([[], [0, 1], [1, 2], []][step])
+	_hud.objective = Words.of("line_up", "learn_goal")
+	_hud.tell(Words.of("line_up", "learn_%d" % step), Words.of("line_up", "learn_%d_do" % step))
 
 
 func reshape(to: String) -> void:
@@ -225,10 +239,11 @@ func fight() -> void:
 	if seed_ < 0:
 		seed_ = randi()
 	state = battle.line_up(_lineages(), seed_, _sizes(), shape, lesson)
+	sheet.visible = false
 	_held = -1
 	arena.picked = -1
 	panel.fighting = true
-	arena.choosing = false
+	arena.step_back(false)
 	arena.sound.play("giant", 0.9)
 	_set_goal()
 	if not battle.practice:
@@ -413,11 +428,11 @@ func _process(delta: float) -> void:
 	for i in arena.rows.size():
 		var many := arena.rows[i].cells.size()
 		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
-		if many > 0 and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
+		if many > 0 and crew[i].kin != "" and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
 			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("trip", "size").format({"n": many})]]
 			if state == null:
 				# Đang xếp đội thì nói luôn phái này giỏi gì, vào trận rồi thì thôi cho đỡ rối
-				lines.append(Words.of("battle", "role_" + str(crew[i].kin)))
+				lines = [Words.of("line_up", "short_%s_%d" % [shape, i]), _kins[crew[i].kin].name]
 			panel.names.append({"lines": lines, "at": arena.label_at(i), "hot": i in arena.threatened})
 
 
