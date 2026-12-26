@@ -9,6 +9,7 @@
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
 - **5.2.3:** một đường lẻ thì không giống nước, nên thành chùm sáu sợi. Mốc đầu tiên duyệt hình trước khi làm (D-062).
+- **5.2.4:** người chơi tự đặt tên đầu đàn, một lần cho mỗi nhóm. Ba thế cờ chơi bằng dạng đã nuôi được. Chiêu nào cũng có tờ mô tả kèm cảnh mẫu (D-063 tới D-065).
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
 - Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
@@ -95,6 +96,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.1` | Thấy dòng nước | [2113dda](https://github.com/ngq3076/GameBien/tree/2113dda541d8a4d582043d40c0b6f4fc4c893210) |
 | `ban-5.2.2` | Dòng nước mờ và thưa, luật duyệt hình trước | [b1cf5c8](https://github.com/ngq3076/GameBien/tree/b1cf5c8b694544b46b4c38b0b6e727eeb990ded9) |
 | `ban-5.2.3` | Dòng nước thành chùm | [5e2432f](https://github.com/ngq3076/GameBien/tree/5e2432fc73f13083ee45302bc4df0b4d5ef507ae) |
+| `ban-5.2.4` | Đặt tên đầu đàn, thế cờ đủ năm dạng, tờ mô tả chiêu | [fe96241](https://github.com/ngq3076/GameBien/tree/fe962416b6574b85b25662c42cdd63cc35ad8a1d) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
