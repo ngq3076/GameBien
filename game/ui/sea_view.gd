@@ -54,7 +54,7 @@ func setup(from: Board) -> void:
 	floor_rect.size = size - floor_rect.position * 2.0
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skin.shader = FLOOR
-	for name_: String in ["floor_light", "floor_color", "floor_shape"]:
+	for name_: String in ["floor_light", "floor_color", "floor_shape", "terrain_a", "terrain_b"]:
 		_skin.set_shader_parameter(name_, load("res://art/zone_1/%s.webp" % name_))
 	_skin.set_shader_parameter("noise_tex", noise)
 	_skin.set_shader_parameter("caustics_tex", preload("res://art/water/caustics.png"))
@@ -62,6 +62,7 @@ func setup(from: Board) -> void:
 	_skin.set_shader_parameter("flow_tex", preload("res://art/water/flow.png"))
 	_skin.set_shader_parameter("world", size)
 	_skin.set_shader_parameter("skirt", SKIRT)
+	_place_water()
 	floor_rect.material = _skin
 	add_child(floor_rect)
 	camera.limit_left = int(-SKIRT)
@@ -72,6 +73,22 @@ func setup(from: Board) -> void:
 	camera.make_current()
 	# Đổi cỡ cửa sổ thì dựng lại khung ngay, kể cả lúc đang tạm dừng
 	get_viewport().size_changed.connect(_process.bind(0.0))
+
+
+## Chỗ nước xoáy và các máng nước: ở đâu, chảy về đâu. Lấy từ bản đồ nên luôn đúng chiều với luật.
+func _place_water() -> void:
+	var streams: Array[Vector4] = []
+	for id in board.areas:
+		var at := board.position(id)
+		var to := board.flows_to(id)
+		if board.areas[id].terrain == "stream" and to != "":
+			var way := (board.position(to) - at).normalized()
+			streams.append(Vector4(at.x, at.y, way.x, way.y))
+		elif board.areas[id].terrain == "open_water" and to == "":
+			_skin.set_shader_parameter("whirl", Vector4(at.x, at.y, float(board.areas[id].radius), 0.0))
+	while streams.size() < 4:
+		streams.append(Vector4(-9999.0, -9999.0, 1.0, 0.0))
+	_skin.set_shader_parameter("streams", streams)
 
 
 ## Thêm cột nắng lên trên mọi sinh vật.
