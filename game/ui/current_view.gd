@@ -22,7 +22,7 @@ const BRIGHT := 0.95
 const MARKED := 0.92
 ## Một đường sống bao lâu và nghỉ bao lâu, tính bằng giây lúc nước chảy bình thường.
 const LIFE := Vector2(4.2, 6.4)
-const REST := Vector2(0.8, 3.4)
+const REST := Vector2(1.6, 4.6)
 ## Sống tới phần này là lúc đường hiện đủ từ đầu tới cuối.
 const WHOLE := 0.55
 ## Biển trôi được chừng này trong một giây bình thường.
@@ -57,7 +57,7 @@ func setup(board: Board) -> void:
 	_skin.shader = SHADER
 	material = _skin
 	var web := MeshInstance2D.new()
-	web.mesh = _weave(threads(board))
+	web.mesh = _weave(_strands(threads(board)))
 	web.use_parent_material = true
 	add_child(web)
 
@@ -200,6 +200,51 @@ static func _soften(points: PackedVector2Array, times: int) -> PackedVector2Arra
 	return points
 
 
+## BẢN NHÁP. Mỗi sợi: lệch ngang lúc xòe, bắt đầu và kết thúc ở phần nào của đường, trễ bao nhiêu, đậm bao nhiêu, dày bao nhiêu.
+const LOOKS: Dictionary[String, Array] = {
+	"0": [[0.0, 0.0, 1.0, 0.0, 1.0, 1.0]],
+	"A": [[-27.0, 0.10, 0.84, 0.12, 0.75, 0.85], [0.0, 0.0, 1.0, 0.0, 1.0, 1.0], [23.0, 0.24, 0.95, 0.20, 0.7, 0.8]],
+	"B": [[-54.0, 0.18, 0.72, 0.18, 0.55, 0.75], [-31.0, 0.04, 0.90, 0.06, 0.85, 0.9], [-11.0, 0.26, 1.0, 0.22, 0.7, 0.8], [8.0, 0.0, 0.82, 0.0, 1.0, 1.0], [30.0, 0.32, 0.97, 0.26, 0.65, 0.75], [52.0, 0.10, 0.64, 0.12, 0.5, 0.7]],
+	"C": [[0.0, 0.0, 1.0, 0.0, 0.42, 9.0], [-30.0, 0.12, 0.88, 0.12, 0.6, 0.8], [3.0, 0.02, 1.0, 0.03, 0.75, 0.9], [31.0, 0.25, 0.95, 0.20, 0.55, 0.75]],
+}
+
+
+static func _look() -> String:
+	for one in OS.get_cmdline_user_args():
+		if one.begins_with("kieu="):
+			return one.get_slice("=", 1)
+	return "B"
+
+
+static func _strands(all: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for thread in all:
+		var points: PackedVector2Array = thread.points
+		var last := points.size() - 1
+		var flip := 1.0 if thread.seed > 0.5 else -1.0
+		var number := 0
+		for strand: Array in LOOKS[_look()]:
+			var line := PackedVector2Array()
+			for i in range(int(strand[1] * last), int(strand[2] * last) + 1):
+				var t := float(i) / last
+				var ahead := (points[mini(i + 1, last)] - points[maxi(i - 1, 0)]).normalized()
+				# Xòe ở hai đầu, chụm lại ở giữa đường, và không sợi nào song song hẳn với sợi kia
+				var spread: float = strand[0] * flip * (lerpf(1.0, 0.42, sin(t * PI)) + 0.22 * sin(t * 7.0 + number * 2.1 + thread.seed * 9.0))
+				var next := points[i] + ahead.orthogonal() * spread
+				if line.is_empty() or (next - line[-1]).dot(ahead) > 4.0:
+					line.append(next)
+			if line.size() > 4:
+				var one := thread.duplicate()
+				one.points = _soften(_even(_soften(line, 4)), 4)
+				one.weight = thread.weight * strand[4]
+				one.late = strand[3]
+				one.stout = strand[5]
+				one.seed = thread.seed + number * 0.012
+				out.append(one)
+			number += 1
+	return out
+
+
 func _weave(all: Array[Dictionary]) -> ArrayMesh:
 	var spots := PackedVector2Array()
 	var marks := PackedVector2Array()
@@ -212,7 +257,7 @@ func _weave(all: Array[Dictionary]) -> ArrayMesh:
 		for i in points.size():
 			var ahead := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized().orthogonal()
 			var t := float(i) / (points.size() - 1)
-			var fade := Color(t, 0.0, 0.0, thread.weight * smoothstep(0.0, 0.25, t) * smoothstep(1.0, 0.72, t))
+			var fade := Color(t, thread.late, thread.stout / 12.0, thread.weight * smoothstep(0.0, 0.25, t) * smoothstep(1.0, 0.72, t))
 			if i > 0:
 				gone += points[i].distance_to(points[i - 1])
 				var last := spots.size()
