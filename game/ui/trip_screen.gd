@@ -36,6 +36,7 @@ var points: PointsScreen
 var fork: ForkCards
 var card: CheerCard
 var naming: NameCard
+var tour: MapTour
 var follow_mouse: bool = not scripted
 ## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
 var busy: bool = true:
@@ -46,6 +47,8 @@ var busy: bool = true:
 
 var _hud := Hud.new()
 var _panel := TripPanel.new()
+## Bảng hai vùng sống của từng thân, chỉ hiện lúc xem toàn cảnh.
+var _legend: PanelContainer
 var _menu := PauseMenu.new()
 var _past: Array[RunState] = []
 ## Bản đang hiện ở góc trái, đổi dần theo cảnh diễn chứ không báo trước.
@@ -93,6 +96,8 @@ func _ready() -> void:
 	if resumed:
 		_set_off()
 		return
+	if not roster.shown_map and trips.next(roster) != "":
+		await _teach_map()
 	_open_board(saved.get("moved", ""))
 	if saved.get("open", "") == "points" and not roster.packed:
 		_open_points()
@@ -117,6 +122,10 @@ func _build() -> void:
 	_panel.setup(0 if turn.board.is_puzzle() else 4)
 	_hud.crowded.assign([_panel.list, _panel.side, small])
 	add_child(_panel)
+	if turn.board.is_trip():
+		_legend = MapTour.legend(turn.board, read_map)
+		_panel.add_child(_legend)
+		_hud.crowded.append(_legend)
 	add_child(_menu)
 	_panel.recalled.connect(_recall)
 	_panel.looked_wide.connect(stage.toggle_wide)
@@ -153,6 +162,44 @@ func _read(line: String) -> void:
 	_hud.voices.hushed = false
 	stage.sound.play("page", 0.6)
 	_hud.tell("", "")
+
+
+# --- Đọc bản đồ -------------------------------------------------------------------
+
+## Một lần cho mỗi ván, ngay sau cảnh Kẻ Nuốt chắn cửa. Đọc xong hay bỏ qua đều tính là đã dạy.
+func _teach_map() -> void:
+	create_tween().tween_property(stage, "dark", 0.0, 1.0).set_trans(Tween.TRANS_SINE)
+	await _spread_map()
+	roster.shown_map = true
+	SaveGame.write({"stage": SaveGame.HOME, "roster": roster.pack()})
+
+
+## Nút trong bảng Điều kiện tiến hóa.
+func read_map() -> void:
+	if busy or _reading or _asking() or stage.over:
+		return
+	_look_away()
+	await _spread_map()
+	_refresh()
+
+
+func _spread_map() -> void:
+	var panel_was := _panel.visible
+	_panel.visible = false
+	_hud.visible = false
+	_hud.voices.hushed = true
+	stage.sound.play("page")
+	var before := stage.spread_map()
+	tour = MapTour.new()
+	tour.setup(stage)
+	add_child(tour)
+	await tour.closed
+	tour.queue_free()
+	tour = null
+	stage.put_back(before)
+	_hud.voices.hushed = false
+	_hud.visible = true
+	_panel.visible = panel_was
 
 
 # --- Bảng đội và Mang theo gì ----------------------------------------------------
@@ -368,7 +415,7 @@ func _go_back() -> void:
 
 ## Đang có thẻ hay bảng chờ trả lời thì biển không nhận lệnh.
 func _asking() -> bool:
-	return board != null or points != null or fork != null or card != null or naming != null
+	return tour != null or board != null or points != null or fork != null or card != null or naming != null
 
 
 func _show_card(one: CheerCard) -> String:
@@ -673,6 +720,8 @@ func _process(_delta: float) -> void:
 	# Người chơi đang đợi thì tính dốc sức, không thì tính nhẩm trong lúc họ còn nhìn
 	if tip.think(10 if tip.wanted or tip.best() == "" else 3):
 		_refresh()
+	if _legend != null and _legend.visible != stage.wide():
+		_legend.visible = stage.wide()
 	if stage.wide() != _was_wide:
 		_was_wide = stage.wide()
 		_refresh()

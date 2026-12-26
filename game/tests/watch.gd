@@ -154,7 +154,7 @@ func arrived(scene: Node) -> void:
 static func _shown_choices(scene: Node) -> Array:
 	var hud: Hud = scene.get("_hud")
 	var now: Array = []
-	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points"), scene.get("board"), scene.get("fork"), scene.get("card"), scene.get("naming")]:
+	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points"), scene.get("board"), scene.get("fork"), scene.get("card"), scene.get("naming"), scene.get("tour")]:
 		if is_instance_valid(one) and one.is_inside_tree() and not one.is_queued_for_deletion():
 			now.append(one.get_instance_id())
 	return now

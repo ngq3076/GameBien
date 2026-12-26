@@ -316,6 +316,23 @@ func toggle_wide() -> void:
 	go_to(Vector2(1920.0, 1080.0 + 30.0 / sea.least_zoom()), sea.least_zoom())
 
 
+## Đưa cả bản đồ vào khung để đọc. Trả về khung đang xem, xem xong thì dùng put_back.
+func spread_map() -> Dictionary:
+	var before := _frame()
+	over = true
+	_look(Vector2(float(turn.board.data.size[0]), float(turn.board.data.size[1])) * 0.5, sea.least_zoom())
+	return before
+
+
+func put_back(before: Dictionary) -> void:
+	over = false
+	_look(before.look, before.zoom)
+
+
+func _look(at: Vector2, close: float) -> void:
+	_glide(at, close, SeaView.QUICK_GLIDE)
+
+
 func _frame() -> Dictionary:
 	return {"look": sea.look, "zoom": sea.zoom}
 

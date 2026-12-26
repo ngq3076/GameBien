@@ -69,7 +69,9 @@ func _turn_page() -> bool:
 		_run = current_scene as TripScreen
 		_stage = _run.stage
 		_road = []
-	if _run.points != null:
+	if _run.tour != null:
+		await _push(_run.tour.go)
+	elif _run.points != null:
 		await _push(_run.points.go)
 	elif _run.board != null:
 		if _run.trips.next(_run.roster) != "" and int(_args.trips) > 0 and _done >= int(_args.trips):
