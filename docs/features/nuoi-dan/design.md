@@ -206,7 +206,7 @@ Thử bằng máy trên map 5.2.6, đúng luật và số ở trên. Chưa phả
 | Trước | Giờ | Vì sao |
 | --- | --- | --- |
 | Kẻ Nuốt đánh đàn tan làm ba | Nó nằm chắn Cửa Vực. Đàn vẫn nguyên | Về tới nhà an toàn rồi bị xóa sạch thì mọi việc ở chặng một thành vô nghĩa |
-| Điều khiển ba nhóm cùng lúc | Từng nhóm một, ba chuyến ngắn | Ba nhóm, hai ngả, năm chiêu dồn vào cùng một phút thì không ai học kịp. Cách chơi ba nhóm để dành cho Vùng 2, code vẫn giữ |
+| Điều khiển ba nhóm cùng lúc | Từng nhóm một, ba chuyến ngắn | Ba nhóm, hai ngả, năm chiêu dồn vào cùng một phút thì không ai học kịp. Cách chơi ba nhóm để dành cho Vùng 3 (D-076), code vẫn giữ |
 | Làm việc nào xong trước thì theo phái đó (D-047) | Chọn ngả bằng hai thẻ, rồi vẫn phải làm việc của ngả đó | Trước đây phái đến từ con số đếm ngầm, người chơi không biết mình đang chọn |
 | Mất nhóm nào cũng còn dùng được Dồn và Giữ | Mất nhóm nào thì mất lệnh của nhóm đó | Để câu "mỗi đòn cần một nhóm" là thật trong trận, không chỉ là lời kể |
 | Bản 5.2 là Rừng Tảo Trôi | Bản 5.2 là luồng này, Rừng Tảo Trôi thành 5.3 | Chưa rõ mình làm gì thì thêm vùng mới chỉ rối thêm |

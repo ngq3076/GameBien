@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2.7: chỗ đứng có nghĩa, sáu chỉ số, chọn ba nhóm trong năm dạng. Kế tiếp là 5.3 Rừng Tảo Trôi, bắt đầu từ phiếu map tối giản.**
+**Vừa xong 5.2.7: chỗ đứng có nghĩa, sáu chỉ số, chọn ba nhóm trong năm dạng. Kế tiếp là 5.3 Rừng Tảo Trôi, phiếu và đường qua màn đã có ở [Vùng 2](features/ban-do/vung-2.md), chờ người thiết kế đi thử.**
 
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
@@ -60,8 +60,12 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
 | ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
 | ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
-| ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu. Bắt buộc: phiếu tối giản trước (D-070), sáu chỉ số ảnh hưởng đường đi, có màn hướng dẫn đầu map (D-067) | |
-| ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
+| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bảy bước, sáu chỉ số trên đường, máy giải được cho cả năm dạng (D-076). Chờ người thiết kế đi thử | |
+| ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc hai, duyệt rồi mới dựng (D-062). Nén file html trước | |
+| ○ | 5.3.2 Dời tổ | nháp 12 | Ba chuyến ngắn, luật chỉ số vào game, so với mô hình lệch 0 | |
+| ○ | 5.3.3 Bậc hai | nháp 12 | Ba chuyến lớn lên, Dây Thắt, bảng số bậc hai | |
+| ○ | 5.3.4 Trận Lưỡi Hái | nháp 12 | Đo đủ bốn đội, năm đội hình, 4 và 5 con | |
+| ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
 

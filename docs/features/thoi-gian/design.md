@@ -13,7 +13,7 @@ Game chạy theo lượt, mỗi lượt là một mùa. Khi tắt game, quần x
 
 ## Ba nhóm trên một bàn cờ
 
-> **Từ 5.2** Vùng 1 [nuôi từng nhóm một](../nuoi-dan/design.md), bấm một chỗ là đi và qua một mùa. Cách chơi ba nhóm cùng lúc ở mục này để dành cho Vùng 2, khi người chơi đã quen từng phái. Luật vẫn tính được nhiều nhóm, còn màn đặt lệnh thì nằm ở [bản 5.1](https://github.com/ngq3076/GameBien/tree/68a3feef8ed494c831df161f3f65d0c8dce81664).
+> **Từ 5.2** Vùng 1 [nuôi từng nhóm một](../nuoi-dan/design.md), bấm một chỗ là đi và qua một mùa. Cách chơi ba nhóm cùng lúc ở mục này để dành cho Vùng 3 (D-076), khi người chơi đã quen từng phái. Luật vẫn tính được nhiều nhóm, còn màn đặt lệnh thì nằm ở [bản 5.1](https://github.com/ngq3076/GameBien/tree/68a3feef8ed494c831df161f3f65d0c8dce81664).
 
 - Đặt nước đi cho từng nhóm trước, đổi bao nhiêu lần cũng được, bấm **Qua mùa** thì cả ba bơi cùng lúc. Nhóm không có lệnh thì ở yên.
 - Chọn nhóm bằng cách bấm vào nhóm, bấm dòng của nó ở góc trên, hoặc phím 1, 2, 3. Nhóm đang chọn có vòng vàng, nhóm đã có lệnh thì dòng của nó dịu đi.

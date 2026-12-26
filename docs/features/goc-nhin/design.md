@@ -29,7 +29,7 @@ Người chơi chạm vào góc nhìn lúc game đang mượn (trừ cảnh truy
 - Dòng tên chuyến ở đỉnh màn hình tự mờ đi khi nó nằm đè lên đàn hay lên chỗ đang chờ bấm.
 - Màn hình to nhỏ khác nhau thì tính lại theo ba điểm đó, miễn là vẫn thấy đủ.
 - Phao luôn chỉ về Kẻ Nuốt ở Cửa Vực, để lúc nào cũng nhớ mình nuôi để làm gì.
-- Phím 1 2 3, bấm tên nhóm và mục Tự lia tới nhóm kế tiếp chỉ hiện khi có từ hai nhóm trên bàn, tức là từ Vùng 2.
+- Phím 1 2 3, bấm tên nhóm và mục Tự lia tới nhóm kế tiếp chỉ hiện khi có từ hai nhóm trên bàn, tức là từ Vùng 3.
 
 ## Cách lia
 

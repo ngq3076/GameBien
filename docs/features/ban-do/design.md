@@ -96,6 +96,10 @@ Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác n�
 - Bãi thức ăn, đàn quái nhỏ, lối tắt và biến cố được xáo lại.
 - Bản đồ nhớ chuyện cũ: chỗ sét từng đánh thành Ổ Sét, chỗ quần xã cũ chết còn lại xương, và mọi vết hằn của vòng trước vẫn ở đó.
 
+## Vùng 2
+
+Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở trang riêng: [Vùng 2](vung-2.md).
+
 ## Công thức để thêm một vùng
 
 Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn, không phải sửa luật.
@@ -115,6 +119,7 @@ Mỗi vùng cần đúng chừng này:
 
 ## History
 
+- 2026-12-26: phiếu và đường qua màn của Vùng 2 (D-076), chưa vào game.
 - 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Bản 5.2.6.
 - 2026-12-26: công thức thêm vùng có thêm bảng sáu chỉ số (D-067).
 - 2026-12-25: ba chuyến nuôi có ba file riêng, Khe Đá hiện là Tổ. Bản 5.2.

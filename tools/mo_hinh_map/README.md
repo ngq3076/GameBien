@@ -21,7 +21,9 @@ quái C3 3/3
 | Đất | `cát` `hang` cho Trườn, `rạn` `rêu` cho Vòm, `mở` `xoáy` cho Lướt. `.` là lối qua, `khóa` là chưa vào được |
 | `quái C3 3/3` | Bầy Mút ở C3, thức 3 mùa, ngủ 3 mùa |
 | `tổ` `từ` `cần` `mọc` | Tổ ở đâu, xuất phát ở đâu với mấy con, về cần mấy con, mồi mọc lại sau mấy mùa |
-| `kiểu` | `đầu`, `nuôi <thân>`, hoặc `thế <số mùa> <dạng>` |
+| `kiểu` | `đầu`, `nuôi <thân>`, `thế <số mùa> <dạng>`. Từ map thứ hai: `dời <thân>`, `lớn <thân>` |
+| `xa4` `rậm4` `vỏ3` sau tên đất | Từ map thứ hai: Tốc độ, Lý trí, Công của nhóm đọ với số đó. Xem [Vùng 2](../../docs/features/ban-do/vung-2.md) |
+| `quái C3 dây` | Dây Thắt nấp ở C3 |
 | `cá`, `giáp` | Cá bị thương trôi qua, và điểm Giáp mang theo |
 
 Gõ không dấu vẫn đọc được. Người thiết kế dán phiếu vào chat thì đó là map muốn dựng.
@@ -41,10 +43,11 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 | `luat.js` | Luật một mùa, đọc phiếu, tìm đường ngắn nhất |
 | `khung.html`, `dong.py` | Trang bấm được. `python dong.py ra.html` gộp thành một file |
 | `mau.py`, `mau.json`, `ten.json` | Phiếu mẫu xuất từ dữ liệu game |
+| `map-2/`, `kiem.js` | Sáu phiếu của Vùng 2, và phép soát cả bộ: dạng nào cũng về được, không ngõ cụt. `node kiem.js map-2` |
 | `so.js`, `so.gd`, `chay.sh` | Cho mô hình và game đi cùng đường rồi so từng mùa |
 
 Đổi luật map trong `game/systems/` thì sửa `luat.js` và chạy lại phép so, phải ra lệch 0:
 
 `GODOT_BIN=<file godot> GAME=<thư mục game> sh chay.sh <hạt> <lượt mỗi phiếu> <số map ngẫu nhiên>`
 
-Luật và phiếu mẫu ở đây theo bản 5.2.6. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.
+Luật và phiếu mẫu của Vùng 1 ở đây theo bản 5.2.6. Hai kiểu dời và lớn chưa có trong game nên chưa so được, vào game rồi thì thêm vào `so.js`. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.

@@ -171,6 +171,19 @@ def check_bugs():
     return f"{many} lỗi đã ghi", bad
 
 
+def check_maps():
+    """Phiếu của map chưa dựng: dạng nào cũng về được tổ mà không bị cắn, và không có ngõ cụt."""
+    node = shutil.which("node")
+    if not node:
+        return "chưa kiểm", ["Không có Node nên chưa đi thử được phiếu map"]
+    done = subprocess.run([node, str(ROOT / "tools" / "mo_hinh_map" / "kiem.js"), "map-2", "15"], capture_output=True, timeout=120)
+    log = (done.stdout + done.stderr).decode("utf-8", "replace")
+    bad = [line.strip() for line in log.splitlines() if "HỎNG" in line]
+    if done.returncode and not bad:
+        bad = ["Phép soát phiếu không chạy tới cuối: " + log.strip()[-300:]]
+    return f"{log.count(' mùa |')} dạng đi thử", bad
+
+
 def find_godot():
     """Bản _console của Windows in được chữ ra cửa sổ lệnh nên thử trước."""
     for name in (os.environ.get("GODOT_BIN"), "godot_console", "godot", "godot4"):
@@ -293,7 +306,7 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     total = 0
-    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Trận mẫu", check_battles), ("Luật code", check_code), ("Sổ lỗi", check_bugs), ("Godot", check_godot)):
+    for name, check in (("Sổ thiết kế", check_docs), ("Bảng việc", check_board), ("Skill", check_skills), ("Dữ liệu", check_data), ("Trận mẫu", check_battles), ("Luật code", check_code), ("Sổ lỗi", check_bugs), ("Phiếu map", check_maps), ("Godot", check_godot)):
         try:
             size, bad = check()
         except (OSError, IndexError) as error:
