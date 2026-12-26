@@ -192,7 +192,8 @@ func _who_is_where() -> Array[Dictionary]:
 			var sum: Vector3 = clouds.get(puff.area, Vector3.ZERO)
 			clouds[puff.area] = sum + Vector3(puff.at.x, puff.at.y, 1.0)
 	for area in clouds:
-		if clouds[area].z >= 17.0:
+		# Kẻ Nuốt nằm đè lên Cửa Vực thì máu ở đó khuất dưới đầu nó, đúng như ý đồ của cảnh
+		if clouds[area].z >= 17.0 and not (area == "abyss_door" and _stage.boss != null):
 			_note(found, "blood", Vector2(clouds[area].x, clouds[area].y) / clouds[area].z, 85.0)
 	return found
 
