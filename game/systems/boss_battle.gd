@@ -2,9 +2,12 @@ class_name BossBattle
 extends Battle
 ## Trận với Kẻ Nuốt: vẫn luật trận chung, nhưng nó báo đòn trước, và đàn đứng theo một đội hình đã chọn.
 ##
-## state.move là đòn sắp ra. Mỗi đòn có đúng một lệnh đáp. Đáp đúng thì đòn gần như trượt và nó hở sườn.
-## Đáp sai thì đánh cũng hụt bớt. Không kịp ra lệnh thì cả đàn khựng lại: không đánh được, và chịu trọn đòn.
-## Mỗi lệnh là việc của một nhóm (boss.json, orders). Mất nhóm nào thì mất lệnh của nhóm đó.
+## state.move là đòn sắp ra. Mỗi lệnh gọi một nhóm (boss.json, orders) xông lên đỡ. Đỡ được bao nhiêu phần thì tùy thân của
+## nhóm đó và chỗ nó đang đứng (systems/cover.gd). Phần đỡ được càng lớn thì mình càng ít đau và đánh trả càng mạnh.
+## Không kịp ra lệnh thì cả đàn khựng lại: không đánh được, và chịu trọn đòn.
+##
+## Con số nào cũng tính bằng sáu chỉ số (data/stats.json): Công của mình với Thủ của nó, Thủ của mình với Công của nó,
+## Né và Lý trí của mình với Lý trí của nó, Sinh sản thì nở thêm con ngay trong trận.
 
 const GULP := "gulp"
 const SWEEP := "sweep"
@@ -13,17 +16,10 @@ const LUNGE := "lunge"
 const FIRE := "fire"
 
 var boss: Dictionary = DataFiles.read("boss")
-var formations := Formations.new()
+var cover := Cover.new()
+var formations := cover.formations
 ## Buổi tập: sau mỗi nhịp hai bên đầy lại như cũ, nên không ai thắng, không ai thua.
 var practice: bool = false
-## Nhịp đang tính có được đáp đúng không.
-var _answered: bool = false
-
-
-func _init() -> void:
-	# Đàn đã quen nhau từ lúc còn ba con, nên mất đồng đội thì hoảng chậm hơn trận thường
-	rules.morale_loss = boss.morale_loss
-
 
 func last_beat() -> int:
 	return int(boss.beats)
@@ -40,7 +36,10 @@ func line_up(lineages: Array[String], seed_: int, sizes: Array[int] = [], shape:
 		if lineages[i] == "":
 			state.sides[0].append(BattleState.Row.new(fighters.cell(), 0))
 		else:
-			state.sides[0].append(BattleState.Row.new(fighters.lineage(lineages[i]), int(boss.row) if sizes.is_empty() else sizes[i]))
+			var stats := fighters.lineage(lineages[i])
+			stats.health = float(boss.cell)
+			state.sides[0].append(BattleState.Row.new(stats, int(boss.row) if sizes.is_empty() else sizes[i]))
+		state.broods.append(0.0)
 	var swallower := fighters.beast("swallower")
 	swallower.health = float(boss.health)
 	state.sides[1].append(BattleState.Row.new(swallower, 1))
@@ -64,13 +63,18 @@ func orders(state: BattleState) -> Array[String]:
 	return found
 
 
-## Lệnh này là việc của nhóm đứng ở chỗ nào, kể cả khi nhóm đó đã hết con. -1 là đội không có nhóm nào làm được.
+## Lệnh này gọi nhóm đứng ở chỗ nào, kể cả khi nhóm đó đã hết con. Hai nhóm cùng thân thì gọi nhóm đỡ đòn sắp ra tốt hơn.
+## -1 là đội không có nhóm nào làm được.
 func place_of(state: BattleState, order: String) -> int:
 	var place := -1
+	var most := -1.0
 	for i in state.sides[0].size():
 		var row: BattleState.Row = state.sides[0][i]
-		if row.count > 0 and row.stats.body == boss.orders.get(order, "?") and (place < 0 or row.alive() > 0):
-			place = i
+		if row.count > 0 and row.stats.body == boss.orders.get(order, "?"):
+			var worth := (1.0 + part_at(state, i)) if row.alive() > 0 else 0.0
+			if worth > most:
+				place = i
+				most = worth
 	return place
 
 
@@ -80,12 +84,32 @@ func can_call(state: BattleState, order: String) -> bool:
 	return place >= 0 and (state.sides[0][place] as BattleState.Row).alive() > 0
 
 
-## Chỉ cần một nhóm còn đứng và đủ nhanh là vòng ra sau được. Cả đàn chậm không kéo nó lại.
-func fast_enough(state: BattleState, side: int) -> bool:
-	if side == 1:
-		return super(state, side)
-	var bar := _mean(state, 1, "speed") + float(rules.flank.faster)
-	return state.standing(0).any(func(row: BattleState.Row) -> bool: return row.stats.speed > bar)
+## Nhóm nào còn con thì gọi được, không phải nghỉ giữa hai nhịp.
+func can_flank(state: BattleState, side: int) -> bool:
+	return side == 0 and can_call(state, FLANK)
+
+
+## Nhóm đứng ở chỗ này chặn được mấy phần của đòn sắp ra.
+func part_at(state: BattleState, place: int) -> float:
+	var row: BattleState.Row = state.sides[0][place]
+	if row.alive() == 0:
+		return 0.0
+	return cover.at(state.shape, state.move, place, row.stats.body, row.stats.lineage, float(foe_of(state).speed)).part
+
+
+## Lệnh này chặn được mấy phần của đòn sắp ra.
+func part_of(state: BattleState, order: String) -> float:
+	return part_at(state, place_of(state, order)) if boss.orders.has(order) and can_call(state, order) else 0.0
+
+
+## Số của Kẻ Nuốt lúc này. Máu xuống thấp thì nó nổi điên.
+func foe_of(state: BattleState) -> Dictionary:
+	return cover.foe("swallower", raging(state))
+
+
+func raging(state: BattleState) -> bool:
+	var foe: BattleState.Row = state.sides[1][0]
+	return foe.pool <= foe.full() * float(cover.stats.foes.swallower.rage.below)
 
 
 ## Mỗi trận một lần, và chỉ ngay sau khi vừa đáp đúng một đòn.
@@ -110,9 +134,13 @@ func lesson_done(state: BattleState) -> bool:
 	return state.lesson != "" and state.step >= (boss.lessons[state.lesson] as Array).size()
 
 
-## Lệnh khắc được đòn sắp ra.
+## Lệnh chặn được nhiều nhất đòn sắp ra. Nhóm đúng thân không còn thì là nhóm gượng đỡ, không ai đỡ nổi thì rỗng.
 func answer(state: BattleState) -> String:
-	return boss.moves[state.move].answer
+	var best := NONE
+	for order: String in boss.orders:
+		if part_of(state, order) > part_of(state, best) + 0.001:
+			best = order
+	return best
 
 
 ## Người chơi có bao nhiêu giây để đáp đòn này. Nó bị thương nặng thì ra đòn dồn hơn.
@@ -131,33 +159,49 @@ func threatened(state: BattleState) -> Array[int]:
 	return formations.struck(state.shape, places, boss.moves[state.move].row)
 
 
-## Thêm vào chuyện của nhịp: move là đòn nó vừa ra, countered là mình đã đáp đúng, late là không kịp ra lệnh,
-## fired là vừa Dốc sức trúng, lost là số con ngã ở từng nhóm, hurt là phần Máu nó mất, từ 0 tới 1.
+## Đánh một nhịp. Trả về chuyện đã xảy ra: move là đòn nó vừa ra, part là phần mình chặn được, countered là đã gọi đúng nhóm,
+## late là không kịp ra lệnh, fired là vừa Dốc sức trúng, lost và born là số con ngã và nở ở từng nhóm, swallowed là số con
+## bị nuốt, hurt là phần Máu nó mất, từ 0 tới 1. Lệnh không ra được thì trả về rỗng và trận đứng yên.
 func play(state: BattleState, order: String = NONE) -> Dictionary:
+	if state.over or (order != NONE and not order in orders(state)):
+		return {}
+	if order == RETREAT:
+		return super(state, order)
 	var move := state.move
-	var fired := state.fired_up
+	var part := part_of(state, order)
+	var countered := order != NONE and part > 0.0 and is_equal_approx(part, part_of(state, answer(state)))
+	var fired := state.fired_up and countered
+	var foe: BattleState.Row = state.sides[1][0]
+	var health := foe.pool
 	var before: Array[int] = []
 	for row: BattleState.Row in state.sides[0]:
 		before.append(row.alive())
-	var foe: BattleState.Row = state.sides[1][0]
-	var health := foe.pool
-	var report := super(state, order)
-	if report.is_empty():
-		return report
-	report.move = move
-	report.countered = order == boss.moves[move].answer
-	report.late = order == NONE
-	report.fired = fired and report.countered
-	report.lost = []
+	state.beat += 1
+	# Đúng nhóm mà lại đứng sẵn đúng chỗ thì không ai gọi nó cũng tự đỡ được một phần
+	var kept := maxf(part, _own_cover(state))
+	var struck := threatened(state)
+	var them := foe_of(state)
+	# Hai bên ra đòn cùng lúc: tính xong cả hai rồi mới trừ Máu
+	var given := 0.0 if order == NONE else _dealt(state, kept, them) * (float(rules.leader_skill) if fired else 1.0)
+	_take(state, struck, kept, them)
+	var gulped := _swallow_up(state, struck, kept, them)
+	foe.pool = maxf(0.0, foe.pool - given)
+	var lost: Array[int] = []
 	for i in before.size():
-		report.lost.append(maxi(0, before[i] - state.sides[0][i].alive()))
-	report.hurt = (health - foe.pool) / foe.full()
-	state.opened = report.countered
+		lost.append(maxi(0, before[i] - state.sides[0][i].alive()))
+	var gone: int = lost.reduce(func(sum: int, one: int) -> int: return sum + one, 0)
+	state.morale[0] -= float(boss.morale_loss) * gone / state.brought(0) * (1.0 - Cover.share(_calm(state), float(them.reason)))
+	var report := {"move": move, "order": order, "part": kept, "countered": countered, "late": order == NONE, "fired": fired, "lost": lost,
+		"born": _breed(state), "swallowed": gulped, "hurt": (health - foe.pool) / foe.full(), "water": state.water}
+	state.opened = countered
 	state.fired_up = false
-	state.step += int(state.lesson != "" and report.countered)
+	state.step += int(state.lesson != "" and countered)
+	if state.morale[0] <= 0.0 or state.beat >= last_beat() or foe.alive() == 0 or state.alive(0) == 0:
+		_finish(state)
 	if practice:
 		_refill(state)
 	if not state.over:
+		state.water = state.roll_water()
 		_threaten(state)
 	return report
 
@@ -180,8 +224,7 @@ func _refill(state: BattleState) -> void:
 	state.won = false
 	state.swallowed = 0
 	state.skill_used = false
-	# Tập thì lúc nào cũng phải bấm được nút đang được dạy, nên không ai phải nghỉ
-	state.rest = [0, 0]
+	state.broods.fill(0.0)
 
 
 ## Còn mấy con ở mỗi nhóm khi trận xong. Thua thì nhóm nào cũng còn ít nhất một con chạy thoát.
@@ -210,56 +253,95 @@ func _threaten(state: BattleState) -> void:
 	state.moves_left.erase(state.move)
 
 
-func _share(state: BattleState, row: BattleState.Row, at: int) -> float:
-	var place := state.sides[0].find(row)
-	if place < 0:
-		return super(state, row, at)
-	# Hàm Cát rình cả trận chỉ để chờ lúc nó hở sườn
-	var pounce := float(boss.pounce) if _answered and row.stats.lineage == "sand_maw" else 1.0
-	return formations.deal(state.shape, place) * pounce
+## Chỉ thắng khi nó gục. Hết nhịp hay đàn bỏ chạy đều là thua.
+func _finish(state: BattleState) -> void:
+	state.over = true
+	state.won = not state.retreated and state.alive(1) == 0
 
 
-func _aim(state: BattleState, live: Array[Array], side: int, order: String) -> Blow:
+func _own_cover(state: BattleState) -> float:
+	for i in state.sides[0].size():
+		var row: BattleState.Row = state.sides[0][i]
+		if row.alive() > 0:
+			var one := cover.at(state.shape, state.move, i, row.stats.body, row.stats.lineage, float(foe_of(state).speed))
+			if one.whole and one.near:
+				return float(boss.own)
+	return 0.0
+
+
+## May rủi của một đòn, quanh 1.
+func _luck(state: BattleState) -> float:
+	return 1.0 + float(boss.luck) * (2.0 * state.roll_luck() - 1.0)
+
+
+## Đàn đánh trả bao nhiêu. Đỡ được càng nhiều thì nó hở càng rộng.
+func _dealt(state: BattleState, part: float, them: Dictionary) -> float:
+	var force := 0.0
+	var venom := 0.0
+	for i in state.sides[0].size():
+		var row: BattleState.Row = state.sides[0][i]
+		if row.alive() == 0:
+			continue
+		var one := row.alive() * Cover.share(cover.point(row.stats.lineage, "attack"), float(them.armor)) * formations.deal(state.shape, i)
+		# Hàm Cát rình cả trận chỉ để chờ lúc nó hở sườn
+		if row.stats.lineage == "sand_maw" and part >= 0.8:
+			one *= float(boss.pounce)
+		force += one
+		if row.stats.lineage == "venom_bloom":
+			venom = float(boss.sting[0]) + float(boss.sting[1]) * part
+	return force * float(boss.force) * (float(boss.clumsy) + float(boss.opening) * part) * (1.0 + float(rules.current) * state.water * 0.5) * _luck(state) + venom
+
+
+## Đòn của nó. Quét thì ai cũng trúng trọn, đòn dồn vào một chỗ thì các nhóm đứng chung chỗ đó chia nhau.
+func _take(state: BattleState, struck: Array[int], part: float, them: Dictionary) -> void:
 	var move: Dictionary = boss.moves[state.move]
-	var answered: bool = order == move.answer
-	if side == 0:
-		_answered = answered
-		var mine := super(state, live, side, order)
-		# Thân nó to nên nọc ngấm chậm. Đánh hụt thì nọc cũng hụt theo
-		mine.sting = float(boss.sting) * (1.0 if answered else (0.0 if order == NONE else float(boss.clumsy)))
-		if order == NONE:
-			mine.hurt = 0.0
-			mine.grabbed = 0.0
-		elif not answered:
-			mine.hurt *= float(boss.clumsy)
-		else:
-			mine.hurt *= float(boss.opening) * (float(rules.leader_skill) if state.fired_up else 1.0)
-		return mine
-	var blow := Blow.new()
-	var struck := threatened(state)
-	blow.target = state.sides[0][struck[0]]
-	var power := _power(state, side, order) * float(move.power) * (float(boss.missed) if answered else 1.0)
-	power *= formations.taken(state.shape, move.kind)
-	# Đòn quét thì ai cũng trúng trọn. Đòn dồn vào một chỗ thì các nhóm đứng chung chỗ đó chia nhau
-	var split := 1.0 if move.row == "all" else 1.0 / struck.size()
-	var shield := _shield(state, 0, order)
-	for row: BattleState.Row in live[0]:
-		var hit := state.sides[0].find(row) in struck
-		blow.spread.append(_damage(live[1][0].stats, row.stats, 1, state.beat) * power * split * _felt(state, row, 0, shield) if hit else 0.0)
-	return blow
+	var power := float(move.power) * formations.taken(state.shape, move.kind) * _luck(state) * (1.0 - float(boss.blunt) * part)
+	for i in struck:
+		var row: BattleState.Row = state.sides[0][i]
+		var felt := power / (1.0 if move.row == "all" else float(struck.size()))
+		felt *= 1.0 - Cover.share(cover.point(row.stats.lineage, "armor"), float(them.attack))
+		felt *= 1.0 - Cover.share(cover.point(row.stats.lineage, "dodge"), float(them.reason))
+		row.pool = maxf(0.0, row.pool - felt)
 
 
-## Nó chỉ nuốt khi ra đòn nuốt, và chỉ khi chưa bị chặn họng. Nhóm đông nhất ở chỗ bị nuốt mất con trước.
-func _swallow(state: BattleState, _live: Array[Array], order: String) -> int:
+## Cú nuốt lấy sống vài con ở chỗ nó nhắm, nhóm đông nhất mất trước. Con nào né giỏi thì trượt khỏi miệng nó.
+func _swallow_up(state: BattleState, struck: Array[int], part: float, them: Dictionary) -> int:
 	var move: Dictionary = boss.moves[state.move]
-	if order == move.answer or int(move.swallow) == 0:
+	if int(move.swallow) == 0:
 		return 0
-	var many := maxi(0, int(move.swallow) + int(formations.shapes[state.shape].swallow))
+	var many := int(maxf(0.0, float(move.swallow) + float(formations.shapes[state.shape].swallow)) * (1.0 - part) + state.roll_luck())
 	var gone := 0
-	while gone < many:
-		var struck := threatened(state)
-		if struck.is_empty():
+	for i in many:
+		var open := struck.filter(func(at: int) -> bool: return state.sides[0][at].alive() > 0)
+		if open.is_empty():
 			break
-		struck.sort_custom(func(a: int, b: int) -> bool: return state.sides[0][a].alive() > state.sides[0][b].alive())
-		gone += _eat_from(state, state.sides[0][struck[0]], 1)
+		open.sort_custom(func(a: int, b: int) -> bool: return state.sides[0][a].alive() > state.sides[0][b].alive())
+		var row: BattleState.Row = state.sides[0][open[0]]
+		if state.roll_luck() > Cover.share(cover.point(row.stats.lineage, "dodge"), float(them.reason)):
+			gone += _eat_from(state, row, 1)
+			row.pool = row.alive() * float(row.stats.health)
 	return gone
+
+
+## Nhóm nào Sinh sản giỏi thì cứ vài nhịp lại nở bù một con đã mất. Không bao giờ đông hơn lúc vào trận.
+func _breed(state: BattleState) -> Array[int]:
+	var born: Array[int] = []
+	for i in state.sides[0].size():
+		var row: BattleState.Row = state.sides[0][i]
+		var had := row.alive()
+		if had > 0:
+			state.broods[i] += Cover.share(cover.point(row.stats.lineage, "brood"), float(boss.birth))
+			if state.broods[i] >= 1.0:
+				state.broods[i] -= 1.0
+				row.heal(float(row.stats.health))
+		born.append(row.alive() - had)
+	return born
+
+
+## Lý trí của cả đàn, tính theo quân lúc vào trận.
+func _calm(state: BattleState) -> float:
+	var total := 0.0
+	for row: BattleState.Row in state.sides[0]:
+		if row.count > 0:
+			total += row.count * cover.point(row.stats.lineage, "reason")
+	return total / state.brought(0)

@@ -1,6 +1,6 @@
 class_name Roster
 extends RefCounted
-## Đội đánh Kẻ Nuốt: ba chỗ, mỗi chỗ một thân, và những thứ mang theo qua cả ba chuyến nuôi.
+## Đội đánh Kẻ Nuốt: ba chỗ, mỗi chỗ một thân, những dạng nuôi thêm nằm chờ ở tổ, và những thứ mang theo qua các chuyến nuôi.
 ##
 ## Đây là thứ được lưu, nên chỉ chứa số, chữ, mảng và từ điển. Luật nằm ở systems/trips.gd.
 
@@ -8,6 +8,14 @@ extends RefCounted
 var flock: int = 0
 ## Mỗi thân một chỗ: kin (phái, rỗng là chưa nuôi), leader (tên đầu đàn), size (còn mấy con).
 var slots: Dictionary = {}
+## Dạng thứ hai của mỗi thân, nuôi thêm sau khi đã đủ ba nhóm: {thân: {kin, leader, size}}. Chưa có thì vắng mặt.
+var spare: Dictionary = {}
+## Dạng đang đi nuôi thêm hay nuôi lại theo ý người chơi. Rỗng là chuyến theo thứ tự.
+var want: String = ""
+## Ba dạng ra trận lần trước, theo chỗ đứng, để lần sau khỏi xếp lại.
+var picked: Array[String] = []
+## Đã qua bài học xếp quân chưa.
+var drilled: bool = false
 ## Đã chọn mang theo gì chưa. Chỉ hỏi một lần.
 var packed: bool = false
 ## Điểm Giáp, Sinh sản và Lý trí. Giáp và Lý trí dùng chung cho cả ba chuyến nên vơi dần.
@@ -31,7 +39,8 @@ func _init() -> void:
 
 
 func pack() -> Dictionary:
-	return {"flock": flock, "slots": slots.duplicate(true), "packed": packed, "armor": armor, "brood": brood,
+	return {"flock": flock, "slots": slots.duplicate(true), "spare": spare.duplicate(true), "want": want,
+		"picked": picked.duplicate(), "drilled": drilled, "packed": packed, "armor": armor, "brood": brood,
 		"recall": recall, "learnt": learnt.duplicate(), "named": named.duplicate(), "name_seed": name_seed,
 		"given": given.duplicate(), "shown_map": shown_map}
 
@@ -50,6 +59,11 @@ static func unpack(from: Dictionary) -> Roster:
 				if not roster.slots.has(body) or not from.slots[body].get("kin", "") in [""] + kins.bodies[body].kins:
 					return null
 				roster.slots[body].merge(from.slots[body], true)
+		elif key == "spare":
+			for body: String in from.spare:
+				if not roster.slots.has(body) or not from.spare[body].get("kin", "") in kins.bodies[body].kins:
+					return null
+				roster.spare[body] = from.spare[body].duplicate()
 		elif from[key] is Array:
 			(roster.get(key) as Array).assign(from[key])
 		else:

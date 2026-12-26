@@ -1,11 +1,15 @@
 class_name LineUpSheet
 extends Control
-## Bản vẽ thử, chờ duyệt: lúc xếp quân thấy ngay ba đòn của Kẻ Nuốt đã có ai đỡ, và sáu chỉ số của từng nhóm.
+## Lúc xếp quân: ba đòn của Kẻ Nuốt đã có ai đỡ, chặn được bao nhiêu phần, sáu chỉ số của từng nhóm, và góc chọn quân ra trận.
 
 const INK := Color(0.90, 0.96, 0.97)
 const DIM := Color(0.62, 0.75, 0.78)
 const GOOD := Color(0.49, 0.88, 0.74)
 const WIDE := 1196.0
+## Góc chọn quân: góc trên bên trái, và mỗi dạng một ô cao chừng này.
+const BAND := Vector2(24.0, 62.0)
+const BAND_WIDE := 238.0
+const LINE := 56.0
 
 var shape: String = "ranks"
 var crew: Array[Dictionary] = []
@@ -37,15 +41,30 @@ func _draw() -> void:
 		return
 	_draw_blows(Rect2(size.x - 474.0, 62.0, 450.0, 128.0))
 	if not stock.is_empty():
-		_draw_band(Rect2(24.0, 62.0, 238.0, 112.0 + 56.0 * stock.size()))
+		_draw_band(Rect2(BAND, Vector2(BAND_WIDE, 112.0 + LINE * stock.size())))
 	if stats:
 		_draw_stats(Rect2((size.x - WIDE) * 0.5, size.y - 232.0, WIDE, 122.0))
 
 
+## Ô của dạng thứ mấy trong góc chọn quân.
+func _line(at: int) -> Rect2:
+	return Rect2(BAND.x + 6.0, BAND.y + 62.0 + LINE * at, BAND_WIDE - 12.0, LINE - 5.0)
+
+
+## Dạng nằm dưới con trỏ ở góc chọn quân, rỗng là không có.
+func kin_at(at: Vector2) -> String:
+	if visible:
+		for i in stock.size():
+			if _line(i).has_point(at):
+				return stock[i].kin
+	return ""
+
+
 func _draw_blows(box: Rect2) -> void:
 	draw_style_box(_skin, box)
-	for i in Cover.MOVES.size():
-		var move := Cover.MOVES[i]
+	var blows := cover.moves()
+	for i in blows.size():
+		var move := blows[i]
 		var got := cover.of(shape, move, crew)
 		var y := box.position.y + 30.0 + i * 38.0
 		var fade := 1.0 if only in ["", move] else 0.28
@@ -59,6 +78,8 @@ func _draw_blows(box: Rect2) -> void:
 ## Góc chọn quân: dạng nào ra trận, dạng nào giữ tổ, và còn mang thêm được mấy con.
 func _draw_band(box: Rect2) -> void:
 	draw_style_box(_skin, box)
+	var few := int(cover.boss.row_least)
+	var most := int(cover.boss.row_most)
 	var groups := 0
 	var heads := 0
 	for one in crew:
@@ -67,28 +88,28 @@ func _draw_band(box: Rect2) -> void:
 			heads += int(one.size)
 	var from := box.position + Vector2(14.0, 26.0)
 	_say(from, Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
-	_say(from + Vector2(0.0, 25.0), Words.of("line_up", "band_count").format({"n": groups, "rows": Cover.ROWS, "m": heads, "most": Cover.ROWS * Cover.MANY}), INK, 17)
+	_say(from + Vector2(0.0, 25.0), Words.of("line_up", "band_count").format({"n": groups, "rows": int(cover.boss.rows), "m": heads, "most": int(cover.boss.rows) * most}), INK, 17)
 	for i in stock.size():
 		var one := stock[i]
-		var row := Rect2(box.position.x + 6.0, box.position.y + 62.0 + 56.0 * i, box.size.x - 12.0, 51.0)
+		var row := _line(i)
 		var at: int = crew.find_custom(func(other: Dictionary) -> bool: return other.kin == one.kin)
-		var few: bool = int(one.size) < Cover.FEW
+		var short: bool = int(one.size) < few
 		var edge := Water.GOLD if lifted == one.kin else (GOOD if at >= 0 else Color(Water.PALE, 0.22))
 		draw_rect(row, Color(edge, 0.13 if at >= 0 or lifted == one.kin else 0.05))
 		draw_rect(row, Color(edge, 0.9 if at >= 0 or lifted == one.kin else 0.3), false, 1.5)
-		_face(one, row, few and at < 0)
+		_face(one, row, short and at < 0)
 		var text := Vector2(row.position.x + 58.0, row.position.y + 21.0)
-		_say(text, kins[one.kin].name, INK if at >= 0 or not few else DIM, 16)
+		_say(text, kins[one.kin].name, INK if at >= 0 or not short else DIM, 16)
 		var key := "band_out"
 		if at >= 0:
-			key = "band_in" if int(one.size) <= Cover.MANY else "band_more"
-		elif few:
+			key = "band_in" if int(one.size) <= most else "band_more"
+		elif short:
 			key = "band_short"
 		elif lifted == one.kin:
 			key = "band_lift"
-		_say(text + Vector2(0.0, 20.0), Words.of("line_up", key).format({"n": mini(one.size, Cover.MANY) if at >= 0 else int(one.size),
-			"home": int(one.size) - Cover.MANY, "need": Cover.FEW}), Water.RED.lightened(0.4) if few else (Water.GOLD.lightened(0.3) if lifted == one.kin else DIM), 14)
-	_say(Vector2(from.x, box.end.y - 29.0), Words.of("line_up", "band_rule").format({"few": Cover.FEW, "many": Cover.MANY}), DIM, 13)
+		_say(text + Vector2(0.0, 20.0), Words.of("line_up", key).format({"n": mini(one.size, most) if at >= 0 else int(one.size),
+			"home": int(one.size) - most, "need": few}), Water.RED.lightened(0.4) if short else (Water.GOLD.lightened(0.3) if lifted == one.kin else DIM), 14)
+	_say(Vector2(from.x, box.end.y - 29.0), Words.of("line_up", "band_rule").format({"few": few, "many": most}), DIM, 13)
 	_say(Vector2(from.x, box.end.y - 11.0), Words.of("line_up", "band_home"), DIM, 13)
 
 
@@ -107,10 +128,10 @@ static func tone_of(part: float) -> Color:
 func _who(move: String, got: Dictionary) -> String:
 	if got.row < 0:
 		return Words.of("line_up", "none")
-	var key := "whole" if got.whole and not got.run else ("late" if got.whole else move + "_half")
-	if got.whole and got.run and float(got.part) >= 0.8:
+	var key := "whole" if got.whole and got.near else ("late" if got.whole else move + "_half")
+	if got.whole and not got.near and float(got.part) >= 0.8:
 		key = "near"
-	if not got.whole and crew.any(func(one: Dictionary) -> bool: return one.kin != "" and one.body == Cover.BEST[move][0]):
+	if not got.whole and crew.any(func(one: Dictionary) -> bool: return one.kin != "" and one.body == cover.right_body(move)):
 		key = move + "_weak"
 	return Words.of("line_up", key).format({"kin": kins[crew[got.row].kin].name})
 
@@ -139,10 +160,11 @@ func _draw_stats(box: Rect2) -> void:
 	var foe := box.position + Vector2(wide * 3.0 + 20.0, 28.0)
 	draw_rect(Rect2(foe.x - 20.0, box.position.y + 1.0, wide - 1.0, box.size.y - 2.0), Color(Water.RED, 0.10))
 	_say(foe, Words.of("line_up", "foe"), Water.RED.lightened(0.45), 18)
-	_say(foe + Vector2(82.0, 0.0), Words.of("line_up", "foe_rage"), DIM, 13)
-	for j in Cover.STATS.size():
-		var has: bool = Cover.FOE.has(Cover.STATS[j])
-		_number(foe, j, str(roundi(Cover.FOE[Cover.STATS[j]] * cover.foe_grown)) if has else "0", INK if has else DIM)
+	_say(foe + Vector2(82.0, 0.0), Words.of("line_up", "foe_rage").format(cover.foe("swallower", true)), DIM, 13)
+	var order: Array = cover.stats.order
+	for j in order.size():
+		var one := int(cover.foe()[order[j]])
+		_number(foe, j, str(one), INK if one > 0 else DIM)
 	for i in range(1, 4):
 		var x := box.position.x + wide * i
 		draw_line(Vector2(x, box.position.y + 14.0), Vector2(x, box.end.y - 12.0), Color(Water.PALE, 0.14), 1.0)
@@ -151,7 +173,7 @@ func _draw_stats(box: Rect2) -> void:
 ## Một chỉ số: tên bên trái, số canh phải, bốn chữ số vẫn vừa.
 func _number(from: Vector2, at: int, text: String, tint: Color) -> void:
 	var spot := from + Vector2(140.0 * (at % 2), 29.0 + 25.0 * floorf(at / 2.0))
-	_say(spot, Words.of("line_up", Cover.STATS[at]), DIM, 15)
+	_say(spot, Words.of("line_up", cover.stats.order[at]), DIM, 15)
 	_say(spot + Vector2(122.0 - _long(text, 19), 1.0), text, tint, 19)
 
 

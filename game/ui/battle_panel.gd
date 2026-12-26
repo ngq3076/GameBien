@@ -26,6 +26,11 @@ var can_ask: bool = false
 var callers: Dictionary[String, String] = {}
 ## Buổi tập ngắn: nút Rút thành nút Bỏ qua, chưa có Dốc sức, không chọn đội hình.
 var lesson: bool = false
+## Đang học xếp quân: chưa cho đổi hình. Học xong mới có nút Vào trận.
+var teaching: bool = false
+var taught: bool = false
+## Nó đã nổi điên thì tên thanh máu nói luôn.
+var raging: bool = false
 ## Nút mà lời dẫn đang bảo bấm.
 var wanted: String = ""
 ## Phần thời gian còn lại để đáp đòn, từ 1 xuống 0. Âm là không đếm.
@@ -93,10 +98,10 @@ func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
 			head = Words.of("battle", "caller").format({"order": head, "name": callers[order]})
 		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, head, notes.get(order, Words.of("battle", word + "_note"))]
 	for one in _shapes:
-		_shapes[one].visible = not fighting and not lesson
+		_shapes[one].visible = not fighting and not lesson and not teaching
 	_ask.visible = fighting and can_ask
 	_ask.disabled = not on
-	_start.visible = not fighting and not lesson
+	_start.visible = not fighting and not lesson and (not teaching or taught)
 	_row.reset_size()
 
 
@@ -127,7 +132,7 @@ func _draw_bars() -> void:
 	var view := _bars.size
 	if fighting:
 		_bar(Vector2(28.0, 58.0), 300.0, _shown_morale, Water.GOLD, Words.of("battle", "morale"))
-		_bar(Vector2(view.x - 328.0, 84.0), 300.0, _shown_health, Water.RED, Words.of("battle", "health"))
+		_bar(Vector2(view.x - 328.0, 84.0), 300.0, _shown_health, Water.RED, Words.of("battle", "health_rage" if raging else "health"))
 		_say(Vector2(28.0, 100.0), beat, Color(0.80, 0.92, 0.94), 16)
 		_say(Vector2(28.0, 124.0), flow, Water.PALE, 16)
 	if left >= 0.0:

@@ -7,14 +7,15 @@ extends CanvasLayer
 ## "pack" là mở Mang theo gì, "go" là lên đường, "fight" là ra trận, tên một thân là tập đòn của thân đó.
 signal chosen(key: String)
 
+## Đứng trước tên một dạng: đi nuôi thêm dạng đó.
+const RAISE := "raise:"
+
 const WIDE := 366.0
 const POSE := Vector2(338.0, 168.0)
 const FACE := Vector2(118.0, 92.0)
 
 ## Nút chính duy nhất.
 var main: Button
-## Bản vẽ thử: dạng thứ hai của mỗi thân và số con đang có, {dạng: số con}. Chỉ hiện khi ba đòn đều đã có kẻ đỡ.
-static var others: Dictionary[String, int] = {}
 ## Chỗ của từng thân: {thân: kiểu chỗ}.
 var kinds: Dictionary[String, String] = {}
 var _trips: Trips
@@ -67,13 +68,15 @@ func _name_of(body: String) -> String:
 func _line(moved: String) -> String:
 	if moved != "":
 		return Words.of("board", "sub_moved_" + moved)
+	if _roster.want != "":
+		return Words.of("board", "sub_want").format({"kin": _kins[_roster.want].name, "n": Trips.number(_due)})
+	if _due == "":
+		return Words.of("board", "sub_all" if kinds.values().count(Trips.READY) == kinds.size() else "sub_all_again")
 	var short := Trips.ORDER.filter(func(body: String) -> bool: return kinds[body] == Trips.SHORT)
 	if not short.is_empty():
 		var each := short.map(func(body: String) -> String:
 			return Words.of("board", "sub_short_one").format({"name": _roster.slots[body].leader, "n": int(_roster.slots[body].size)}))
 		return Words.of("board", "sub_short").format({"short": ", ".join(each), "need": Trips.need(short[0])})
-	if _due == "":
-		return Words.of("board", "sub_all")
 	var have := kinds.values().count(Trips.READY)
 	return Words.of("board", "sub_%d" % have).format({"body": _name_of(_due), "how": Words.of("board", _due + "_how")})
 
@@ -113,30 +116,37 @@ func _column(body: String) -> PanelContainer:
 	why.custom_minimum_size = Vector2(WIDE - 30.0, 68.0)
 	box.add_child(why)
 	box.add_child(_slot(body))
-	if _due == "":
+	if _due == "" or not _roster.spare.is_empty():
 		box.add_child(_other(body))
 	return card
 
 
-## Dạng còn lại của thân này: chưa có thì nuôi thêm, có rồi thì nằm chờ ở tổ để thay quân.
+## Dạng còn lại của thân này: chưa có thì nuôi thêm, có rồi thì nằm chờ ở tổ để thay quân. Chỉ hiện khi đã đủ quân ra trận.
 func _other(body: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.y = 46.0
 	row.add_theme_constant_override("separation", 10)
 	var rest: Array = _kins.bodies[body].kins.filter(func(each: String) -> bool: return each != _roster.slots[body].kin)
-	if rest.is_empty():
+	# Nhóm chính của thân này đang thiếu con thì nuôi lại nó trước
+	var kin: String = _roster.slots[body].kin if kinds[body] == Trips.SHORT or rest.is_empty() else rest[0]
+	var open := _trips.open_kins(_roster)
+	if rest.is_empty() and not kin in open:
 		row.add_child(Buttons.words(Words.of("board", "other_none"), 16, TripPanel.DIM))
 		return row
-	var kin: String = rest[0]
+	var have := 0
+	for one in _trips.stock(_roster):
+		if one.kin == kin:
+			have = one.size
 	row.add_child(Portrait.of_flock(Vector2(56.0, 44.0), Trips.number(body), body, kin, 1, 0.36))
-	var have: int = others.get(kin, 0)
-	var words := Buttons.words(Words.of("board", "other_have" if have > 0 else "other_yet").format({"kin": _kins[kin].name, "n": have}), 16,
+	var key := "other_yet" if have == 0 else ("other_have" if have >= Trips.need(body) else "other_short")
+	var words := Buttons.words(Words.of("board", key).format({"kin": _kins[kin].name, "n": have, "need": Trips.need(body)}), 16,
 		TripPanel.BRIGHT if have > 0 else TripPanel.DIM)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
-	if have == 0:
-		var raise := Buttons.make(Words.of("board", "other_raise"), Vector2(112.0, 38.0), 16)
+	if kin in open:
+		var raise := Buttons.make(Words.of("board", "other_raise" if have == 0 else "other_again"), Vector2(112.0, 38.0), 16)
 		raise.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		raise.pressed.connect(choose.bind(RAISE + kin))
 		row.add_child(raise)
 	return row
 
@@ -210,6 +220,12 @@ func _foot() -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 14)
 	row.add_child(main)
+	if _roster.want != "":
+		var stay := Buttons.make(Words.of("board", "stay"), Vector2(170.0, 42.0), 16)
+		stay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		stay.pressed.connect(choose.bind("stay"))
+		row.add_child(stay)
+		return row
 	for body in Trips.ORDER:
 		if _roster.slots[body].kin != "":
 			var word := "practise" if body in _roster.learnt else "try"

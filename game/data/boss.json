@@ -3,13 +3,22 @@
  "beats": 16,
  "row": 4,
  "row_most": 5,
- "health": 800,
- "missed": 0.2,
- "opening": 1.25,
+ "rows": 3,
+ "row_least": 4,
+ "health": 1500,
+ "cell": 30,
+ "force": 34,
  "clumsy": 0.2,
- "pounce": 1.35,
- "sting": 0.35,
- "morale_loss": 200,
+ "opening": 1.05,
+ "blunt": 0.85,
+ "half": 0.35,
+ "own": 0.35,
+ "stroke": 6,
+ "pounce": 1.2,
+ "sting": [2, 6],
+ "birth": 18,
+ "luck": 0.15,
+ "morale_loss": 130,
  "clock": {"pose": 0.75, "react": 3.2, "react_low": 2.2, "low": 0.5, "rest": 1.0, "calm": 1.8, "lessons": 2},
  "orders": {"press": "crawler", "hold": "dome", "flank": "glider"},
  "lessons": {
@@ -18,8 +27,8 @@
   "crawler": ["gulp", "sweep", "gulp", "lunge"]
  },
  "moves": {
-  "gulp": {"kind": "bite", "row": "front", "answer": "press", "often": 2, "power": 1.1, "swallow": 3},
-  "sweep": {"kind": "sweep", "row": "all", "answer": "hold", "often": 1, "power": 0.75, "swallow": 0},
-  "lunge": {"kind": "charge", "row": "back", "answer": "flank", "often": 1, "power": 1.8, "swallow": 0}
+  "gulp": {"kind": "bite", "row": "front", "answer": "press", "often": 2, "stand_in": "glider", "power": 40, "swallow": 3},
+  "sweep": {"kind": "sweep", "row": "all", "answer": "hold", "often": 1, "stand_in": "crawler", "power": 45, "swallow": 0},
+  "lunge": {"kind": "charge", "row": "back", "answer": "flank", "often": 1, "stand_in": "dome", "power": 160, "swallow": 0}
  }
 }

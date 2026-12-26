@@ -69,6 +69,8 @@ var rest: Array[int] = [0, 0]
 var swing: float = 0.0
 var skill_used: bool = false
 var swallowed: int = 0
+## Mỗi nhóm đã gom được mấy phần của một con mới nở.
+var broods: Array[float] = []
 var retreated: bool = false
 var over: bool = false
 var won: bool = false
@@ -142,6 +144,7 @@ func copy() -> BattleState:
 	other.swing = swing
 	other.skill_used = skill_used
 	other.swallowed = swallowed
+	other.broods = broods.duplicate()
 	other.retreated = retreated
 	other.over = over
 	other.won = won

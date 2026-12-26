@@ -22,7 +22,7 @@ static func raised() -> Dictionary[String, String]:
 	var led := {}
 	var saved: Variant = SaveGame.read().data.get("roster")
 	if saved is Dictionary:
-		for slot: Dictionary in saved.get("slots", {}).values():
+		for slot: Dictionary in saved.get("slots", {}).values() + saved.get("spare", {}).values():
 			led[slot.get("kin", "")] = slot.get("leader", "")
 	var found: Dictionary[String, String] = {}
 	for kin in all():

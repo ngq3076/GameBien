@@ -5,6 +5,8 @@ extends CanvasLayer
 signal changed
 signal replay
 signal left
+## Bỏ chuyến nuôi thêm, về bảng đội.
+signal gave_up
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phần tự kiểm đổi sang file khác để không đụng vào lựa chọn thật.
@@ -15,6 +17,8 @@ const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 ## Độ nét của biển, theo thứ tự của Pace. Chữ và nút lúc nào cũng nét.
 const CLARITY: Array[String] = ["auto", "high", "middle", "light"]
 
+## Đặt trước khi vào cây: đang ở chuyến nuôi thêm thì có thêm nút bỏ chuyến.
+var can_quit_trip: bool = false
 var guide: bool = true
 ## Từ 0 là tắt tới 3 là to.
 var music: int = 3
@@ -62,6 +66,10 @@ func _ready() -> void:
 	_button(Words.of("screen", "again"), func() -> void:
 		toggle()
 		replay.emit())
+	if can_quit_trip:
+		_button(Words.of("screen", "quit_trip"), func() -> void:
+			toggle()
+			gave_up.emit())
 	_button(Words.of("screen", "home"), func() -> void:
 		toggle()
 		left.emit())

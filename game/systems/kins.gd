@@ -23,6 +23,8 @@ const TALLY: Array[String] = ["lived", "swims", "in_blood", "still", "lurk", "ne
 const BODY := "body"
 const BROKEN := "broken"
 
+## Chuyến nuôi thêm chỉ nuôi đúng dạng này. Rỗng là được chọn.
+var only: String = ""
 var rules: Dictionary = DataFiles.read("kins")
 
 
@@ -35,6 +37,11 @@ func spend(group: Dictionary) -> void:
 	# Mùa đang diễn ra không tính là nghỉ, nên cộng một
 	group.tired = int(rules.rest) + 1
 	group.used += 1
+
+
+## Thân này còn được nhắm tới dạng nào trước.
+func first_path(body: String) -> String:
+	return only if only in rules.bodies[body].kins else str(rules.bodies[body].kins[0])
 
 
 ## Địa hình này là nhà của thân nào. Rỗng là không của ai.
@@ -62,12 +69,12 @@ func homes_left(group: Dictionary, body: String) -> Array[String]:
 	return found
 
 
-## Những phái mà thân này lên được. Chưa có thân thì rỗng.
+## Những phái mà thân này lên được. Chưa có thân thì rỗng. Chuyến nuôi thêm thì chỉ còn đúng dạng đang thiếu.
 func paths(group: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	if group.body != "":
 		found.assign(rules.bodies[group.body].kins)
-	return found
+	return [only] if only in found else found
 
 
 ## Chọn ngả cho một nhóm vừa mọc thân. Đổi được tới lúc lên phái. Trả về có chọn được không.

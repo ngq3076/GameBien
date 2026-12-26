@@ -67,6 +67,7 @@ func _ready() -> void:
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_on_chosen.bind("anew"))
 	_menu.left.connect(_on_chosen.bind("first"))
+	_menu.gave_up.connect(_give_up)
 	helm.clicked.connect(_on_clicked)
 	stage.told.connect(_on_told)
 	stage.cheer = _cheer
@@ -88,6 +89,8 @@ func _ready() -> void:
 	body = saved.body if resumed else trips.next(roster)
 	# Đủ cả ba rồi thì biển phía sau bảng là của chuyến cuối
 	turn = trips.turn_for(body if body != "" else Trips.ORDER[-1])
+	turn.kins.only = roster.want
+	_menu.can_quit_trip = roster.want != ""
 	state = trips.set_out(roster, turn.board.data.body, turn)
 	if resumed:
 		state = SaveGame.unpack(saved.state, turn.board)
@@ -222,8 +225,27 @@ func _on_board(key: String) -> void:
 			_set_off()
 		"fight":
 			_leave_for("")
+		"stay":
+			_give_up()
+		_ when key.begins_with(RosterScreen.RAISE):
+			_raise(key.trim_prefix(RosterScreen.RAISE))
 		_:
 			_leave_for(key)
+
+
+## Đi nuôi thêm một dạng. Biển phía sau bảng là của chuyến khác nên dựng lại màn, bảng hiện lại với chuyến đó.
+func _raise(kin_: String) -> void:
+	if not trips.seek(roster, kin_):
+		return
+	SaveGame.write({"stage": SaveGame.HOME, "roster": roster.pack()})
+	Passage.again(get_tree())
+
+
+## Thôi không nuôi thêm nữa, ở bảng đội hay giữa chuyến. Nhóm cũ về lại chỗ của nó.
+func _give_up() -> void:
+	trips.give_up(roster)
+	SaveGame.write({"stage": SaveGame.HOME, "roster": roster.pack()})
+	Passage.again(get_tree())
 
 
 ## Tập lại đòn của thân nào, rỗng là ra trận thật.

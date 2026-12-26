@@ -5,7 +5,7 @@ class_name SaveGame
 ## Cất bản cũ sang một bên rồi mới ghi, nên mất điện giữa lúc ghi cũng chỉ lùi một bước.
 
 ## Đổi cách lưu mà bản cũ không tự hiểu được nữa thì tăng số này, rồi thêm một bước vào _upgrade().
-const VERSION := 4
+const VERSION := 5
 ## Chặng một, bảng đội, giữa một chuyến nuôi, buổi tập ngắn sau chuyến đó, và trận Kẻ Nuốt.
 const FIRST := "first"
 const HOME := "home"
@@ -96,10 +96,23 @@ static func _upgrade(data: Dictionary, from: int) -> Dictionary:
 		return {}
 	if from == 2:
 		return _to_trips(data)
-	# Bản 5.2.6 đổi đáy biển, nên chuyến đang dở đi lại từ tổ. Ở bảng đội, buổi tập hay trong trận thì không đụng tới
-	if data.get("stage", "") == TRIP:
+	# Bản 5.2.6 đổi đáy biển, nên chuyến đang dở đi lại từ tổ. Ở bảng đội hay buổi tập thì không đụng tới
+	if from == 3 and data.get("stage", "") == TRIP:
 		return {"stage": HOME, "moved": "map", "played": data.get("played", -1), "roster": data.get("roster")}
+	# Bản 5.2.7 đổi cách tính trận, nên trận đang dở về ngay trước trận, đủ quân
+	if data.get("stage", "") == BATTLE:
+		return _to_new_battle(data)
 	return data
+
+
+## Trận đã thắng rồi thì giữ nguyên trận thắng, chỉ còn chờ bơi qua cửa. Trước đây chỗ đứng ghi bằng tên thân, giờ là tên dạng.
+static func _to_new_battle(old: Dictionary) -> Dictionary:
+	if not old.get("rewarded", false):
+		return {"stage": HOME, "moved": "battle", "played": old.get("played", -1), "roster": old.get("roster")}
+	var slots: Dictionary = old.get("roster", {}).get("slots", {})
+	old.places = old.get("places", []).map(func(body: String) -> String: return slots.get(body, {}).get("kin", ""))
+	old.orders = []
+	return old
 
 
 ## Bản 5.1 nuôi ba nhóm cùng lúc, giờ là ba chuyến. Nhóm nào đã có phái thì vào chỗ của nó trên bảng đội, thiếu con thì
@@ -114,9 +127,9 @@ static func _to_trips(old: Dictionary) -> Dictionary:
 		trips.adopt(roster, flock.get("groups", []), flock.get("named", []))
 	if old.get("stage", "") == BATTLE and old.get("rewarded", false) and trips.next(roster) == "":
 		# Đã hạ được Kẻ Nuốt rồi thì giữ nguyên trận thắng
-		data.merge({"stage": BATTLE, "places": [], "shape": old.shape, "seed": old.seed, "orders": old.orders, "rewarded": true, "hero": old.get("hero", 0)}, true)
+		data.merge({"stage": BATTLE, "places": [], "shape": old.shape, "seed": old.seed, "orders": [], "rewarded": true, "hero": old.get("hero", 0)}, true)
 		for place: int in old.places:
-			data.places.append(flock.groups[place].body)
+			data.places.append(flock.groups[place].kin)
 	data.roster = roster.pack()
 	return data
 
@@ -136,7 +149,10 @@ static func _usable(data: Dictionary) -> bool:
 		LESSON:
 			return body in Trips.ORDER and roster.slots[body].kin != ""
 		BATTLE:
-			return Trips.new().next(roster) == "" and data.get("places", []).size() == Trips.ORDER.size() and data.has_all(["seed", "orders"])
+			var places: Array = data.get("places", [])
+			var have := Trips.new().stock(roster).map(func(one: Dictionary) -> String: return one.kin)
+			return Trips.new().next(roster) == "" and places.size() == Trips.ORDER.size() and data.has_all(["seed", "orders"]) \
+				and places.all(func(kin: String) -> bool: return kin in have)
 	return false
 
 

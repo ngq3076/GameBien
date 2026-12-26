@@ -45,7 +45,7 @@ func ask(turn: Turn, state: RunState) -> void:
 	_from = state.copy()
 	# Chưa chọn ngả thì tính tạm theo ngả đầu, việc trước khi mọc thân của ngả nào cũng như nhau
 	if turn.board.is_trip() and _from.groups[0].aim == "":
-		_from.groups[0].aim = turn.kins.rules.bodies[turn.board.data.body].kins[0]
+		_from.groups[0].aim = turn.kins.first_path(turn.board.data.body)
 	_brave = false
 	_plain = []
 	steps = []
