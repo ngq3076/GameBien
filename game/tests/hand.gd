@@ -66,6 +66,16 @@ static func key(code: Key) -> void:
 	hold(code, false)
 
 
+## Gõ chữ như bộ gõ tiếng Việt gửi tới: mỗi chữ một phím, không có mã phím.
+static func type(text: String) -> void:
+	for letter in text:
+		for down: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.unicode = letter.unicode_at(0)
+			event.pressed = down
+			Input.parse_input_event(event)
+
+
 static func hold(code: Key, down: bool) -> void:
 	var event := InputEventKey.new()
 	event.keycode = code

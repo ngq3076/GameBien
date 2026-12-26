@@ -17,6 +17,8 @@ func _raise(roster: Roster, body: String) -> RunState:
 	var state := trips.set_out(roster, body, turn)
 	for step: String in Roads.ROADS[SAMPLE[body]].split(","):
 		turn.play(state, step)
+		if trips.asks_name(roster, body, state):
+			trips.christen(roster, body, state, turn.leaders.ideas(state.named, 5)[0])
 		turn.kins.choose(state.groups[0], SAMPLE[body])
 	ok(state.reached_nest, "Đường mẫu của %s phải về tới tổ" % body)
 	trips.bring_home(roster, body, state)

@@ -7,7 +7,8 @@ const TEAM: Array[String] = ["bone_root", "stone_shell", "lance_fin"]
 const OTHER_TEAM: Array[String] = ["sand_maw", "venom_bloom", "lance_fin"]
 
 
-## where: start, board (bảng đội lần đầu), points, puzzles, puzzle, drill.
+## where: start, board (bảng đội lần đầu), points, puzzles (đã nuôi đủ năm dạng), none (chưa nuôi được dạng nào), puzzle, drill.
+## puzzle:23 là thế 2 với dạng thứ 3, đếm từ 0.
 ## first:4 là chặng một sau bốn mùa, door là vừa tới tổ, đang xem Kẻ Nuốt chắn cửa.
 ## trip1:3, trip2:5, trip3:4 là chuyến đó sau chừng ấy mùa. others1:4, others2:6 như vậy với Hàm Cát và Hoa Nọc.
 ## team:1, team:2, team:3 là bảng đội khi đã xong chừng ấy chuyến. lesson:1 tới 3 là buổi tập ngắn sau chuyến đó.
@@ -37,11 +38,15 @@ static func open(tree: SceneTree, where: String) -> void:
 		"points":
 			SaveGame.write({"stage": SaveGame.HOME, "roster": Trips.new().begin(4, 7).pack(), "open": "points"})
 		"puzzles":
+			Progress.meet(Forms.all())
+			tree.change_scene_to_file("res://puzzles.tscn")
+			return
+		"none":
 			tree.change_scene_to_file("res://puzzles.tscn")
 			return
 		"puzzle":
-			TripScreen.level = "puzzle_1"
-			TripScreen.kin = Kins.LANCE
+			TripScreen.level = PuzzleScreen.LEVELS[clampi(floori(many / 10.0), 1, 3) - 1]
+			TripScreen.kin = Forms.all()[many % 10] if many > 0 else Kins.LANCE
 			tree.change_scene_to_file("res://trip.tscn")
 			return
 		"drill":
@@ -54,7 +59,7 @@ static func open(tree: SceneTree, where: String) -> void:
 
 
 ## Mở rồi đi tiếp như người chơi, tới lúc có việc để làm thì thôi. Thêm được ba chỗ khó tới:
-## fork (đang chọn ngả), home (nhóm vừa về tổ), fallen (mất cả nhóm giữa chuyến), lost và won (vừa thua, vừa thắng Kẻ Nuốt), question (câu hỏi cuối).
+## naming (đang đặt tên đầu đàn), fork (đang chọn ngả), home (nhóm vừa về tổ), fallen (mất cả nhóm giữa chuyến), lost và won (vừa thua, vừa thắng Kẻ Nuốt), question (câu hỏi cuối).
 static func arrive(tree: SceneTree, where: String) -> void:
 	var stage := where.get_slice(":", 0)
 	match stage:
@@ -64,6 +69,8 @@ static func arrive(tree: SceneTree, where: String) -> void:
 			open(tree, "trip1:4")
 		"fork":
 			open(tree, "trip1:3")
+		"naming":
+			open(tree, "trip1:%d" % _before_body())
 		"lost", "won", "question":
 			open(tree, "battle:%d" % (2 if stage == "lost" else 99))
 		_:
@@ -73,7 +80,7 @@ static func arrive(tree: SceneTree, where: String) -> void:
 			break
 		await tree.process_frame
 	await tree.process_frame
-	if not stage in ["start", "puzzles", "puzzle", "drill"]:
+	if not stage in ["start", "puzzles", "none", "puzzle", "drill"]:
 		(tree.current_scene as FirstMinutes)._hud.chosen.emit("resume")
 		await _calm(tree)
 	elif stage in ["puzzle", "drill"]:
@@ -92,6 +99,13 @@ static func arrive(tree: SceneTree, where: String) -> void:
 		await _titled(tree)
 	elif stage == "fork":
 		(tree.current_scene as TripScreen).open_fork()
+	elif stage == "naming":
+		var run: TripScreen = tree.current_scene
+		run.press((Roads.ROADS.bone_root as String).get_slice(",", _before_body()))
+		for i in 2400:
+			await tree.process_frame
+			if run.naming != null:
+				return
 	elif stage == "home":
 		var run: TripScreen = tree.current_scene
 		run.press(run.turn.board.data.nest)
@@ -127,12 +141,24 @@ static func _calm(tree: SceneTree) -> void:
 			scene.emit_signal("_read_on" if scene is BattleScreen else "read_on")
 		elif scene is BattleScreen and (not scene._busy or tree.paused or not scene.arena.offered.is_empty()):
 			return
-		elif scene is TripScreen and (scene.board != null or scene.points != null or scene.fork != null or scene.card != null):
+		elif scene is TripScreen and (scene.board != null or scene.points != null or scene.fork != null or scene.card != null or scene.naming != null):
 			return
 		elif scene is TripScreen and scene.state != null and not scene.busy:
 			return
 		elif scene is FirstMinutes and not scene._busy:
 			return
+
+
+## Theo đường mẫu của chuyến 1 thì còn đúng một mùa nữa là mọc thân.
+static func _before_body() -> int:
+	var turn := Trips.new().turn_for("crawler")
+	var state := turn.start()
+	var road := (Roads.ROADS.bone_root as String).split(",")
+	for i in road.size():
+		turn.play(state, road[i])
+		if state.groups[0].body != "":
+			return i
+	return 0
 
 
 static func _titled(tree: SceneTree) -> void:
@@ -165,9 +191,9 @@ static func _save_trip(aims: Array[String], trip: int, many: int, stage: String 
 		var road := (Roads.ROADS[aims[i]] as String).split(",")
 		for step in road.slice(0, many if i == trip - 1 else road.size()):
 			past.append(SaveGame.pack(state))
-			_choose(turn, state, aims[i])
+			_choose(trips, roster, turn, state, aims[i])
 			turn.play(state, step)
-		_choose(turn, state, aims[i])
+		_choose(trips, roster, turn, state, aims[i])
 		if i < trip - 1 or stage != SaveGame.TRIP:
 			trips.bring_home(roster, body, state)
 			roster.learnt.append(body)
@@ -180,8 +206,10 @@ static func _save_trip(aims: Array[String], trip: int, many: int, stage: String 
 		SaveGame.write(data)
 
 
-static func _choose(turn: Turn, state: RunState, aim: String) -> void:
+static func _choose(trips: Trips, roster: Roster, turn: Turn, state: RunState, aim: String) -> void:
 	var group := state.groups[0]
+	if trips.asks_name(roster, turn.board.data.body, state):
+		trips.christen(roster, turn.board.data.body, state, turn.leaders.ideas(state.named, state.name_seed)[0])
 	if group.body != "" and group.aim == "":
 		turn.kins.choose(group, aim)
 

@@ -4,6 +4,10 @@ extends RefCounted
 ##
 ## Tên đến từ chuyện đã xảy ra với con đó, bảng tên ở names.json.
 
+## Tên dài nhất, để không tràn khỏi bảng và nhãn trên biển.
+const LONGEST := 12
+const IDEAS := 3
+
 var rules: Dictionary = DataFiles.read("leaders")
 var names: Dictionary = DataFiles.read("names")
 
@@ -15,6 +19,31 @@ func crown(state: RunState, index: int, why: String) -> String:
 	state.groups[index].leader = chosen
 	state.groups[index].heir = 0
 	return chosen
+
+
+## Gọi con dẫn nhóm lúc chưa ai đặt tên cho nó.
+static func nobody() -> String:
+	return DataFiles.read("names").nobody
+
+
+## Tên người chơi gõ, sửa cho gọn: bỏ dấu cách thừa và những dấu mà câu chữ trong game dùng để ghép tên. Rỗng là chưa đặt được.
+static func tidy(typed: String) -> String:
+	var kept := ""
+	for letter in typed:
+		if letter.unicode_at(0) < 32 or letter == "\u00a0":
+			letter = " "
+		if letter in "{}[]%\\" or letter.unicode_at(0) in [127, 0x200b, 0x200c, 0x200d, 0x2060, 0xfeff] or letter == " " and (kept == "" or kept.ends_with(" ")):
+			continue
+		kept += letter
+	return kept.left(LONGEST).strip_edges()
+
+
+## Ba tên có sẵn để ai ngại nghĩ thì bấm luôn. Hỏi lại thì vẫn ba tên đó.
+func ideas(named: Array[String], name_seed: int) -> Array[String]:
+	var found: Array[String] = []
+	for i in IDEAS:
+		found.append(choose_name(named + found, name_seed + i, "grown"))
+	return found
 
 
 ## Một tên chưa con nào mang. Hết tên hợp chuyện thì lấy tên ở các bảng khác.

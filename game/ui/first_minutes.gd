@@ -88,7 +88,7 @@ func _ready() -> void:
 	if not saved.data.is_empty():
 		doors = {"resume": where(saved.data), "start": Words.of("save", "over")}
 	doors["battle"] = Words.of("battle", "door")
-	if Progress.points() > 0:
+	if not Forms.raised().is_empty():
 		doors["puzzles"] = Words.of("puzzle", "title")
 	doors["book"] = Words.of("how_to", "title")
 	_hud.opening(Words.of("screen", "start_title"), _greeting(int(saved.how)), "%s   %s" % [Words.of("screen", "keys"), Words.of("screen", "version") % ProjectSettings.get_setting("application/config/version", "?")], doors)

@@ -5,7 +5,6 @@ extends CanvasLayer
 signal picked(kin: String)
 
 const WIDE := 478.0
-const PICTURE := Vector2(196.0, 132.0)
 
 var kins: Array[String] = []
 var _cards: Array[PanelContainer] = []
@@ -55,18 +54,18 @@ func _card(index: int, rules: Kins, group: Dictionary) -> PanelContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 10)
 	card.add_child(box)
-	var top := HBoxContainer.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_theme_constant_override("separation", 18)
-	top.add_child(Portrait.of_flock(PICTURE, Trips.number(group.body), group.body, kin, 1, 0.66))
-	var name_ := Buttons.words(rules.rules[kin].name, 27, Water.GOLD)
-	name_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(name_)
-	box.add_child(top)
+	var name_ := HBoxContainer.new()
+	name_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_.add_theme_constant_override("separation", 12)
+	name_.add_child(Buttons.words(rules.rules[kin].name, 26, Water.GOLD))
+	var skill := Buttons.words(Words.of("fork", "has").format({"skill": Words.of("skill", kin)}), 17, Water.PALE)
+	skill.size_flags_vertical = Control.SIZE_SHRINK_END
+	name_.add_child(skill)
+	box.add_child(name_)
 	var numbers := {"n": rules.deed_all(kin), "hold": int(rules.rules[Kins.MAW].hold)}
-	var skill := "%s: %s" % [Words.of("skill", kin), Words.of("fork", kin + "_skill").format(numbers)]
-	box.add_child(_row("skill", skill))
-	box.add_child(_row("battle", Words.of("fork", kin + "_battle")))
+	var sheet := SkillCard.new()
+	sheet.setup(kin, WIDE - 36.0, 124.0, ["does", "when", "battle"] as Array[String])
+	box.add_child(sheet)
 	box.add_child(_row("deed", Words.of("fork", kin + "_deed").format(numbers)))
 	var pips := Pips.new()
 	pips.show_count(rules.deed_all(kin) - rules.deed_left(group, kin), rules.deed_all(kin))
@@ -87,7 +86,7 @@ func _row(what: String, text: String) -> HBoxContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 12)
 	var head := Buttons.words(Words.of("fork", what), 15, TripPanel.DIM)
-	head.custom_minimum_size.x = 108.0
+	head.custom_minimum_size.x = 96.0
 	head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	row.add_child(head)
 	var line := Buttons.words(text, 17, TripPanel.BRIGHT)

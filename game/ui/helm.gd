@@ -162,6 +162,9 @@ func _keys() -> Vector2:
 	# Ctrl W, Ctrl S là phím của trình duyệt
 	if Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_META) or Input.is_key_pressed(KEY_ALT):
 		return way
+	# Đang gõ tên thì chữ a, s, d, w là chữ
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return way
 	for key in WAYS:
 		if Input.is_physical_key_pressed(key):
 			way += WAYS[key]

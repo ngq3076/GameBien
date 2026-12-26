@@ -10,6 +10,8 @@ extends SceneTree
 ## Tính nết: hay bấm đúp, bấm dồn lúc máy khựng, đang diễn cũng bấm, hay bấm Chơi lại, lia map lung tung. Người thật là như vậy.
 
 const KEYS: Array[Key] = [KEY_ESCAPE, KEY_ESCAPE, KEY_H, KEY_ENTER, KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_TAB, KEY_F3, KEY_DOWN, KEY_F, KEY_D, KEY_LEFT, KEY_Q]
+## Thứ người ta gõ vào ô tên.
+const WORDS: Array[String] = ["Bống", "a", " ", "{name}", "%s", "ỄẰỜ", "Con Gì Đó Rất Dài Dòng", "[b]", "🐟", "Dạt"]
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(1000, 700), Vector2i(1600, 700), Vector2i(1366, 768)]
 
 var _args := {"from": "start", "seed": "1", "steps": "300", "say": ""}
@@ -36,7 +38,7 @@ func _initialize() -> void:
 func _go() -> void:
 	Situations.open(self, _args.from)
 	await _rest(12)
-	if not _args.from in ["start", "puzzles", "puzzle", "drill"] and current_scene is FirstMinutes:
+	if not _args.from.get_slice(":", 0) in ["start", "puzzles", "none", "puzzle", "drill"] and current_scene is FirstMinutes:
 		(current_scene as FirstMinutes)._hud.chosen.emit("resume")
 	for i in int(_args.steps):
 		_act()
@@ -76,6 +78,11 @@ static func _without_digits(text: String) -> String:
 
 func _act() -> void:
 	var roll := _dice.randf()
+	if current_scene is TripScreen and (current_scene as TripScreen).naming != null and roll < 0.35:
+		var typed := WORDS[_dice.randi_range(0, WORDS.size() - 1)]
+		_note("gõ \"%s\"" % typed)
+		Hand.type(typed)
+		return
 	var buttons := Watch.pressable(self)
 	if roll < 0.40 and not buttons.is_empty():
 		var one := buttons[_dice.randi_range(0, buttons.size() - 1)]

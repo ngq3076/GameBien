@@ -19,6 +19,8 @@ var learnt: Array[String] = []
 ## Tên đã đặt trong ván này, để không lặp, và hạt giống quyết định tên nào ra trước.
 var named: Array[String] = []
 var name_seed: int = 0
+## Tên người chơi đã đặt cho đầu đàn của từng thân. Có ở đây rồi thì không hỏi lại.
+var given: Dictionary = {}
 
 
 func _init() -> void:
@@ -28,7 +30,8 @@ func _init() -> void:
 
 func pack() -> Dictionary:
 	return {"flock": flock, "slots": slots.duplicate(true), "packed": packed, "armor": armor, "brood": brood,
-		"recall": recall, "learnt": learnt.duplicate(), "named": named.duplicate(), "name_seed": name_seed}
+		"recall": recall, "learnt": learnt.duplicate(), "named": named.duplicate(), "name_seed": name_seed,
+		"given": given.duplicate()}
 
 
 ## Dựng lại từ thứ đã gói. Thiếu mục nào thì mục đó như lúc đầu. Trả về null nếu sai kiểu, hay có phái không còn trong game.

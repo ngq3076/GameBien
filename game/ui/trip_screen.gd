@@ -14,7 +14,6 @@ const HINT_AFTER := 3
 const LEAST := 4
 ## Lúc bảng đội mở thì biển phía sau tối đi chừng này.
 const BEHIND := 0.42
-const PICTURE := Vector2(400.0, 190.0)
 
 ## Rỗng là hành trình ba chuyến. Thế cờ thì là "puzzle_1", "puzzle_2", "puzzle_3", chơi bằng phái kin.
 static var level: String = ""
@@ -36,6 +35,7 @@ var board: RosterScreen
 var points: PointsScreen
 var fork: ForkCards
 var card: CheerCard
+var naming: NameCard
 var follow_mouse: bool = not scripted
 ## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
 var busy: bool = true:
@@ -70,7 +70,7 @@ func _ready() -> void:
 	var saved := SaveGame.take()
 	if level != "":
 		turn = Turn.new("zone_1", level)
-		state = turn.start({"kin": kin, "recall": 99})
+		state = turn.start({"kin": kin, "recall": 99, "leader": Forms.raised().get(kin, "")})
 		_build()
 		_start_puzzle()
 		return
@@ -122,6 +122,7 @@ func _build() -> void:
 	_panel.looked_wide.connect(stage.toggle_wide)
 	_panel.asked.connect(ask_tip)
 	_panel.skilled.connect(press_skill)
+	_panel.peeked.connect(_peek)
 	_panel.switched.connect(open_fork)
 	stage.warm_up()
 	stage.sound.wake()
@@ -280,6 +281,8 @@ func _settle() -> void:
 	_set_goal()
 	_panel.show_state(turn, state, tip, not _past.is_empty(), stage.wide())
 	_save()
+	if turn.board.is_trip() and trips.asks_name(roster, body, state):
+		await _christen()
 	if _must_choose():
 		await _ask_aim()
 	_panel.busy(false)
@@ -318,6 +321,15 @@ func press_skill() -> void:
 	_hud.hint(Words.by_hand("hint", "dash", _by_touch))
 
 
+## Chạm lần đầu vào nút chiêu: đọc tờ mô tả và thấy luôn mùa đó sẽ ra sao.
+func _peek() -> void:
+	_by_touch = true
+	_touched = ""
+	follow_mouse = false
+	if not busy and not _asking():
+		point_at(skill())
+
+
 func _recall() -> void:
 	if state.recall <= 0 or _past.is_empty() or _asking() or (busy and not state.lost):
 		return
@@ -325,6 +337,8 @@ func _recall() -> void:
 	_undone += 1
 	state = _past.pop_back()
 	state.recall = left
+	if turn.board.is_trip():
+		trips.recognise(roster, body, state)
 	_go_back()
 
 
@@ -354,7 +368,7 @@ func _go_back() -> void:
 
 ## Đang có thẻ hay bảng chờ trả lời thì biển không nhận lệnh.
 func _asking() -> bool:
-	return board != null or points != null or fork != null or card != null
+	return board != null or points != null or fork != null or card != null or naming != null
 
 
 func _show_card(one: CheerCard) -> String:
@@ -372,24 +386,67 @@ func _show_card(one: CheerCard) -> String:
 	return key
 
 
-## Vừa mọc thân hay vừa lên phái: dáng cũ hóa dáng mới ngay trên thẻ, rồi biển mới diễn tiếp.
+## Vừa mọc thân thì đặt tên, vừa lên phái thì xem chiêu mới. Dáng cũ hóa dáng mới ngay trên thẻ, rồi biển mới diễn tiếp.
 func _cheer(one: Dictionary) -> void:
-	var growing: bool = one.type == "body"
-	var rules := turn.kins.rules
-	var words := {"name": one.name if one.name != "" else Words.of("cheer", "somebody")}
-	words.merge({"body": rules.bodies[one.body].name, "home": Words.of("tip", "home_" + str(one.body))} if growing else {"kin": rules[one.kin].name})
-	var picture := Portrait.of_flock(PICTURE, Trips.number(body), "" if growing else body, "", 1, 1.15)
+	if one.type == "body":
+		if trips.asks_name(roster, body, state):
+			await _christen()
+		return
+	var words := {"name": one.name if one.name != "" else Words.of("cheer", "somebody"), "kin": turn.kins.rules[one.kin].name}
+	var picture := Portrait.of_flock(Vector2(280.0, 116.0), Trips.number(body), body, "", 1, 0.70)
 	var shown := CheerCard.new()
-	shown.setup(picture, Words.of("cheer", one.type).format(words), Words.of("cheer", "body_line").format(words) if growing else "", {},
-		Words.by_hand("guide", "next", _by_touch) if growing else "")
-	shown.stay = 0.0 if growing else 2.6
+	shown.setup(picture, Words.of("cheer", "kin").format(words), "", {"ok": Words.of("skill_card", "ok")},
+		Words.of("skill_card", "rest_line"), _new_skill(one.kin))
+	_put_on(shown, picture, one.kin)
+	await _show_card(shown)
+
+
+## Trên thẻ, con vật đổi sang dáng mới sau một nhịp để người chơi kịp thấy dáng cũ.
+func _put_on(shown: Node, picture: Portrait, grown: String) -> void:
 	var tween := shown.create_tween()
 	tween.tween_interval(0.7)
 	tween.tween_callback(func() -> void:
-		picture.flock.wear(body, "" if growing else str(one.kin))
+		picture.flock.wear(body, grown)
 		picture.flock.answer()
 		stage.sound.play("split", 0.8))
-	await _show_card(shown)
+
+
+func _new_skill(of: String) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	box.add_child(Buttons.words(Words.of("skill_card", "new").format({"skill": Words.of("skill", of)}), 21, Water.PALE, true))
+	var sheet := SkillCard.new()
+	sheet.setup(of, 520.0, 142.0)
+	box.add_child(sheet)
+	return box
+
+
+func _christen() -> void:
+	var group := state.groups[0]
+	var picture := Portrait.of_flock(NameCard.PICTURE, Trips.number(body), "", "", 1, 1.15)
+	var others := trips.taken(roster, body)
+	naming = NameCard.new()
+	naming.setup(picture, Words.of("naming", "title").format({"name": group.leader, "body": turn.kins.rules.bodies[body].name}),
+		turn.leaders.ideas(state.named + others, state.name_seed), others)
+	naming.stay = 6.0 if scripted else 0.0
+	_put_on(naming, picture, "")
+	Engine.time_scale = 1.0
+	_hud.voices.hushed = true
+	add_child(naming)
+	stage.sound.play("nest", 0.7)
+	var picked: String = await naming.named
+	naming.queue_free()
+	naming = null
+	_hud.voices.hushed = false
+	trips.christen(roster, body, state, picked)
+	stage.flocks[0].title = picked
+	stage.flocks[0].answer()
+	_shown.groups[0].leader = picked
+	_panel.fill(turn, _shown, tip)
+	_hud.say(Words.of("voice", "named") % picked, 2.0)
+	# Mùa này đã tính xong rồi, nên ghi luôn để tắt ngay lúc này cũng không bị hỏi lại
+	if not state.lost and not state.reached_nest:
+		_save()
 
 
 func _must_choose() -> bool:
@@ -478,8 +535,9 @@ func _finish() -> void:
 func _solved() -> void:
 	Progress.solve("%s:%s" % [level, kin])
 	var choices := {"list": Words.of("puzzle", "list")}
-	if not "%s:%s" % [level, _other_kin()] in Progress.solved():
-		choices = {"other": Words.of("puzzle", "other") % turn.kins.rules[_other_kin()].name, "list": Words.of("puzzle", "list")}
+	var other := Forms.untried(level, kin)
+	if other != "":
+		choices = {"other": Words.of("puzzle", "other") % turn.kins.rules[other].name, "list": Words.of("puzzle", "list")}
 	create_tween().tween_property(stage, "dark", 0.80, 1.4)
 	_hud.title([Words.of("puzzle", "won"), Words.of("puzzle", "won_line") % [turn.kins.rules[kin].name, state.season, state.total()]] as Array[String], choices)
 
@@ -501,10 +559,6 @@ func _lose() -> void:
 	_hud.title([Words.of("trip", "lost"), Words.of("trip", "lost_only")] as Array[String], {"again": Words.of("trip", "lost_again")})
 
 
-static func _other_kin() -> String:
-	return Kins.ROOT if kin == Kins.LANCE else Kins.LANCE
-
-
 func _on_chosen(key: String) -> void:
 	match key:
 		"recall":
@@ -517,7 +571,7 @@ func _on_chosen(key: String) -> void:
 		"list":
 			Passage.go(get_tree(), "res://puzzles.tscn")
 		"other":
-			kin = _other_kin()
+			kin = Forms.untried(level, kin)
 			Passage.again(get_tree())
 		"anew":
 			if turn.board.is_puzzle():
@@ -671,6 +725,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_clicked(at: Vector2, by_touch: bool) -> void:
 	_by_touch = by_touch
+	_panel.put_sheet_away()
 	if _reading:
 		read_on.emit()
 	elif _asking():

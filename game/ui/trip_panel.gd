@@ -6,6 +6,8 @@ signal looked_wide
 signal recalled
 signal asked
 signal skilled
+## Vừa chạm lần đầu vào nút chiêu: mới xem, chưa dùng.
+signal peeked
 signal switched
 
 const SMALL := 16
@@ -24,6 +26,12 @@ var side := VBoxContainer.new()
 ## Nút chiêu, chỉ hiện khi nhóm đã có phái.
 var skill: Button
 var switch: Button
+## Tờ mô tả chiêu đang mở, null là không mở.
+var sheet: PanelContainer
+var _kin: String = ""
+## Ngón tay chạm thì tờ mô tả nằm lại sau khi nhấc tay, tới lần chạm sau.
+var _pinned: bool = false
+var _first_touch: bool = false
 var _name := Buttons.words("", 20, Water.GOLD)
 var _flock := Pips.new()
 var _count := Buttons.words("", SMALL, BRIGHT)
@@ -69,8 +77,66 @@ func setup(many: int) -> void:
 	_recall = _add_button(recalled.emit)
 	_ask = _add_button(asked.emit)
 	thinking(false)
-	skill = _add_button(skilled.emit)
-	skill.custom_minimum_size.y = 54.0
+	skill = _add_button(_on_skill)
+	skill.custom_minimum_size.y = 62.0
+	skill.gui_input.connect(_on_skill_input)
+	skill.mouse_entered.connect(_explain)
+	skill.mouse_exited.connect(func() -> void:
+		if not _pinned:
+			put_sheet_away())
+
+
+## Trước cú bấm thì biết là chuột hay ngón tay. Chiêu đang nghỉ thì chạm vào vẫn đọc được tờ mô tả.
+func _on_skill_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		_first_touch = event.device == InputEvent.DEVICE_ID_EMULATION and not _pinned
+		if _first_touch:
+			_explain()
+			_pinned = true
+
+
+func _on_skill() -> void:
+	if _first_touch:
+		peeked.emit()
+	else:
+		skilled.emit()
+
+
+func put_sheet_away() -> void:
+	_pinned = false
+	if sheet != null:
+		sheet.queue_free()
+		sheet = null
+
+
+## Rê vào nút chiêu thì tờ mô tả hiện ngay bên cạnh.
+func _explain() -> void:
+	if _pinned:
+		return
+	put_sheet_away()
+	if _kin == "":
+		return
+	sheet = PanelContainer.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var skin := Buttons.sheet(Color(Water.GOLD, 0.6), 2)
+	skin.bg_color.a = 0.95
+	sheet.add_theme_stylebox_override("panel", skin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	sheet.add_child(box)
+	box.add_child(Buttons.words(Words.of("skill", _kin), 22, Water.GOLD))
+	var card := SkillCard.new()
+	card.setup(_kin, 420.0, 126.0)
+	box.add_child(card)
+	box.add_child(Buttons.words(Words.of("skill_card", "rest_line"), 15, DIM))
+	sheet.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	sheet.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	sheet.offset_right = -254.0
+	sheet.offset_left = -254.0
+	sheet.offset_bottom = -26.0
+	sheet.offset_top = -26.0
+	add_child(sheet)
 
 
 func _line(parts: Array[Control], gap: int) -> HBoxContainer:
@@ -114,10 +180,11 @@ func show_state(turn: Turn, state: RunState, tip: Tip, can_recall: bool, wide: b
 	fill(turn, state, tip)
 	var group := state.groups[0]
 	skill.visible = group.kin != ""
+	_kin = group.kin
 	if group.kin != "":
 		var how := "skill" if turn.kins.ready(group, group.kin) else ("skill_lost" if group.leader == "" else "skill_tired")
 		skill.disabled = how != "skill"
-		skill.text = Words.by_hand("trip", how, by_touch).format({"skill": Words.of("skill", group.kin), "n": int(group.tired)})
+		skill.text = Words.by_hand("trip", how, by_touch).format({"skill": Words.of("skill", group.kin), "n": int(group.tired)}) + "\n" + Words.of("skill_card", str(group.kin) + "_short")
 	if switch != null:
 		switch.visible = group.aim != "" and group.kin == "" and turn.kins.paths(group).size() > 1
 	_recall.visible = state.recall > 0
@@ -191,6 +258,8 @@ func thinking(on: bool) -> void:
 
 
 func busy(on: bool) -> void:
+	if on:
+		put_sheet_away()
 	side.modulate.a = 0.35 if on else 1.0
 
 

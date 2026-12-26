@@ -87,6 +87,16 @@ func _step(scene: Node) -> void:
 		if main.is_empty():
 			await _fight(scene as BattleScreen)
 			return
+	var asking: NameCard = scene.get("naming")
+	if asking != null and asking.chosen() == "":
+		await _read_all()
+		await _wait(Buttons.SHIELD_TIME)
+		if is_instance_valid(asking) and scene.get("naming") == asking:
+			_note("đặt tên cho đầu đàn")
+			await _press(asking.field.get_global_rect().get_center())
+			Hand.type("Bống %d" % _presses)
+			await _wait(1.0)
+		return
 	if scene.get("fork") != null:
 		var cards: ForkCards = scene.get("fork")
 		await _read_all()
@@ -268,7 +278,7 @@ func _task(scene: Node) -> String:
 func _where() -> String:
 	var scene := current_scene
 	var what: Array[String] = []
-	for name_: String in ["busy", "_busy", "_reading", "_waiting", "fork", "card", "board", "points"]:
+	for name_: String in ["busy", "_busy", "_reading", "_waiting", "naming", "fork", "card", "board", "points"]:
 		if scene.get(name_) != null:
 			what.append("%s=%s" % [name_, scene.get(name_)])
 	return "%s, chỉ vào \"%s\", %s" % [scene.name, scene.stage.point_at if scene.get("stage") != null else "", " ".join(what)]

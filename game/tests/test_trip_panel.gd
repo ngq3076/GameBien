@@ -58,3 +58,45 @@ func test_no_button_is_blank_before_the_first_turn() -> bool:
 		ok(not button.visible or button.text != "", "nút thứ %d có chữ" % button.get_index())
 	panel.free()
 	return true
+
+
+## Rê chuột vào nút chiêu là thấy tờ mô tả. Chạm tay thì lần đầu mở tờ, lần sau mới dùng, và dùng rồi thì tờ cất đi.
+func test_the_skill_sheet_opens_before_the_skill() -> bool:
+	var turn := Sample.trip("crawler")
+	var state := turn.start({"body": "crawler", "kin": Kins.ROOT, "aim": Kins.ROOT, "leader": "Bống"})
+	var panel := TripPanel.new()
+	panel.setup(4)
+	panel.show_state(turn, state, Tip.new(), false, false)
+	ok(Words.of("skill_card", Kins.ROOT + "_short") in panel.skill.text, "nút chiêu phải nói luôn chiêu làm gì: '%s'" % panel.skill.text)
+	var heard: Array[String] = []
+	panel.skilled.connect(func() -> void: heard.append("dùng"))
+	panel.peeked.connect(func() -> void: heard.append("xem"))
+	panel.skill.mouse_entered.emit()
+	ok(panel.sheet != null, "rê vào mà không có tờ mô tả")
+	panel.skill.mouse_exited.emit()
+	ok(panel.sheet == null, "rê ra mà tờ mô tả còn nằm đó")
+	_tap(panel, false)
+	equal(heard, ["dùng"], "bấm chuột một lần")
+	panel.busy(true)
+	panel.busy(false)
+	heard.clear()
+	_tap(panel, true)
+	panel.skill.mouse_exited.emit()
+	equal(heard, ["xem"], "chạm lần đầu")
+	ok(panel.sheet != null, "nhấc tay lên thì tờ mô tả vẫn phải còn để đọc")
+	_tap(panel, true)
+	equal(heard, ["xem", "dùng"], "chạm lần hai")
+	panel.busy(true)
+	ok(panel.sheet == null, "đang diễn thì tờ mô tả phải cất đi")
+	panel.free()
+	return true
+
+
+func _tap(panel: TripPanel, by_finger: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.device = InputEvent.DEVICE_ID_EMULATION if by_finger else 0
+	panel.skill.mouse_entered.emit()
+	panel.skill.gui_input.emit(event)
+	panel.skill.pressed.emit()

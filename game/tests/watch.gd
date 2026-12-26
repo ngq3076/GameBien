@@ -58,7 +58,7 @@ func look(tree: SceneTree, delta: float) -> Array[String]:
 		if one is BaseButton:
 			buttons.append(one)
 		if one is Label or one is Button:
-			wrong.append_array(_read(one, one.text))
+			wrong.append_array(_read(one, words_on(one)))
 		if one is Label and one.text != "" and (one.global_position.y < -2.0 or one.global_position.y + one.size.y > tree.root.get_visible_rect().size.y + 2.0):
 			wrong.append("chữ \"%s\" lòi ra ngoài màn hình" % one.text.left(40))
 	wrong.append_array(_space(tree, buttons))
@@ -154,7 +154,7 @@ func arrived(scene: Node) -> void:
 static func _shown_choices(scene: Node) -> Array:
 	var hud: Hud = scene.get("_hud")
 	var now: Array = []
-	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points"), scene.get("board"), scene.get("fork"), scene.get("card")]:
+	for one: Variant in [hud._opening if hud != null else null, hud._ending if hud != null else null, scene.get("points"), scene.get("board"), scene.get("fork"), scene.get("card"), scene.get("naming")]:
 		if is_instance_valid(one) and one.is_inside_tree() and not one.is_queued_for_deletion():
 			now.append(one.get_instance_id())
 	return now
@@ -248,7 +248,15 @@ static func _ways(buttons: Array[BaseButton], menu: PauseMenu) -> Array[BaseButt
 
 
 static func name_of(button: BaseButton) -> String:
-	return button.text.get_slice("\n", 0) if button is Button else str(button.name)
+	return words_on(button).get_slice("\n", 0) if button is Button else str(button.name)
+
+
+## Chữ trên một nút hay nhãn. Nút xếp chữ thành nhiều cỡ thì chữ nằm ở những nhãn bên trong.
+static func words_on(one: Control) -> String:
+	if one is Button and one.text == "":
+		var inside := one.find_children("*", "Label", true, false)
+		return "" if inside.is_empty() else (inside[0] as Label).text
+	return one.get("text")
 
 
 static func _layer(one: Node) -> CanvasLayer:

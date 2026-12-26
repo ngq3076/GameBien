@@ -91,13 +91,44 @@ func size_for(roster: Roster, body: String) -> int:
 	return 1 + floori((roster.brood + ORDER.size() - number(body)) / float(ORDER.size()))
 
 
-## Nhóm rời tổ. Nhóm đã có phái là đi nuôi lại: vẫn tên đó, phái đó.
+## Nhóm rời tổ. Con dẫn đầu chưa có tên cho tới lúc mọc thân. Nhóm đã có phái là đi nuôi lại: vẫn tên đó, phái đó.
 func set_out(roster: Roster, body: String, turn: Turn) -> RunState:
-	var gifts := {"size": size_for(roster, body), "armor": roster.armor, "recall": roster.recall, "named": roster.named}
+	var gifts := {"size": size_for(roster, body), "armor": roster.armor, "recall": roster.recall, "named": roster.named,
+		"leader": roster.given.get(body, Leaders.nobody())}
 	var slot: Dictionary = roster.slots[body]
 	if slot.kin != "":
-		gifts.merge({"body": body, "kin": slot.kin, "aim": slot.kin, "leader": slot.leader})
+		gifts.merge({"body": body, "kin": slot.kin, "aim": slot.kin, "leader": slot.leader}, true)
 	return turn.start(gifts, roster.name_seed)
+
+
+## Vừa mọc thân thì con dẫn đầu thành đầu đàn, và người chơi đặt tên cho nó. Mỗi nhóm chỉ hỏi một lần.
+## Đang đợi con lên thay thì khoan, có đầu đàn rồi mới hỏi.
+func asks_name(roster: Roster, body: String, state: RunState) -> bool:
+	var group := state.groups[0]
+	return not roster.given.has(body) and roster.slots[body].kin == "" and group.body != "" and group.kin == "" and group.leader != ""
+
+
+func christen(roster: Roster, body: String, state: RunState, chosen: String) -> void:
+	roster.given[body] = chosen
+	state.groups[0].leader = chosen
+	for named: Array[String] in [roster.named, state.named]:
+		if not chosen in named:
+			named.append(chosen)
+
+
+## Lùi về trước lúc đặt tên thì nó vẫn là con đó, vẫn mang tên đó.
+func recognise(roster: Roster, body: String, state: RunState) -> void:
+	if roster.given.has(body) and state.groups[0].leader == Leaders.nobody():
+		christen(roster, body, state, roster.given[body])
+
+
+## Tên mà đầu đàn của các nhóm khác đang mang.
+func taken(roster: Roster, body: String) -> Array[String]:
+	var found: Array[String] = []
+	for other in ORDER:
+		if other != body and roster.slots[other].leader != "":
+			found.append(roster.slots[other].leader)
+	return found
 
 
 ## Nhóm về tới tổ: vào chỗ của nó trên bảng, và trả lại những gì còn dùng được.
