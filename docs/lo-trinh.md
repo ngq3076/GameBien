@@ -115,6 +115,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.6` | Map mới, địa hình, giọng lời, màn hướng dẫn bản đồ | [8c22d82](https://github.com/ngq3076/GameBien/tree/8c22d82a7eb4ae9b3e9ae1527d06c54c83fbec27) |
 | `ban-5.2.7` | Xếp quân có nghĩa, sáu chỉ số bằng số nhỏ, chọn ba nhóm trong năm dạng, Kẻ Nuốt mạnh hơn | [5bac190](https://github.com/ngq3076/GameBien/tree/5bac19075898dc1b569dc7165c232e38795efd30) |
 | `ban-5.2.8` | Hết màng xanh, map u tối, vũng nhỏ giữa đáy sâu | [e83e581](https://github.com/ngq3076/GameBien/tree/e83e5818eb9fb951553763129e6318e1b24d9d02) |
+| `ban-5.2.9` | Năm mức đồ họa, tự chọn từng phần, mức Rất cao | [2706374](https://github.com/ngq3076/GameBien/tree/2706374b99ca2777e8bb42fa50d3142778c403ff) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
