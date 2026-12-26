@@ -47,7 +47,10 @@ func home_of(terrain: String) -> String:
 
 ## Còn mấy mùa nữa thì có thân này.
 func body_left(group: Dictionary, body: String) -> int:
-	return maxi(0, int(rules.bodies[body].seasons) - int(group.lived.get(body, 0)))
+	var left := 0
+	for kind: String in rules.bodies[body].home:
+		left += maxi(0, int(rules.bodies[body].seasons) - int(group.lived.get(kind, 0)))
+	return left
 
 
 ## Những phái mà thân này lên được. Chưa có thân thì rỗng.
@@ -102,8 +105,9 @@ func watch(state: RunState, group: Dictionary, moved: bool, terrain: String, bes
 	if group.body == "":
 		if home_of(terrain) != goal:
 			return ""
-		group.lived[goal] = int(group.lived.get(goal, 0)) + 1
-		return BODY
+		var had := int(group.lived.get(terrain, 0))
+		group.lived[terrain] = had + 1
+		return BODY if had < int(rules.bodies[goal].seasons) else ""
 	var before := deed_left(group, group.aim) if group.aim != "" else 0
 	var bloody: bool = state.blood.get(group.at, 0) > 0
 	group.swims = group.swims + 1 if moved else 0
@@ -127,7 +131,8 @@ func settle(state: RunState, report: Array[Dictionary]) -> void:
 		if group.size <= 0 or group.kin != "":
 			continue
 		if group.body == "":
-			for body: String in group.lived:
+			for kind: String in group.lived:
+				var body := home_of(kind)
 				if group.body == "" and body_left(group, body) == 0:
 					group.body = body
 					report.append({"type": "body", "group": i, "body": body, "name": group.leader})

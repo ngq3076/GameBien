@@ -22,7 +22,7 @@
    "name": "Bãi Sạn",
    "at": [955, 1790],
    "radius": 210,
-   "terrain": "sand",
+   "terrain": "pass",
    "flows_to": "before_gap",
    "prey": 0,
    "links": ["warm_pool", "before_gap"]
@@ -32,7 +32,7 @@
    "name": "Trước Khe",
    "at": [1330, 1400],
    "radius": 215,
-   "terrain": "reef",
+   "terrain": "pass",
    "flows_to": "lower_run",
    "prey": 0,
    "links": ["gravel_flat", "narrow_gap", "lower_run"]
@@ -42,7 +42,7 @@
    "name": "Khe Hẹp",
    "at": [1560, 965],
    "radius": 125,
-   "terrain": "cave",
+   "terrain": "pass",
    "flows_to": "lower_run",
    "prey": 0,
    "links": ["before_gap", "lower_run", "open_sky"]
@@ -52,7 +52,7 @@
    "name": "Máng Dưới",
    "at": [1840, 1570],
    "radius": 175,
-   "terrain": "stream",
+   "terrain": "pass",
    "flows_to": "whirl_pit",
    "prey": 0,
    "links": ["before_gap", "narrow_gap", "whirl_pit"]
@@ -62,7 +62,7 @@
    "name": "Hố Xoáy",
    "at": [2260, 1850],
    "radius": 225,
-   "terrain": "open_water",
+   "terrain": "whirl",
    "flows_to": "",
    "prey": 0,
    "links": ["lower_run"]
@@ -92,7 +92,7 @@
    "name": "Cửa Đá",
    "at": [2705, 560],
    "radius": 210,
-   "terrain": "reef",
+   "terrain": "pass",
    "flows_to": "second_gap",
    "prey": 0,
    "links": ["sun_step", "slant", "second_gap"]
@@ -102,7 +102,7 @@
    "name": "Khe Thứ Hai",
    "at": [3060, 935],
    "radius": 125,
-   "terrain": "cave",
+   "terrain": "pass",
    "flows_to": "blind_hollow",
    "prey": 0,
    "links": ["blind_hollow", "stone_door", "rock_cleft"]
@@ -122,7 +122,7 @@
    "name": "Khe Đá",
    "at": [3470, 690],
    "radius": 240,
-   "terrain": "reef",
+   "terrain": "nest",
    "flows_to": "second_gap",
    "prey": 0,
    "links": ["second_gap"]
@@ -132,7 +132,7 @@
    "name": "Sườn Nghiêng",
    "at": [2210, 800],
    "radius": 200,
-   "terrain": "reef",
+   "terrain": "pass",
    "flows_to": "stone_door",
    "prey": 0,
    "links": ["open_sky", "stone_door", "moss_shelf"]
@@ -152,7 +152,7 @@
    "name": "Máng Sâu",
    "at": [2560, 1330],
    "radius": 165,
-   "terrain": "stream",
+   "terrain": "pass",
    "flows_to": "blind_hollow",
    "prey": 0,
    "links": ["moss_shelf", "blind_hollow"]

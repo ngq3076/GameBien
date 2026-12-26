@@ -6,9 +6,9 @@ extends RefCounted
 ## Vừa có chiêu mới thì mời dùng chiêu đó trước, dù chậm hơn một mùa.
 ## Tính từng chút mỗi khung hình bằng work(), để game không bị khựng.
 
-const FARTHEST := 26
+const FARTHEST := 44
 ## Thử chừng này thế mà chưa ra thì thôi, lấy đường tới thế khá nhất đã thấy.
-const MOST := 15000
+const MOST := 60000
 ## Khi không còn đường nào yên thì một lần bị cắn nặng bằng chừng này mùa.
 const BITE := 8.0
 ## Trong chuyến nuôi, đứng yên mà không ăn, không được việc gì, thì coi như mất thêm một mùa. Bơi đi rồi quay về tay
@@ -175,7 +175,7 @@ func _guess(state: RunState) -> float:
 	if not board.is_trip():
 		return maxf(short, home * (0.5 if group.kin == Kins.LANCE else 1.0))
 	# Lướt thì vừa làm việc vừa đi đường được, nên quãng đường về gần như không tốn thêm
-	return maxf(_chores(state), short / float(1 + int(kins.rules.home_food))) + home * (0.25 if board.data.body == "glider" else 0.6)
+	return maxf(_chores(state) * 0.6 + _tour(state), short / float(1 + int(kins.rules.home_food)) + home)
 
 
 ## Còn mấy mùa việc nữa mới mọc thân, lên phái và có đầu đàn.
@@ -202,3 +202,24 @@ func _key(state: RunState) -> int:
 	if _turn.board.is_puzzle():
 		parts.append(state.season)
 	return hash(parts)
+
+
+func _tour(state: RunState) -> float:
+	var board := _turn.board
+	var group := state.groups[0]
+	var nest: String = board.data.nest
+	var kinds: Array[Array] = []
+	if group.body == "":
+		for kind: String in _turn.kins.rules.bodies[board.data.body].home:
+			if int(group.lived.get(kind, 0)) < int(_turn.kins.rules.bodies[board.data.body].seasons):
+				kinds.append(board.areas.keys().filter(func(id: String) -> bool: return board.areas[id].terrain == kind))
+	if kinds.is_empty():
+		return board.distance(group.at, nest)
+	var best := 99
+	for a: String in kinds[0]:
+		if kinds.size() == 1:
+			best = mini(best, board.distance(group.at, a) + board.distance(a, nest))
+			continue
+		for b: String in kinds[1]:
+			best = mini(best, board.distance(a, b) + mini(board.distance(group.at, a) + board.distance(b, nest), board.distance(group.at, b) + board.distance(a, nest)))
+	return best
