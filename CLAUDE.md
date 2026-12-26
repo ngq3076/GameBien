@@ -2,9 +2,22 @@
 
 Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godot 4.8, GDScript, chạy trên PC trước. Người dùng là người thiết kế game: nói chuyện bằng tiếng Việt, ngắn, trả lời trước rồi mới giải thích.
 
-## Luật đứng đầu: hình thì duyệt trước, làm sau
+## Luật cao nhất: tự tìm cách, nêu, bàn, duyệt, rồi mới sửa
 
-Người thiết kế dặn ngày 26/12/2026 (D-062). Luật này đứng trước mọi luật khác ở trang này, kể cả khi được giao "tự làm đi".
+Người thiết kế khóa quy trình này ngày 26/12/2026 (D-081). Nó đứng trên mọi luật khác ở trang này và áp cho **mọi việc**: luật chơi, map, hình, lời, code.
+
+1. **Tự tìm cách.** Tự soi hết lỗ hổng, câu hỏi mâu thuẫn, tình huống xấu, rồi tự nghĩ cách tối ưu. Thử được bằng máy thì thử. Không đẩy câu hỏi sang người thiết kế khi mình tự nghĩ được.
+2. **Nêu.** Gửi bản phân tích: hiểu ý người thiết kế ra sao, lỗ nào, cách lấp nào, chỗ nào mình muốn sửa khác đi và vì sao.
+3. **Bàn.** Người thiết kế góp ý thì sửa bản phân tích rồi gửi lại. Chưa sửa gì trong thiết kế hay game.
+4. **Duyệt lần một, rồi cập nhật quy tắc.** Được duyệt mới ghi vào `docs/`.
+5. **Thiết kế, rồi đợi duyệt lần hai.** Làm phiếu, bản vẽ, bản thử theo quy tắc vừa ghi, đưa xem.
+6. **Duyệt lần hai mới sửa game.**
+
+Im lặng không phải là duyệt. Trong lúc đợi thì được phân tích, tính thử, vẽ nháp ở chỗ riêng. Lời giao "tự làm đi" ngày trước không thay được hai lần duyệt này. Sửa lỗi cho game chạy lại đúng như bản đã duyệt thì không phải hỏi.
+
+## Hình thì duyệt trước, làm sau
+
+Người thiết kế dặn ngày 26/12/2026 (D-062). Luật này đứng ngay sau luật cao nhất ở trên, kể cả khi được giao "tự làm đi".
 
 Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình cho người thiết kế xem và đợi gật đầu, rồi mới sửa game**. Tính cả màu, ánh sáng, shader, hiệu ứng, chuyển động, sinh vật, bản đồ, bố cục màn, nút, cỡ chữ.
 
