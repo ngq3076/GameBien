@@ -1,6 +1,6 @@
 # Mức đồ họa
 
-**Status:** draft · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
+**Status:** designed · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Người thiết kế dặn: máy đời cũ cũng phải chơi được mà không lỗi hình, máy mạnh thì được đẹp hơn, và **map nào làm sau này cũng phải thiết kế đủ mọi mức** (D-079).
 
