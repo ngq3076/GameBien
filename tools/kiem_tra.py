@@ -229,7 +229,7 @@ def check_godot():
         # Ba chuyến nuôi: đi theo Gợi ý bằng chuột, bằng ngón tay và chọn ngả kia, rồi bấm bừa và lùi lại
         runs += [film("film_trip", *how) for how, _ in TRIPS]
         runs += [film("film_trip", "level=" + level, "kin=" + kin, touch)
-                 for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "lance_fin", "touch="))]
+                 for level, kin, touch in (("puzzle_1", "lance_fin", "touch=yes"), ("puzzle_2", "bone_root", "touch=yes"), ("puzzle_3", "venom_bloom", "touch="))]
         # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, không bấm gì thì thua rồi về nuôi tiếp, và buổi tập
         runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes", "others=yes"), ("orders=late", "shape=ball"),
                  ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"),
@@ -238,7 +238,7 @@ def check_godot():
         runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "board", "trip2:5", "lesson:2", "battle:4", "battle:99")]
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
         wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "board", "trip1:2", "trip2:5", "others2:4", "team:3", "battle:3")]
-        wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "fork", "fallen")]
+        wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "naming", "fork", "fallen")]
         # Người mới chỉ làm điều màn hình đang mời, từ màn đầu tới lúc hạ Kẻ Nuốt. Người thứ hai vụng tay nên thua rồi nuôi lại
         wild += [("--fixed-fps", "24", "--script", "res://tests/newcomer.gd", "--", *how) for how in (("seed=1",), ("seed=3", "sure=0.1"))]
         # Lia map như tay người, đo xem máy có mượt và có tự đi không

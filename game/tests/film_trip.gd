@@ -184,6 +184,10 @@ func _by_finger(area: String) -> void:
 	var season := _run.state.season
 	if Turn.SKILLS.has(area):
 		await _push(_run._panel.skill)
+		_same("chạm lần đầu vào nút chiêu mà đã dùng", _run.state.season, season)
+		_same("chạm lần đầu vào nút chiêu mà không thấy tờ mô tả", int(_run._panel.sheet != null), 1)
+		_same("chạm lần đầu vào nút chiêu mà không xem trước", int(_run._hover == area), 1)
+		await _push(_run._panel.skill)
 		return
 	var at := _run.turn.board.position(area) if area != _run.state.group_at else _stage.cells.center
 	await _touch(_stage.get_canvas_transform() * at)

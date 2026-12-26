@@ -268,6 +268,8 @@ func _read_all() -> void:
 			fresh += words.length()
 	_letters += fresh
 	await _wait(0.5 + fresh / READING)
+	# Đang có chữ để đọc thì không phải là kẹt
+	_pressed_at = _time
 
 
 func _task(scene: Node) -> String:

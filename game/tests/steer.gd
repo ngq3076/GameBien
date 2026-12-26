@@ -362,14 +362,21 @@ func _sees(at: Vector2) -> bool:
 
 # --- Qua mùa ---------------------------------------------------------------------------
 
+## Đợi diễn xong mùa. Gặp thẻ lên phái thì bấm Hiểu rồi, như người chơi.
+func _season_over() -> void:
+	while _run.busy:
+		await process_frame
+		if _run.card != null:
+			_run.card.close("ok")
+
+
 func _seasons() -> void:
 	# Không đụng gì: diễn xong máy phải đứng đúng khung cũ
 	for i in 2:
 		await _center()
 		var before := _sea.camera.position
 		_run.press(_run.state.group_at)
-		while _run.busy:
-			await process_frame
+		await _season_over()
 		await _wait(2.5)
 		_ok(_sea.camera.position.distance_to(before) < 2.0, "qua mùa xong góc nhìn lệch khỏi khung cũ %.0f điểm" % _sea.camera.position.distance_to(before))
 	# Lia trong lúc mùa đang diễn: máy là của người chơi, không bị giật về
@@ -381,8 +388,7 @@ func _seasons() -> void:
 	Hand.move(self, MIDDLE)
 	await _wait(0.4)
 	var mine := _sea.camera.position
-	while _run.busy:
-		await process_frame
+	await _season_over()
 	await _wait(1.5)
 	_ok(_sea.camera.position == mine, "đang lia lúc diễn mùa mà bị kéo đi %.0f điểm" % _sea.camera.position.distance_to(mine))
 
