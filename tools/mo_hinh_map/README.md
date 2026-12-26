@@ -30,7 +30,7 @@ Gõ không dấu vẫn đọc được. Người thiết kế dán phiếu vào 
 
 ## Làm map mới từ một phiếu
 
-1. Đọc phiếu, bấm Tìm đường ngắn nhất. Không về được tổ mà không bị cắn thì báo lại, chưa dựng.
+1. Đọc phiếu, xem mục Toán tính map này. Ra "chắc chắn được" cho mọi dạng là xong. "Chưa chắc" thì bấm Tìm đường ngắn nhất. Không có đường thì báo lại, chưa dựng.
 2. `node so.js game phieu.txt` đổi phiếu thành file dữ liệu của game.
 3. Đủ các câu trong [công thức thêm vùng](../../docs/features/ban-do/design.md#công-thức-để-thêm-một-vùng) rồi mới vẽ thử hình để duyệt.
 
@@ -41,6 +41,10 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 | File | Việc |
 |---|---|
 | `luat.js` | Luật một mùa, đọc phiếu, tìm đường ngắn nhất |
+| `toan.js` | Tính map có đi được không, số mùa ít nhất, độ rối, số đường không chung ô. Giải thích ở [Tính map bằng toán](../../docs/features/ban-do/toan-map.md) |
+| `trum.js` | Tính khả năng thắng một trận trùm từ chỉ số hai bên |
+| `sinh.js` | Tự nối lối cho một bộ ô |
+| `soat.js`, `soat_trum.js` | Đối chiếu hai phép tính với máy giải và với trận đo thật |
 | `khung.html`, `dong.py` | Trang bấm được. `python dong.py ra.html` gộp thành một file |
 | `mau.py`, `mau.json`, `ten.json` | Phiếu mẫu xuất từ dữ liệu game |
 | `map-2/`, `kiem.js` | Sáu phiếu của Vùng 2, và phép soát cả bộ: dạng nào cũng về được, không ngõ cụt. `node kiem.js map-2` |

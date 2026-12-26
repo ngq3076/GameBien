@@ -4,53 +4,73 @@
 
 Mới có phiếu tối giản và luật, chưa có hình, chưa vào game. Người thiết kế giao toàn quyền chọn map và đường qua màn (D-076), riêng hình thì vẫn phải duyệt trước khi dựng (D-062).
 
-Đi thử: mở [trang map tối giản](https://claude.ai/artifact/QYPoJjQdFU8roex5JrSHVm), chọn các mục "Rừng Tảo Trôi". Phiếu nằm ở `tools/mo_hinh_map/map-2/`. Soát lại: `node tools/mo_hinh_map/kiem.js map-2`.
+Đi thử: mở [trang map tối giản](https://claude.ai/artifact/QYPoJjQdFU8roex5JrSHVm), chọn các mục "Rừng Tảo Trôi". Phiếu nằm ở `tools/mo_hinh_map/map-2/`. Map này do máy nối lối và được chứng minh là đi được, cách tính ở [Tính map bằng toán](toan-map.md). Soát lại: `node tools/mo_hinh_map/kiem.js map-2`.
+
+Bản đầu chỉ có 16 ô và 3 vòng lối, người thiết kế thấy quá đơn giản. Bản này 25 ô, 38 lối, 14 vòng, 18 ngã rẽ.
 
 ## Vì sao phải rời Tổ cũ
 
 Ở Vùng 1, nước chảy từ Tổ xuống Khe Thứ Hai, Hốc Cụt rồi dừng ở Cửa Vực. Kẻ Nuốt nằm chắn đúng chỗ đó. Nó chết thì cửa mở, và nước mang mùi Tổ chảy thẳng ra rừng. Bên kia có Lưỡi Hái, kẻ lần theo mùi tổ.
 
-Tổ cũ không còn gì che. Tổ mới là **Gốc Rỗng**: chỉ có hai lối vào, một lối có Dây Thắt canh, lối kia hẹp đủ cho ba nhóm chặn. Trận với Lưỡi Hái diễn ra ở lối đó.
+Tổ cũ không còn gì che. Tổ mới là **Gốc Rỗng**. Nó có đúng ba lối vào, mỗi lối hợp cho một thân giữ: Màn Lá rậm cho Vòm, Giếng Lá thoáng cho Lướt, Lối Rễ hẹp cho Trườn. Vì vậy phải đưa đủ ba nhóm sang thì mới giữ được. Trận với Lưỡi Hái diễn ra ở Lối Rễ.
 
 ## Bảy bước
 
 | Bước | Làm gì | Bắt buộc vì | Học được | Máy đi ngắn nhất |
 | --- | --- | --- | --- | --- |
-| 1 | Đưa Vòm từ Miệng Cửa tới Gốc Rỗng | Phải có tổ mới | Rừng rậm hỏi Lý trí. Dây Thắt siết kẻ nằm lại | 3 mùa |
-| 2 | Đưa Lướt tới Gốc Rỗng | Đủ ba nhóm mới chặn được cửa | Đường ngắn không phải của ai cũng vậy. Quãng xa hỏi Tốc độ | 4 mùa |
-| 3 | Đưa Trườn tới Gốc Rỗng | Như trên | Không giỏi gì thì vẫn tới, chỉ lâu hơn. Biết trước mấy mùa kẹt | 7 mùa |
-| 4 | Vòm lên bậc hai | Bậc một không đỡ nổi đòn của Lưỡi Hái | Hai vùng sống mới, đi ngang màn lá | 14 mùa |
-| 5 | Lướt lên bậc hai | Như trên | Vòng bắc, vượt Luồng Trống | 12 mùa |
-| 6 | Trườn lên bậc hai | Như trên | Vòng nam, cạy vỏ, hai lần qua Đáy Trống | 14 tới 16 mùa |
-| 7 | Trận Lưỡi Hái ở cửa tổ | Nó giữ đường sang Vùng 3 | Kẻ địch nấp, dấu hiệu tới muộn hơn | Đo khi làm trận |
+| 1 | Đưa Vòm từ Miệng Cửa tới Gốc Rỗng | Phải có tổ mới | Xuyên giữa tán. Rừng rậm hỏi Lý trí. Dây Thắt siết kẻ nằm lại | 4 mùa |
+| 2 | Đưa Lướt tới Gốc Rỗng | Đủ ba nhóm mới giữ được ba lối | Vòng phía bắc. Quãng xa hỏi Tốc độ | 4 mùa, đường êm 5 |
+| 3 | Đưa Trườn tới Gốc Rỗng | Như trên | Vòng phía nam. Đi theo đường của Vòm thì kẹt đúng chỗ Dây Thắt | 10 mùa |
+| 4 | Vòm lên bậc hai | Bậc một không đỡ nổi đòn của Lưỡi Hái | Hai vùng sống ở hai bên tổ | 12 mùa, đường êm 14 tới 16 |
+| 5 | Lướt lên bậc hai | Như trên | Vòng bắc, hai lần qua quãng trống | 17 mùa, đường êm 19 |
+| 6 | Trườn lên bậc hai | Như trên | Vòng nam, cạy vỏ, hai lần qua Đáy Trống | 13 tới 15 mùa |
+| 7 | Trận Lưỡi Hái ở cửa tổ | Nó giữ đường sang Vùng 3 | Kẻ địch nấp, dấu hiệu tới muộn hơn | [Số nháp](toan-map.md#trận-trùm) |
 
 - Vẫn từng nhóm một, thứ tự Vòm, Lướt, Trườn như Vùng 1. Vùng này đã có ba luật mới, thêm ba nhóm cùng lúc thì không ai học kịp. Đi nhiều nhóm một lúc dời sang Vùng 3.
 - Hai nhóm không ra trận thì theo lối đã mở mà sang, không phải đi lại từng con.
 - Không có đồng hồ đếm. Mùi đậm theo số nhóm đã lớn: nhóm thứ nhất lớn thì lá ở Cửa Hái rung, nhóm thứ hai lớn thì nó ló ra ở Ngã Ba Tối, nhóm thứ ba lớn thì nó tới.
 - Thua trận thì theo đúng luật Vùng 1: mỗi nhóm giữ ít nhất một con, nuôi lại cho đủ (D-052).
 
-## Mười sáu ô
+## Các ô
 
 | Ô | Tên | Đất | Nước chảy tới | Mồi | Có gì |
 | --- | --- | --- | --- | --- | --- |
-| A3 | Miệng Cửa | Lối qua | Rìa Tán |  | Chỗ vào từ Vùng 1 |
-| B3 | Rìa Tán | Lối qua | Màn Lá |  | Bầy Mút ngủ, từ bước 4 |
-| B2 | Khoảng Hở | Nước mở | Luồng Trống | 3 | Chỗ tán lá rách, sáng lọt xuống |
+| A3 | Miệng Cửa | Lối qua | Khoảng Hở |  | Chỗ vào từ Vùng 1. Ba ngả rẽ ngay từ đây |
+| A2 | Bụi Già | Rậm 6 | Khoảng Hở |  | Tán già nhất, ai vào cũng lạc |
+| A4 | Rìa Tán | Lối qua | Bụi Đáy |  | Bầy Mút ngủ, từ bước 4 |
+| B2 | Khoảng Hở | Nước mở | Đầu Luồng | 3 | Chỗ tán lá rách, sáng lọt xuống |
+| C1 | Đầu Luồng | Quãng xa 4 | Luồng Trống |  |  |
 | D1 | Luồng Trống | Quãng xa 4 | Gờ Bắc |  | Không gốc, không lá, không chỗ bám |
+| D2 | Giếng Lá | Quãng xa 4 | Luồng Trống |  | Khoảng trống thẳng đứng trên nóc tổ |
 | E1 | Gờ Bắc | Lối qua | Đá Trồi |  |  |
+| F1 | Mỏm Bắc | Lối qua | Đá Trồi |  |  |
 | F2 | Đá Trồi | Rạn | Ngã Ba Tối | 3 | Rạn trên khối đá nhô khỏi tán |
+| B3 | Kẽ Lá | Lối qua | Tán Kép |  | Dây Thắt nấp, từ bước 4 |
+| C2 | Tán Kép | Rậm 4 | Luồng Trống |  | Dây Thắt nấp |
 | C3 | Màn Lá | Rậm 4 | Gốc Rỗng |  | Dây Thắt nấp |
-| D3 | Gốc Rỗng | Tổ | Lối Rễ |  | Tổ mới |
-| E3 | Lối Rễ | Lối qua | Ngã Ba Tối |  | Nơi đánh trận |
-| F3 | Ngã Ba Tối | Lối qua | Cửa Hái |  | Dây Thắt nấp, từ bước 4 |
+| D3 | Gốc Rỗng | Tổ | Lối Rễ |  | Tổ mới, ba lối vào |
+| E3 | Lối Rễ | Lối qua | Đá Trồi |  | Nơi đánh trận |
+| F3 | Ngã Ba Tối | Rậm 4 | Cửa Hái |  |  |
 | G3 | Cửa Hái | Khóa | Nước đứng |  | Lưỡi Hái |
-| B4 | Tán Rủ | Rừng tảo | Bãi Rễ Chìm | 3 |  |
+| B4 | Tán Rủ | Rừng tảo | Ngã Ba Rễ | 3 |  |
+| C4 | Ngã Ba Rễ | Lối qua | Màn Lá |  | Bầy Mút ngủ, từ bước 4 |
+| B5 | Bụi Đáy | Rậm 4 | Ngã Ba Rễ |  |  |
 | C5 | Bãi Rễ Chìm | Cát | Đáy Trống | 3, vỏ 3 |  |
-| D5 | Đáy Trống | Quãng xa 4 | Hốc Gốc Già |  |  |
-| E5 | Hốc Gốc Già | Hang | Xoáy Gốc | 3, vỏ 3 |  |
-| F4 | Xoáy Gốc | Nước xoáy | Nước đứng | 3 | Nước quẩn quanh gốc già |
+| D5 | Đáy Trống | Quãng xa 4 | Rễ Chằng |  |  |
+| E4 | Rễ Chằng | Rậm 4 | Lối Rễ |  |  |
+| E5 | Hốc Gốc Già | Hang | Lòng Rễ | 3, vỏ 3 |  |
+| F5 | Lòng Rễ | Lối qua | Xoáy Gốc |  |  |
+| F4 | Xoáy Gốc | Nước xoáy | Ngã Ba Tối | 3 | Nước quẩn quanh gốc già |
 
-Mỗi thân vẫn đúng hai vùng sống ở hai loại đất, theo [khuôn của Vùng 1](design.md#chỗ-ở-và-lối-qua). Hai vùng sống của một thân nằm ở hai đầu map: một ở phía tây, một ở phía đông. Riêng Trườn thì hai chỗ cách nhau một quãng xa ở đáy.
+**Ba con đường, ba thân.** Cùng đi từ Miệng Cửa tới tổ, tính theo số mùa:
+
+| Đi đường nào | Vòm | Lướt | Trườn |
+| --- | --- | --- | --- |
+| Giữa tán: Khoảng Hở, Tán Kép, Màn Lá | **4** | 8 | 6, nhưng kẹt cạnh Dây Thắt |
+| Phía bắc: Khoảng Hở, Đầu Luồng, Luồng Trống, Giếng Lá | 8 tới 11 | **5** | 8, cũng qua một chỗ kẹt cạnh Dây Thắt |
+| Phía nam: Rìa Tán, Tán Rủ, Ngã Ba Rễ, Bãi Rễ Chìm, Đáy Trống, Rễ Chằng, Lối Rễ | 9 tới 10 | 10 | **10** |
+
+Mỗi thân vẫn đúng hai vùng sống ở hai loại đất, theo [khuôn của Vùng 1](design.md#chỗ-ở-và-lối-qua). Hai vùng sống của một thân nằm ở hai phía của tổ: một ở phía tây, một ở phía đông. Riêng Trườn thì hai chỗ cách nhau một quãng xa ở đáy.
 
 **Vì sao ăn đủ hai nơi thì lên bậc hai:** mồi trong rừng không giống mồi lòng chảo. Mỗi vùng sống bồi cho thân một nửa, thiếu nửa nào cũng không lớn thêm được.
 
@@ -84,14 +104,14 @@ Ba chỉ số còn lại:
 | Câu phải trả lời | Trả lời |
 | --- | --- |
 | Mỗi chỉ số có việc gì | Tốc độ: quãng xa. Lý trí: rừng rậm. Công: vỏ. Sinh sản: tách con. Thủ và Né: lúc bị cắn |
-| Thân nào giỏi, kém chặng nào | Vòm giỏi rậm, kém xa. Lướt giỏi xa, kém rậm và đẻ chậm. Trườn đẻ nhanh, xa và rậm đều phải kẹt một mùa |
-| Chặng xa ở đâu | Luồng Trống phía bắc, Đáy Trống phía nam, cùng số 4 |
+| Thân nào giỏi, kém chặng nào | Vòm giỏi rậm, kém xa. Lướt giỏi xa, kém rậm và đẻ chậm. Trườn đẻ nhanh, xa và rậm đều phải kẹt thêm một mùa |
+| Chặng xa ở đâu | Đầu Luồng, Luồng Trống, Giếng Lá phía bắc, Đáy Trống phía nam, cùng số 4 |
 | Kẹt thì sao | Chờ đủ số mùa đã ghi trước là ra. Không bao giờ kẹt mãi |
-| Nhóm yếu nhất còn đường về không | Còn. Cả năm dạng, từ 1 tới 5 con, đều về được mà không bị cắn |
+| Nhóm yếu nhất còn đường về không | Còn. Cả năm dạng, từ 1 tới 5 con, đều có đường êm, tức chắc chắn về được mà không bị cắn |
 | Màn hướng dẫn nói gì | Bước 1 tới 3, mỗi bước một luật. Thẻ đầu map đặt số của nhóm cạnh số của ô |
 | Phép thử nào giữ | `tools/mo_hinh_map/kiem.js`, chạy trong `tools/kiem_tra.py` |
 
-Đổi từng chỉ số rồi cho máy đi lại: Lý trí của Mai Đá từ 4 xuống 1 thì bước 4 dài từ 14 lên 21 mùa. Tốc độ của Mũi Lao từ 5 xuống 1 thì bước 5 từ 12 lên 15. Công của Rễ Xương từ 2 lên 5 thì bước 6 từ 16 xuống 14. Chỉ số nào cũng đổi được đường đi.
+Đổi từng chỉ số rồi tính lại đường êm: Lý trí của Mai Đá từ 4 xuống 1 thì bước 4 dài từ 16 lên 27 mùa. Tốc độ của Mũi Lao từ 5 xuống 1 thì bước 2 từ 5 lên 12, bước 5 từ 19 lên 37. Tốc độ của Rễ Xương từ 2 lên 5 thì bước 3 từ 10 xuống 5. Công của Rễ Xương từ 2 lên 5 thì bước 6 từ 15 xuống 13. Chỉ số nào cũng đổi được đường đi.
 
 ## Bậc hai, bản nháp
 

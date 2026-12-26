@@ -60,7 +60,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
 | ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
 | ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
-| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bảy bước, sáu chỉ số trên đường, máy giải được cho cả năm dạng (D-076). Chờ người thiết kế đi thử | |
+| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bảy bước, sáu chỉ số trên đường (D-076). Bản hai của map: 25 ô, 14 vòng, chứng minh được bằng [phép tính](features/ban-do/toan-map.md) (D-077). Chờ người thiết kế đi thử | |
 | ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc hai, duyệt rồi mới dựng (D-062). Nén file html trước | |
 | ○ | 5.3.2 Dời tổ | nháp 12 | Ba chuyến ngắn, luật chỉ số vào game, so với mô hình lệch 0 | |
 | ○ | 5.3.3 Bậc hai | nháp 12 | Ba chuyến lớn lên, Dây Thắt, bảng số bậc hai | |

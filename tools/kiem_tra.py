@@ -172,16 +172,18 @@ def check_bugs():
 
 
 def check_maps():
-    """Phiếu của map chưa dựng: dạng nào cũng về được tổ mà không bị cắn, và không có ngõ cụt."""
+    """Phiếu của map chưa dựng: dạng nào cũng về được tổ mà không bị cắn, không ngõ cụt. Và hai phép tính còn khớp với luật."""
     node = shutil.which("node")
     if not node:
         return "chưa kiểm", ["Không có Node nên chưa đi thử được phiếu map"]
-    done = subprocess.run([node, str(ROOT / "tools" / "mo_hinh_map" / "kiem.js"), "map-2", "15"], capture_output=True, timeout=120)
-    log = (done.stdout + done.stderr).decode("utf-8", "replace")
-    bad = [line.strip() for line in log.splitlines() if "HỎNG" in line]
-    if done.returncode and not bad:
-        bad = ["Phép soát phiếu không chạy tới cuối: " + log.strip()[-300:]]
-    return f"{log.count(' mùa |')} dạng đi thử", bad
+    runs = [subprocess.Popen([node, str(ROOT / "tools" / "mo_hinh_map" / name), *args], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            for name, *args in (("kiem.js", "map-2", "15"), ("soat.js", "5", "40"), ("soat_trum.js",))]
+    logs = [run.communicate(timeout=120)[0].decode("utf-8", "replace") for run in runs]
+    log = logs[0]
+    bad = [line.strip() for text in logs for line in text.splitlines() if "HỎNG" in line or line.startswith("SAI")]
+    if any(run.returncode for run in runs) and not bad:
+        bad = ["Phép soát phiếu không chạy tới cuối: " + " ".join(logs).strip()[-300:]]
+    return f"{log.count('đi bừa')} dạng đi thử", bad
 
 
 def find_godot():

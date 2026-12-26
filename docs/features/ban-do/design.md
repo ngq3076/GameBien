@@ -98,7 +98,7 @@ Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác n�
 
 ## Vùng 2
 
-Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở trang riêng: [Vùng 2](vung-2.md).
+Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở trang riêng: [Vùng 2](vung-2.md). Cách biết một map có đi được không mà khỏi chơi thử: [Tính map bằng toán](toan-map.md).
 
 ## Công thức để thêm một vùng
 

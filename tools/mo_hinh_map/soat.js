@@ -1,7 +1,7 @@
 // Soát phép tính đường đi: node soat.js <hạt> <số map>. Vẽ map bừa, hỏi toan.js, rồi cho máy giải thử hết mọi cách đi để đối chiếu.
 // "chắc" mà đi lại bị cắn, hay "không" mà máy giải tìm ra đường, hay máy đi nhanh hơn số mùa ít nhất, thì là phép tính sai.
 const L=require('./luat.js'),T=require('./toan.js');
-let h=+process.argv[2]||1;const N=+process.argv[3]||60;const R=n=>{h=(h*1103515245+12345)%2147483648;return Math.floor(h/2147483648*n)};
+const h=+process.argv[2]||1;const N=+process.argv[3]||60;const ng=require('./sinh.js').ng(h),R=n=>Math.floor(ng()*n);
 function map(){const w=3+R(3),c=3+R(2),id=(x,y)=>'ABCDEFG'[x]+(y+1),o=[];for(let x=0;x<w;x++)for(let y=0;y<c;y++)if(R(10)<8)o.push([x,y]);
  const co=new Set(o.map(p=>id(...p))),e={};for(const [x,y] of o)e[id(x,y)]=new Set();for(const [x,y] of o)for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){const k=id(x+dx,y+dy);if(x+dx<w&&y+dy<c&&y+dy>=0&&co.has(k)&&R(10)<(dx&&dy?2:7))e[id(x,y)].add(k),e[k].add(id(x,y))}
  const ds=o.map(p=>id(...p));const thu=ds.filter(k=>e[k].size);if(thu.length<6)return map();
