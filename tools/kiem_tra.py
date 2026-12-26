@@ -140,6 +140,11 @@ def check_code():
                 own = set(re.findall(r"\tvar (\w+)", part))
                 bad += [f"{name}: hàm vẽ sửa dữ liệu, dòng {line.strip()} (L-003)" for line in part.splitlines()
                         if (found := re.match(r"\t+(\w+)\.\w+ [-+*/]?= ", line)) and found[1] not in own]
+    # Card thật thường có 16 chỗ cho ảnh, Godot giữ bảy chỗ cuối và một chỗ đầu. Thừa thì ảnh vẽ sai mà không báo gì
+    for file in sorted((ROOT / "game").rglob("*.gdshader")):
+        many = len(re.findall(r"^uniform sampler2D", text(file), re.M))
+        if many > 7:
+            bad.append(f"{file.relative_to(ROOT).as_posix()}: dùng {many} ảnh, nhiều nhất 7. Gộp ảnh nhỏ bằng tools/nen_bien/dung.py (L-029)")
     # Màn nào cũng phải có bảng trả lời trước: bấm dồn, chơi lại, thoát giữa chừng thì sao (L-001, L-006)
     answered = "".join(part for page in (DOCS / "features").glob("*/design.md")
                        for part in re.findall(r"\n## Tình huống xấu\n(.*?)(?=\n## |\Z)", text(page), re.S))

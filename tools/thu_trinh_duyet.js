@@ -20,20 +20,27 @@ const faults = [];
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
   page.on('console', (m) => { if (m.type() === 'error' || /ERROR/.test(m.text())) faults.push(m.text().split('\n')[0]); });
   page.on('pageerror', (e) => faults.push(String(e)));
+  // Máy này cho shader dùng 32 ảnh, card thật thường chỉ có 16. Ép về 16 thì ảnh nào thừa sẽ vẽ sai như trên máy người chơi (L-029)
+  await page.addInitScript(() => {
+    const base = WebGL2RenderingContext.prototype, ask = base.getParameter;
+    base.getParameter = function (what) { return what === this.MAX_TEXTURE_IMAGE_UNITS ? 16 : ask.call(this, what); };
+  });
   // Hình phải có chỗ sáng chỗ tối. Nền trống thì gần như một màu.
   const look = async (name) => {
     const shot = await page.screenshot(out ? { path: path.join(out, name + '.png') } : {});
-    const spread = await page.evaluate(async (data) => {
+    const [spread, mean] = await page.evaluate(async (data) => {
       const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode();
       const board = document.createElement('canvas'); board.width = 320; board.height = 180;
       const pen = board.getContext('2d'); pen.drawImage(image, 0, 0, 320, 180);
       // Chừa mép trên và mép dưới, nơi có chữ và nút
       const dots = pen.getImageData(0, 30, 320, 100).data; let sum = 0, square = 0; const n = dots.length / 4;
       for (let i = 0; i < dots.length; i += 4) { const light = (dots[i] + dots[i + 1] + dots[i + 2]) / 3; sum += light; square += light * light; }
-      return Math.sqrt(square / n - (sum / n) ** 2);
+      return [Math.sqrt(square / n - (sum / n) ** 2), sum / n];
     }, shot.toString('base64'));
     if (spread < 4) faults.push(`màn ${name} gần như trống, độ lệch sáng ${spread.toFixed(1)}`);
-    return spread.toFixed(0);
+    // Đáy biển sâu lúc nào cũng tối. Bản 5.2.5 đúng màu đo được chừng 60, lúc lóe xanh là 170
+    if (mean > 110) faults.push(`màn ${name} sáng quá, độ sáng trung bình ${mean.toFixed(0)}`);
+    return `${spread.toFixed(0)} (sáng ${mean.toFixed(0)})`;
   };
   const click = (x, y, many = 1) => page.mouse.click(x / 2, y / 2, { clickCount: many });
   const wait = (ms) => page.waitForTimeout(ms);
