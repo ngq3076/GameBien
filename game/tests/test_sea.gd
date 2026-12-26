@@ -61,3 +61,18 @@ func test_every_trip_fits_its_frame() -> bool:
 			ok(Rect2(Vector2.ZERO, SCREEN).grow(-30.0).has_point(at), "Chuyến %s: %s nằm ngoài khung" % [body, area])
 			ok(not boxes.any(func(box: Rect2) -> bool: return box.has_point(at)), "Chuyến %s: %s bị bảng che ở %s" % [body, area, at])
 	return true
+
+
+## Đường mẫu đi qua ô nào thì ô đó phải nằm trong khung đứng yên của chuyến, kẻo đàn bơi ra khỏi màn hình.
+func test_the_sample_roads_stay_in_the_frame() -> bool:
+	const Roads := preload("res://tests/test_trip.gd")
+	var bodies: Dictionary = Kins.new().rules.bodies
+	for kin: String in Roads.ROADS:
+		var body: String = bodies.keys().filter(func(one: String) -> bool: return kin in bodies[one].kins)[0]
+		var board := Board.new("zone_1", Trips.level(body))
+		var frame: Array = board.data.frame
+		for area: String in (Roads.ROADS[kin] as String).split(","):
+			if board.areas.has(area):
+				var at := (board.position(area) - Vector2(frame[0], frame[1])) * float(frame[2]) + SCREEN * 0.5
+				ok(Rect2(Vector2.ZERO, SCREEN).grow(-30.0).has_point(at), "Chuyến %s: đường mẫu %s đi qua %s ngoài khung, ở %s" % [body, kin, area, at])
+	return true

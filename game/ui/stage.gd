@@ -269,10 +269,12 @@ func go_to(at: Vector2, close: float = 0.0) -> void:
 	_glide(at, close if close > 0.0 else sea.zoom, SeaView.QUICK_GLIDE)
 
 
-## Về khung của chuyến nuôi. Chặng một thì về đàn, và từ đó máy lại đi theo đàn.
+## Về khung của chuyến nuôi. Nhóm đang ở ngoài khung đó thì lùi ra thấy cả vùng. Chặng một thì về đàn, và từ đó máy lại đi theo đàn.
 func look_home() -> void:
 	if many():
 		var home := home_frame()
+		if not _within(home.look, home.zoom):
+			home = whole_frame()
 		go_to(home.look, home.zoom)
 		return
 	go_to(cells.center)
@@ -299,7 +301,15 @@ func home_frame() -> Dictionary:
 
 ## Có thấy đàn không.
 func sees_lead() -> bool:
-	return _nudge(sea.look, sea.zoom, Rect2(cells.center, Vector2.ZERO), CLEAR) == sea.look
+	return _within(sea.look, sea.zoom)
+
+
+func _within(look: Vector2, close: float) -> bool:
+	return _nudge(look, close, Rect2(cells.center, Vector2.ZERO), CLEAR) == look
+
+
+func whole_frame() -> Dictionary:
+	return {"look": Vector2(1920.0, 1080.0 + 30.0 / sea.least_zoom()), "zoom": sea.least_zoom()}
 
 
 func wide() -> bool:
@@ -313,7 +323,8 @@ func toggle_wide() -> void:
 		go_to(_near_frame.get("look", cells.center), _near_frame.get("zoom", Helm.NEAR))
 		return
 	_near_frame = _frame()
-	go_to(Vector2(1920.0, 1080.0 + 30.0 / sea.least_zoom()), sea.least_zoom())
+	var whole := whole_frame()
+	go_to(whole.look, whole.zoom)
 
 
 ## Đưa cả bản đồ vào khung để đọc. Trả về khung đang xem, xem xong thì dùng put_back.

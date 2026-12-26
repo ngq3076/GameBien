@@ -2,9 +2,9 @@
  "_source": "docs/features/nuoi-dan/design.md",
  "body": "glider",
  "frame": [
-  2272,
-  1300,
-  0.37
+  1920,
+  1170,
+  0.334
  ],
  "need": 4,
  "regrow": 3,

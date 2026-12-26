@@ -48,6 +48,7 @@ func _drilled() -> bool:
 ## Đội vừa nuôi xong. Buổi tập ngắn thì mới nuôi tới thân đang tập.
 func _team() -> Roster:
 	var roster := Trips.new().begin(4, 5)
+	roster.shown_map = true
 	var kins: Dictionary = DataFiles.read("kins").bodies
 	for i in Trips.ORDER.size():
 		var body := Trips.ORDER[i]

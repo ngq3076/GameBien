@@ -216,9 +216,15 @@ func quiet() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_speak(delta)
-	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" else 0.0, delta * 3.0)
+	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" and not hides_kept(_goal_box) else 0.0, delta * 3.0)
 	_float_beacons()
 	_marks.queue_redraw()
+
+
+## Dòng tên chuyến không được nằm đè lên đàn hay lên chỗ đang chờ bấm.
+func hides_kept(box: Control) -> bool:
+	var room := box.get_global_rect().grow_individual(30.0, 0.0, 30.0, 30.0)
+	return kept.any(func(at: Vector2) -> bool: return room.has_point(at))
 
 
 ## Khung chỉ có chú thích, không có lời dẫn, thì không tính là một giọng.
