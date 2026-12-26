@@ -223,13 +223,14 @@ static func _strands(all: Array[Dictionary]) -> Array[Dictionary]:
 		var last := points.size() - 1
 		var flip := 1.0 if thread.seed > 0.5 else -1.0
 		var number := 0
-		for strand: Array in LOOKS[_look()]:
+		var wide: float = {"B1": 1.4, "B2": 1.85}.get(_look(), 1.0)
+		for strand: Array in LOOKS[_look().left(1)]:
 			var line := PackedVector2Array()
 			for i in range(int(strand[1] * last), int(strand[2] * last) + 1):
 				var t := float(i) / last
 				var ahead := (points[mini(i + 1, last)] - points[maxi(i - 1, 0)]).normalized()
 				# Xòe ở hai đầu, chụm lại ở giữa đường, và không sợi nào song song hẳn với sợi kia
-				var spread: float = strand[0] * flip * (lerpf(1.0, 0.42, sin(t * PI)) + 0.22 * sin(t * 7.0 + number * 2.1 + thread.seed * 9.0))
+				var spread: float = strand[0] * flip * wide * (lerpf(1.0, 0.42 if wide == 1.0 else 0.62, sin(t * PI)) + 0.22 * sin(t * 7.0 + number * 2.1 + thread.seed * 9.0))
 				var next := points[i] + ahead.orthogonal() * spread
 				if line.is_empty() or (next - line[-1]).dot(ahead) > 4.0:
 					line.append(next)
