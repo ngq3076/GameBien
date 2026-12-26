@@ -1,0 +1,24 @@
+# Vùng 1, đi ngược từ Cửa Vực
+kiểu đàn
+cần 4
+mọc 3
+tổ G5
+từ G5 4
+A4 cát 3 : B5
+B5 . >C4 : A4 C4
+C4 . >D4 : B5 C3 D4
+C3 . >D4 : C4 D4 C2
+D4 . >D5 : C4 C3 D5
+D5 xoáy 3 : D4
+C2 mở 2 >C3 : C3 D1 D2
+D1 rạn 2 >E2 : C2 E2
+E2 . >F3 : D1 D2 F3
+F3 . >F4 : F4 E2 G2
+F4 hang 2 >G5 : E4 F3 G5
+G2 . >F3 : F3
+D2 . >E2 : C2 E2 D3
+D3 rêu 2 >E4 : D2 E4
+E4 . >F4 : D3 F4
+G5 . 3 : F4
+quái C3 3/3
+quái F3 3/3

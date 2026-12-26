@@ -158,6 +158,6 @@ var Dan = (function (L) {
     if (!m.trum) return; const vuc = new Set([m.trum]), q = [m.trum]; while (q.length) for (const k of m.o[q.pop()].loi) if (!vuc.has(k)) { vuc.add(k); q.push(k); } if (![...s.mau.keys()].some(o => vuc.has(o) && m.nap[o] !== 'tru')) return;
     for (const x of [...s.doan]) if (m.nap[x.at] === 'hoc') { r.push(['quay', x.at]); if (x.sat) { x.sat.shift(); if (!x.sat.length) s.doan = s.doan.filter(z => z !== x); } else for (const d of [...x.ds]) if (--s.nhom[d].con <= 0) chet(s, x, d, r); }
   }
-  return { SO, TH, thanDang, dau, chep, dong, ket, can, cuaCua, vot, moCua, muaCua, cu, vo, tach, nhap, nuoi, thieu, duNhom, doiCon, di, daMo, thay, aiAn, bua, san };
+  return { SO, TH, thanDang, nhomMoi, dau, chep, dong, ket, can, cuaCua, vot, moCua, muaCua, cu, vo, tach, nhap, nuoi, thieu, duNhom, doiCon, di, daMo, thay, aiAn, bua, san };
 })(typeof module !== 'undefined' ? require('./luat.js') : Luat);
 if (typeof module !== 'undefined') module.exports = Dan;

@@ -58,3 +58,18 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 `GODOT_BIN=<file godot> GAME=<thư mục game> sh chay.sh <hạt> <lượt mỗi phiếu> <số map ngẫu nhiên>`
 
 Luật và phiếu mẫu của Vùng 1 ở đây theo bản 5.2.6. Ba kiểu dời, tầng, lớn và cửa riêng chưa có trong game nên chưa so được, vào game rồi thì thêm vào `so.js`. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.
+
+## Cả đàn qua tầng (bản bốn, chờ duyệt lần hai)
+
+Luật ở [ca-dan/design.md](../../docs/features/ca-dan/design.md). Phiếu ở `map-2-dan/`: `t1` tới `t3` là ba tầng, `v1` là Vùng 1 đi ngược để lùi về nuôi lại.
+
+| File | Việc |
+| --- | --- |
+| `dan.js` | Luật: đoàn, cửa, giúp, trinh sát, mẫu gen, nuôi lại, mùi nước, chỗ nấp |
+| `dan_toan.js` | Đường êm cho cả đàn, ba tới năm dạng, rồi đi lại bằng `dan.js` để xác nhận |
+| `dan_nguoi.js` | Đội trinh sát tự mò, và người bấm bừa |
+| `dan_dung.js` | Dựng tầng: `node dan_dung.js <tầng> <hạt> <giây> <file.json>`, thêm chữ `in` thì in phiếu |
+| `dan_kiem.js` | Soát: `node dan_kiem.js map-2-dan [tầng]`, chạy ba tầng cùng lúc cho nhanh |
+| `khung_dan.html`, `dong_dan.py` | Trang đi thử: `python3 dong_dan.py <file ra>` |
+
+Phiếu thêm các dòng: `kiểu đàn`, `mùi 45 65 85` (mốc mùi nước), `trùm I1`, `nấp H1 hốc`, `nấp G5 trú`.

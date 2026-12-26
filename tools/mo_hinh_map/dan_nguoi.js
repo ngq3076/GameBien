@@ -8,6 +8,12 @@ var DanNguoi = (function (L, D) {
     if (!het) return x.at; const d = [het]; while (f[d[0]] !== x.at) d.unshift(f[d[0]]);
     if (d.length > 1 && !m.o[x.at].cua[d[0]] && D.can(m, s, i, d[1]) === '') return d[1]; return D.can(m, s, i, d[0]) === '' ? d[0] : x.at;
   }
+  // Nghe vọng: ngách chưa mở gần nhất mà đội tới được. Đội thiếu thân thì nói thiếu thân nào.
+  function vong(m, s) {
+    const x = s.doan.find(z => z.sat); if (!x) return null; const co = t => x.sat.some(d => D.thanDang(d) === t), f = new Set([x.at]), q = [x.at], thieu = new Set();
+    while (q.length) { const u = q.shift(); for (const k of [...m.o[u].loi, ...Object.keys(m.o[u].cua)]) { if (f.has(k) || L.khoa(m, k)) continue; const t = m.o[u].loi.includes(k) ? '' : m.o[u].cua[k]; if (t && !co(t)) { if (!s.ro[k]) thieu.add(t); continue; } f.add(k); if (!s.ro[k]) return { o: k }; q.push(k); } }
+    return { o: '', thieu: [...thieu] };
+  }
   const lenhSat = (m, s, o) => s.doan.map(x => x.sat && o !== x.at ? { k: 'di', o } : { k: 'yen' });
   // Mở hết map. Trả về số mùa, mất mấy con, chỗ mở xong. Chết cả đội thì cử lại, nhiều nhất ba lần.
   function trinhSat(m, s, doi) {
@@ -24,6 +30,6 @@ var DanNguoi = (function (L, D) {
     const lenh = s.doan.map((x, i) => { if (R() < .15 && x.ds.length) { const d = lay(x.ds); return { k: 'chieu', d, o: lay(m.thu) }; } const o = m.thu.filter(k => k !== x.at && D.can(m, s, i, k) === ''); return R() < .2 || !o.length ? { k: 'yen' } : { k: 'di', o: lay(o) }; });
     return D.di(m, s, lenh);
   }
-  return { moTiep, lenhSat, trinhSat, bua };
+  return { moTiep, vong, lenhSat, trinhSat, bua };
 })(typeof module !== 'undefined' ? require('./luat.js') : Luat, typeof module !== 'undefined' ? require('./dan.js') : Dan);
 if (typeof module !== 'undefined') module.exports = DanNguoi;
