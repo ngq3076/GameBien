@@ -11,7 +11,14 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.4, đặt tên, thế cờ đủ dạng, tờ mô tả chiêu
+## Vừa xong: 5.2.5, cảnh mẫu của chiêu thành ba khung
+
+Nguyên văn: "cái ô ở giữa là j, lâu lâu nó thấp thoáng nhấp nhá. phải để rõ ràng chứ". Vẽ thử trước, duyệt rồi mới làm (D-066).
+
+- `ui/skill_film.gd`: mỗi khung là một bước, `_lay` nói ai ở đâu và nước có gì, `_draw_over` vẽ mũi tên. Cả ba luôn hiện, sinh vật chỉ bơi tại chỗ, không diễn lại từ đầu.
+- Câu dưới khung chỉ được hai dòng. Dài hơn thì thẻ mừng tràn khỏi màn hình: thẻ cao nhất đang là 667 trên 720. `test_skill_film` canh.
+
+## 5.2.4, đặt tên, thế cờ đủ dạng, tờ mô tả chiêu
 
 Nguyên văn: "Cần thêm 1 giao diện đặt tên khi nó tiến hóa thành con đầu đàn, chỉ đặt tên 1 lần là đủ. ở màn 3 thế cờ cần có đủ các dạng người chơi đã thực sự tiến hóa ra. cơ chế và mô tả chiêu thức cần rõ ràng hơn". Vẽ thử trước, duyệt rồi mới làm (D-063 tới D-065).
 
@@ -20,7 +27,7 @@ Nguyên văn: "Cần thêm 1 giao diện đặt tên khi nó tiến hóa thành 
 - Đừng sửa chữ trong ô lúc đang gõ: bộ gõ tiếng Việt còn đang ghép dấu. Chỉ dọn tên lúc bấm Đặt tên (`Leaders.tidy`).
 - Bàn phím của điện thoại chỉ bật khi `experimentalVK: true` trong `tools/dong_goi.py`. Đã thử bằng Chromium giả làm máy cảm ứng, chưa thử trên điện thoại thật.
 - Dạng nào chơi được ở thế cờ: `Forms.raised()`, gộp sổ tiến độ và ván đang lưu. Đổi luật hay chỗ bắt đầu thì chạy `test_puzzles`, nó giải lại cả ba thế với cả năm dạng.
-- `SkillFilm` tạo `PreviewView` thì phải gắn cả `captions` của nó vào, không thì mỗi vòng cảnh để lại một node.
+- Ở đâu tạo `PreviewView` riêng thì phải gắn cả `captions` của nó vào, không thì mỗi lần đóng để lại một node.
 
 ## 5.2.1 tới 5.2.3, thấy dòng nước
 

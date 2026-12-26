@@ -117,7 +117,7 @@ Gợi ý nói **định làm gì** trước, rồi mới nói **bước này**. 
 
 Hiện ngay sau thẻ đặt tên, biển phía sau tối đi. Câu hỏi: "Bống sẽ đỡ cú nuốt theo cách nào?"
 
-Từ 5.2.4 mỗi thẻ có cảnh mẫu của chiêu tự chạy ở trên, rồi bốn dòng Làm gì, Dùng lúc nào, Trong trận, Muốn lên phái. Bảng dưới là ý chính, câu chữ thật ở mục `skill_card` và `fork` trong `game/data/text_vi.json`.
+Từ 5.2.4 mỗi thẻ có cảnh mẫu của chiêu ở trên (từ 5.2.5 là ba khung, mỗi khung một bước), rồi bốn dòng Làm gì, Dùng lúc nào, Trong trận, Muốn lên phái. Bảng dưới là ý chính, câu chữ thật ở mục `skill_card` và `fork` trong `game/data/text_vi.json`.
 
 | Thẻ | Chiêu | Trong trận | Muốn lên phái thì |
 | --- | --- | --- | --- |

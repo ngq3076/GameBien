@@ -29,6 +29,7 @@ Trả lời trong `design.md` trước khi viết code. Câu nào không hợp v
 8. Góc nhìn, con trỏ, tốc độ lúc này là của ai? Game mượn thì trả lại lúc nào?
 9. Nhìn màn này, người chơi trả lời được ba câu không: **đang làm gì, để làm gì, xong thì được gì?** Câu trả lời phải nằm trên màn hình, không nằm trong đầu người viết (L-015).
 10. Muốn tính trước một nước đi thì người chơi cần biết những gì? Thứ nào trong đó phải rê, phải bấm mới thấy thì phải có lý do (L-021).
+11. Hình minh họa: người chưa biết gì sẽ đọc nó thành gì? Dừng ở bất kỳ giây nào thì có chỗ nào trống hay khó hiểu không (L-023)?
 
 ## Gặp một lỗi thì làm gì
 

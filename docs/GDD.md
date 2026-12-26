@@ -232,6 +232,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-063 | 2026-12-26 | Người chơi đặt tên cho đầu đàn lúc nó mọc thân, trên một thẻ giữa màn, mỗi nhóm đúng một lần. Con lên thay thì tự có tên | Máy tự đặt từ mùa đầu. Gõ tên ngay dưới con vật giữa biển | Người thiết kế muốn vậy và đã duyệt hình. Tên tự đặt thì tiếc hơn khi mất | [nuoi-dan](features/nuoi-dan/design.md) |
 | D-064 | 2026-12-26 | Thế cờ chơi bằng bất kỳ dạng nào đã nuôi ra được, dạng chưa có thì khóa | Luôn chỉ có Mũi Lao và Rễ Xương | Dạng mình nuôi mà không thấy ở đó thì vô lý. Thế 3 phải đổi chỗ bắt đầu thì cả năm mới giải được | [cau-do](features/cau-do/design.md) |
 | D-065 | 2026-12-26 | Mỗi chiêu một tờ mô tả có cảnh mẫu tự chạy, dùng chung ở mọi chỗ có chiêu | Mỗi màn một câu riêng | Người thiết kế nói cơ chế và mô tả chiêu chưa rõ. Nhìn cảnh thì hiểu nhanh hơn đọc | [phai-he](features/phai-he/design.md) |
+| D-066 | 2026-12-26 | Cảnh mẫu của chiêu là ba khung đứng yên, mỗi khung một bước. Sửa D-065 | Một cảnh diễn đi diễn lại qua ba chỗ trên biển. Một cảnh rộng không có khung | Ba vòng tròn nối bằng mũi tên trông như ba bước, mà ô giữa lại là chỗ nước trống, lâu lâu nháy lên. Người thiết kế không biết đó là gì, đã duyệt hình mới | [phai-he](features/phai-he/design.md) |
 
 ## Chờ duyệt
 
@@ -271,6 +272,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.5.2 (2026-12-26):** cảnh mẫu của chiêu thành ba khung. D-066, sửa D-065.
 
 **0.5.1 (2026-12-26):** đặt tên đầu đàn, thế cờ đủ năm dạng, tờ mô tả chiêu. D-063 tới D-065, người thiết kế duyệt hình trước.
 

@@ -10,6 +10,7 @@
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
 - **5.2.3:** một đường lẻ thì không giống nước, nên thành chùm sáu sợi. Mốc đầu tiên duyệt hình trước khi làm (D-062).
 - **5.2.4:** người chơi tự đặt tên đầu đàn, một lần cho mỗi nhóm. Ba thế cờ chơi bằng dạng đã nuôi được. Chiêu nào cũng có tờ mô tả kèm cảnh mẫu (D-063 tới D-065).
+- **5.2.5:** cảnh mẫu của chiêu thành ba khung đứng yên, mỗi khung một bước. Bản trước có ô trống nhấp nháy, không ai hiểu (D-066, L-023).
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
 - Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
@@ -54,6 +55,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.2 Dòng nước mờ và thưa | 79 | Vài đường mảnh hiện rồi tan, thay cho vệt sáng chạy khắp biển | `ban-5.2.2` |
 | ✓ | 5.2.3 Dòng nước thành chùm | 80 | Chùm sáu sợi mảnh, đúng kiểu người thiết kế đã duyệt | `ban-5.2.3` |
 | ✓ | 5.2.4 Đặt tên và mô tả chiêu | 81 | Tự đặt tên đầu đàn, thế cờ đủ năm dạng, mỗi chiêu một tờ mô tả có cảnh mẫu | `ban-5.2.4` |
+| ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
 | ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
@@ -113,6 +115,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Đã nhập vào `main` ở mốc 5.2 |
 | `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1, 5.2.2 và 5.2.3 |
 | `phu/dat-ten-the-co` | Đặt tên đầu đàn, thế cờ đủ dạng, tờ mô tả chiêu. Bản vẽ thử ở `thu/ten-the-co-chieu` | `ban-5.2.3` | Đã nhập vào `main` ở mốc 5.2.4 |
+| `phu/canh-mau-chieu` | Cảnh mẫu của chiêu thành ba khung. Bản vẽ thử ở `thu/canh-mau-chieu` | `ban-5.2.4` | Đã nhập vào `main` ở mốc 5.2.5 |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

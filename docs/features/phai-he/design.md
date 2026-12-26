@@ -50,7 +50,7 @@ Năm chiêu:
 
 Mỗi chiêu có đúng một tờ, dùng y như nhau ở mọi chỗ để người chơi chỉ phải học một lần:
 
-1. **Cảnh mẫu** tự chạy ba bước bằng chính sinh vật trong game, mỗi bước một câu ngắn.
+1. **Cảnh mẫu** là ba khung cạnh nhau như truyện tranh, dựng bằng chính sinh vật trong game. Mỗi khung là một bước, có câu ngay bên dưới. Khung nào cũng thấy mình và Bầy Mút, khung đầu ghi tên cả hai. Cả ba luôn hiện, không diễn lại, không có ô trống (D-066).
 2. **Làm gì**, **Dùng lúc nào**, **Nhớ là** (chỗ dễ sai). Ở thẻ ngả thì thêm **Trong trận**.
 
 Nó hiện ở bốn chỗ: hai thẻ ngả, thẻ mừng lúc vừa có chiêu, cạnh nút chiêu, và màn [Ba thế cờ](../cau-do/design.md). Thêm chiêu mới thì viết đủ các câu `<phái>_does`, `_when`, `_mind`, `_battle`, `_1` tới `_3`, `_short` trong mục `skill_card`, và dựng cảnh trong `game/ui/skill_film.gd`.
@@ -364,6 +364,7 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
+- 2026-12-26: cảnh mẫu từ một cảnh diễn đi diễn lại thành ba khung đứng yên. Bản 5.2.5.
 - 2026-12-26: mỗi chiêu một tờ mô tả có cảnh mẫu, dùng chung ở mọi chỗ. Bản 5.2.4.
 - 2026-12-25: chọn ngả bằng hai thẻ rồi mới làm việc, lên phái là lột xác, bớt điều kiện để khỏi kẹt. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc vào game ở Bản 5.1. Trườn và Vòm có hai ngả. Gieo nọc thả tại chỗ rồi trôi, thay cho thả ở ô kề, để đọc được y như đọc máu và khỏi thêm một bước bấm.
