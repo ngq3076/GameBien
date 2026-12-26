@@ -130,6 +130,8 @@ Người chơi chọn: lùi một mùa nếu còn [Lý trí](../diem-thuoc-tinh/
 
 ## Ba chuyến
 
+> Map mới (D-068) đã duyệt, làm ở mốc 5.2.6: mỗi thân phải sống ở đúng [hai chỗ ở](../ban-do/design.md#chỗ-ở-và-lối-qua), chuyến nuôi dài hơn. Bảng dưới là bản đang chơi. Thứ tự theo map mới còn chờ chốt: Vòm, Lướt, Trườn, vì Trườn thành chuyến khó nhất.
+
 Thứ tự cố định, mỗi chuyến thêm đúng một điều mới:
 
 | | Chuyến 1. Trườn | Chuyến 2. Vòm | Chuyến 3. Lướt |
@@ -167,6 +169,8 @@ Máy tìm ra năm đường này bằng đúng luật ở trên, đi từ một 
 Về tới tổ là được thử ngay nhóm vừa nuôi với đúng đòn nó đỡ. Bỏ qua được. Không cho gì, không lấy gì. Luật nằm ở [Chiến đấu](../chien-dau/design.md#buổi-tập).
 
 ## Thua trận thì sao
+
+> Chờ chốt ở mốc 5.2.7: tổ giữ được năm nhóm, mỗi dạng một nhóm, và nuôi thêm được dạng thứ tư, thứ năm. Xem [chọn quân ra trận](../chien-dau/design.md#chờ-chốt-chọn-quân-ra-trận). Dưới đây là luật đang chơi.
 
 - Con nào chạy thoát thì về. Nhóm nào cũng còn **ít nhất 1 con** (D-052).
 - Giữ nguyên phái, đầu đàn, Giáp và Lý trí còn lại.
@@ -269,6 +273,7 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
+- 2026-12-26: map mới đã duyệt, nuôi thêm dạng thứ tư và thứ năm chờ chốt. Chưa vào game.
 - 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.
 - 2026-12-25: viết lại cả mạch cho bản 5.2, người thiết kế duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
 - 2026-12-25: Trườn và Vòm có hai ngả lên phái (Bản 5.1). Việc đã xong thì không mất.

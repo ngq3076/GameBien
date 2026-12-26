@@ -1,6 +1,6 @@
 # Giọng kể và nhật ký máy
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Game có bốn giọng, và người chơi phân biệt được ngay ai đang nói:
 
@@ -52,7 +52,9 @@ Từ 5.2, Gợi ý nói **định làm gì** trước rồi mới nói **bước
 
 Bốn trang còn lại (một mùa, xem trước, máu và Bầy Mút, đội hình) gần như giữ nguyên, riêng trang về Bầy Mút thêm chuyện nó ngủ say và bị choáng.
 
-**Cách viết lời dẫn:** như một người ngồi cạnh nói chuyện. Nói chuyện gì đang xảy ra, vì sao, rồi làm gì. Gọi mỗi thứ bằng đúng một tên. Không nói bóng gió, vì phần bí ẩn đã có giọng của đàn lo.
+**Cách viết mọi chữ trong game (D-071):** u tối, gãy gọn, như một sinh vật ở rất cao nhìn xuống sự sống nhỏ bé. Không xưng, không gọi, không dỗ, không khen. Lệnh và luật vẫn phải trần trụi, đủ tên, đủ số: người chơi không hiểu phải làm gì là lỗi nặng nhất. Gọi mỗi thứ bằng đúng một tên. Bộ từ, ví dụ và cách tự soát nằm ở skill `viet-loi-game`.
+
+Đã duyệt, chưa vào game: 349 trên 734 câu đã viết lại ở nhánh `thu/luat-ban-do`, nhập ở mốc 5.2.6. Các câu mẫu cũ trong sổ thiết kế sẽ đổi theo lúc đó.
 
 ## Đàn nói bằng giác quan của mình
 
@@ -150,6 +152,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
+- 2026-12-26: một giọng u tối biển sâu cho mọi chữ, thay cho giọng người ngồi cạnh nói chuyện (D-071). Chưa vào game.
 - 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2.
 - 2026-12-24: Gợi ý biết nuôi đàn, hướng dẫn chơi thêm trang về thân, phái và đội hình.
 - 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.

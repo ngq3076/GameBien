@@ -11,6 +11,14 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
+## Đang chờ: 5.2.6 và 5.2.7
+
+Người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map, chỉ số bằng số, cách xếp quân, và dặn "cập nhật vô cốt lõi của game để sau này k bị bỏ qua". Đã ghi thành D-068 tới D-073. Dặn thêm "chưa sửa vội, chờ chốt nốt phần này rồi mới sửa", nên **code trên `main` vẫn là 5.2.5**.
+
+- Chờ chốt: bảng số nhỏ, Kẻ Nuốt mạnh hơn, góc chọn quân ra trận, thứ tự nuôi.
+- Chốt rồi thì làm 5.2.6 từ nhánh `thu/luat-ban-do`, rồi 5.2.7 từ `thu/xep-quan`. Hai nhánh đó là bản vẽ thử: chưa có phép thử, chưa chạy `kiem_tra.py`.
+- Tổ từ ba chỗ thành năm nhóm là đổi `Roster`, nên phải chuyển được ván đang lưu.
+
 ## Vừa xong: 5.2.5, cảnh mẫu của chiêu thành ba khung
 
 Nguyên văn: "cái ô ở giữa là j, lâu lâu nó thấp thoáng nhấp nhá. phải để rõ ràng chứ". Vẽ thử trước, duyệt rồi mới làm (D-066).

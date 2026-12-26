@@ -9,6 +9,7 @@ Skill nằm trong `.claude/skills/` và chỉ có tác dụng khi mở Claude Co
 | `lam-tiep` | Lấy việc kế tiếp và làm tới khi chạy được |
 | `doi-luat` | Đổi một luật, con số hoặc tên mà không sót chỗ nào |
 | `ket-phien` | Kiểm, lưu và ghi lại đang ở đâu |
+| `viet-loi-game` | Viết hoặc sửa bất cứ chữ nào người chơi đọc |
 | `soi-game` | Tự soi trước khi nói một bản chơi hay một con vật là xong. Mười hai câu và một phép đo |
 
 ## Tải về, giữ nguyên văn

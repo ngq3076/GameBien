@@ -15,6 +15,23 @@ Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình c
 
 Trong lúc đợi thì làm việc khác không đụng tới hình. Sửa lỗi mà hình trở lại đúng như bản đã duyệt thì không phải hỏi.
 
+## Làm map mới thì sáu chỉ số phải có việc
+
+Người thiết kế dặn ngày 26/12/2026 (D-067). Nhóm nào cũng có đủ Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản. Từ map thứ hai trở đi, chỉ số ảnh hưởng cả đường đi và đường về, không chỉ trận đánh. **Map chưa trả lời đủ bảng ở [Sáu chỉ số của mỗi nhóm](docs/features/thu-linh/design.md#sáu-chỉ-số-của-mỗi-nhóm) thì chưa được coi là xong.** Map tân thủ (Vùng 1) thì không bật phần đường đi.
+
+## Lõi đã chốt, làm phần nào cũng phải theo
+
+Người thiết kế duyệt ngày 26/12/2026. Trước khi làm map, trận hay viết lời thì đọc dòng tương ứng.
+
+| Khi | Phải | Nhà của luật |
+|---|---|---|
+| Làm map hay màn mới | Làm **phiếu tối giản** trước, đi thử, máy tìm được đường về tổ, rồi mới dựng và vẽ (D-070) | [mo_hinh_map](tools/mo_hinh_map/README.md) |
+| Đặt ô, mồi, quái | Tách **chỗ ở** và **lối qua**. Mỗi thân có đúng hai chỗ ở, phải tới cả hai mới mọc thân. Mồi chỉ có ở chỗ ở (D-068) | [ban-do](docs/features/ban-do/design.md#chỗ-ở-và-lối-qua) |
+| Vẽ địa hình | Nhìn là biết đất gì, cả map vẫn tối. Vào map có màn hướng dẫn bản đồ (D-069) | [ban-do](docs/features/ban-do/design.md#nhìn-ra-địa-hình) |
+| Đặt chỉ số cho dạng, quái, trùm | Ghi bằng **số nhỏ, vài điểm**, không vẽ thanh, không trần, chung một phép tính (D-072) | [thu-linh](docs/features/thu-linh/design.md#cách-ghi-và-cách-tính) |
+| Làm trận, đội hình | Đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần, thiếu nhóm thì có nhóm gượng đỡ (D-073) | [chien-dau](docs/features/chien-dau/design.md#đứng-chỗ-nào-hứng-đòn-đó) |
+| Viết chữ người chơi đọc | Giọng u tối biển sâu, dùng skill `viet-loi-game` (D-071) | [giong-ke](docs/features/giong-ke/design.md) |
+
 ## Mỗi thứ một nhà
 
 | Cần tìm hoặc sửa | Nhà của nó |
