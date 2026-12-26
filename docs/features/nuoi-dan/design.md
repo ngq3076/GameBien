@@ -290,7 +290,7 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
-- 2026-12-26: mỗi nhóm nhiều nhất 5 con, mồi sinh theo số còn thiếu và ở ô ngẫu nhiên (D-090). Duyệt lần một, vào game ở 5.2.10.
+- 2026-12-26: mỗi nhóm nhiều nhất 5 con, mồi sinh theo số còn thiếu và ở ô ngẫu nhiên (D-090). Duyệt cả hai lần, vào game ở 5.2.10.
 - 2026-12-26: tổ giữ được năm dạng, nuôi thêm từ bảng đội, thua mà còn đủ ba nhóm thì đánh lại ngay (D-074). Bản 5.2.7.
 - 2026-12-26: map mới vào game ở bản 5.2.6, nuôi theo thứ tự Vòm, Lướt, Trườn (D-074). Đổi chữ: phái và ngả thành dạng, lên phái thành lột xác, nhà của thân thành vùng sống.
 - 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.

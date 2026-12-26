@@ -305,7 +305,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.12 (2026-12-26):** bốn chỗ sau khi chơi thử 5.2.9: mồi sinh theo số còn thiếu, cách xếp quân, nút tốc độ, cảnh Kẻ Nuốt mắc kẹt. D-090 tới D-093. Duyệt lần một, chưa vào game.
+**0.12 (2026-12-26):** bốn chỗ sau khi chơi thử 5.2.9: mồi sinh theo số còn thiếu, cách xếp quân, nút tốc độ, cảnh Kẻ Nuốt mắc kẹt. D-090 tới D-093. Duyệt cả hai lần, vào game ở 5.2.10.
 
 **0.11 (2026-12-26):** duyệt lần hai luật cả đàn và ba tầng bản bốn của Vùng 2 (D-088). Một bảng thứ tự ưu tiên cho mọi luật, chín bước làm một map (D-089). Chưa vẽ, chưa vào game.
 

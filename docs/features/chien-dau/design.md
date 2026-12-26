@@ -271,7 +271,7 @@ Màn `battle.tscn`.
 
 ## History
 
-- 2026-12-26: xếp quân bằng một luật, bài học không khóa nữa (D-091). Duyệt lần một, vào game ở 5.2.10.
+- 2026-12-26: xếp quân bằng một luật, bài học không khóa nữa (D-091). Duyệt cả hai lần, vào game ở 5.2.10.
 - 2026-12-26: chỗ đứng quyết định đỡ được bao nhiêu (D-073), chọn ba nhóm trong năm dạng, sáu chỉ số và Kẻ Nuốt mạnh hơn (D-074) vào game ở bản 5.2.7. Thêm luật gọi một lệnh ba nhịp liền thì nó đoán ra, vì bấm mãi một nút từng thắng được. Máu 800 lên 1.800.
 - 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.

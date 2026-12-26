@@ -11,17 +11,9 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang làm: 5.2.10, bốn chỗ sau khi chơi thử 5.2.9
-
-Người thiết kế duyệt lần một ngày 26/12/2026. Luật đã ghi: D-090 tới D-093. Bản gần thật ở nhánh `thu/bon-cho`, **đợi duyệt lần hai mới nhập vào `main`**. Dặn riêng: chỉ sửa bốn chỗ này, không động phần khác.
-
-- Bốn chỗ đã dựng xong ở nhánh: `game/systems/food.gd` (mồi), `game/systems/line_up.gd` (xếp quân), `game/ui/tempo.gd` (tốc độ), `game/ui/stuck_boss_view.gd` và `game/ui/rim_view.gd` (Kẻ Nuốt mắc kẹt).
-- Lỗi đã ghi: L-030 tới L-032.
-- Khi mở 5.3.1 thì xem lại mức 12 con của mô hình Vùng 2 trong `tools/mo_hinh_map/luat.js`: Vùng 1 đã xuống 5.
-
 ## Đang dừng: xong 5.3.0b, chưa bắt đầu 5.3.1
 
-Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2, chưa đụng tới game. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.
+Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.
 
 - Đọc trước: [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên), [Cả đàn qua tầng](features/ca-dan/design.md), [Thứ tự làm một map](features/ban-do/design.md#thứ-tự-làm-một-map), [Vùng 2](features/ban-do/vung-2.md).
 - Vùng 1 giữ nguyên, người thiết kế nói đã ổn.
@@ -29,6 +21,16 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Ba chỗ [còn hở](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game): lối quay về của đội trinh sát hơi yếu, mô hình chưa có trận trùm, chưa có bước lên bậc 4. Thêm một chỗ của truyện: Lưỡi Hái nằm sẵn ở I1 chứ không lần tới cửa tổ nữa.
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
+
+## 5.2.10, bốn chỗ sau khi chơi thử 5.2.9
+
+Nguyên văn: "tiến hóa mai đá lên 6 con nhưng khi ra trận chỉ còn 5", "tôi xếp quân k được, k biết xếp bằng cách nào", "Chỉ điều chỉnh và tối ưu những phần này thôi, k động các phần khác". Duyệt cả hai lần ngày 26/12/2026. D-090 tới D-093, L-030 tới L-032.
+
+- Mồi: `systems/food.gd`. Xúc xắc chỉ hỏi ván, mùa, con thứ mấy, nên xem trước và lùi mùa vẫn đúng. `tools/mo_hinh_map/luat.js` tung y như vậy, sửa một bên thì sửa cả hai.
+- Xếp quân: `systems/line_up.gd` giữ hết luật bấm, màn hình chỉ vẽ lại. Bài học chỉ gợi ý, đừng khóa cú bấm nào nữa.
+- Tốc độ: `ui/tempo.gd`. Chỉ nó và `passage.gd` được đổi `Engine.time_scale`, `kiem_tra.py` canh chỗ này.
+- Kẻ Nuốt mắc kẹt: `ui/stuck_boss_view.gd` là thân, `ui/rim_view.gd` là miệng hố và đá vỡ. Rung khung hình đi qua `camera.offset`.
+- Mô hình Vùng 2 vẫn để mỗi nhóm tới 12 con, xem lại khi mở 5.3.1 vì Vùng 1 đã xuống 5.
 
 ## 5.2.9, năm mức đồ họa
 
