@@ -184,7 +184,10 @@ func _order(area: String) -> void:
 func _by_finger(area: String) -> void:
 	await create_timer(1.6).timeout
 	var season := _run.state.season
+	var refused := _run.turn.refusal(_run.state, area) != ""
 	if Turn.SKILLS.has(area):
+		if _run._panel.skill.disabled:
+			return
 		await _push(_run._panel.skill)
 		_same("chạm lần đầu vào nút chiêu mà đã dùng", _run.state.season, season)
 		_same("chạm lần đầu vào nút chiêu mà không thấy tờ mô tả", int(_run._panel.sheet != null), 1)
@@ -196,7 +199,7 @@ func _by_finger(area: String) -> void:
 	_same("chạm lần đầu mà đã đi", _run.state.season, season)
 	_same("chạm lần đầu vào %s mà không xem trước" % area, int(_run._hover == area), 1)
 	await _touch(_stage.get_canvas_transform() * at)
-	_same("chạm lại %s mà chưa đi" % area, _run.state.season, season + 1)
+	_same("chạm lại %s" % area, _run.state.season, season if refused else season + 1)
 
 
 ## Bấm một nút như người thật: đợi nó nhận bấm được rồi mới bấm.

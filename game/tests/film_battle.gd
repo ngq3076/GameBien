@@ -8,7 +8,7 @@ extends SceneTree
 ## touch=yes          chạm vào nút thay vì gọi thẳng
 ## rise=1             thắng thì cho nhóm ở chỗ này hóa hình, đếm từ 0
 ## lesson=dome        buổi tập ngắn sau chuyến nuôi thân này, chỉ có những nhóm đã nuôi tới lúc đó
-## crew=5,4,5         số con của ba nhóm đã nuôi: Trườn, Vòm, Lướt
+## crew=5,4,5         số con của ba nhóm đã nuôi: Vòm, Lướt, Trườn
 ## others=yes         Trườn đã thành Hàm Cát và Vòm đã thành Hoa Nọc, thay cho Rễ Xương và Mai Đá
 ## door=yes          thắng thì bơi tiếp qua Cửa Vực tới màn hỏi cuối
 ## big=yes           bật chữ to

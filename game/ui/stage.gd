@@ -997,6 +997,7 @@ func pack_state(pack: LeechPackView) -> String:
 ## Những thứ quan trọng mà nằm ngoài khung thì có phao ở mép màn hình, bấm vào là tới.
 func _write_beacons() -> void:
 	hud.beacons.clear()
+	hud.kept.clear()
 	if not steerable():
 		return
 	var where := get_canvas_transform()
@@ -1015,6 +1016,10 @@ func _write_beacons() -> void:
 			same[0].loud = true
 	for one in hud.beacons:
 		one.spot = where * (one.at as Vector2)
+	if state.active(lead) and not playing and not cells.cells.is_empty():
+		hud.kept.append(where * cells.center)
+		for id in turn.reach(state, lead):
+			hud.kept.append(where * turn.board.position(id))
 
 
 func _point() -> void:

@@ -297,6 +297,9 @@ static func legend(board: Board, read_again: Callable) -> PanelContainer:
 		row.add_child(Buttons.words(" " + Words.of("map_tour", "legend_row").format({"body": kins.rules.bodies[body].name,
 			"a": place_of(board, home[0]), "b": place_of(board, home[1])}), 15, PreviewView.HOME if mine else TripPanel.BRIGHT))
 		box.add_child(row)
+	# Bảng chỉ để đọc, bấm lên nó vẫn là bấm xuống biển
+	for one: Control in [card, box] + box.find_children("*", "Control", true, false):
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var again := Buttons.make(Words.of("map_tour", "open"), Vector2(170.0, 38.0), 15)
 	again.focus_mode = Control.FOCUS_NONE
 	again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
