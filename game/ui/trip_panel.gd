@@ -24,6 +24,9 @@ var side := VBoxContainer.new()
 ## Nút chiêu, chỉ hiện khi nhóm đã có phái.
 var skill: Button
 var switch: Button
+## Tờ mô tả chiêu đang mở, null là không mở.
+var sheet: PanelContainer
+var _kin: String = ""
 var _name := Buttons.words("", 20, Water.GOLD)
 var _flock := Pips.new()
 var _count := Buttons.words("", SMALL, BRIGHT)
@@ -70,7 +73,39 @@ func setup(many: int) -> void:
 	_ask = _add_button(asked.emit)
 	thinking(false)
 	skill = _add_button(skilled.emit)
-	skill.custom_minimum_size.y = 54.0
+	skill.custom_minimum_size.y = 62.0
+	skill.mouse_entered.connect(_explain.bind(true))
+	skill.mouse_exited.connect(_explain.bind(false))
+
+
+## Rê vào nút chiêu thì tờ mô tả hiện ngay bên cạnh.
+func _explain(on: bool) -> void:
+	if sheet != null:
+		sheet.queue_free()
+		sheet = null
+	if not on or _kin == "":
+		return
+	sheet = PanelContainer.new()
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var skin := Buttons.sheet(Color(Water.GOLD, 0.6), 2)
+	skin.bg_color.a = 0.95
+	sheet.add_theme_stylebox_override("panel", skin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	sheet.add_child(box)
+	box.add_child(Buttons.words(Words.of("skill", _kin), 22, Water.GOLD))
+	var card := SkillCard.new()
+	card.setup(_kin, 420.0, 126.0)
+	box.add_child(card)
+	box.add_child(Buttons.words(Words.of("skill_card", "rest_line"), 15, DIM))
+	sheet.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	sheet.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	sheet.offset_right = -254.0
+	sheet.offset_left = -254.0
+	sheet.offset_bottom = -26.0
+	sheet.offset_top = -26.0
+	add_child(sheet)
 
 
 func _line(parts: Array[Control], gap: int) -> HBoxContainer:
@@ -114,10 +149,11 @@ func show_state(turn: Turn, state: RunState, tip: Tip, can_recall: bool, wide: b
 	fill(turn, state, tip)
 	var group := state.groups[0]
 	skill.visible = group.kin != ""
+	_kin = group.kin
 	if group.kin != "":
 		var how := "skill" if turn.kins.ready(group, group.kin) else ("skill_lost" if group.leader == "" else "skill_tired")
 		skill.disabled = how != "skill"
-		skill.text = Words.by_hand("trip", how, by_touch).format({"skill": Words.of("skill", group.kin), "n": int(group.tired)})
+		skill.text = Words.by_hand("trip", how, by_touch).format({"skill": Words.of("skill", group.kin), "n": int(group.tired)}) + "\n" + Words.of("skill_card", str(group.kin) + "_short")
 	if switch != null:
 		switch.visible = group.aim != "" and group.kin == "" and turn.kins.paths(group).size() > 1
 	_recall.visible = state.recall > 0

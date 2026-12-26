@@ -15,7 +15,7 @@ var _box := VBoxContainer.new()
 
 
 ## choices là {tên lựa chọn: chữ trên nút}. Nút đầu là nút chính. Không có lựa chọn nào thì bấm đâu cũng đi tiếp.
-func setup(of: Portrait, title: String, line: String, choices: Dictionary = {}, invite: String = "") -> void:
+func setup(of: Portrait, title: String, line: String, choices: Dictionary = {}, invite: String = "", more: Control = null) -> void:
 	layer = 66
 	picture = of
 	picture.alive = true
@@ -40,6 +40,8 @@ func setup(of: Portrait, title: String, line: String, choices: Dictionary = {}, 
 	_box.add_child(Buttons.words(title, 31, Water.GOLD.lightened(0.2), true))
 	if line != "":
 		_box.add_child(Buttons.words(line, 19, TripPanel.BRIGHT, true))
+	if more != null:
+		_box.add_child(more)
 	if invite != "":
 		_box.add_child(Buttons.words(invite, 16, Water.PALE, true))
 	if not choices.is_empty():

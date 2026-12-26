@@ -36,6 +36,7 @@ var board: RosterScreen
 var points: PointsScreen
 var fork: ForkCards
 var card: CheerCard
+var naming: NameCard
 var follow_mouse: bool = not scripted
 ## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
 var busy: bool = true:
@@ -376,13 +377,15 @@ func _show_card(one: CheerCard) -> String:
 func _cheer(one: Dictionary) -> void:
 	var growing: bool = one.type == "body"
 	var rules := turn.kins.rules
+	if growing:
+		await _christen(one)
+		return
 	var words := {"name": one.name if one.name != "" else Words.of("cheer", "somebody")}
 	words.merge({"body": rules.bodies[one.body].name, "home": Words.of("tip", "home_" + str(one.body))} if growing else {"kin": rules[one.kin].name})
-	var picture := Portrait.of_flock(PICTURE, Trips.number(body), "" if growing else body, "", 1, 1.15)
+	var picture := Portrait.of_flock(Vector2(280.0, 116.0), Trips.number(body), body, "", 1, 0.70)
 	var shown := CheerCard.new()
-	shown.setup(picture, Words.of("cheer", one.type).format(words), Words.of("cheer", "body_line").format(words) if growing else "", {},
-		Words.by_hand("guide", "next", _by_touch) if growing else "")
-	shown.stay = 0.0 if growing else 2.6
+	shown.setup(picture, Words.of("cheer", one.type).format(words), "", {"ok": Words.of("skill_card", "ok")},
+		Words.of("skill_card", "rest_line"), _new_skill(one.kin))
 	var tween := shown.create_tween()
 	tween.tween_interval(0.7)
 	tween.tween_callback(func() -> void:
@@ -390,6 +393,40 @@ func _cheer(one: Dictionary) -> void:
 		picture.flock.answer()
 		stage.sound.play("split", 0.8))
 	await _show_card(shown)
+
+
+func _new_skill(of: String) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	box.add_child(Buttons.words(Words.of("skill_card", "new").format({"skill": Words.of("skill", of)}), 21, Water.PALE, true))
+	var sheet := SkillCard.new()
+	sheet.setup(of, 520.0, 142.0)
+	box.add_child(sheet)
+	return box
+
+
+func _christen(one: Dictionary) -> void:
+	var picture := Portrait.of_flock(PICTURE, Trips.number(body), "", "", 1, 1.15)
+	picture.alive = true
+	var ask := NameCard.new()
+	var title := Words.of("naming", "title").format({"name": Words.of("naming", "nobody"), "body": turn.kins.rules.bodies[one.body].name})
+	ask.setup(picture, title, ["Vượt", "Lớn Sớm", "Mắt Trong"] as Array[String])
+	var tween := ask.create_tween()
+	tween.tween_interval(0.7)
+	tween.tween_callback(func() -> void:
+		picture.flock.wear(body, "")
+		picture.flock.answer())
+	_hud.voices.hushed = true
+	naming = ask
+	add_child(ask)
+	if NameCard.look != "the":
+		stage.go_to(stage.cells.center + Vector2(0.0, 120.0), 1.0)
+	var picked: String = await ask.named
+	naming = null
+	ask.queue_free()
+	_hud.voices.hushed = false
+	state.groups[0].leader = picked
+	_shown.groups[0].leader = picked
 
 
 func _must_choose() -> bool:
