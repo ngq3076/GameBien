@@ -117,7 +117,7 @@ func _line_up() -> void:
 		await _press(_screen.panel._shapes[_args.shape])
 	if _args.swap != "":
 		for place in (_args.swap as String).split(","):
-			_screen.swap(int(place))
+			_screen.press_row(int(place))
 			await create_timer(0.6).timeout
 	await create_timer(1.5).timeout
 	if _args.learn == "" and _screen.shape != _args.shape:
@@ -125,39 +125,56 @@ func _line_up() -> void:
 	await _press(_screen.panel._start)
 
 
-## Bài học xếp quân: bấm đúng hai nhóm đang sáng, hai lần, thì ba nhóm phải đứng đúng chỗ.
+## Bài học xếp quân: bấm bừa trước đã, cú nào cũng phải có tác dụng (L-031). Rồi làm theo lời gợi ý tới khi hết.
 func _learn() -> void:
 	await create_timer(1.0).timeout
-	await _tap(Vector2(640.0, 300.0))
-	while _screen._step in [1, 2]:
-		var step := _screen._step
-		for row: int in _screen.arena.offered.duplicate():
-			await _tap(_screen.arena.get_canvas_transform() * _screen.arena.spot(row))
-			await create_timer(1.0).timeout
-		if _screen._step == step:
-			print("LỆCH: bấm hai nhóm đang sáng mà bài học không sang bước mới")
-			return
+	for place: int in [2, 0]:
+		var before := [_screen.up.row, _line()]
+		await _tap(_at(place))
+		if [_screen.up.row, _line()] == before:
+			print("LỆCH: đang có lời gợi ý mà bấm hàng %d không có gì xảy ra" % place)
+	if not _screen.panel._start.is_visible_in_tree() or _screen.panel._start.disabled:
+		print("LỆCH: đang có lời gợi ý mà không vào trận được")
+	for i in 5:
+		var todo := _screen.up.hint(_screen.shape)
+		if todo.is_empty():
+			break
+		await create_timer(1.0).timeout
+		await _tap(_at(todo.row))
+		await create_timer(1.0).timeout
+		await _tap(_store(todo.kin))
 	var here := _screen.crew.map(func(one: Dictionary) -> String: return one.body)
 	if here != Array(BattleScreen.PLACES):
 		print("LỆCH: học xếp quân xong mà ba nhóm đứng ", here)
 
 
-## Bấm một dạng đang giữ tổ rồi bấm nhóm trên sân: hai bên đổi cho nhau. Dạng thiếu con thì không nhấc lên được.
+## Bấm một hàng rồi bấm từng dạng trong kho: đủ con thì vào hàng, thiếu con thì thôi.
 func _choose() -> void:
-	for at in _screen.sheet.stock.size():
-		var one := _screen.sheet.stock[at]
-		if _screen.crew.any(func(other: Dictionary) -> bool: return other.kin == one.kin):
-			continue
-		await _tap(_screen.sheet._line(at).get_center())
-		if (_screen.sheet.lifted == one.kin) != (int(one.size) >= 4):
-			print("LỆCH: %s có %d con mà nhấc lên được là %s" % [one.kin, one.size, _screen.sheet.lifted == one.kin])
-		if _screen.sheet.lifted == "":
+	for one: Dictionary in _screen.sheet.stock.duplicate():
+		if _screen.up.place(one.kin) >= 0:
 			continue
 		var row := _screen.crew.find_custom(func(other: Dictionary) -> bool: return other.body == one.body)
+		await _tap(_at(row))
 		await create_timer(0.8).timeout
-		await _tap(_screen.arena.get_canvas_transform() * _screen.arena.spot(row))
-		if _screen.crew[row].kin != one.kin:
-			print("LỆCH: thay %s vào mà trên sân vẫn là %s" % [one.kin, _screen.crew[row].kin])
+		await _tap(_store(one.kin))
+		await create_timer(0.8).timeout
+		if (_screen.crew[row].kin == one.kin) != (int(one.size) >= 4):
+			print("LỆCH: %s có %d con, bấm vào hàng %d thì ở đó là %s" % [one.kin, one.size, row, _screen.crew[row].kin])
+		if _screen.up.row >= 0:
+			await _tap(_at(row))
+
+
+func _line() -> Array[String]:
+	return _screen._lineages()
+
+
+func _at(row: int) -> Vector2:
+	return _screen.arena.get_canvas_transform() * _screen.arena.spot(row)
+
+
+## Ô của một dạng trong kho đội hình.
+func _store(kin: String) -> Vector2:
+	return _screen.sheet._line(_screen.sheet.stock.find_custom(func(one: Dictionary) -> bool: return one.kin == kin)).get_center()
 
 
 func _tap(at: Vector2) -> void:

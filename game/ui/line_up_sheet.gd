@@ -1,28 +1,34 @@
 class_name LineUpSheet
 extends Control
-## Lúc xếp quân: ba đòn của Kẻ Nuốt đã có ai đỡ, chặn được bao nhiêu phần, sáu chỉ số của từng nhóm, và góc chọn quân ra trận.
+## Lúc xếp quân: ba đòn của Kẻ Nuốt đã có ai đỡ, chặn được bao nhiêu phần, sáu chỉ số của từng nhóm, kho đội hình,
+## và một dòng luôn nói bấm tiếp vào đâu.
 
 const INK := Color(0.90, 0.96, 0.97)
 const DIM := Color(0.62, 0.75, 0.78)
 const GOOD := Color(0.49, 0.88, 0.74)
 const WIDE := 1196.0
-## Góc chọn quân: góc trên bên trái, và mỗi dạng một ô cao chừng này.
+## Kho đội hình: góc trên bên trái, và mỗi dạng một ô cao chừng này.
 const BAND := Vector2(24.0, 62.0)
 const BAND_WIDE := 238.0
 const LINE := 56.0
 
 var shape: String = "ranks"
-var crew: Array[Dictionary] = []
+## Thế đang xếp, màn trận đặt vào. Ở đây chỉ đọc.
+var up: LineUp
+var crew: Array[Dictionary]:
+	get: return up.crew if up != null else [] as Array[Dictionary]
+var stock: Array[Dictionary]:
+	get: return up.stock if up != null else [] as Array[Dictionary]
+## Dòng nói bấm tiếp vào đâu.
+var step: String = ""
+## Dạng mà lời gợi ý đang bảo bấm, ô của nó nháy viền vàng.
+var wanted: String = ""
 var kins: Dictionary = {}
 ## Đang học thì chỉ sáng một đòn, rỗng là sáng cả ba.
 var only: String = ""
 ## Đang học thì nhường chỗ cho lời dẫn.
 var stats: bool = true
 var cover := Cover.new()
-## Mọi dạng đã nuôi được: {body, kin, size}. Rỗng thì không hiện góc chọn quân.
-var stock: Array[Dictionary] = []
-## Dạng ở tổ đang được nhấc lên để thay vào, rỗng là chưa có.
-var lifted: String = ""
 var _faces: Dictionary[String, Portrait] = {}
 var _skin := Buttons.sheet(Color(Water.PALE, 0.16), 1)
 
@@ -43,15 +49,36 @@ func _draw() -> void:
 	if not stock.is_empty():
 		_draw_band(Rect2(BAND, Vector2(BAND_WIDE, 112.0 + LINE * stock.size())))
 	if stats:
-		_draw_stats(Rect2((size.x - WIDE) * 0.5, size.y - 232.0, WIDE, 122.0))
+		_draw_stats(_stats_box())
+		_draw_step()
 
 
-## Ô của dạng thứ mấy trong góc chọn quân.
+func _stats_box() -> Rect2:
+	return Rect2((size.x - WIDE) * 0.5, size.y - 232.0, WIDE, 122.0)
+
+
+func _draw_step() -> void:
+	var wide := _long(step, 18)
+	var at := Vector2((size.x - wide) * 0.5, size.y - 246.0)
+	draw_rect(Rect2(at + Vector2(-18.0, -23.0), Vector2(wide + 36.0, 32.0)), Color(0.0, 0.03, 0.05, 0.62))
+	_say(at, step, Water.GOLD.lightened(0.35), 18)
+
+
+## Hàng có cột chỉ số nằm dưới con trỏ, -1 là không có.
+func row_at(at: Vector2) -> int:
+	var box := _stats_box()
+	if not visible or not stats or not box.has_point(at):
+		return -1
+	var row := crew.size() - 1 - floori((at.x - box.position.x) * 4.0 / box.size.x)
+	return row if row >= 0 else -1
+
+
+## Ô của dạng thứ mấy trong kho đội hình.
 func _line(at: int) -> Rect2:
 	return Rect2(BAND.x + 6.0, BAND.y + 62.0 + LINE * at, BAND_WIDE - 12.0, LINE - 5.0)
 
 
-## Dạng nằm dưới con trỏ ở góc chọn quân, rỗng là không có.
+## Dạng nằm dưới con trỏ ở kho đội hình, rỗng là không có.
 func kin_at(at: Vector2) -> String:
 	if visible:
 		for i in stock.size():
@@ -75,7 +102,7 @@ func _draw_blows(box: Rect2) -> void:
 		_say(Vector2(box.end.x - 16.0 - _long(text, 21), y + 1.0), text, Color(tone, fade), 21)
 
 
-## Góc chọn quân: dạng nào ra trận, dạng nào giữ tổ, và còn mang thêm được mấy con.
+## Kho đội hình: đủ năm dạng, dạng nào ra trận ở hàng nào, dạng nào nằm trong kho, dạng nào còn thiếu mấy con.
 func _draw_band(box: Rect2) -> void:
 	draw_style_box(_skin, box)
 	var few := int(cover.boss.row_least)
@@ -87,16 +114,20 @@ func _draw_band(box: Rect2) -> void:
 			groups += 1
 			heads += int(one.size)
 	var from := box.position + Vector2(14.0, 26.0)
-	_say(from, Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
+	if up.row >= 0:
+		draw_rect(box, Water.GOLD, false, 2.0)
+	_say(from, Words.of("line_up", "band_pick").format({"place": short_of(up.row)}) if up.row >= 0 else Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
 	_say(from + Vector2(0.0, 25.0), Words.of("line_up", "band_count").format({"n": groups, "rows": int(cover.boss.rows), "m": heads, "most": int(cover.boss.rows) * most}), INK, 17)
 	for i in stock.size():
 		var one := stock[i]
 		var row := _line(i)
-		var at: int = crew.find_custom(func(other: Dictionary) -> bool: return other.kin == one.kin)
+		var at := up.place(one.kin)
 		var short: bool = int(one.size) < few
-		var edge := Water.GOLD if lifted == one.kin else (GOOD if at >= 0 else Color(Water.PALE, 0.22))
-		draw_rect(row, Color(edge, 0.13 if at >= 0 or lifted == one.kin else 0.05))
-		draw_rect(row, Color(edge, 0.9 if at >= 0 or lifted == one.kin else 0.3), false, 1.5)
+		var lit: bool = one.kin == up.kin or one.kin == wanted
+		var edge := Water.GOLD if lit else (GOOD if at >= 0 else Color(Water.PALE, 0.22))
+		var beat := 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.005) if one.kin == wanted else 0.9
+		draw_rect(row, Color(edge, 0.13 if at >= 0 or lit else 0.05))
+		draw_rect(row, Color(edge, beat if at >= 0 or lit else 0.3), false, 2.5 if lit else 1.5)
 		_face(one, row, short and at < 0)
 		var text := Vector2(row.position.x + 58.0, row.position.y + 21.0)
 		_say(text, kins[one.kin].name, INK if at >= 0 or not short else DIM, 16)
@@ -104,11 +135,9 @@ func _draw_band(box: Rect2) -> void:
 		if at >= 0:
 			key = "band_in" if int(one.size) <= most else "band_more"
 		elif short:
-			key = "band_short"
-		elif lifted == one.kin:
-			key = "band_lift"
+			key = "band_short" if int(one.size) > 0 else "band_none"
 		_say(text + Vector2(0.0, 20.0), Words.of("line_up", key).format({"n": mini(one.size, most) if at >= 0 else int(one.size),
-			"home": int(one.size) - most, "need": few}), Water.RED.lightened(0.4) if short else (Water.GOLD.lightened(0.3) if lifted == one.kin else DIM), 14)
+			"home": int(one.size) - most, "less": few - int(one.size), "place": short_of(at) if at >= 0 else ""}), Water.RED.lightened(0.4) if short and int(one.size) > 0 else DIM, 14)
 	_say(Vector2(from.x, box.end.y - 29.0), Words.of("line_up", "band_rule").format({"few": few, "many": most}), DIM, 13)
 	_say(Vector2(from.x, box.end.y - 11.0), Words.of("line_up", "band_home"), DIM, 13)
 
@@ -148,6 +177,8 @@ func _draw_stats(box: Rect2) -> void:
 	for i in crew.size():
 		# Cột xếp theo mắt nhìn trên sân: đuôi bên trái, mũi bên phải, rồi tới Kẻ Nuốt
 		var from := box.position + Vector2(wide * (crew.size() - 1 - i) + 20.0, 28.0)
+		if i == up.row:
+			draw_rect(Rect2(from.x - 18.0, box.position.y + 2.0, wide - 4.0, box.size.y - 4.0), Color(Water.GOLD, 0.8), false, 2.0)
 		if crew[i].kin == "":
 			_say(from, Words.of("line_up", "empty"), DIM, 16)
 			continue
@@ -180,6 +211,11 @@ func _number(from: Vector2, at: int, text: String, tint: Color) -> void:
 ## Tên chỗ đứng, kèm việc của chỗ đó.
 func place_of(form: String, at: int) -> String:
 	return Words.of("line_up", "at_%s_%d" % [form, at])
+
+
+## Tên ngắn của một hàng trong hình đang chọn: Mũi, Giữa, Đuôi.
+func short_of(at: int) -> String:
+	return Words.of("line_up", "short_%s_%d" % [shape, at])
 
 
 func _long(text: String, size_: int) -> float:

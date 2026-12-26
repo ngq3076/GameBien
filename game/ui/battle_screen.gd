@@ -14,8 +14,6 @@ signal _read_on
 const SAMPLE := {"dome": "stone_shell", "glider": "lance_fin", "crawler": "bone_root"}
 ## Buổi tập thì đứng sẵn đúng chỗ: Trườn ở mũi, Vòm ở giữa, Lướt ở đuôi.
 const PLACES: Array[String] = ["crawler", "dome", "glider"]
-## Ba bước của bài học xếp quân, mỗi bước là đưa một thân về đúng chỗ của nó. Bước cuối chỉ còn bấm Vào trận.
-const STEPS: Array[String] = ["crawler", "dome"]
 
 ## Buổi tập: đội mượn, trùm đứng chờ, không để lại gì.
 static var drill: bool = false
@@ -31,8 +29,12 @@ var sheet := LineUpSheet.new()
 var _sheet_layer := CanvasLayer.new()
 ## Máy tự chơi thì đặt sẵn, để lần nào quay phim cũng ra cùng một trận.
 var seed_: int = -1
+## Thế đang xếp: ba hàng, kho quân và chỗ đang chọn.
+var up: LineUp
 ## Ba nhóm theo chỗ đứng: {body, name, kin, size, home}. Chỗ của nhóm chưa nuôi thì kin rỗng.
-var crew: Array[Dictionary] = []
+var crew: Array[Dictionary]:
+	get: return up.crew
+	set(value): up.crew = value
 
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
@@ -41,8 +43,6 @@ var lesson: String = ""
 var _busy: bool = true
 var _reading: bool = false
 var _by_touch: bool = false
-## Nhóm đang được nhấc lên để đổi chỗ, -1 là chưa có.
-var _held: int = -1
 ## Nhóm dẫn đầu lúc qua cửa: con vừa hóa hình, không có thì nhóm đứng đầu.
 var _hero: int = 0
 ## Lệnh đã ra trong trận này. Lưu hạt giống và các lệnh là đủ để dựng lại đúng trận.
@@ -56,8 +56,9 @@ var _learned: Dictionary[String, int] = {}
 var _told_fire: bool = false
 var _kins: Dictionary = DataFiles.read("kins")
 var _trips := Trips.new()
-## Bài học xếp quân đang ở bước nào, -1 là không học.
-var _step: int = -1
+## Trận đầu thì có lời gợi ý xếp quân. Nó không khóa cú bấm nào (D-091).
+var _learning: bool = false
+var _taught: bool = false
 var _raged: bool = false
 
 
@@ -75,6 +76,7 @@ func _ready() -> void:
 	panel.asked.connect(ask_tip)
 	panel.shaped.connect(reshape)
 	panel.started.connect(fight)
+	panel.helped.connect(help)
 	_menu.changed.connect(_apply_choices)
 	_menu.replay.connect(_leave)
 	_menu.left.connect(_leave)
@@ -151,7 +153,7 @@ func _apply_choices() -> void:
 ## Ai ra trận, theo chỗ đứng. Trận thật chọn trong mọi nhóm ở tổ, buổi tập ngắn là những nhóm đã nuôi, buổi tập là đội mượn.
 ## places là ba dạng theo chỗ đứng của trận đang dở.
 func _gather(places: Array) -> void:
-	crew.clear()
+	up = LineUp.new(_trips, null if battle.practice else Journey.roster)
 	if drill:
 		for body in PLACES:
 			crew.append({"body": body, "name": _kins.bodies[body].name, "kin": SAMPLE[body], "size": int(battle.boss.row), "home": 0})
@@ -200,56 +202,86 @@ func _choose_shape() -> void:
 	panel.show_orders([], {}, true)
 	arena.step_back(true)
 	sheet.visible = true
-	if not drill:
-		sheet.stock = _trips.stock(Journey.roster)
 	if not drill and not Journey.roster.drilled:
-		_teach(0)
+		_learn()
 	_tell_shape()
 	_busy = false
 	ready_for_input.emit()
 
 
-## Dòng trên cùng nói hình này là gì. Đang nhấc một nhóm thì nói bấm tiếp vào đâu.
-func _tell_shape() -> void:
+## Vẽ lại thế đang xếp: hàng nào đang chọn, bước kế là gì, và lời gợi ý của bài học. short là dạng vừa bấm mà chưa đủ con.
+func _tell_shape(short: String = "") -> void:
 	sheet.shape = shape
-	sheet.crew = crew
-	if _step >= 0:
-		return
-	if sheet.lifted != "":
-		_hud.objective = Words.by_hand("line_up", "lift_do", _by_touch).format({"kin": _kins[sheet.lifted].name})
-	elif _held >= 0:
-		_hud.objective = Words.by_hand("battle", "trade_do", _by_touch).replace("{kin}", _kins[crew[_held].kin].name)
-	else:
-		_hud.objective = Words.of("line_up", "about_" + shape)
+	sheet.up = up
+	arena.picked = up.row
+	arena.offered.assign(range(crew.size()) if up.row >= 0 or up.kin != "" else [])
+	_hud.objective = Words.of("line_up", "about_" + shape)
+	sheet.step = _next_step(short)
+	if _learning:
+		_advise_line_up(short)
 
 
-## Bài học xếp quân, một lần trước trận đầu: xem ba đòn, rồi đưa Trườn lên mũi, đưa Vòm vào giữa. Lướt thành ra ở đuôi.
-func _teach(step: int) -> void:
-	_step = step
-	if step == 0:
-		crew = _trips.crew(Journey.roster)
-		var wrong: Array[String] = ["glider", "crawler", "dome"]
-		if not wrong.all(func(body: String) -> bool: return crew.any(func(one: Dictionary) -> bool: return one.body == body)):
+## Một dòng luôn nói bấm tiếp vào đâu.
+func _next_step(short: String) -> String:
+	if short != "":
+		var many := int(up.stock.filter(func(one: Dictionary) -> bool: return one.kin == short)[0].size)
+		return Words.of("line_up", "step_short" if many > 0 else "step_none").format({"kin": _kins[short].name, "n": many, "need": Trips.need(_trips.body_of(short))})
+	if up.row >= 0:
+		return Words.by_hand("line_up", "step_row_drill" if drill else "step_row", _by_touch).format({"place": sheet.short_of(up.row)})
+	if up.kin != "":
+		return Words.by_hand("line_up", "step_kin", _by_touch).format({"kin": _kins[up.kin].name})
+	return Words.by_hand("line_up", "step_drill" if drill else "step", _by_touch)
+
+
+## Trận đầu: ba nhóm đứng theo thứ tự nuôi, rồi mỗi lần nhắc một đòn chưa ai chặn. Muốn xếp khác hay vào trận luôn cũng được.
+func _learn() -> void:
+	crew = _trips.crew(Journey.roster)
+	for body in PLACES:
+		if not crew.any(func(one: Dictionary) -> bool: return one.body == body):
 			# Đủ ba nhóm mà thiếu hẳn một thân thì bài học không có gì để chỉ
-			_step = -1
 			crew = battle.cover.best_places(shape, crew)
 			_restand()
 			return
-		crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return wrong.find(a.body) < wrong.find(b.body))
-		_restand()
+	_restand()
+	_learning = true
+
+
+func _advise_line_up(short: String) -> void:
+	var todo := up.hint(shape)
+	if todo.is_empty() and (_taught or not battle.cover.moves().all(func(move: String) -> bool: return battle.cover.of(shape, move, crew).part > 0.95)):
+		# Làm theo xong rồi mà còn bấm tiếp, hay đã chọn hình khác: thôi nhắc, trả chỗ cho bảng chỉ số
+		_stop_learning()
+		_hud.quiet()
+		_hud.objective = Words.of("line_up", "about_" + shape)
+		return
+	_taught = todo.is_empty()
 	sheet.stats = false
-	sheet.only = ["", "gulp", "sweep", "lunge"][step]
-	panel.teaching = true
-	panel.taught = step == 3
-	panel.show_orders([], {}, true)
-	arena.offered.assign([] if step in [0, 3] else [step - 1, _place(STEPS[step - 1])])
+	sheet.only = todo.get("move", "")
+	sheet.wanted = ""
 	_hud.objective = Words.of("line_up", "learn_goal")
-	var words := {"first": _kins[crew[_place(STEPS[step - 1])].kin].name, "second": _kins[crew[step - 1].kin].name} if step in [1, 2] else {}
-	_hud.tell(Words.of("line_up", "learn_%d" % step), Words.by_hand("line_up", "learn_%d_do" % step, _by_touch).format(words))
+	if _taught:
+		_hud.tell(Words.of("line_up", "learn_done"), Words.by_hand("line_up", "learn_done_do", _by_touch))
+		return
+	var key := "learn_do"
+	if up.row == todo.row:
+		key = "learn_kin"
+		sheet.wanted = todo.kin
+	elif up.kin == todo.kin:
+		key = "learn_row"
+		arena.offered.assign([todo.row])
+	elif up.row < 0 and up.kin == "" and short == "":
+		arena.offered.assign([todo.row])
+	else:
+		key = ""
+	var words := {"place": sheet.short_of(todo.row), "kin": _kins[todo.kin].name}
+	_hud.tell(Words.of("line_up", "learn_" + todo.move), Words.by_hand("line_up", key, _by_touch).format(words) if key != "" else sheet.step)
 
 
-func _place(body: String) -> int:
-	return crew.find_custom(func(one: Dictionary) -> bool: return one.body == body)
+func _stop_learning() -> void:
+	_learning = false
+	sheet.stats = true
+	sheet.only = ""
+	sheet.wanted = ""
 
 
 ## Đội vừa đổi người thì ba nhóm trên sân dựng lại theo đội mới.
@@ -260,7 +292,7 @@ func _restand() -> void:
 
 
 func reshape(to: String) -> void:
-	if _busy or state != null or _step >= 0:
+	if _busy or state != null:
 		return
 	shape = to
 	panel.shape = to
@@ -268,71 +300,43 @@ func reshape(to: String) -> void:
 	_tell_shape()
 
 
-## Bấm một nhóm rồi bấm nhóm khác thì hai nhóm đổi chỗ. Đang nhấc một nhóm ở tổ thì nhóm bị bấm về tổ, nhường chỗ cho nó.
-func swap(row: int) -> void:
-	if _busy or state != null or _step in [0, 3]:
-		return
-	if _step > 0 and not row in arena.offered:
-		arena.sound.play("refuse", 0.6)
-		return
-	arena.sound.play("hover", 0.8)
-	arena.sound.music.call_kin(crew[row].kin, 0.5)
-	if sheet.lifted != "":
-		_replace(row)
-		return
-	if _held < 0:
-		_held = row
-	else:
-		if _held != row:
-			var kept := crew[row]
-			crew[row] = crew[_held]
-			crew[_held] = kept
-			arena.trade(row, _held)
-			_name_callers()
-		_held = -1
-	arena.picked = _held
-	if _step > 0 and crew[_step - 1].body == STEPS[_step - 1]:
-		_teach(_step + 1)
-	_tell_shape()
+## Bấm một hàng: con vật trên sân, khung quanh nó, hay cột chỉ số của nó đều được.
+func press_row(row: int) -> void:
+	if not _busy and state == null:
+		arena.sound.music.call_kin(crew[row].kin, 0.5)
+		_show_change(up.press_row(row))
 
 
-## Bấm một dạng ở góc chọn quân. Dạng đang ra trận thì như bấm vào nhóm đó trên sân.
-func take(kin: String) -> void:
-	if _busy or state != null or _step >= 0:
-		return
-	var at := crew.find_custom(func(one: Dictionary) -> bool: return one.kin == kin)
-	if at >= 0:
-		if sheet.lifted != "":
-			sheet.lifted = ""
-		swap(at)
-		return
-	if not _trips.fit(Journey.roster).any(func(one: Dictionary) -> bool: return one.kin == kin):
-		arena.sound.play("refuse", 0.6)
-		return
-	arena.sound.play("hover", 0.8)
-	sheet.lifted = "" if sheet.lifted == kin else kin
-	if sheet.lifted != "" and _held >= 0:
-		_replace(_held)
-		return
-	_tell_shape()
+## Bấm một dạng ở kho đội hình.
+func press_kin(kin: String) -> void:
+	if not _busy and state == null:
+		_show_change(up.press_kin(kin), kin)
 
 
-func _replace(row: int) -> void:
-	for one in _trips.stock(Journey.roster):
-		if one.kin == sheet.lifted:
-			crew[row] = _trips.fighter(one)
-	sheet.lifted = ""
-	_held = -1
-	arena.picked = -1
+func _show_change(what: String, kin: String = "") -> void:
+	arena.sound.play("refuse" if what == LineUp.SHORT else "hover", 0.6 if what == LineUp.SHORT else 0.8)
+	if what == LineUp.TRADED:
+		arena.trade(up.moved[0], up.moved[1])
+		_name_callers()
+	elif what == LineUp.ENTERED:
+		_restand()
+	_tell_shape(kin if what == LineUp.SHORT else "")
+
+
+## Xếp giúp tôi: cách chặn được nhiều nhất trong hình đang chọn.
+func help() -> void:
+	if _busy or state != null:
+		return
+	up.help(shape)
+	arena.sound.play("move", 0.8)
 	_restand()
 	_tell_shape()
 
 
 func fight() -> void:
-	if state != null or _busy or (_step >= 0 and _step < 3):
+	if state != null or _busy:
 		return
-	_step = -1
-	panel.teaching = false
+	_stop_learning()
 	arena.offered.clear()
 	if seed_ < 0:
 		seed_ = randi()
@@ -342,7 +346,6 @@ func fight() -> void:
 		Journey.roster.drilled = true
 		Journey.roster.picked = _lineages()
 		_save()
-	_held = -1
 	arena.picked = -1
 	panel.fighting = true
 	arena.step_back(false)
@@ -545,8 +548,9 @@ func _process(delta: float) -> void:
 		if many > 0 and crew[i].kin != "" and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
 			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("trip", "size").format({"n": many})]]
 			if state == null:
-				# Đang xếp đội thì nói luôn phái này giỏi gì, vào trận rồi thì thôi cho đỡ rối
-				lines = [Words.of("line_up", "short_%s_%d" % [shape, i]), _kins[crew[i].kin].name]
+				# Đang xếp đội thì nói hàng nào, hứng đòn gì, ai đang đứng
+				var place := sheet.place_of(shape, i)
+				lines = [place.get_slice(", ", 0), place.get_slice(", ", 1), _kins[crew[i].kin].name]
 			panel.names.append({"lines": lines, "at": arena.label_at(i), "hot": i in arena.threatened})
 
 
@@ -749,38 +753,43 @@ func _show_orders(on: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		_by_touch = event.device == InputEvent.DEVICE_ID_EMULATION
-	if _step == 0 and not _busy and (event is InputEventMouseButton or event is InputEventKey) and event.pressed and not event.is_echo():
-		get_viewport().set_input_as_handled()
-		_teach(1)
-		_tell_shape()
-		return
 	if _reading:
 		if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
 			_read_on.emit()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var home := sheet.kin_at((event as InputEventMouseButton).position) if state == null else ""
-		if home != "":
-			take(home)
-			return
-		var row := arena.row_at((event as InputEventMouseButton).position)
-		if row >= 0:
-			choose(row)
-			swap(row)
-	elif event is InputEventMouseMotion and _held < 0 and (state == null or not arena.offered.is_empty()):
-		arena.picked = arena.row_at((event as InputEventMouseMotion).position)
+		_click((event as InputEventMouseButton).position)
+	elif event is InputEventMouseMotion and up.row < 0 and (state == null or not arena.offered.is_empty()):
+		arena.picked = _row_at((event as InputEventMouseMotion).position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
 		if event.keycode == KEY_H:
 			ask_tip()
 		elif event.keycode in [KEY_SPACE, KEY_ENTER] and state == null and not _busy:
 			fight()
+		elif state == null:
+			if index >= 0 and index < panel.shape_names().size():
+				reshape(panel.shape_names()[index])
 		elif index >= 0 and not arena.offered.is_empty():
 			choose(index)
-		elif index >= 0 and state == null and index < panel.shape_names().size():
-			reshape(panel.shape_names()[index])
 		elif index >= 0 and index < BattlePanel.ORDERS.size():
 			give(BattlePanel.ORDERS[index])
+
+
+func _click(at: Vector2) -> void:
+	var kin := sheet.kin_at(at) if state == null else ""
+	var row := _row_at(at)
+	if kin != "":
+		press_kin(kin)
+	elif row >= 0 and state == null:
+		press_row(row)
+	elif row >= 0:
+		choose(row)
+
+
+func _row_at(at: Vector2) -> int:
+	var row := sheet.row_at(at) if state == null else -1
+	return row if row >= 0 else arena.row_at(at)
 
 
 func _wait(seconds: float) -> Signal:

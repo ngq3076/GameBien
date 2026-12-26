@@ -104,6 +104,14 @@ func duty(shape: String, place: int) -> Array[String]:
 	return found
 
 
+## Cả thế đứng này chặn được bao nhiêu, đòn nào hay ra thì tính nặng hơn.
+func worth(shape: String, crew: Array[Dictionary]) -> float:
+	var got := 0.0
+	for move in moves():
+		got += float(boss.moves[move].often) * float(of(shape, move, crew).part)
+	return got
+
+
 ## Ba nhóm này nên đứng thế nào trong hình đó để đỡ được nhiều nhất. Đòn nào hay ra thì tính nặng hơn.
 func best_places(shape: String, crew: Array[Dictionary]) -> Array[Dictionary]:
 	var best := crew
@@ -112,9 +120,7 @@ func best_places(shape: String, crew: Array[Dictionary]) -> Array[Dictionary]:
 		var line: Array[Dictionary] = []
 		for i: int in order:
 			line.append(crew[i])
-		var got := 0.0
-		for move in moves():
-			got += float(boss.moves[move].often) * float(of(shape, move, line).part)
+		var got := worth(shape, line)
 		if got > most + 0.001:
 			most = got
 			best = line

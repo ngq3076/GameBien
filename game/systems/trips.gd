@@ -86,6 +86,17 @@ func stock(roster: Roster) -> Array[Dictionary]:
 	return found
 
 
+## Đủ năm dạng cho kho đội hình, dạng chưa nuôi thì 0 con.
+func all_kins(roster: Roster) -> Array[Dictionary]:
+	var have := stock(roster)
+	var found: Array[Dictionary] = []
+	for body in ORDER:
+		for kin: String in _kins.bodies[body].kins:
+			var at := have.find_custom(func(one: Dictionary) -> bool: return one.kin == kin)
+			found.append(have[at] if at >= 0 else {"body": body, "kin": kin, "name": "", "size": 0})
+	return found
+
+
 ## Những nhóm đủ con để ra trận.
 func fit(roster: Roster) -> Array[Dictionary]:
 	return stock(roster).filter(func(one: Dictionary) -> bool: return one.size >= need(one.body))

@@ -6,6 +6,7 @@ signal ordered(order: String)
 signal asked
 signal shaped(shape: String)
 signal started
+signal helped
 
 const ORDERS: Array[String] = [Battle.PRESS, Battle.HOLD, Battle.FLANK, Battle.LEADER_SKILL, Battle.RETREAT]
 
@@ -26,9 +27,6 @@ var can_ask: bool = false
 var callers: Dictionary[String, String] = {}
 ## Buổi tập ngắn: nút Rút thành nút Bỏ qua, chưa có Dốc sức, không chọn đội hình.
 var lesson: bool = false
-## Đang học xếp quân: chưa cho đổi hình. Học xong mới có nút Vào trận.
-var teaching: bool = false
-var taught: bool = false
 ## Nó đã nổi điên thì tên thanh máu nói luôn.
 var raging: bool = false
 ## Nút mà lời dẫn đang bảo bấm.
@@ -47,6 +45,7 @@ var _buttons: Dictionary[String, Button] = {}
 var _ask: Button
 var _plain: StyleBox
 var _start: Button
+var _help: Button
 
 
 func _ready() -> void:
@@ -73,6 +72,16 @@ func _ready() -> void:
 	_start.focus_mode = Control.FOCUS_NONE
 	_start.pressed.connect(started.emit)
 	_row.add_child(_start)
+	# Ngay dưới bảng ba đòn, để bấm xong là thấy ba số phần trăm đổi theo
+	_help = Buttons.make(Words.of("line_up", "help"), Vector2(170.0, 42.0), 16)
+	_help.focus_mode = Control.FOCUS_NONE
+	_help.pressed.connect(helped.emit)
+	_help.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_help.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_help.offset_right = -24.0
+	_help.offset_top = 198.0
+	_help.visible = false
+	add_child(_help)
 
 
 func _add(text: String, act: Callable, wide: float = 186.0) -> Button:
@@ -98,10 +107,11 @@ func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
 			head = Words.of("battle", "caller").format({"order": head, "name": callers[order]})
 		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, head, notes.get(order, Words.of("battle", word + "_note"))]
 	for one in _shapes:
-		_shapes[one].visible = not fighting and not lesson and not teaching
+		_shapes[one].visible = not fighting and not lesson
 	_ask.visible = fighting and can_ask
 	_ask.disabled = not on
-	_start.visible = not fighting and not lesson and (not teaching or taught)
+	_start.visible = not fighting and not lesson
+	_help.visible = _start.visible
 	_row.reset_size()
 
 
@@ -111,6 +121,7 @@ func shape_names() -> Array[String]:
 
 func hide_all() -> void:
 	_row.visible = false
+	_help.visible = false
 	fighting = false
 
 

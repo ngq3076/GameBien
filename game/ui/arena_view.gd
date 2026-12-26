@@ -108,7 +108,8 @@ func line_up(bodies: Array[String], lineages: Array[String], sizes: Array[int]) 
 ## Chỗ đứng của nhóm thứ mấy trong đội hình.
 func spot(row: int) -> Vector2:
 	var at: Array = formations.shapes[shape].spots[row]
-	return MIDDLE + Vector2(at[0], at[1] - (LIFT if choosing else 0.0))
+	# Lúc xếp quân thì dời lên cho bảng chỉ số, và sang phải để hàng sau cùng khỏi chui dưới kho đội hình
+	return MIDDLE + Vector2(at[0], at[1]) + (Vector2(95.0, -LIFT) if choosing else Vector2.ZERO)
 
 
 ## Đứng theo hướng nào và cách nhau bao xa ở chỗ đó.
@@ -452,7 +453,7 @@ func step_back(on: bool) -> void:
 func label_at(row: int) -> Vector2:
 	# Nhóm đứng thấp thì tên để phía trên, khỏi đè lên lời dẫn. Lúc chọn đội hình lời dẫn dài hơn nên nhóm xếp dọc cũng vậy
 	var low := spot(row).y > MIDDLE.y + 100.0 or choosing
-	var at := get_canvas_transform() * (spot(row) + Vector2(0.0, -_half(row).y - 60.0 if low else _half(row).y + 34.0))
+	var at := get_canvas_transform() * (spot(row) + Vector2(0.0, -_half(row).y - (104.0 if choosing else 60.0) if low else _half(row).y + 34.0))
 	# Khỏi chui vào dòng tên đội hình ở trên cùng
 	return Vector2(at.x, maxf(at.y, 84.0)) if choosing else at
 

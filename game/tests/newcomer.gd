@@ -80,6 +80,9 @@ func _wait(seconds: float) -> void:
 
 func _step(scene: Node) -> void:
 	_name_part(scene)
+	if scene is BattleScreen and (scene as BattleScreen)._learning and not (scene as BattleScreen)._busy and not (scene as BattleScreen)._taught:
+		await _line_up(scene as BattleScreen)
+		return
 	var main := _main_buttons()
 	if main.size() > 1:
 		_guess("hai nút chính cùng lúc")
@@ -129,9 +132,6 @@ func _step(scene: Node) -> void:
 		if is_instance_valid(scene) and scene.get("_reading") == true:
 			_note("đọc xong, bấm để đi tiếp")
 			await _press(Vector2(640.0, 300.0))
-		return
-	if scene is BattleScreen and (scene as BattleScreen).state == null:
-		await _line_up(scene as BattleScreen)
 		return
 	if scene is BattleScreen:
 		var won := scene as BattleScreen
@@ -198,23 +198,22 @@ func _goal(stage: Stage) -> Vector2:
 	return stage.turn.board.position(stage.point_at) if stage.point_at != stage.state.groups[stage.lead].at else stage.cells.center
 
 
-## Bài học xếp quân: đọc, rồi bấm hai nhóm đang sáng để đổi chỗ.
+## Trận đầu có lời gợi ý xếp quân: đọc, rồi bấm hàng đang sáng, rồi bấm ô đang nháy trong kho.
 func _line_up(screen: BattleScreen) -> void:
-	if screen._busy or screen._step < 0 or screen._step == 3:
-		return
 	await _read_all()
 	if not is_instance_valid(screen) or screen._busy:
 		return
-	if screen._step == 0:
-		_note("đọc xong ba đòn, bấm để đi tiếp")
-		await _press(Vector2(640.0, 300.0))
+	var todo := screen.up.hint(screen.shape)
+	if todo.is_empty():
 		return
-	var row: int = screen.arena.offered[1 if screen._held == screen.arena.offered[0] else 0]
-	_note("xếp quân, bấm nhóm ở chỗ %d: %s" % [row, screen._hud._task])
-	var before := [screen._step, screen._held]
-	await _press(screen.arena.get_canvas_transform() * screen.arena.spot(row))
-	if [screen._step, screen._held] == before:
-		_guess("bấm vào nhóm đang sáng mà không có gì xảy ra")
+	var before := [screen.up.row, screen._lineages()]
+	_note("xếp quân: " + screen._hud._task)
+	if screen.sheet.wanted == "":
+		await _press(screen.arena.get_canvas_transform() * screen.arena.spot(todo.row))
+	else:
+		await _press(screen.sheet._line(screen.sheet.stock.find_custom(func(one: Dictionary) -> bool: return one.kin == screen.sheet.wanted)).get_center())
+	if [screen.up.row, screen._lineages()] == before:
+		_guess("bấm theo lời gợi ý xếp quân mà không có gì xảy ra")
 
 
 ## Trong trận: nhìn dáng rồi gọi nhóm. Buổi tập thì lúc nào cũng gọi đúng, vì nó đứng đợi.
