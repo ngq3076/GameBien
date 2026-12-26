@@ -15,6 +15,11 @@ var only: String = ""
 ## Đang học thì nhường chỗ cho lời dẫn.
 var stats: bool = true
 var cover := Cover.new()
+## Mọi dạng đã nuôi được: {body, kin, size}. Rỗng thì không hiện góc chọn quân.
+var stock: Array[Dictionary] = []
+## Dạng ở tổ đang được nhấc lên để thay vào, rỗng là chưa có.
+var lifted: String = ""
+var _faces: Dictionary[String, Portrait] = {}
 var _skin := Buttons.sheet(Color(Water.PALE, 0.16), 1)
 
 
@@ -31,6 +36,8 @@ func _draw() -> void:
 	if crew.is_empty():
 		return
 	_draw_blows(Rect2(size.x - 474.0, 62.0, 450.0, 128.0))
+	if not stock.is_empty():
+		_draw_band(Rect2(24.0, 62.0, 238.0, 112.0 + 56.0 * stock.size()))
 	if stats:
 		_draw_stats(Rect2((size.x - WIDE) * 0.5, size.y - 232.0, WIDE, 122.0))
 
@@ -47,6 +54,50 @@ func _draw_blows(box: Rect2) -> void:
 		_say(Vector2(box.position.x + 98.0, y), _who(move, got), Color(INK, fade), 15)
 		var text := "%d%%" % roundi(float(got.part) * 100.0)
 		_say(Vector2(box.end.x - 16.0 - _long(text, 21), y + 1.0), text, Color(tone, fade), 21)
+
+
+## Góc chọn quân: dạng nào ra trận, dạng nào giữ tổ, và còn mang thêm được mấy con.
+func _draw_band(box: Rect2) -> void:
+	draw_style_box(_skin, box)
+	var groups := 0
+	var heads := 0
+	for one in crew:
+		if one.kin != "":
+			groups += 1
+			heads += int(one.size)
+	var from := box.position + Vector2(14.0, 26.0)
+	_say(from, Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
+	_say(from + Vector2(0.0, 25.0), Words.of("line_up", "band_count").format({"n": groups, "rows": Cover.ROWS, "m": heads, "most": Cover.ROWS * Cover.MANY}), INK, 17)
+	for i in stock.size():
+		var one := stock[i]
+		var row := Rect2(box.position.x + 6.0, box.position.y + 62.0 + 56.0 * i, box.size.x - 12.0, 51.0)
+		var at: int = crew.find_custom(func(other: Dictionary) -> bool: return other.kin == one.kin)
+		var few: bool = int(one.size) < Cover.FEW
+		var edge := Water.GOLD if lifted == one.kin else (GOOD if at >= 0 else Color(Water.PALE, 0.22))
+		draw_rect(row, Color(edge, 0.13 if at >= 0 or lifted == one.kin else 0.05))
+		draw_rect(row, Color(edge, 0.9 if at >= 0 or lifted == one.kin else 0.3), false, 1.5)
+		_face(one, row, few and at < 0)
+		var text := Vector2(row.position.x + 58.0, row.position.y + 21.0)
+		_say(text, kins[one.kin].name, INK if at >= 0 or not few else DIM, 16)
+		var key := "band_out"
+		if at >= 0:
+			key = "band_in" if int(one.size) <= Cover.MANY else "band_more"
+		elif few:
+			key = "band_short"
+		elif lifted == one.kin:
+			key = "band_lift"
+		_say(text + Vector2(0.0, 20.0), Words.of("line_up", key).format({"n": mini(one.size, Cover.MANY) if at >= 0 else int(one.size),
+			"home": int(one.size) - Cover.MANY, "need": Cover.FEW}), Water.RED.lightened(0.4) if few else (Water.GOLD.lightened(0.3) if lifted == one.kin else DIM), 14)
+	_say(Vector2(from.x, box.end.y - 29.0), Words.of("line_up", "band_rule").format({"few": Cover.FEW, "many": Cover.MANY}), DIM, 13)
+	_say(Vector2(from.x, box.end.y - 11.0), Words.of("line_up", "band_home"), DIM, 13)
+
+
+func _face(one: Dictionary, row: Rect2, dull: bool) -> void:
+	if not _faces.has(one.kin):
+		_faces[one.kin] = Portrait.of_flock(Vector2(46.0, 43.0), 1, one.body, one.kin, 1, 0.34)
+		add_child(_faces[one.kin])
+	_faces[one.kin].position = row.position + Vector2(5.0, 4.0)
+	_faces[one.kin].modulate = Color(0.55, 0.55, 0.6) if dull else Color.WHITE
 
 
 static func tone_of(part: float) -> Color:
@@ -88,6 +139,7 @@ func _draw_stats(box: Rect2) -> void:
 	var foe := box.position + Vector2(wide * 3.0 + 20.0, 28.0)
 	draw_rect(Rect2(foe.x - 20.0, box.position.y + 1.0, wide - 1.0, box.size.y - 2.0), Color(Water.RED, 0.10))
 	_say(foe, Words.of("line_up", "foe"), Water.RED.lightened(0.45), 18)
+	_say(foe + Vector2(82.0, 0.0), Words.of("line_up", "foe_rage"), DIM, 13)
 	for j in Cover.STATS.size():
 		var has: bool = Cover.FOE.has(Cover.STATS[j])
 		_number(foe, j, str(roundi(Cover.FOE[Cover.STATS[j]] * cover.foe_grown)) if has else "0", INK if has else DIM)

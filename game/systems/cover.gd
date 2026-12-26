@@ -4,10 +4,10 @@ extends RefCounted
 
 const STATS: Array[String] = ["attack", "armor", "dodge", "speed", "reason", "brood"]
 const OF := {
-	"bone_root": [40, 40, 50, 40, 50, 80], "sand_maw": [80, 30, 40, 40, 60, 50], "stone_shell": [30, 100, 10, 20, 90, 50],
-	"venom_bloom": [50, 50, 30, 30, 80, 60], "lance_fin": [60, 20, 80, 90, 30, 20]}
+	"bone_root": [2, 2, 2, 2, 3, 4], "sand_maw": [3, 2, 2, 2, 3, 3], "stone_shell": [2, 5, 1, 1, 4, 2],
+	"venom_bloom": [2, 3, 1, 2, 4, 3], "lance_fin": [3, 1, 4, 5, 1, 1]}
 ## Kẻ Nuốt cũng có số, cùng tên với số của đàn. Né và Sinh sản nó không có.
-const FOE := {"attack": 90, "armor": 40, "speed": 150, "reason": 150}
+const FOE := {"attack": 6, "armor": 3, "speed": 8, "reason": 8}
 const MOVES: Array[String] = ["gulp", "sweep", "lunge"]
 ## Mỗi đòn: thân đỡ trọn, thân gượng đỡ.
 const BEST := {"gulp": ["crawler", "glider"], "sweep": ["dome", "crawler"], "lunge": ["glider", "dome"]}
@@ -18,7 +18,11 @@ const SHAPES := {
 	"crescent": {"front": [0, 1], "back": [2], "middle": 2, "gap": 0.8},
 	"ball": {"front": [0, 1, 2], "back": [0, 1, 2], "middle": -1, "gap": 0.45},
 	"scatter": {"front": [0], "back": [2], "middle": 1, "gap": 1.6}}
-const HALF := 0.5
+const HALF := 0.35
+## Ra trận: mấy nhóm, và mỗi nhóm ít nhất, nhiều nhất mấy con.
+const ROWS := 3
+const FEW := 4
+const MANY := 5
 ## Bơi qua một chỗ trong đội hình khó bằng chừng này phần Tốc độ của nó.
 const STEP := 1.0 / 6.0
 

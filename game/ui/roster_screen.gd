@@ -13,6 +13,8 @@ const FACE := Vector2(118.0, 92.0)
 
 ## Nút chính duy nhất.
 var main: Button
+## Bản vẽ thử: dạng thứ hai của mỗi thân và số con đang có, {dạng: số con}. Chỉ hiện khi ba đòn đều đã có kẻ đỡ.
+static var others: Dictionary[String, int] = {}
 ## Chỗ của từng thân: {thân: kiểu chỗ}.
 var kinds: Dictionary[String, String] = {}
 var _trips: Trips
@@ -111,7 +113,32 @@ func _column(body: String) -> PanelContainer:
 	why.custom_minimum_size = Vector2(WIDE - 30.0, 68.0)
 	box.add_child(why)
 	box.add_child(_slot(body))
+	if _due == "":
+		box.add_child(_other(body))
 	return card
+
+
+## Dạng còn lại của thân này: chưa có thì nuôi thêm, có rồi thì nằm chờ ở tổ để thay quân.
+func _other(body: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 46.0
+	row.add_theme_constant_override("separation", 10)
+	var rest: Array = _kins.bodies[body].kins.filter(func(each: String) -> bool: return each != _roster.slots[body].kin)
+	if rest.is_empty():
+		row.add_child(Buttons.words(Words.of("board", "other_none"), 16, TripPanel.DIM))
+		return row
+	var kin: String = rest[0]
+	row.add_child(Portrait.of_flock(Vector2(56.0, 44.0), Trips.number(body), body, kin, 1, 0.36))
+	var have: int = others.get(kin, 0)
+	var words := Buttons.words(Words.of("board", "other_have" if have > 0 else "other_yet").format({"kin": _kins[kin].name, "n": have}), 16,
+		TripPanel.BRIGHT if have > 0 else TripPanel.DIM)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	if have == 0:
+		var raise := Buttons.make(Words.of("board", "other_raise"), Vector2(112.0, 38.0), 16)
+		raise.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(raise)
+	return row
 
 
 func _shade(label: Label) -> Label:
