@@ -35,37 +35,3 @@ func struck(shape: String, places: Array[int], where: String) -> Array[int]:
 	var edge: int = ranks.min() if where == "front" else ranks.max()
 	return places.filter(func(place: int) -> bool: return int(shapes[shape].rank[place]) == edge)
 
-
-## Đội hình đỡ kiểu đòn này tốt nhất và dở nhất, để nói cho người chơi biết trước khi chọn.
-func strong_against(shape: String) -> Array[String]:
-	return _where(shape, func(part: float) -> bool: return part < 0.95)
-
-
-func weak_against(shape: String) -> Array[String]:
-	return _where(shape, func(part: float) -> bool: return part > 1.05)
-
-
-func _where(shape: String, fits: Callable) -> Array[String]:
-	var found: Array[String] = []
-	for kind: String in shapes[shape].taken:
-		if fits.call(taken(shape, kind)):
-			found.append(kind)
-	return found
-
-
-## Hình nên dùng với một kẻ địch: kiểu đòn nào nó hay ra thì càng phải đỡ tốt, mà vẫn phải đánh được.
-func best_for(moves: Dictionary) -> String:
-	var best := DEFAULT
-	var lowest := INF
-	for shape: String in shapes:
-		var pain := 0.0
-		var many := 0.0
-		for move: Dictionary in moves.values():
-			var often := float(move.get("often", 1))
-			many += often
-			pain += often * float(move.power) * taken(shape, move.kind) * (1.0 + 0.25 * maxf(0.0, float(move.swallow) + float(shapes[shape].swallow)) * float(int(move.swallow) > 0))
-		var force: float = shapes[shape].deal.reduce(func(sum: float, one: float) -> float: return sum + one, 0.0) / 3.0
-		if pain / many / force < lowest:
-			lowest = pain / many / force
-			best = shape
-	return best

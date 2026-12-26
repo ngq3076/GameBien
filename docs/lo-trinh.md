@@ -4,13 +4,15 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2: thấy Kẻ Nuốt trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Kế tiếp là 5.2.6 (map mới) và 5.2.7 (xếp quân, chỉ số). Người thiết kế dặn chưa sửa game cho tới khi chốt nốt bảng số và góc chọn quân.**
+**Vừa xong 5.2.7: chỗ đứng có nghĩa, sáu chỉ số, chọn ba nhóm trong năm dạng. Kế tiếp là 5.3 Rừng Tảo Trôi, bắt đầu từ phiếu map tối giản.**
 
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
 - **5.2.3:** một đường lẻ thì không giống nước, nên thành chùm sáu sợi. Mốc đầu tiên duyệt hình trước khi làm (D-062).
 - **5.2.4:** người chơi tự đặt tên đầu đàn, một lần cho mỗi nhóm. Ba thế cờ chơi bằng dạng đã nuôi được. Chiêu nào cũng có tờ mô tả kèm cảnh mẫu (D-063 tới D-065).
 - **5.2.5:** cảnh mẫu của chiêu thành ba khung đứng yên, mỗi khung một bước. Bản trước có ô trống nhấp nháy, không ai hiểu (D-066, L-023).
+- **5.2.6:** map mới, mỗi thân hai vùng sống bắt buộc, địa hình nhìn ra được, màn hướng dẫn bản đồ, lời theo giọng mới (D-068 tới D-071).
+- **5.2.7:** đứng chỗ nào hứng đòn đó, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, tổ giữ năm dạng, có bài học xếp quân (D-072 tới D-075).
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
 - Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
@@ -57,8 +59,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.4 Đặt tên và mô tả chiêu | 81 | Tự đặt tên đầu đàn, thế cờ đủ năm dạng, mỗi chiêu một tờ mô tả có cảnh mẫu | `ban-5.2.4` |
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
 | ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
-| ▶ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-074) | |
-| ○ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu. Bắt buộc: phiếu tối giản trước (D-070), sáu chỉ số ảnh hưởng đường đi, có màn hướng dẫn đầu map (D-067) | |
+| ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
+| ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu. Bắt buộc: phiếu tối giản trước (D-070), sáu chỉ số ảnh hưởng đường đi, có màn hướng dẫn đầu map (D-067) | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.

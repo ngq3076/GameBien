@@ -528,7 +528,7 @@
   "page_9_title": "Sáu con số",
   "page_9": "Dạng nào cũng mang sáu con số, đem đọ với số của Kẻ Nuốt. Phần mình được là số mình chia cho tổng hai số: 2 đọ với 2 là một nửa.\n\nCông: cắn nó đau hơn.\nThủ: bị đánh trúng thì mất ít máu hơn.\nNé: khó trúng đòn, khó bị nuốt hơn.\nTốc độ: đứng sai chỗ vẫn bơi tới kịp.\nLý trí: thấy đồng loại chết mà bớt hoảng.\nSinh sản: giữa trận vẫn nở bù con đã mất.\n\nKhông dạng nào giỏi cả sáu. Đủ ba nhóm rồi vẫn nuôi thêm được, tới đủ năm dạng. Càng nhiều dạng, càng nhiều cách xếp.",
   "page_10_title": "Đánh Kẻ Nuốt",
-  "page_10": "Nó luôn vào dáng trước khi ra đòn. Thấy dáng là gọi ngay nhóm đỡ được đòn đó. Vạch xanh cạn thì cả đàn khựng lại chịu đòn.\n\nHá miệng: Dồn, gọi nhóm Trườn.\nVung đuôi: Giữ, gọi nhóm Vòm.\nThu mình: Vòng sườn, gọi nhóm Lướt.\n\nNhóm nào hết con thì nút của nhóm đó tắt. Gặp đòn đó, gọi nhóm khác gượng đỡ.\n\nMáu nó còn dưới nửa thì nó nổi điên: cắn đau hơn, ra đòn dồn hơn.\n\nĐỡ đúng rồi thì bấm được Dốc sức, đòn đúng kế tiếp mạnh gấp rưỡi. Mỗi trận một lần.\n\nThua thì những con còn sống chạy về tổ. Ở tổ còn đủ ba nhóm thì đánh lại được ngay, thiếu thì nuôi lại. Dưới bảng đội có nút tập lại từng đòn.",
+  "page_10": "Nó luôn vào dáng trước khi ra đòn. Thấy dáng là gọi ngay nhóm đỡ được đòn đó. Vạch xanh cạn thì cả đàn khựng lại chịu đòn.\n\nHá miệng: Dồn, gọi nhóm Trườn.\nVung đuôi: Giữ, gọi nhóm Vòm.\nThu mình: Vòng sườn, gọi nhóm Lướt.\n\nMột lệnh gọi ba nhịp liền thì nó đoán ra, gần như không đỡ được nữa. Nhóm hết con thì nút tắt, phải gọi nhóm khác gượng đỡ.\n\nĐỡ đúng rồi thì bấm được Dốc sức, đòn đúng kế tiếp mạnh gấp rưỡi. Mỗi trận một lần. Máu nó dưới nửa thì nó nổi điên, ra đòn dồn hơn.\n\nThua thì kẻ còn sống chạy về tổ. Còn đủ ba nhóm thì đánh lại ngay, thiếu thì nuôi lại.",
   "page_11_title": "Bí thì làm gì",
   "page_11": "Bấm Gợi ý ở góc dưới bên phải. Gợi ý tính trước nhiều mùa, rồi nói mục đích là gì và bước này đi đâu.\n\nĐi sai thì bấm Lùi một mùa. Số lượt lùi là số điểm Lý trí đã mang theo.\n\nNhìn quanh: đẩy chuột ra mép, kéo bản đồ, lăn chuột, hoặc bấm bản đồ nhỏ. F về khung cũ, Tab nhìn toàn cảnh.\n\nPhím tắt lúc bơi: H gợi ý, Q dùng chiêu, phím cách là ở lại một mùa.\nPhím tắt lúc đánh: 1 tới 5 ra lệnh.\nEsc tạm dừng. Trong đó có Trận đánh thong thả, cho gần gấp đôi thì giờ."
  },
@@ -649,7 +649,8 @@
   "why_place": "Gọi đúng nhóm mà vẫn mất {n} con, vì nhóm đỡ đứng xa chỗ đòn rơi xuống. Xếp lại chỗ đứng rồi hãy ra đánh.",
   "gulp_bare": "Nó há miệng. Không còn nhóm nào đỡ được.",
   "sweep_bare": "Đuôi nó vung lên. Không còn nhóm nào đỡ được.",
-  "lunge_bare": "Nó thu mình. Không còn nhóm nào đỡ được."
+  "lunge_bare": "Nó thu mình. Không còn nhóm nào đỡ được.",
+  "caller_guessed": "Nó đoán ra rồi, đỡ rất ít"
  },
  "formation": {
   "ranks": "1. Ba hàng",

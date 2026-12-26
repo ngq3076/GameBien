@@ -12,7 +12,7 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 
 ### Ai ra trận
 
-- Đúng ba nhóm vừa về tổ ở [Nuôi đàn](../nuoi-dan/design.md): giữ tên, phái và số con. Không bù con nào.
+- Ba nhóm chọn trong những nhóm đang ở tổ, xem [Chọn quân ra trận](#chọn-quân-ra-trận). Giữ tên, dạng và số con. Không bù con nào.
 - **Từ 5.2 mỗi lệnh thuộc về một nhóm.** Nút ghi luôn tên nhóm sẽ làm: "Dồn, nhóm Dạt", "Giữ, nhóm Trôi", "Vòng sườn, nhóm Khách". Bấm nút nào thì nhóm đó xông lên trước.
 
 | Lệnh | Nhóm nào làm | Đỡ đòn gì |
@@ -22,44 +22,46 @@ Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước
 | Vòng sườn | Lướt (Mũi Lao) | Lao |
 
 - Cửa Vực hẹp, mỗi nhóm nhiều nhất **5 con** vào được sân. Con dư ở nhà, không bị mất.
-- Mới vào thì Mai Đá đứng mũi, Mũi Lao thứ hai, Rễ Xương thứ ba. Bấm hai nhóm là đổi chỗ.
+- Mới vào thì ba nhóm đứng sẵn chỗ đỡ được nhiều nhất. Bấm hai nhóm là đổi chỗ. Lần sau nhớ cách xếp của lần trước.
 
 ### Năm đội hình
 
-Người thiết kế muốn đội hình có nhiều hình dạng tùy đối thủ, không chỉ ba hàng (D-053). Đội hình nói ba điều: ai đứng mũi, ai đứng cuối, và cả đàn chịu từng kiểu đòn nặng hay nhẹ. Số nhân vào đòn, nhỏ là đỡ tốt:
+Người thiết kế muốn đội hình có nhiều hình dạng tùy đối thủ, không chỉ ba hàng (D-053). Từ 5.2.7 mỗi đội hình đổi bốn thứ: ai hứng đòn nào, đứng xa hay gần, chịu từng kiểu đòn nặng hay nhẹ, và đánh mạnh hay yếu. Số nhân vào đòn, nhỏ là đỡ tốt:
 
-| Đội hình | Trông thế nào | Đòn cắn | Đòn quét | Đòn lao | Bị nuốt | Sức đánh | Hợp để |
+| Đội hình | Trông thế nào | Quãng bơi | Đòn cắn | Đòn quét | Đòn lao | Bị nuốt | Sức đánh |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Ba hàng | Ba nhóm nối đuôi | 0,95 | 0,95 | 0,95 | 3 con | 1, 1, 0,6 | Chưa biết đối thủ là ai |
-| Mũi nhọn | Một nhóm trước, hai nhóm xòe sau | 1,5 | 1,1 | 1,1 | 3 con | **1,15**, 1, 1 | Đánh nhanh kẻ yếu |
-| Vành trăng | Hai nhóm dang hai bên, một nhóm giữ đáy | **0,4** | 1,2 | 1,2 | **1 con** | 1, 1, 0,85 | Kẻ hay cắn, hay nuốt |
-| Vòng tròn | Ba nhóm quây lại, không ai ở cuối | 1,4 | 1 | **0,45** | 4 con | 0,95 cả ba | Kẻ hay lao |
-| Tản rộng | Ba nhóm đứng thật xa nhau | 1,3 | **0,35** | 1,2 | 3 con | 0,95, 0,9, 0,8 | Kẻ hay quét |
+| Ba hàng, chọn sẵn | Ba nhóm nối đuôi | 1 | 1 | 1 | 1 | 3 con | 1, 1, 0,75 |
+| Mũi nhọn | Một nhóm trước, hai nhóm xòe sau | 1 | 1,3 | 1,25 | 1,25 | 4 con | **1,3**, 1,05, 1,05 |
+| Vành trăng | Hai nhóm dang hai bên, một nhóm giữ đáy | 0,8 | **0,6** | 1,2 | 1,2 | **2 con** | 1, 1, 0,85 |
+| Vòng tròn | Ba nhóm quây lại, không ai ở cuối | **0,45** | 1,2 | 1 | **0,5** | 4 con | 0,95 cả ba |
+| Tản rộng | Ba nhóm đứng thật xa nhau | 1,6 | 1,1 | **0,4** | 1,1 | 3 con | 0,95, 0,9, 0,85 |
 
 - Đòn vào nhóm đứng đầu mà hai nhóm cùng đứng đầu thì chia đôi. Đòn quét thì ai cũng trúng trọn.
-- Màn chọn đội hình nói sẵn đối thủ hay ra đòn gì, từng đội hình đỡ gì giỏi, đỡ gì dở, và đội hình nào hợp. Từ 5.2 thì đội hình hợp nhất được chọn sẵn, với Kẻ Nuốt là Vành trăng. Người mới bấm một cái là vào trận, ai muốn thử thì đổi.
-- Trùm mới chỉ cần ghi mỗi đòn thuộc kiểu cắn, quét hay lao. Đội hình nào hợp thì máy tự tính ra.
+- Màn xếp quân không nói đội hình nào hợp nhất nữa. Nó ghi ba số phần trăm của ba đòn, đổi hình hay đổi chỗ là số đổi theo, người chơi tự so.
+- Trùm mới chỉ cần ghi mỗi đòn thuộc kiểu cắn, quét hay lao, và rơi vào mũi, đuôi hay cả đàn.
 
 Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
 
 ### Đứng chỗ nào hứng đòn đó
 
-> Đã duyệt (D-073), chưa vào game. Làm ở mốc 5.2.7. Ở bản 5.2.5 thì đáp đúng là thắng, xếp kiểu nào cũng vậy.
+Từ 5.2.7 (D-073). Trước đó đáp đúng là thắng, xếp kiểu nào cũng vậy.
 
 - **Mũi** hứng cú nuốt, hợp với Trườn. **Giữa** che cú quét, hợp với Vòm. **Đuôi** hứng cú lao, hợp với Lướt.
 - **Đứng sai chỗ** thì nhóm đỡ đòn phải bơi tới, nên chỉ chặn được một phần. Phần đó tính bằng Tốc độ của nhóm và quãng bơi của đội hình.
 - **Thiếu hẳn một nhóm** thì nhóm khác gượng đỡ, kém hơn nhiều: Lướt đỡ cú nuốt, Trườn đỡ cú quét, Vòm đỡ cú lao.
 - Đội hình đổi quãng bơi và đổi ai hứng đòn nào: Vành trăng có hai sừng chia nhau cú nuốt, Vòng tròn thì ai cũng tới kịp nhưng ai cũng dính.
 - Màn xếp quân ghi sẵn từng đòn ai đỡ, chặn được bao nhiêu phần trăm, và chỉ số của ba nhóm cạnh chỉ số Kẻ Nuốt.
-- Có bài học xếp quân ba bước trước trận đầu: xem ba đòn, đổi chỗ, đọc lại phần trăm.
+- Bài học xếp quân hiện một lần, trước trận thật đầu tiên: đọc ba đòn, đưa Trườn lên mũi, đưa Vòm vào giữa, thấy ba số thành 100%.
+- Phần chặn được = 1 nếu đứng đúng chỗ. Không thì = Tốc độ ÷ (Tốc độ + số chỗ phải bơi × quãng bơi × Tốc độ của nó ÷ 6). Gượng đỡ thì nhân thêm 0,35.
+- Đúng nhóm đứng đúng chỗ mà không ai gọi thì tự đỡ được 0,35.
 
-### Chờ chốt: chọn quân ra trận
+### Chọn quân ra trận
 
-> Người thiết kế chỉ ra lỗ hổng: không đánh Kẻ Nuốt mà nuôi lại cho đủ năm dạng thì sao. Đây là cách giải đang chờ chốt, chưa vào game.
+Từ 5.2.7 (D-074). Người thiết kế chỉ ra lỗ hổng: không đánh Kẻ Nuốt mà nuôi lại cho đủ năm dạng thì sao.
 
 - Tổ giữ tới **năm nhóm, mỗi dạng một nhóm**. Đủ ba nhóm rồi thì bảng đội cho nuôi thêm dạng còn lại của Trườn và của Vòm.
 - Ra trận **nhiều nhất 3 nhóm, mỗi nhóm 4 tới 5 con**, tức nhiều nhất 15 con. Cửa Vực hẹp nên nuôi thêm không làm đội đông hơn, chỉ có thêm lựa chọn và quân thay.
-- Góc trái màn xếp quân ghi "3/3 nhóm, 13/15 con" và từng dạng: ra trận mấy con, giữ tổ mấy con. Nhóm dưới 4 con thì mờ đi, ghi còn thiếu mấy.
+- Góc trái màn xếp quân ghi "3/3 nhóm, 13/15 con" và từng dạng: ra trận mấy con, giữ tổ mấy con. Nhóm dưới 4 con thì mờ đi, ghi còn mấy con, cần mấy con.
 - Bấm nhóm ở tổ rồi bấm nhóm ngoài sân là đổi. Được mang hai nhóm cùng thân, và phần trăm của ba đòn cho thấy ngay là đang thiếu gì.
 - Chỉ con ra trận mới bị cắn. Kẻ ở tổ còn nguyên, trận sau ra thay được. Con dư của chính nhóm đó bù vào chỗ đã mất.
 - Còn đủ ba nhóm 4 con thì đánh lại ngay, không bắt nuôi lại đúng nhóm vừa mất.
@@ -73,10 +75,12 @@ Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
 | Lao | Lao | Thu mình, nhìn về nhóm cuối | Nhóm đứng cuối | Vòng sườn | Nhóm cuối chịu trọn |
 
 - Cứ bốn nhịp thì hai lần nuốt, một lần quét, một lần lao, thứ tự xáo lên. Không đòn nào ra hai nhịp liền.
-- **Đáp đúng:** đòn chỉ còn 20% sức, đàn đánh mạnh thêm 25%.
-- **Đáp sai:** chịu trọn đòn, và đàn đánh hụt, chỉ còn 20% sức.
-- **Không kịp ra lệnh:** chịu trọn đòn và không đánh được gì.
-- **Mất nhóm nào thì mất lệnh của nhóm đó** (từ 5.2). Gặp đúng đòn ấy thì không còn lệnh nào đúng: bấm nút khác vẫn đánh trả được một chút, nhưng chịu trọn đòn. Bản 5.1 thì chỉ Vòng sườn cần còn Mũi Lao, mất thì Giữ thay.
+- **Đáp đúng:** chặn được bao nhiêu phần thì bớt đau và đánh trả mạnh hơn bấy nhiêu. Chặn trọn thì đòn chỉ còn 15% sức, đàn đánh gấp hơn sáu lần lúc đáp sai.
+- **Đáp sai:** chịu gần trọn đòn, và đàn đánh hụt.
+- **Không kịp ra lệnh:** không đánh được gì.
+- **Mất nhóm nào thì mất lệnh của nhóm đó** (từ 5.2). Từ 5.2.7 thì nhóm khác gượng đỡ được một phần.
+- **Một lệnh gọi ba nhịp liền thì nó đoán ra**, từ nhịp thứ ba chỉ đỡ được 0,35. Không có luật này thì năm con mỗi nhóm, bấm mãi Dồn cũng thắng 72 tới 93 trận trên 100. Đọc đúng đòn thì không bao giờ gặp, vì nó không ra một đòn hai nhịp liền. Nút ghi "Nó đoán ra rồi" trước khi bấm.
+- **Dưới nửa máu thì nổi điên:** Công 6 lên 7, Tốc độ 8 lên 9, thời gian chọn lệnh ngắn lại. Có một câu báo.
 - **Dốc sức** mỗi trận một lần, chỉ bấm được ngay sau khi vừa đáp đúng. Đòn đúng kế tiếp mạnh gấp rưỡi, đáp sai thì phí mất.
 - Trận dài nhất 16 nhịp. Hạ được nó thì những con bị nuốt thoát ra.
 
@@ -100,60 +104,49 @@ Mở từ màn đầu bất cứ lúc nào, không cần hạ trùm hay nuôi đ
 
 | Sau chuyến | Nó ra đòn theo thứ tự | Người chơi dùng |
 | --- | --- | --- |
-| 1, có nhóm Trườn | Nuốt, nuốt | Dồn |
-| 2, thêm nhóm Vòm | Quét, nuốt, quét | Giữ, Dồn |
-| 3, thêm nhóm Lướt | Lao, quét, lao, nuốt | Cả ba |
+| 1, có nhóm Vòm | Quét, quét | Giữ |
+| 2, thêm nhóm Lướt | Lao, quét, lao | Vòng sườn, Giữ |
+| 3, thêm nhóm Trườn | Nuốt, quét, nuốt, lao | Cả ba |
 
 - Ra sân là đúng những nhóm đã nuôi. Nhóm chưa nuôi thì chỗ đó để trống, nút của nó chưa hiện.
 - Đòn mới ra hai lần. Lần đầu nó đứng chờ và lời dẫn chỉ đúng nút. Lần hai có vạch thời gian như trận thật, bấm sai hay hết giờ thì nó làm lại đòn đó.
 - Chừng nửa phút, bỏ qua được, và từ bảng đội thì tập lại lúc nào cũng được. Không cho gì, không lấy gì.
-- Nhờ vậy tới trận thật thì đòn nào cũng đã gặp, nút nào cũng đã bấm. Thứ mới duy nhất là đội hình.
-- Lúc viết code: luật "không đòn nào ra hai nhịp liền" phải chừa buổi tập sau chuyến 1, vì ở đó chỉ có cú nuốt.
+- Nhờ vậy tới trận thật thì đòn nào cũng đã gặp, nút nào cũng đã bấm. Thứ mới duy nhất là chỗ đứng, và bài học xếp quân lo phần đó.
+- Lúc viết code: luật "không đòn nào ra hai nhịp liền" phải chừa buổi tập sau chuyến 1, vì ở đó chỉ có cú quét.
 
 ### Dễ hay khó
 
-Mỗi ô là phần trăm thắng trong 300 trận, cả ba phái, mỗi nhóm 4 con. Số trong ngoặc là khi mỗi nhóm 5 con:
+Mỗi ô là phần trăm thắng trong 300 trận, đội Rễ Xương, Mai Đá, Mũi Lao, đứng chỗ hợp nhất, mỗi nhóm 4 con. Số trong ngoặc là khi mỗi nhóm 5 con. Lần sai thì bấm bừa một nút khác hoặc không kịp bấm:
 
-| Đội hình | Đáp đúng hết | Đúng 8 trên 10 | Đúng 7 trên 10 | Bấm bừa | Chỉ bấm Dồn |
+| Đội hình | Đáp đúng hết | Đúng 8 trên 10 | Đúng 6 trên 10 | Bấm bừa | Bấm mãi Dồn |
 | --- | --- | --- | --- | --- | --- |
-| Vành trăng | 100 (100) | 84 (98) | 61 (86) | 4 (15) | 1 (19) |
-| Mũi nhọn | 100 (100) | 68 (93) | 39 (69) | 0 (8) | 1 (20) |
-| Tản rộng | 100 (100) | 64 (87) | 38 (62) | 2 (5) | 3 (37) |
-| Ba hàng | 100 (100) | 63 (86) | 35 (63) | 1 (4) | 1 (26) |
-| Vòng tròn | 100 (100) | 52 (77) | 29 (52) | 2 (3) | 3 (40) |
+| Ba hàng | 100 (100) | 69 (92) | 19 (49) | 0 (3) | 0 (0) |
+| Tản rộng | 100 (100) | 68 (91) | 18 (53) | 0 (4) | 0 (0) |
+| Vành trăng | 100 (100) | 50 (86) | 10 (44) | 0 (4) | 0 (0) |
+| Mũi nhọn | 100 (100) | 31 (68) | 3 (21) | 0 (0) | 0 (0) |
+| Vòng tròn | 99 (100) | 10 (58) | 1 (8) | 0 (0) | 0 (0) |
 
-Đánh giỏi thì xong sau 7 tới 10 nhịp, khoảng một phút. Không bấm gì thì thua sau 4 tới 10 nhịp.
+Đánh giỏi thì xong sau 7 tới 14 nhịp. Khó hơn trước rõ. Đo cùng một cách, bản 5.2.6 với đội hình chọn sẵn được 81 (96) khi đúng 8 trên 10, và 33 (64) khi đúng 6 trên 10. Giờ còn 69 (92) và 19 (49).
 
-Từ Bản 5.1 có bốn đội khác nhau có thể ra trận. Cùng đội hình Vành trăng, mỗi nhóm 4 con, 150 trận mỗi ô. Cột "7 trên 10" dễ hơn bảng trên, vì ba lần còn lại là bấm bừa nên vẫn có lúc trúng:
+Các đội khác, Ba hàng:
 
-| Đội, ngoài Mũi Lao | Đáp đúng hết | Đúng 7 trên 10 | Bấm bừa | Bấm mãi một lệnh |
-| --- | --- | --- | --- | --- |
-| Rễ Xương, Mai Đá | 100 | 79 | 3 | 0 |
-| Rễ Xương, Hoa Nọc | 100 | 92 | 9 | 1 |
-| Hàm Cát, Mai Đá | 100 | 80 | 6 | 0 |
-| Hàm Cát, Hoa Nọc | 100 | 83 | 7 | 0 |
+| Đội | Đáp đúng hết | Đúng 8 trên 10 | Đúng 6 trên 10 |
+| --- | --- | --- | --- |
+| Rễ Xương, Hoa Nọc, Mũi Lao | 100 (100) | 72 (94) | 22 (50) |
+| Hàm Cát, Mai Đá, Mũi Lao | 100 (100) | 77 (93) | 23 (54) |
+| Hàm Cát, Hoa Nọc, Mũi Lao | 100 (100) | 79 (92) | 27 (53) |
+| Rễ Xương, Mai Đá, Hoa Nọc, thiếu Lướt | 22 (98) | 1 (38) | 0 (7) |
+| Rễ Xương, Hàm Cát, Mũi Lao, thiếu Vòm | 38 (92) | 9 (49) | 0 (12) |
 
-**Luật mất nhóm mất lệnh (5.2) có làm trận khó hẳn lên không:** không. Đánh thử 300 trận mỗi ô, đúng 7 trên 10 lần, mỗi nhóm 4 con:
+Thiếu hẳn một thân thì phải mang mỗi nhóm 5 con mới có cửa. Nuôi cho đông là có ích thật.
 
-| Đội, ngoài Mũi Lao | Vành trăng, luật cũ | Vành trăng, luật mới | Ba hàng, luật cũ | Ba hàng, luật mới |
-| --- | --- | --- | --- | --- |
-| Rễ Xương, Mai Đá | 82 | 82 | 68 | 68 |
-| Rễ Xương, Hoa Nọc | 91 | 94 | 71 | 72 |
-| Hàm Cát, Mai Đá | 80 | 78 | 60 | 54 |
-| Hàm Cát, Hoa Nọc | 85 | 83 | 63 | 56 |
+Đứng ngược chỗ ở Ba hàng (Lướt mũi, Trườn giữa, Vòm đuôi) thì đọc đúng hết vẫn thua. `test_places_decide` và `test_all_four_teams_are_fair` canh hai điều này.
 
-Đáp đúng hết thì đội nào cũng vẫn thắng cả 300 trận. Chỉ 1 tới 4% số nhịp là gặp đòn mà nhóm đỡ nó đã hết con. Luật mới làm câu "mỗi đòn cần một nhóm" thành thật, chứ không làm trận khó thêm.
+- **Hàm Cát** đánh mạnh gấp 1,2 ở nhịp chặn được từ 80%.
+- **Hoa Nọc** để lại nọc, mỗi nhịp rút thêm 2 tới 8 Máu của nó, chặn càng nhiều thì càng ngấm.
+- **Sinh sản** làm nhóm nở bù con đã mất giữa trận, không bao giờ đông hơn lúc vào.
 
-Rễ Xương đi với Hoa Nọc dễ hơn một chút, vì một bên hồi Máu còn một bên rút Máu nó dần. `test_all_four_teams_are_fair` giữ cho bốn đội không lệch nhau quá 25 điểm.
-
-Hai phái mới trong trận này:
-
-- **Hàm Cát** đánh mạnh gấp 1,35 ở nhịp cả đàn đáp đúng. Đáp sai thì như thường.
-- **Hoa Nọc** để lại nọc ngấm dần, nhưng chỉ bằng 0,35 sức nọc của trận thường, và chỉ ngấm đủ khi đáp đúng. Để nguyên thì đội có Hoa Nọc đứng Giữ mãi cũng thắng.
-
-Lúc xếp đội, dưới tên mỗi nhóm có một dòng nói phái đó giỏi gì.
-
-Số nằm ở `game/data/boss.json`. Trong trận này Kẻ Nuốt có 800 Máu và đàn hoảng chậm hơn trận thường (200 thay vì 290), khác với bảng quái, vì bảng đó tính cho máy tự đánh.
+Số nằm ở `game/data/boss.json` và `stats.json`, phần chặn đòn ở `game/systems/cover.gd`. Trong trận này Kẻ Nuốt có 1.800 Máu, mỗi con của mình 30 Máu. Hai số đó không hiện cho người chơi.
 
 ## Trước trận: đội hình ba hàng
 
@@ -249,6 +242,11 @@ Màn `battle.tscn`.
 |---|---|
 | Bấm dồn một lệnh | Lệnh đầu được tính, tới nhịp sau mới nhận lệnh mới |
 | Bấm lệnh lúc Kẻ Nuốt còn đang vào dáng | Không tính, vì chưa thấy hết dấu hiệu |
+| Bấm một dạng ở tổ chưa đủ 4 con (5.2.7) | Không nhấc lên được, dòng dưới ghi còn mấy, cần mấy |
+| Bấm một dạng ở tổ rồi đổi ý (5.2.7) | Bấm lại chính nó là bỏ, hoặc bấm nhóm trên sân ở góc trái |
+| Mang hai nhóm cùng thân (5.2.7) | Được. Đòn thiếu thân thì ghi ai gượng đỡ, chặn được bao nhiêu |
+| Bấm lung tung lúc đang học xếp quân (5.2.7) | Chỉ hai nhóm đang sáng là bấm được, đội hình và nút Vào trận đợi tới bước cuối |
+| Mở ván 5.2.6 đang đánh dở (5.2.7) | Về ngay trước trận, đủ quân, có câu nói vì sao. Đã thắng rồi thì vẫn là đã thắng |
 | Bấm lệnh của nhóm đã hết con (5.2) | Không tính, nút ghi "Mất nhóm Dạt rồi". Vạch thời gian vẫn chạy, vẫn bấm được nút khác |
 | Bỏ ngang buổi tập ngắn (5.2) | Về bảng đội. Nhóm vừa nuôi vẫn được tính là xong |
 | Đóng game giữa buổi tập ngắn (5.2) | Mở lại ở đầu buổi tập đó, bỏ qua được |
@@ -259,7 +257,7 @@ Màn `battle.tscn`.
 
 ## History
 
-- 2026-12-26: chỗ đứng quyết định đỡ được bao nhiêu (D-073), đã duyệt, chưa vào game. Chọn quân ra trận và Kẻ Nuốt mạnh hơn chờ chốt.
+- 2026-12-26: chỗ đứng quyết định đỡ được bao nhiêu (D-073), chọn ba nhóm trong năm dạng, sáu chỉ số và Kẻ Nuốt mạnh hơn (D-074) vào game ở bản 5.2.7. Thêm luật gọi một lệnh ba nhịp liền thì nó đoán ra, vì bấm mãi một nút từng thắng được. Máu 800 lên 1.800.
 - 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.
 - 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.

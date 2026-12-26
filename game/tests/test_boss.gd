@@ -61,13 +61,21 @@ func test_the_right_answer_blunts_the_move() -> bool:
 func test_reading_wins_and_luck_does_not() -> bool:
 	for shape in battle.formations.names():
 		_shape = shape
-		ok(_wins(RIGHT, _read) >= 95, "Đứng đúng chỗ, đọc đúng hết thì đội hình %s cũng phải thắng" % shape)
-		var guess := _wins(RIGHT, _guess)
+		var right := _best(RIGHT, shape)
+		ok(_wins(right, _read) >= 95, "Đứng đúng chỗ, đọc đúng hết thì đội hình %s cũng phải thắng" % shape)
+		var guess := _wins(right, _guess)
 		ok(guess < 15, "Bấm bừa với đội hình %s phải thắng dưới 15%%, đang là %d" % [shape, guess])
 		for order: String in [Battle.PRESS, Battle.HOLD, Battle.NONE]:
-			var stubborn := _wins(RIGHT, func(_state: BattleState) -> String: return order)
+			var stubborn := _wins(right, func(_state: BattleState) -> String: return order)
 			ok(stubborn < 15, "Cứ bấm mãi '%s' với đội hình %s phải thua, đang thắng %d" % [order, shape, stubborn])
 	_shape = "ranks"
+	# Đông nhất, gọi được hai nhóm Trườn thay nhau, mà bấm mãi một nút thì vẫn thua
+	_sizes = [5, 5, 5] as Array[int]
+	for team: Array[String] in [RIGHT, [BONE, "sand_maw", LANCE] as Array[String], ["sand_maw", SHELL, LANCE] as Array[String]]:
+		for order: String in [Battle.PRESS, Battle.HOLD, Battle.FLANK]:
+			var stubborn := _wins(team, func(state: BattleState) -> String: return order if order in battle.orders(state) else Battle.NONE)
+			ok(stubborn < 10, "Năm con mỗi nhóm mà bấm mãi '%s' với đội %s phải thua, đang thắng %d" % [order, team, stubborn])
+	_sizes = []
 	ok(_wins(RIGHT, _slip) - _wins(SLOW, _slip) >= 15, "Mang đủ ba thân phải dễ hơn rõ")
 	return true
 
@@ -109,7 +117,8 @@ func test_two_groups_of_one_body() -> bool:
 	state.move = "gulp"
 	equal(battle.place_of(state, Battle.PRESS), 1, "Nhóm đứng mũi hết con thì gọi nhóm Trườn còn lại, chỗ")
 	_sizes = [5, 5, 5] as Array[int]
-	ok(_wins(team, _read) >= 60, "Thiếu hẳn Lướt mà đông và đọc giỏi thì vẫn còn cửa thắng")
+	var door := _wins(team, _read)
+	ok(door >= 20 and door <= 95, "Thiếu hẳn Lướt mà đông và đọc giỏi thì vẫn còn cửa thắng, nhưng không chắc, đang là %d" % door)
 	_sizes = []
 	return true
 
@@ -140,6 +149,17 @@ func test_cover_by_place() -> bool:
 	return true
 
 
+## Ba nhóm này xếp vào chỗ hợp nhất của đội hình đó.
+func _best(team: Array[String], shape: String) -> Array[String]:
+	var crew: Array[Dictionary] = []
+	for kin in team:
+		crew.append({"body": battle.fighters.lineage(kin).body, "kin": kin, "size": 4})
+	var found: Array[String] = []
+	for one in battle.cover.best_places(shape, crew):
+		found.append(one.kin)
+	return found
+
+
 func fighters_of(body: String) -> Array:
 	return DataFiles.read("kins").bodies[body].kins
 
@@ -161,7 +181,7 @@ func test_formations_matter() -> bool:
 	var wins := {}
 	for shape in shapes.names():
 		_shape = shape
-		wins[shape] = _wins(RIGHT, _slip)
+		wins[shape] = _wins(_best(RIGHT, shape), _slip)
 	ok(wins.ranks - wins.ball >= 15 and wins.scatter - wins.wedge >= 10, "Chọn hình nào cũng như nhau: %s" % wins)
 	_shape = "ranks"
 	for shape in shapes.names():

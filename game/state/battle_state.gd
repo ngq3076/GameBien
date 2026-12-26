@@ -71,6 +71,9 @@ var skill_used: bool = false
 var swallowed: int = 0
 ## Mỗi nhóm đã gom được mấy phần của một con mới nở.
 var broods: Array[float] = []
+## Lệnh vừa gọi, và đã gọi mấy nhịp liền.
+var called: String = ""
+var called_beats: int = 0
 var retreated: bool = false
 var over: bool = false
 var won: bool = false
@@ -145,6 +148,8 @@ func copy() -> BattleState:
 	other.skill_used = skill_used
 	other.swallowed = swallowed
 	other.broods = broods.duplicate()
+	other.called = called
+	other.called_beats = called_beats
 	other.retreated = retreated
 	other.over = over
 	other.won = won

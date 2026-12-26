@@ -439,7 +439,7 @@ func in_place(row: int) -> bool:
 	return rows[row].center.distance_to(spot(row)) < 170.0
 
 
-## Bản vẽ thử: lúc xếp quân thì lùi ra và đưa sân lên cao, chừa đáy màn hình cho bảng chỉ số.
+## Lúc xếp quân thì lùi ra và đưa sân lên cao, chừa đáy màn hình cho bảng chỉ số.
 func step_back(on: bool) -> void:
 	choosing = on
 	_sea.zoom = 0.46 if on else ZOOM

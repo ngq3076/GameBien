@@ -16,7 +16,7 @@
 
 ## Sáu chỉ số của mỗi nhóm
 
-Người thiết kế đặt luật này ngày 26/12/2026 (D-067). Cách ghi và cách tính đã duyệt (D-072), bảng số cụ thể còn chờ chốt. Chưa vào game, làm ở mốc 5.2.7.
+Người thiết kế đặt luật này ngày 26/12/2026 (D-067). Cách ghi, cách tính và bảng số đã chốt (D-072, D-074). Phần trong trận vào game ở bản 5.2.7, phần trên đường làm từ map thứ hai.
 
 - Nhóm nào cũng có đủ sáu chỉ số: **Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản**. Giỏi thứ này thì phải kém thứ kia.
 - Chỉ số có việc ở hai nơi: trong trận với trùm (làm trước), và trên đường làm nhiệm vụ rồi trở về ở bản đồ (làm từ map thứ hai).
@@ -31,7 +31,7 @@ Người thiết kế đặt luật này ngày 26/12/2026 (D-067). Cách ghi và
 - Quái và trùm cũng có số, đặt cạnh số của mình để so được ngay.
 - Mọi chỗ dùng một phép tính: **phần được = số mình ÷ (số mình + số nó)**. Hai số bằng nhau thì được một nửa. Số lớn mấy cũng không tới 100%, nên thêm dạng mới chỉ cần đặt số, không phải viết lại luật.
 
-**Chờ chốt.** Bảng dưới đã cân bằng máy, mỗi dạng 15 điểm, mỗi bậc tiến hóa sau thêm 5 điểm:
+Bảng đã chốt, cân bằng máy, nằm ở `game/data/stats.json`. Mỗi dạng 15 điểm, mỗi bậc tiến hóa sau thêm 5 điểm:
 
 | | Công | Thủ | Né | Tốc độ | Lý trí | Sinh sản |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,17 @@ Người thiết kế đặt luật này ngày 26/12/2026 (D-067). Cách ghi và
 | Kẻ Nuốt | 6 | 3 | 0 | 8 | 8 | 0 |
 
 Dưới nửa máu thì Kẻ Nuốt nổi điên: Công 7, Tốc độ 9.
+
+Trong trận, mỗi số có đúng một việc:
+
+| Số của mình | Đọ với số của nó | Được gì |
+| --- | --- | --- |
+| Công | Thủ | Đánh trả mạnh hơn |
+| Thủ | Công | Trúng đòn thì mất ít Máu hơn |
+| Né | Lý trí | Mất ít Máu hơn, và trượt khỏi cú nuốt |
+| Tốc độ | Tốc độ | Đứng sai chỗ vẫn chặn được nhiều hơn |
+| Lý trí | Lý trí | Mất đồng loại mà Khí thế tụt ít hơn |
+| Sinh sản | Số cố định 18 | Giữa trận nở bù con đã mất |
 
 ### Làm map mới thì điền bảng này
 
@@ -160,7 +171,7 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 
 ## History
 
-- 2026-12-26: chỉ số ghi bằng số nhỏ, không trần, chung một phép tính (D-072). Bảng số chờ chốt.
+- 2026-12-26: chỉ số ghi bằng số nhỏ, không trần, chung một phép tính (D-072), bảng số chốt ở D-074. Vào trận ở bản 5.2.7.
 - 2026-12-26: mỗi nhóm có đủ sáu chỉ số, có việc cả trong trận lẫn trên đường, map mới phải điền bảng (D-067). Con số chờ duyệt.
 - 2026-12-25: đầu đàn là con rời tổ đi trước, tên của nó có mặt ở mọi màn. Bản 5.2.
 - 2026-12-24: nhóm mất trắng được nhóm đông nhất gây lại, xem [Nuôi đàn](../nuoi-dan/design.md).

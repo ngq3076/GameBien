@@ -166,13 +166,21 @@ Về tới tổ là được thử ngay nhóm vừa nuôi với đúng đòn nó
 
 ## Thua trận thì sao
 
-> Chờ chốt ở mốc 5.2.7: tổ giữ được năm nhóm, mỗi dạng một nhóm, và nuôi thêm được dạng thứ tư, thứ năm. Xem [chọn quân ra trận](../chien-dau/design.md#chờ-chốt-chọn-quân-ra-trận). Dưới đây là luật đang chơi.
-
 - Con nào chạy thoát thì về. Nhóm nào cũng còn **ít nhất 1 con** (D-052).
 - Giữ nguyên dạng, đầu đàn, Giáp và Lý trí còn lại.
 - Bảng đội hiện mỗi nhóm còn mấy con. Nhóm nào dưới 4 con thì đi nuôi lại, từng nhóm một, vẫn ở vùng nước cũ. Đã lột xác rồi nên chỉ cần ăn cho đủ rồi về, 4 tới 10 mùa.
 - Trong chuyến nuôi lại, Bầy Mút chỉ ngủ một giấc 3 mùa rồi tỉnh. Chiêu dùng được từ đầu.
-- Đủ cả ba là đánh lại ngay.
+- Ở tổ còn đủ ba nhóm thì đánh lại ngay, không cần đúng ba nhóm vừa ra trận. Kẻ ở tổ không bị cắn.
+
+## Nuôi thêm dạng thứ tư, thứ năm
+
+Từ 5.2.7 (D-074). Đủ ba nhóm ra trận rồi thì dưới cột Vòm và cột Trườn trên bảng đội có nút **Nuôi thêm** cho dạng còn thiếu.
+
+- Mỗi dạng một nhóm, tổ giữ nhiều nhất năm nhóm. Nhóm cũ nằm chờ, giữ tên, dạng và số con.
+- Chuyến nuôi thêm đi đúng đường của thân đó, chỉ có một dạng để lột xác nên không phải chọn, và đầu đàn mới được đặt tên riêng.
+- Đang đi mà đổi ý thì bấm **Thôi, ở lại tổ** ở bảng đội, hoặc **Bỏ chuyến này** ở phần tạm dừng. Không mất gì của nhóm cũ.
+- Nhóm thiếu con cũng nuôi lại được bằng nút đó, dù chưa cần tới nó.
+- Trong ván lưu: `Roster.slots` là nhóm đang đứng tên của thân, `spare` là nhóm nằm chờ, `want` là dạng đang đi nuôi. Luật ở `Trips.seek`, `give_up`, `stock`, `crew`.
 
 ## Không để lại dấu
 
@@ -270,7 +278,8 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
-- 2026-12-26: map mới vào game ở bản 5.2.6, nuôi theo thứ tự Vòm, Lướt, Trườn (D-074). Đổi từ: phái và ngả thành dạng, lột xác thành lột xác, nhà của thân thành vùng sống.
+- 2026-12-26: tổ giữ được năm dạng, nuôi thêm từ bảng đội, thua mà còn đủ ba nhóm thì đánh lại ngay (D-074). Bản 5.2.7.
+- 2026-12-26: map mới vào game ở bản 5.2.6, nuôi theo thứ tự Vòm, Lướt, Trườn (D-074). Đổi chữ: phái và ngả thành dạng, lên phái thành lột xác, nhà của thân thành vùng sống.
 - 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.
 - 2026-12-25: viết lại cả mạch cho bản 5.2, người thiết kế duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
 - 2026-12-25: Trườn và Vòm có hai ngả lột xác (Bản 5.1). Việc đã xong thì không mất.

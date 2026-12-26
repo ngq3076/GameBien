@@ -11,11 +11,19 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang làm: 5.2.7
+## Vừa xong: 5.2.7, xếp quân và sáu chỉ số
 
-Người thiết kế chốt cả ba ngày 26/12 (D-074): ra trận ba nhóm, bảng số nhỏ, thứ tự nuôi. Làm trên nhánh `thu/xep-quan`. Tổ từ ba chỗ thành năm nhóm là đổi `Roster`, nên phải chuyển được ván đang lưu.
+Nguyên văn: "mỗi dạng tiến hóa sẽ có cách đối phó khác nhau với Kẻ Nuốt, nhưng khi đánh thật phải xếp đầy đủ quân, sẽ có lỗ hỏng logic". D-072 tới D-075.
 
-## Vừa xong: 5.2.6, map mới, địa hình, giọng lời
+- Phần chặn đòn chỉ tính ở `systems/cover.gd`. Màn xếp quân và trận thật cùng hỏi nó, nên số trên màn hình luôn là số trận sẽ dùng. Bảng sáu chỉ số ở `stats.json`.
+- `boss_battle.gd` viết đè gần hết `battle.gd` ở phần tính một nhịp. `battle.gd` vẫn là trận thường, khớp với `tools/tran_dau.py`, đừng sửa nó vì trận trùm.
+- Từ đây chỗ đứng (`places`, `Roster.picked`) ghi bằng **tên dạng**, không bằng tên thân. Ván lưu lên bản 5.
+- Tổ năm nhóm: `slots`, `spare`, `want` của `Roster`, luật ở `Trips`. Đọc nhóm nào đang có thì dùng `Trips.stock`, đừng đọc thẳng `slots`.
+- Chuyến nuôi thêm: `Kins.only` làm mọi chỗ chọn dạng chỉ còn một dạng.
+- `Roster.drilled` nhớ đã qua bài học xếp quân. Phim: `film_battle.gd` có `learn=yes`, `nest=yes`, `film_trip.gd` có `extra=`.
+- Đổi số trận thì đo lại bốn đội, năm đội hình, 4 và 5 con, cả lúc bấm mãi một nút. Chỉ đo 4 con thì không thấy lỗ hổng của 5 con (L-027).
+
+## 5.2.6, map mới, địa hình, giọng lời
 
 - Đất của từng ô nằm ở `zone_1.json`. Thân nào sống ở đất nào nằm ở `kins.json`. Mồi chuyến nuôi nằm ở ba file `trip_*.json` và **ba file phải giống nhau**, chỉ khác thân và khung nhìn.
 - Thứ tự nuôi chỉ có một chỗ quyết định: `Trips.ORDER`. Buổi tập trong `boss.json` mục `lessons` chỉ được dùng đòn của nhóm đã nuôi, đổi thứ tự thì đổi theo.

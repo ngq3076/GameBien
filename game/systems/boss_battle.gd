@@ -94,7 +94,13 @@ func part_at(state: BattleState, place: int) -> float:
 	var row: BattleState.Row = state.sides[0][place]
 	if row.alive() == 0:
 		return 0.0
-	return cover.at(state.shape, state.move, place, row.stats.body, row.stats.lineage, float(foe_of(state).speed)).part
+	return cover.at(state.shape, state.move, place, row.stats.body, row.stats.lineage, float(foe_of(state).speed)).part * (float(boss.guessed[1]) if guessed(state, row.stats.body) else 1.0)
+
+
+## Một lệnh gọi hai nhịp liền thì Kẻ Nuốt đoán ra, gọi nữa chỉ đỡ được một phần nhỏ. Đủ ba thân mà đọc đúng đòn thì không
+## bao giờ gặp, vì nó không ra một đòn hai nhịp liền. Luật này để bấm mãi một nút không thắng được.
+func guessed(state: BattleState, body: String) -> bool:
+	return not practice and state.called_beats >= int(boss.guessed[0]) and boss.orders.get(state.called, "") == body
 
 
 ## Lệnh này chặn được mấy phần của đòn sắp ra.
@@ -179,6 +185,8 @@ func play(state: BattleState, order: String = NONE) -> Dictionary:
 	state.beat += 1
 	# Đúng nhóm mà lại đứng sẵn đúng chỗ thì không ai gọi nó cũng tự đỡ được một phần
 	var kept := maxf(part, _own_cover(state))
+	state.called_beats = state.called_beats + 1 if order == state.called else 1
+	state.called = order
 	var struck := threatened(state)
 	var them := foe_of(state)
 	# Hai bên ra đòn cùng lúc: tính xong cả hai rồi mới trừ Máu
@@ -225,6 +233,7 @@ func _refill(state: BattleState) -> void:
 	state.swallowed = 0
 	state.skill_used = false
 	state.broods.fill(0.0)
+	state.called = NONE
 
 
 ## Còn mấy con ở mỗi nhóm khi trận xong. Thua thì nhóm nào cũng còn ít nhất một con chạy thoát.
@@ -262,7 +271,7 @@ func _finish(state: BattleState) -> void:
 func _own_cover(state: BattleState) -> float:
 	for i in state.sides[0].size():
 		var row: BattleState.Row = state.sides[0][i]
-		if row.alive() > 0:
+		if row.alive() > 0 and not guessed(state, row.stats.body):
 			var one := cover.at(state.shape, state.move, i, row.stats.body, row.stats.lineage, float(foe_of(state).speed))
 			if one.whole and one.near:
 				return float(boss.own)

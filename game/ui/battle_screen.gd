@@ -730,6 +730,8 @@ func _show_orders(on: bool) -> void:
 	for order in panel.callers:
 		if not battle.can_call(state, order):
 			notes[order] = Words.of("battle", "caller_gone").format({"name": panel.callers[order]})
+		elif battle.guessed(state, battle.boss.orders[order]):
+			notes[order] = Words.of("battle", "caller_guessed")
 	if state.fired_up:
 		notes[Battle.LEADER_SKILL] = Words.of("battle", "leader_skill_on")
 	elif state.skill_used:

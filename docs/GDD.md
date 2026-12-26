@@ -241,6 +241,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-072 | 2026-12-26 | Chỉ số ghi bằng số nhỏ, mỗi thứ vài điểm, không trần. Kẻ địch cũng có số. Mọi chỗ dùng một phép tính: số mình chia tổng hai số | Vẽ thanh. Số hàng chục, hàng trăm | Thanh thì dạng mạnh hơn sau này không vẽ nổi. Số to từ đầu thì các dạng sau khó ghi và khó cân | [thu-linh](features/thu-linh/design.md) |
 | D-073 | 2026-12-26 | Xếp quân có ý nghĩa: đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần theo quãng bơi và Tốc độ, thiếu nhóm thì nhóm khác gượng đỡ. Có bài học xếp quân | Chỗ đứng gần như không ảnh hưởng, như bản 5.2.5 | Đo bản 5.2.5: đáp đúng thì xếp kiểu nào cũng thắng từ 99% | [chien-dau](features/chien-dau/design.md) |
 | D-074 | 2026-12-26 | Ra trận nhiều nhất ba nhóm, mỗi nhóm 4 tới 5 con, tổ giữ được cả năm dạng, chọn quân ở góc màn xếp quân. Bảng số nhỏ của năm dạng và Kẻ Nuốt mạnh hơn. Thứ tự nuôi là Vòm, Lướt, Trườn, sửa D-057 | Mang hết quân ra trận. Giữ thứ tự Trườn, Vòm, Lướt | Người chơi có thể không đánh mà nuôi đủ năm dạng. Trên map mới, Trườn phải đi xa nhất nên để sau cùng | [chien-dau](features/chien-dau/design.md), [nuoi-dan](features/nuoi-dan/design.md) |
+| D-075 | 2026-12-26 | Một lệnh gọi ba nhịp liền thì Kẻ Nuốt đoán ra, chỉ còn đỡ được 0,35. Máu của nó 800 lên 1.800. Claude tự đặt, người thiết kế cho phép tự tối ưu | Để nguyên, hoặc bắt nhóm nghỉ một nhịp | Đo thấy năm con mỗi nhóm mà bấm mãi Dồn thắng 72 tới 93 trận trên 100. Đọc đúng đòn thì không bao giờ gặp luật này | [chien-dau](features/chien-dau/design.md) |
 
 ## Chờ duyệt
 
@@ -250,6 +251,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 |---|---|---|
 | 5.2 | Mọi con số của ba chuyến nuôi: điều kiện của từng dạng 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
 | 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
+| 5.2.7 | Luật đoán lệnh và Máu mới của Kẻ Nuốt (D-075) | [chien-dau](features/chien-dau/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
 | 3 | Hạ Kẻ Nuốt thì chọn một đầu đàn để hóa hình, danh hiệu là Mang Đèn, không cộng chỉ số. Đã làm vào game để chơi thử | [tien-hoa](features/tien-hoa/design.md) |
