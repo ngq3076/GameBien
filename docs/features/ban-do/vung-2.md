@@ -6,6 +6,8 @@ Mới có phiếu tối giản và luật, chưa có hình, chưa vào game. Ng�
 
 Đi thử: mở [trang map tối giản](https://claude.ai/artifact/QYPoJjQdFU8roex5JrSHVm), chọn các mục "Rừng Tảo Trôi". Qua một tầng thì bấm "Xuống tầng dưới" để mang đúng số con còn lại đi tiếp. Phiếu nằm ở `tools/mo_hinh_map/map-2/`, do máy dựng và được chứng minh là đi được, cách tính ở [Tính map bằng toán](toan-map.md). Soát lại: `node tools/mo_hinh_map/kiem.js map-2`.
 
+> **Đang dựng lại thành bản bốn** theo luật mới của [Cả đàn qua tầng](../ca-dan/design.md) (D-082 tới D-087): cả đàn đi chung, map tối phải trinh sát, ba tầng dài chừng 30, 40, 50 mùa, có chỗ nấp cạnh Lưỡi Hái. Chỗ nào ở trang này nói "từng nhóm một", "mất hết thì nuôi lại từ đầu tầng" hay "mười bước" là luật cũ của bản ba.
+
 **Đây là bản ba.** Bản đầu 16 ô, quá đơn giản. Bản hai 25 ô, nhiều lối chồng chéo mà bốn mùa đã tới nơi: thêm lối thì chỉ thêm đường tắt. Người thiết kế muốn phải đi nhiều màn, nhiều mùa, mỗi đàn một đường riêng, bắt buộc dùng chiêu, và có nhiều cách giải. Bản ba là ba tầng rừng, 86 ô, mỗi nhóm đi 71 tới 80 mùa mới xuống tới đáy (D-080).
 
 ## Vì sao phải rời Tổ cũ
@@ -22,13 +24,13 @@ Mỗi nhóm lặn qua ba tầng nối nhau, rồi tới nhóm sau. Xong ba nhóm
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Vòm | 1. Mái Tán | 3 con, 4 con | 17 mùa | 4 lần | 6 |
 | 2 | Vòm | 2. Lưng Rừng | 4 con, 6 con | 24 mùa | 3 lần | 4 |
-| 3 | Vòm | 3. Lòng Rễ, lên bậc hai | 6 con, 8 con | 30 tới 32 mùa | 5 lần | 5 tới 6 |
+| 3 | Vòm | 3. Lòng Rễ, lên bậc 4 | 6 con, 8 con | 30 tới 32 mùa | 5 lần | 5 tới 6 |
 | 4 | Lướt | 1. Mái Tán | 3 con, 4 con | 18 mùa | 3 lần | 7 |
 | 5 | Lướt | 2. Lưng Rừng | 4 con, 6 con | 29 mùa | 4 lần | 8 |
-| 6 | Lướt | 3. Lòng Rễ, lên bậc hai | 6 con, 8 con | 33 mùa | 5 lần | 8 |
+| 6 | Lướt | 3. Lòng Rễ, lên bậc 4 | 6 con, 8 con | 33 mùa | 5 lần | 8 |
 | 7 | Trườn | 1. Mái Tán | 3 con, 4 con | 15 tới 16 mùa | 3 lần | 5 |
 | 8 | Trườn | 2. Lưng Rừng | 4 con, 6 con | 29 tới 32 mùa | 4 lần | 4 |
-| 9 | Trườn | 3. Lòng Rễ, lên bậc hai | 6 con, 8 con | 30 mùa | 4 lần | 7 |
+| 9 | Trườn | 3. Lòng Rễ, lên bậc 4 | 6 con, 8 con | 30 mùa | 4 lần | 7 |
 | 10 | Cả ba | Trận Lưỡi Hái ở cửa tổ |  | [Số nháp](toan-map.md#trận-trùm) |  |  |
 
 Hai số trong một ô là hai dạng của thân đó. "Cách giải" đếm những đường êm dùng khác nhau ít nhất một cửa và không dài hơn đường ngắn nhất quá 7 mùa. Đường liều và đường vòng xa hơn không đếm, nên thật ra còn nhiều hơn.
@@ -95,7 +97,7 @@ Nhờ vách, bỏ chiêu ra là không ai rời nổi khu đầu. Điều này m
 
 Đi vụng vẫn xuống được, nhưng thường mất con giữa đường. Khoảng cách giữa hai dòng đầu là phần để người chơi tự tìm cách tốt nhất.
 
-**Vì sao ăn đủ hai nơi thì lên bậc hai:** mồi trong rừng không giống mồi lòng chảo. Mỗi vùng sống bồi cho thân một nửa, thiếu nửa nào cũng không lớn thêm được.
+**Vì sao ăn đủ hai nơi thì lên bậc 4:** mồi trong rừng không giống mồi lòng chảo. Mỗi vùng sống bồi cho thân một nửa, thiếu nửa nào cũng không lớn thêm được.
 
 ## Ba luật mới, một phép tính
 
@@ -147,7 +149,7 @@ Ba chỉ số còn lại:
 
 Lý trí và Tốc độ đổi đường nhiều nhất. Thủ và Né không đổi đường êm, vì đường êm là đường không bị cắn. Hai số đó cứu người đi liều. Hai dạng của một thân đi khá giống nhau, khác ở chỗ cạy vỏ, chỗ kẹt và chiêu tự vệ.
 
-## Bậc hai, bản nháp
+## Bậc 4, bản nháp
 
 Mỗi dạng thêm 5 điểm, tổng 20 (D-074). Điểm dồn vào thứ nó đã giỏi, và vá một chỗ kém để người chơi thấy khác ngay. Số này đo lại khi làm trận Lưỡi Hái.
 
@@ -161,12 +163,14 @@ Mỗi dạng thêm 5 điểm, tổng 20 (D-074). Điểm dồn vào thứ nó đ
 
 ## Trận Lưỡi Hái, khung để đo
 
-- Đánh ngay cửa Gốc Rỗng, sau khi nhóm thứ ba lên bậc hai.
+- Đánh ngay cửa Gốc Rỗng, sau khi nhóm thứ ba lên bậc 4.
 - Vẫn ba chỗ đứng, ba kiểu đòn, mỗi kiểu có một thân đỡ. Người chơi không phải học lại từ đầu.
 - Khác ở chỗ nó **nấp**: dấu hiệu tới muộn hơn Kẻ Nuốt, và Lý trí của nhóm đứng đúng chỗ kéo dấu hiệu đó dài ra. Nhờ vậy Lý trí có việc rõ ràng.
 - Đích đo giống Kẻ Nuốt: đáp đúng hết thì thắng, bấm bừa hay bấm mãi một nút thì thua, với cả 4 và 5 con mỗi nhóm.
 
 ## Khuôn cho mọi vùng sau
+
+Đọc trước [mười luật map](design.md#luật-cho-mọi-map-từ-vùng-2).
 
 1. **Vì sao phải đi:** chuyện vừa xảy ra ở vùng trước khiến chỗ cũ không ở được.
 2. **Đi qua nhiều màn:** ít nhất ba tầng nối nhau, tầng sau dài và nhiều khu hơn tầng trước. Tầng đầu dạy luật mới.
@@ -176,8 +180,8 @@ Mỗi dạng thêm 5 điểm, tổng 20 (D-074). Điểm dồn vào thứ nó đ
 | Vùng | Luật mới | Trùm thêm điều gì |
 | --- | --- | --- |
 | 1. Lòng Chảo Ấm | Máu, dòng nước, thân và dạng | Ba đòn, ba chỗ đứng |
-| 2. Rừng Tảo Trôi | Cửa riêng, sáu chỉ số trên đường, Dây Thắt | Nấp, dấu hiệu muộn |
-| 3. Rạn Nghìn Màu | Sáng và Tối, đi nhiều nhóm một lúc | Nghìn con như một, đánh lan |
+| 2. Rừng Tảo Trôi | Cửa riêng, sáu chỉ số trên đường, Dây Thắt, cả đàn đi chung, trinh sát, mẫu gen | Nấp, dấu hiệu muộn |
+| 3. Rạn Nghìn Màu | Sáng và Tối, tầng thiếu một loại đất | Nghìn con như một, đánh lan |
 | 4. Đồng Xác | Sâu | Giải di tích thay cho trùm |
 | 5. Thành Phố Câm | Khí, máy | Lặp một lệnh là bị phản đòn |
 | 6. Rãnh Tối | Ghép mọi luật | Mọi thứ đã học |
@@ -187,6 +191,6 @@ Vùng 3 trở đi mới là nháp, lấy từ [Kho](../../kho.md), chốt khi t�
 ## Còn phải làm trước khi dựng
 
 1. Người thiết kế đi thử phiếu và nói chỗ nào chưa hợp lý.
-2. Vẽ thử hình cả vùng và hình bậc hai của năm dạng, đủ [mọi mức đồ họa](../do-hoa/design.md) (D-079), đưa duyệt.
+2. Vẽ thử hình cả vùng và hình bậc 4 của năm dạng, đủ [mọi mức đồ họa](../do-hoa/design.md) (D-079), đưa duyệt.
 3. Đưa luật vào game, cho mô hình và game đi cùng đường rồi so từng mùa.
 4. File html đang 24,7 MB, trần là 25. Hình Vùng 2 cần chừng 3 MB, nên phải nén bớt hoặc tách file trước.

@@ -101,6 +101,26 @@ Chặng [Nuôi đàn](../nuoi-dan/design.md) dùng lại Vùng 1. Chỗ khác n�
 
 Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở trang riêng: [Vùng 2](vung-2.md). Cách biết một map có đi được không mà khỏi chơi thử: [Tính map bằng toán](toan-map.md).
 
+## Luật cho mọi map từ Vùng 2
+
+Người thiết kế duyệt ngày 26/12/2026 (D-087). Mỗi luật có người canh: máy kiểm trên phiếu, hoặc mắt người lúc duyệt hình.
+
+**Bố cục map thật.** Phiếu thì ngay ngắn cho dễ tính. Map thật thì **không được thẳng đuột theo hàng**: phải hỗn loạn tự nhiên, gợi huyền bí, mà vẫn giữ đúng ô nào nối ô nào, cửa, nước, mồi, quái.
+
+1. Ô to nhất rộng ít nhất 2,5 lần ô nhỏ nhất. Lối dài nhất ít nhất 3 lần lối ngắn nhất.
+2. Lối uốn cong, không cắt qua nhau.
+3. Vách giữa các khu là thứ có thật: đá, rễ, màn lá.
+4. Ba ô thẳng hàng thì được, khi cần. Đây không phải điều cấm, chỉ đừng để cả map thành hàng.
+
+**Đường đi**, xem [Cả đàn qua tầng](../ca-dan/design.md):
+
+5. Map có đất để nuôi lại ít nhất hai thân. Không cần đủ sáu loại đất, nhưng hai map liền nhau gộp lại thì phải đủ.
+6. Từ cửa xuống đi ngược được tới mọi nơi sống rồi quay lại, chỉ với một thân bất kỳ. Nhờ vậy đội lùi về nuôi lại không bao giờ kẹt.
+7. Chỉ một thân bất kỳ cũng tới được mọi ô.
+8. Đường an toàn vẫn còn cho cả năm dạng ở mốc Mùi nước cao nhất.
+9. Đội trinh sát mở xong thì ít nhất hai trong ba lối đáng chọn: quay về, nằm chờ, đi song song. Muốn vậy phải có chỗ nấp gần đường đàn đi, và cửa giữ sẵn từ bên kia thì đàn lợi hẳn. Lối nào luôn thắng thì sửa map.
+10. Có trùm chắn lối thì phải có [chỗ nấp cạnh trùm](../ca-dan/design.md#chỗ-nấp-cạnh-trùm): hốc trong vực trùm, ô trú cạnh vực, hoặc cả hai. Khu của trùm làm to hơn các khu khác. Máy bốc kiểu nào, đừng map nào cũng một kiểu.
+
 ## Công thức để thêm một vùng
 
 Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn, không phải sửa luật.
@@ -111,7 +131,8 @@ Mỗi vùng cần đúng chừng này:
 
 - 1 bảng màu và bộ nền riêng, vẽ đủ [mọi mức đồ họa](../do-hoa/design.md#luật-cho-mọi-map-và-mọi-hiệu-ứng-mới), đưa duyệt cả bốn mức cạnh nhau (D-079)
 - 1 phiếu tối giản đã đi thử
-- 16 ô, dùng 2–4 địa hình trong chín loại, mỗi ô một hướng nước, chia rõ [chỗ ở và lối qua](#chỗ-ở-và-lối-qua)
+- Đủ [mười luật map](#luật-cho-mọi-map-từ-vùng-2), từ Vùng 2 trở đi
+- Ít nhất ba tầng, tầng sau lớn hơn tầng trước, dùng 2–4 địa hình trong chín loại, mỗi ô một hướng nước, chia rõ [chỗ ở và lối qua](#chỗ-ở-và-lối-qua)
 - 2–3 nơi cư trú hoặc di tích
 - 3 loài quái nhỏ, 1 trùm, 1 quần xã đối thủ
 - 1 đoạn truyện và 1 hiện trường cũ
@@ -120,6 +141,7 @@ Mỗi vùng cần đúng chừng này:
 
 ## History
 
+- 2026-12-26: mười luật map từ Vùng 2 (D-087), thay dòng 16 ô trong công thức.
 - 2026-12-26: Vùng 2 thành ba tầng, chia khu, có cửa riêng cho từng thân (D-080). Mới là phiếu.
 - 2026-12-26: phiếu và đường qua màn của Vùng 2 (D-076), chưa vào game.
 - 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Bản 5.2.6.

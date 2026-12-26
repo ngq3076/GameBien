@@ -70,6 +70,15 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Điều kiện để lột xác thành một dạng | `deed` |
 | Gây lại một nhóm | `founded` |
 | Về nuôi tiếp | `regroup` |
+| Đoàn, tách đoàn, nhập đoàn | `party, split, merge` |
+| Con trơn, bậc trên đường | `plain, tier` |
+| Mẫu gen, đếm mẫu | `gene_sample, tally` |
+| Đội lùi về map cũ | `return_team` |
+| Trinh sát, ngách, mở | `scout, nook, reveal` |
+| Tối đen, mờ, rõ | `dark, dim, clear` |
+| Tiếng vọng, Vỡ sáng | `echo, burst` |
+| Mùi nước | `water_scent` |
+| Hốc Trú, chỗ nấp | `refuge, hideout` |
 
 ## Phái hệ
 

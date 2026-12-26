@@ -64,7 +64,7 @@ Nhẩm nhanh bằng tay, khi cả đội còn đủ:
 
 So với 16 thế đã đo bằng trận thật, mỗi thế 300 trận, đội đủ ba thân: lệch trung bình 2,8 điểm trên 100. Vành trăng bốn con lệch tới 12. Vòng tròn bốn con mà đáp đúng hết thì phép tính ra 71, đo thật là 99. Đội thiếu một thân thì lệch tới 26. Vì vậy phép tính dùng để **chọn số ban đầu**, chốt số thì vẫn đo bằng trận thật. Chạy lại: `node tools/mo_hinh_map/soat_trum.js het`.
 
-**Số nháp của Lưỡi Hái**, chọn bằng phép tính này để ba nhóm bậc hai gặp nó khó như ba nhóm bậc một gặp Kẻ Nuốt: Công 9, Thủ 5, Tốc độ 12, Lý trí 12, Máu 1.800, nửa sau Công 10, Tốc độ 13.
+**Số nháp của Lưỡi Hái**, chọn bằng phép tính này để ba nhóm bậc 4 gặp nó khó như ba nhóm bậc 3 gặp Kẻ Nuốt: Công 9, Thủ 5, Tốc độ 12, Lý trí 12, Máu 1.800, nửa sau Công 10, Tốc độ 13.
 
 | Đáp đúng | Kẻ Nuốt, 4 con | Lưỡi Hái, 4 con | Kẻ Nuốt, 5 con | Lưỡi Hái, 5 con |
 | --- | --- | --- | --- | --- |

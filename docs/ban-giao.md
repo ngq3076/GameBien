@@ -11,7 +11,15 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang dở: 5.3.0, map Vùng 2 bản ba
+## Đang dở: 5.3.0b, cả đàn qua tầng
+
+Người thiết kế duyệt lần một sau hai vòng bàn (D-082 tới D-087). Luật ở [Cả đàn qua tầng](features/ca-dan/design.md), mười luật map ở [Bản đồ](features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2). Việc đang làm: phiếu bản bốn cho ba tầng, rồi mô hình đi thử, đưa **duyệt lần hai**. Chưa được sửa game.
+
+- Vùng 1 giữ nguyên, người thiết kế nói đã ổn.
+- Bản ba có hai chỗ kẹt khi chỉ còn một thân: tầng 1 còn Lướt, tầng 2 còn Trườn. Cửa C3 và C4 tầng 1 thành xiết, C3 và D3 tầng 2 thành kẽ thì hết, đường êm của năm dạng giữ nguyên.
+- Mục Chỗ nấp cạnh trùm có phần Claude bổ sung chưa duyệt.
+
+## 5.3.0, map Vùng 2 bản ba
 
 Người thiết kế chê bản hai "cố lồng chồng chéo" mà bốn mùa đã xong, muốn mỗi đàn một đường riêng, bắt buộc dùng chiêu, nhiều cách giải, đi nhiều mùa, máy tính đường trước. D-080, trang [Vùng 2](features/ban-do/vung-2.md).
 

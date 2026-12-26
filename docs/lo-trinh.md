@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2.9: năm mức đồ họa, từ máy rất yếu tới card đời mới. Kế tiếp là 5.3 Rừng Tảo Trôi, phiếu và đường qua màn đã có ở [Vùng 2](features/ban-do/vung-2.md), chờ người thiết kế đi thử.**
+**Vừa xong 5.2.9: năm mức đồ họa, từ máy rất yếu tới card đời mới. Kế tiếp là 5.3 Rừng Tảo Trôi, đang dựng lại phiếu [Vùng 2](features/ban-do/vung-2.md) theo luật [Cả đàn qua tầng](features/ca-dan/design.md) vừa duyệt.**
 
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
@@ -64,10 +64,11 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
 | ✓ | 5.2.8 Tông tối, hết màng xanh | 85 | Nền biển chỉ còn bảy ảnh, vũng nhỏ giữa đáy sâu (D-078, L-029) | `ban-5.2.8` |
 | ✓ | 5.2.9 Năm mức đồ họa | 86 | Máy yếu chơi được mà không lỗi hình, máy mạnh được đẹp hơn, chỉnh được từng phần (D-079) | `ban-5.2.9` |
-| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bản ba của map: ba tầng, 86 ô, cửa riêng bắt phải dùng chiêu, 71 tới 80 mùa một nhóm, ít nhất bốn cách giải mỗi tầng, đều do [phép tính](features/ban-do/toan-map.md) chứng minh (D-080). Chờ người thiết kế đi thử | |
-| ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc hai, duyệt rồi mới dựng (D-062). Nén file html trước | |
+| ✓ | 5.3.0 Phiếu bản ba và đường qua màn Vùng 2 | nháp 12 | Bản ba của map: ba tầng, 86 ô, cửa riêng bắt phải dùng chiêu, 71 tới 80 mùa một nhóm, ít nhất bốn cách giải mỗi tầng, đều do [phép tính](features/ban-do/toan-map.md) chứng minh (D-080). Người thiết kế góp ý: cả đàn phải đi cùng, xem 5.3.0b | |
+| ▶ | 5.3.0b Luật cả đàn và phiếu bản bốn | nháp 12 | [Cả đàn qua tầng](features/ca-dan/design.md) đã duyệt lần một (D-082 tới D-087). Đang dựng lại ba tầng và mô hình cả đàn, trinh sát, rồi đưa duyệt lần hai | |
+| ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc 4, duyệt rồi mới dựng (D-062). Nén file html trước | |
 | ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Cửa riêng và luật chỉ số vào game, so với mô hình lệch 0 | |
-| ○ | 5.3.3 Tầng 3 và bậc hai | nháp 12 | Dây Thắt, bảng số bậc hai | |
+| ○ | 5.3.3 Tầng 3 và bậc 4 | nháp 12 | Dây Thắt, bảng số bậc 4 | |
 | ○ | 5.3.4 Trận Lưỡi Hái | nháp 12 | Đo đủ bốn đội, năm đội hình, 4 và 5 con | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Cơ quan, Kỷ Lôi | |
 

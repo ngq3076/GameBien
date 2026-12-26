@@ -21,7 +21,7 @@ quái C3 3/3
 | Đất | `cát` `hang` cho Trườn, `rạn` `rêu` cho Vòm, `mở` `xoáy` cho Lướt. `.` là lối qua, `khóa` là chưa vào được |
 | `quái C3 3/3` | Bầy Mút ở C3, thức 3 mùa, ngủ 3 mùa |
 | `tổ` `từ` `cần` `mọc` | Tổ ở đâu, xuất phát ở đâu với mấy con, về cần mấy con, mồi mọc lại sau mấy mùa |
-| `kiểu` | `đầu`, `nuôi <thân>`, `thế <số mùa> <dạng>`. Từ map thứ hai: `dời <thân>`, `tầng <thân>` là ăn đủ hai vùng sống rồi xuống tầng, `lớn <thân>` là tầng cuối, xong thì lên bậc hai |
+| `kiểu` | `đầu`, `nuôi <thân>`, `thế <số mùa> <dạng>`. Từ map thứ hai: `dời <thân>`, `tầng <thân>` là ăn đủ hai vùng sống rồi xuống tầng, `lớn <thân>` là tầng cuối, xong thì lên bậc 4 |
 | `C5/kẽ` trong phần lối | Cửa riêng sang C5. `kẽ` của Trườn, `gai` của Vòm, `xiết` của Lướt. Qua cửa là tốn chiêu, thân khác và quái không qua được |
 | `xa4` `rậm4` `vỏ3` sau tên đất | Từ map thứ hai: Tốc độ, Lý trí, Công của nhóm đọ với số đó. Xem [Vùng 2](../../docs/features/ban-do/vung-2.md) |
 | `quái C3 dây` | Dây Thắt nấp ở C3 |

@@ -4,6 +4,8 @@
 
 > Người thiết kế duyệt ngày 2026-12-25 (D-056 tới D-060). Luật cũ, ba nhóm cùng lúc, đọc ở [trang này của bản 5.1](https://github.com/ngq3076/GameBien/blob/68a3feef8ed494c831df161f3f65d0c8dce81664/docs/features/nuoi-dan/design.md).
 
+Từ Vùng 2, nhiều nhóm đi cùng một lúc và nuôi lại bằng mẫu gen: xem [Cả đàn qua tầng](../ca-dan/design.md).
+
 Trang này giữ **mạch luật từ con vi khuẩn đầu tiên tới Kẻ Nuốt**. Màn nào trông thế nào, nói câu gì thì xem [Từng màn](man-hinh.md).
 
 ## Vì sao viết lại
