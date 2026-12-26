@@ -45,12 +45,8 @@ func _draw_blows(box: Rect2) -> void:
 		var tone := tone_of(got.part)
 		_say(Vector2(box.position.x + 16.0, y), Words.of("line_up", move), Color(Water.GOLD.lightened(0.35), fade), 17)
 		_say(Vector2(box.position.x + 98.0, y), _who(move, got), Color(INK, fade), 15)
-		var line := Vector2(box.position.x + 98.0, y + 8.0)
-		var wide := 270.0
-		draw_rect(Rect2(line, Vector2(wide, 5.0)), Color(0.0, 0.03, 0.05, 0.9))
-		draw_rect(Rect2(line, Vector2(wide * float(got.part), 5.0)), Color(tone, fade))
 		var text := "%d%%" % roundi(float(got.part) * 100.0)
-		_say(Vector2(box.end.x - 16.0 - _long(text, 18), y + 6.0), text, Color(tone, fade), 18)
+		_say(Vector2(box.end.x - 16.0 - _long(text, 21), y + 1.0), text, Color(tone, fade), 21)
 
 
 static func tone_of(part: float) -> Color:
@@ -70,27 +66,41 @@ func _who(move: String, got: Dictionary) -> String:
 
 func _draw_stats(box: Rect2) -> void:
 	draw_style_box(_skin, box)
-	var wide := box.size.x / 3.0
+	var wide := box.size.x / 4.0
+	var most: Array[int] = [0, 0, 0, 0, 0, 0]
+	for one in crew:
+		if one.kin != "":
+			var own := cover.points(one.kin)
+			for j in most.size():
+				most[j] = maxi(most[j], own[j])
 	for i in crew.size():
-		# Cột xếp theo mắt nhìn trên sân: đuôi bên trái, mũi bên phải
-		var column := crew.size() - 1 - i
-		var from := box.position + Vector2(wide * column + 20.0, 28.0)
-		if column > 0:
-			draw_line(from + Vector2(-20.0, -14.0), from + Vector2(-20.0, 84.0), Color(Water.PALE, 0.14), 1.0)
+		# Cột xếp theo mắt nhìn trên sân: đuôi bên trái, mũi bên phải, rồi tới Kẻ Nuốt
+		var from := box.position + Vector2(wide * (crew.size() - 1 - i) + 20.0, 28.0)
 		if crew[i].kin == "":
 			_say(from, Words.of("line_up", "empty"), DIM, 16)
 			continue
 		var title: String = kins[crew[i].kin].name
 		_say(from, title, Water.GOLD.lightened(0.35), 18)
 		_say(from + Vector2(_long(title, 18) + 12.0, 0.0), place_of(shape, i), DIM, 15)
-		var points: Array = Cover.OF[crew[i].kin]
-		for j in points.size():
-			var at := from + Vector2(186.0 * (j % 2), 29.0 + 25.0 * floorf(j / 2.0))
-			_say(at, Words.of("line_up", Cover.STATS[j]), INK, 15)
-			var high: bool = points[j] >= 8
-			for k in 10:
-				var tint := Water.GOLD if high else Water.PALE
-				draw_rect(Rect2(at + Vector2(74.0 + k * 9.0, -11.0), Vector2(7.0, 11.0)), Color(tint, 0.95) if k < int(points[j]) else Color(Water.PALE, 0.13))
+		var own := cover.points(crew[i].kin)
+		for j in own.size():
+			_number(from, j, str(own[j]), Water.GOLD.lightened(0.35) if own[j] == most[j] else INK)
+	var foe := box.position + Vector2(wide * 3.0 + 20.0, 28.0)
+	draw_rect(Rect2(foe.x - 20.0, box.position.y + 1.0, wide - 1.0, box.size.y - 2.0), Color(Water.RED, 0.10))
+	_say(foe, Words.of("line_up", "foe"), Water.RED.lightened(0.45), 18)
+	for j in Cover.STATS.size():
+		var has: bool = Cover.FOE.has(Cover.STATS[j])
+		_number(foe, j, str(roundi(Cover.FOE[Cover.STATS[j]] * cover.foe_grown)) if has else "0", INK if has else DIM)
+	for i in range(1, 4):
+		var x := box.position.x + wide * i
+		draw_line(Vector2(x, box.position.y + 14.0), Vector2(x, box.end.y - 12.0), Color(Water.PALE, 0.14), 1.0)
+
+
+## Một chỉ số: tên bên trái, số canh phải, bốn chữ số vẫn vừa.
+func _number(from: Vector2, at: int, text: String, tint: Color) -> void:
+	var spot := from + Vector2(140.0 * (at % 2), 29.0 + 25.0 * floorf(at / 2.0))
+	_say(spot, Words.of("line_up", Cover.STATS[at]), DIM, 15)
+	_say(spot + Vector2(122.0 - _long(text, 19), 1.0), text, tint, 19)
 
 
 ## Tên chỗ đứng, kèm việc của chỗ đó.

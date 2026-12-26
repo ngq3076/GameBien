@@ -1,11 +1,13 @@
 class_name Cover
 extends RefCounted
-## Bản vẽ thử, chờ duyệt: sáu chỉ số của mỗi dạng, và ai đỡ được đòn nào từ chỗ đang đứng.
+## Bản vẽ thử, chờ duyệt: sáu chỉ số của mỗi dạng ghi bằng số, và ai đỡ được đòn nào từ chỗ đang đứng.
 
 const STATS: Array[String] = ["attack", "armor", "dodge", "speed", "reason", "brood"]
 const OF := {
-	"bone_root": [4, 4, 5, 4, 5, 8], "sand_maw": [8, 3, 4, 4, 6, 5], "stone_shell": [3, 10, 1, 2, 9, 5],
-	"venom_bloom": [5, 5, 3, 3, 8, 6], "lance_fin": [6, 2, 8, 9, 3, 2]}
+	"bone_root": [40, 40, 50, 40, 50, 80], "sand_maw": [80, 30, 40, 40, 60, 50], "stone_shell": [30, 100, 10, 20, 90, 50],
+	"venom_bloom": [50, 50, 30, 30, 80, 60], "lance_fin": [60, 20, 80, 90, 30, 20]}
+## Kẻ Nuốt cũng có số, cùng tên với số của đàn. Né và Sinh sản nó không có.
+const FOE := {"attack": 90, "armor": 40, "speed": 150, "reason": 150}
 const MOVES: Array[String] = ["gulp", "sweep", "lunge"]
 ## Mỗi đòn: thân đỡ trọn, thân gượng đỡ.
 const BEST := {"gulp": ["crawler", "glider"], "sweep": ["dome", "crawler"], "lunge": ["glider", "dome"]}
@@ -17,8 +19,21 @@ const SHAPES := {
 	"ball": {"front": [0, 1, 2], "back": [0, 1, 2], "middle": -1, "gap": 0.45},
 	"scatter": {"front": [0], "back": [2], "middle": 1, "gap": 1.6}}
 const HALF := 0.5
-const LATE := 0.055
-const LEAST := 0.35
+## Bơi qua một chỗ trong đội hình khó bằng chừng này phần Tốc độ của nó.
+const STEP := 1.0 / 6.0
+
+## Dạng sau này mạnh gấp mấy, để thử xem bảng số có còn đọc được không.
+var grown: float = 1.0
+var foe_grown: float = 1.0
+
+
+## Phép tính duy nhất: số mình chia cho tổng hai số. Không có trần, hai bên cùng lớn thì kết quả giữ nguyên.
+static func share(mine: float, theirs: float) -> float:
+	return mine / (mine + theirs) if mine + theirs > 0.0 else 1.0
+
+
+func points(kin: String) -> Array:
+	return (OF[kin] as Array).map(func(one: int) -> int: return roundi(one * grown))
 
 
 ## Nhóm đỡ đòn này tốt nhất: {row, part, whole (đúng thân), run (phải bơi tới)}. row -1 là không ai đỡ được.
@@ -29,7 +44,7 @@ func of(shape: String, move: String, crew: Array[Dictionary]) -> Dictionary:
 		if crew[i].kin == "" or able < 0:
 			continue
 		var far := _far(shape, move, i)
-		var reach := maxf(LEAST, 1.0 - far * (11.0 - float(OF[crew[i].kin][3])) * LATE)
+		var reach := share(points(crew[i].kin)[3], far * FOE.speed * foe_grown * STEP)
 		var part := (1.0 if able == 0 else HALF) * reach
 		if part > float(best.part):
 			best = {"row": i, "part": part, "whole": able == 0, "run": far > 0.0}
