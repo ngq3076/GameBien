@@ -31,7 +31,7 @@ var Luat = (function () {
   const tim = (bang, ten) => Object.keys(bang).find(x => bo(bang[x].ten) === bo(ten)) || '';
 
   function doc(chu) {
-    const m = { ten: 'Map mới', kieu: 'nuoi', than: 'T', can: 4, gioi: 0, moc: SO.moi, to: '', tu: '', con: 1, giap: 0, dang: '', o: {}, thu: [], quai: [], ca: [] }, loi = [];
+    const m = { ten: 'Map mới', kieu: 'nuoi', than: 'T', can: 4, gioi: 0, moc: SO.moi, to: '', tu: '', con: 1, giap: 0, dang: '', o: {}, thu: [], quai: [], ca: [], nap: {}, trum: '', mui: [] }, loi = [];
     chu.split(/\r?\n/).forEach((dong, so) => {
       const d = dong.trim(); if (!d) return;
       const sai = s => loi.push(`Dòng ${so + 1}: ${s}`);
@@ -52,10 +52,12 @@ var Luat = (function () {
         if (k === 'dau') { m.kieu = 'dau'; m.than = ''; }
         else if (k === 'nuoi') { m.kieu = 'nuoi'; m.than = tim(THAN, t[2]); if (!m.than) { sai('nuôi phải có tên thân: Trườn, Vòm hoặc Lướt'); m.than = 'T'; } }
         else if (k === 'lon' || k === 'doi' || k === 'tang') { m.kieu = k; m.than = tim(THAN, t[2]); if (!m.than) { sai('tầng, lớn và dời phải có tên thân: Trườn, Vòm hoặc Lướt'); m.than = 'T'; } }
+        else if (k === 'dan') { m.kieu = 'dan'; m.than = ''; }
         else if (k === 'the') { m.kieu = 'the'; m.gioi = so1(t[2]); m.dang = tim(DANG, t.slice(3).join(' ')); m.than = Object.keys(THAN).find(x => THAN[x].dang.includes(m.dang)) || ''; if (!m.dang) sai('thế phải có số mùa và tên dạng, ví dụ: kiểu thế 10 Mai Đá'); }
-        else sai('kiểu là: đầu, nuôi, dời, tầng, lớn hoặc thế');
+        else sai('kiểu là: đầu, nuôi, dời, tầng, lớn, đàn hoặc thế');
       } else if (dau === 'can') m.can = so1(t[1]); else if (dau === 'moc') m.moc = so1(t[1]);
       else if (dau === 'to') m.to = hoa(t[1]); else if (dau === 'tu') { m.tu = hoa(t[1]); if (t[2]) m.con = so1(t[2]) || 1; }
+      else if (dau === 'nap') m.nap[hoa(t[1])] = bo(t[2]) === 'hoc' ? 'hoc' : 'tru'; else if (dau === 'trum') m.trum = hoa(t[1]); else if (dau === 'mui') m.mui = t.slice(1).map(Number).filter(Boolean);
       else if (dau === 'giap') m.giap = so1(t[1]);
       else if (dau === 'quai' && bo(t[2]) === 'day') m.quai.push({ o: hoa(t[1]), loai: 'day', thuc: 0, ngu: 0 });
       else if (dau === 'quai') { const [a, b] = (t[2] || '0/0').split('/'); m.quai.push({ o: hoa(t[1]), loai: 'mut', thuc: +a || 0, ngu: +b || 0 }); }
@@ -69,19 +71,22 @@ var Luat = (function () {
     m.quai = m.quai.filter((q, i) => m.quai.findIndex(x => x.o === q.o) === i);
     m.ca = m.ca.filter(c => (m.o[c.vao || c.sau] && c.duong.length && c.duong.every(x => m.o[x.o])) || (loi.push('Dòng cá có ô chưa vẽ'), false));
     if (!m.o[m.to]) loi.push('Chưa có tổ'); if (!m.o[m.tu]) loi.push('Chưa có chỗ xuất phát');
+    if (m.trum && !m.o[m.trum]) loi.push(`Trùm nằm ở ${m.trum} nhưng chưa có ô đó`); for (const id in m.nap) if (!m.o[id]) { loi.push(`Chỗ nấp ${id} nhưng chưa có ô đó`); delete m.nap[id]; }
+    if (m.kieu === 'dan') m.yen = [...new Set([m.tu, m.to, ...Object.keys(m.nap)])];
     m.loi = loi; m.xa = lap(m);
     return m;
   }
   function viet(m) {
     const r = ['# ' + m.ten];
-    r.push(m.kieu === 'dau' ? 'kiểu đầu' : KIEU[m.kieu] ? `kiểu ${KIEU[m.kieu]} ` + (THAN[m.than] ? THAN[m.than].ten : '') : `kiểu thế ${m.gioi} ${m.dang ? DANG[m.dang].ten : ''}`.trim());
+    r.push(m.kieu === 'dau' ? 'kiểu đầu' : m.kieu === 'dan' ? 'kiểu đàn' : KIEU[m.kieu] ? `kiểu ${KIEU[m.kieu]} ` + (THAN[m.than] ? THAN[m.than].ten : '') : `kiểu thế ${m.gioi} ${m.dang ? DANG[m.dang].ten : ''}`.trim());
     r.push('cần ' + m.can, 'mọc ' + m.moc, 'tổ ' + m.to, 'từ ' + m.tu + (m.con > 1 ? ' ' + m.con : ''));
-    if (m.giap) r.push('giáp ' + m.giap);
+    if (m.giap) r.push('giáp ' + m.giap); if (m.mui.length) r.push('mùi ' + m.mui.join(' ')); if (m.trum) r.push('trùm ' + m.trum); for (const id in m.nap) r.push(`nấp ${id} ${m.nap[id] === 'hoc' ? 'hốc' : 'trú'}`);
     for (const id of m.thu) { const o = m.o[id]; r.push([id, DAT[o.dat][0], o.moi || '', o.xa ? 'xa' + o.xa : '', o.ram ? 'rậm' + o.ram : '', o.vo ? 'vỏ' + o.vo : '', o.nuoc ? '>' + o.nuoc : '', ':', ...o.loi, ...Object.keys(o.cua).map(k => k + '/' + CUA[o.cua[k]])].filter(x => x !== '').join(' ')); }
     for (const q of m.quai) r.push('quái ' + q.o + (q.loai === 'day' ? ' dây' : q.ngu ? ` ${q.thuc}/${q.ngu}` : ''));
     for (const c of m.ca) r.push(`cá ${c.vao ? 'vào ' + c.vao : `sau ${c.sau} ${c.mua}/${c.moi}`} : ${c.duong.map(x => x.o + '/' + x.mau).join(' ')}`);
     return r.join('\n');
   }
+  const yen = (m, o) => m.yen ? m.yen.includes(o) : o === m.to; // chỗ quái không vào được. Map đi một nhóm thì chỉ có tổ
   const khoa = (m, id) => m.o[id].dat === 'khoa';
   function _do(m, tu) { const f = { [tu]: 0 }, q = [tu]; while (q.length) { const h = q.shift(); if (khoa(m, h)) continue; for (const k of m.o[h].loi) if (!(k in f)) { f[k] = f[h] + 1; q.push(k); } } return f; }
   const lap = m => Object.fromEntries(m.thu.map(id => [id, _do(m, id)])); // bảng quãng cách giữa mọi cặp ô
@@ -185,23 +190,23 @@ var Luat = (function () {
     if (!s.ca) return; const c = m.ca[s.ca.i], b = ++s.ca.b, cuoi = b === c.duong.length - 1; de(s.mau, c.duong[b].o, c.duong[b].mau); r.push(['ca', c.duong[b].o]);
     if (cuoi) { s.thay['ca@' + c.duong[b].o] = s.mua; s.ca = null; }
   }
-  const nguoi = (s, o) => conMua(s) && s.at === o;
+  const nguoi = (s, o) => s.cho ? s.cho.includes(o) : conMua(s) && s.at === o; // cho: nhiều đoàn thì là các ô đang có người
   const chiem = (s, q, o) => { const k = quaio(s, o); return !!k && k !== q; };
   function _di1(m, s, q) { // một mùa của một bầy, trả về đường đã đi
     if (q.long !== 'ket' && (s.noc.get(q.at) || 0) > 0) {
-      for (const k of m.o[q.at].loi) { if (khoa(m, k) || k === m.to || s.bit.includes(k) || (s.noc.get(k) || 0) > 0 || chiem(s, q, k) || nguoi(s, k)) continue; q.at = k; if (doi(q)) { q.long = 'tim'; q.kien = SO.tim; } return [k]; }
+      for (const k of m.o[q.at].loi) { if (khoa(m, k) || yen(m, k) || s.bit.includes(k) || (s.noc.get(k) || 0) > 0 || chiem(s, q, k) || nguoi(s, k)) continue; q.at = k; if (doi(q)) { q.long = 'tim'; q.kien = SO.tim; } return [k]; }
       return [];
     }
     if (!doi(q)) { if (--q.nghi <= 0) { q.long = 've'; q.up = 0; } return []; }
     q.up++; let nhat = '';
-    for (const [o, n] of s.mau) { if (khoa(m, o) || o === m.to) continue; const x = xa(m, q.at, o); if (x > SO.tam) continue; if (!nhat || n > s.mau.get(nhat) || (n === s.mau.get(nhat) && x < xa(m, q.at, nhat))) nhat = o; }
+    for (const [o, n] of s.mau) { if (khoa(m, o) || yen(m, o)) continue; const x = xa(m, q.at, o); if (x > SO.tam) continue; if (!nhat || n > s.mau.get(nhat) || (n === s.mau.get(nhat) && x < xa(m, q.at, nhat))) nhat = o; }
     if (nhat) { q.long = 'theo'; q.kien = SO.tim; return _buoc(m, s, q, nhat); }
     if (q.at === q.nha) { q.long = 'canh'; if (q.ngu > 0 && q.up >= q.thuc) { q.long = 'no'; q.nghi = q.ngu; } return []; }
     if (q.kien > 0) { q.kien--; q.long = 'tim'; return []; }
     q.long = 've'; return _buoc(m, s, q, q.nha);
   }
   function _buoc(m, s, q, dich) {
-    const r = []; for (const k of duong(m, q.at, dich)) { if (r.length >= SO.toc || k === m.to || chiem(s, q, k) || (s.noc.get(k) || 0) > 0) break; if (s.bit.includes(k)) { q.long = 'ket'; q.nghi = SO.choang; break; } r.push(k); q.at = k; if (nguoi(s, k)) break; }
+    const r = []; for (const k of duong(m, q.at, dich)) { if (r.length >= SO.toc || yen(m, k) || chiem(s, q, k) || (s.noc.get(k) || 0) > 0) break; if (s.bit.includes(k)) { q.long = 'ket'; q.nghi = SO.choang; break; } r.push(k); q.at = k; if (nguoi(s, k)) break; }
     return r;
   }
   function _day(m, s, q, tu, r) { // Dây Thắt không rời chỗ. Nó quấn chậm: ai ở sát nó sang mùa thứ hai thì bị siết.
@@ -258,6 +263,6 @@ var Luat = (function () {
     }
     return { duong: null, thu, het: true };
   }
-  return { CUA, hai, lapRieng, giai, lap, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, quaio, du, xa, khoa, thanCua };
+  return { quaiDi: _di1, troi: _troi, yen, de, quaio, TEN, CUA, hai, lapRieng, giai, lap, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, du, xa, khoa, thanCua };
 })();
 if (typeof module !== 'undefined') module.exports = Luat;

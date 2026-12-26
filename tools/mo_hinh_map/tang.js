@@ -23,8 +23,8 @@ var Tang = (function (L, T, S, N) {
       const o = Object.keys(co), goc = [lay(R, o.filter(k => xy(k)[0] === 0) || [])]; if (!goc[0]) continue;
       for (let i = 2; i < y.khu; i++) goc.push(lay(R, o.filter(k => !goc.includes(k)))); const c = lay(R, o.filter(k => xy(k)[0] === y.w - 1 && !goc.includes(k))); if (!c) continue; goc.push(c);
       goc.forEach((k, i) => co[k] = i); const cd = goc.map(() => 1);
-      for (let con = true; con;) { con = false; for (const i of cd.map((n, i) => [n + R(), i]).sort((a, b) => a[0] - b[0]).map(z => z[1])) { const m = Object.keys(co).filter(k => co[k] === -1 && ke4(k, co).some(z => co[z] === i)); if (m.length) { co[lay(R, m)] = i; cd[i]++; con = true; break; } } }
-      if (Object.values(co).includes(-1) || Math.min(...cd) < 4 || Math.max(...cd) > 8) continue;
+      for (let con = true; con;) { con = false; for (const i of cd.map((n, i) => [n + R() - (i === y.khu - 1 ? y.rong || 0 : 0), i]).sort((a, b) => a[0] - b[0]).map(z => z[1])) { const m = Object.keys(co).filter(k => co[k] === -1 && ke4(k, co).some(z => co[z] === i)); if (m.length) { co[lay(R, m)] = i; cd[i]++; con = true; break; } } }
+      if (Object.values(co).includes(-1) || Math.min(...cd) < 4 || Math.max(...cd) > 8 + (y.rong || 0)) continue;
       return { co, tu: goc[0], to: c };
     }
     return null;
@@ -102,7 +102,7 @@ var Tang = (function (L, T, S, N) {
     let nhat = [b0, cham(b0, y)], so = 0; for (const es of bo) { if (Date.now() > het) break; const b = JSON.parse(JSON.stringify(b0)); es.forEach(e => b.cua[e] = than); const d = cham(b, y); so++; if (d.diem > nhat[1].diem) nhat = [b, d]; }
     return { b: nhat[0], d: nhat[1], so, y };
   }
-  return { YEU, DS, dung, phieu, cach, cham, tim, va, quaCua };
+  return { YEU, DS, dung, chay, doi, phieu, cach, cham, tim, va, quaCua };
 })(typeof module !== 'undefined' ? require('./luat.js') : Luat, typeof module !== 'undefined' ? require('./toan.js') : Toan, typeof module !== 'undefined' ? require('./sinh.js') : Sinh, typeof module !== 'undefined' ? require('./nguoi.js') : Nguoi);
 if (typeof module !== 'undefined') {
   module.exports = Tang;

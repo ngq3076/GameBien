@@ -1,0 +1,56 @@
+# Rừng Tảo Trôi, tầng 3, Lòng Rễ
+kiểu đàn
+cần 8
+mọc 5
+tổ H1
+từ A6 6
+mùi 80 120 160
+trùm I1
+nấp H1 hốc
+nấp G5 trú
+A1 rêu 2 >A2 : A2
+A2 . >A3 : A3 A1 B2/xiết
+A3 . >B3 : B3 A2 A4/xiết
+A4 . xa4 : A5 B4/gai A3/xiết
+A5 . >A4 : B5 A6 A4
+A6 . >A5 : A5
+B1 . >B2 : C1 B2
+B2 . >C2 : C2 B1 A2/xiết
+B3 . >B4 : A3 B4 C3/gai
+B4 . >C4 : C4 B3 B5/kẽ A4/gai
+B5 . >A5 : A5 B4/kẽ
+C1 . rậm4 >B1 : D1 B1
+C2 rạn 2 : B2 C3
+C3 . >C2 : C2 D3/gai C4/kẽ B3/gai
+C4 . rậm4 : B4 D4/kẽ C3/kẽ
+D1 mở 3 vỏ3 >C1 : C1 D2/xiết
+D2 . rậm4 : E2 D3 D1/xiết
+D3 . xa4 >D2 : D4 D2 C3/gai
+D4 hang 2 vỏ3 >D3 : D5 D3 E4/xiết C4/kẽ
+D5 . >D4 : D6 D4
+D6 . xa4 >D5 : E6 D5
+E2 mở 2 >D2 : D2
+E4 . >F4 : F4 D4/xiết
+E6 xoáy 2 >D6 : F6 D6
+F3 . >G3 : G3 F4
+F4 . >F3 : E4 F5 F3
+F5 . >F4 : F4 G5/gai F6/kẽ
+F6 . >E6 : E6 G6/gai F5/kẽ
+G2 . >H2 : H2 G3
+G3 . >G2 : F3 G2 H3/xiết
+G5 . >H5 : H5 G6 F5/gai
+G6 . >G5 : G5 F6/gai
+H1 . >I1 : I1 H2
+H2 . >H1 : G2 H1 H3/kẽ
+H3 . : I3 H4 G3/xiết H2/kẽ
+H4 . >H3 : H5 H3
+H5 . >H4 : I5 G5 H4
+I1 khóa : H1
+I3 cát 2 >H3 : H3
+I5 cát 2 >H5 : H5 I6
+I6 rạn 2 >I5 : I5
+quái A5 3/4
+quái B1 2/3
+quái B3 3/3
+quái H4 dây
+quái H3 dây
