@@ -5,16 +5,13 @@ render_mode unshaded;
 uniform sampler2D floor_light : source_color, filter_linear;
 uniform sampler2D floor_color : source_color, filter_linear;
 uniform sampler2D floor_shape : filter_linear;
-uniform sampler2D terrain_a : filter_linear;   // cát, rạn, rừng tảo
-uniform sampler2D terrain_b : filter_linear;   // hang, nước mở, máng nước
-uniform sampler2D sand_ripple : filter_linear_mipmap, repeat_enable;   // gợn cát thật, quét từ bãi biển (Poly Haven, CC0)
+uniform sampler2D ground_tex : filter_linear;   // bốn bản đồ xếp chồng: dòng nước; cát, rạn, rừng tảo; hang, nước mở, máng nước; vũng và lối đi
 uniform float terrain = 1.0;                   // 0 là như bản cũ
 uniform vec4 whirl;                            // chỗ nước xoáy: x, y, tầm
 uniform vec4 streams[4];                       // máng nước: x, y, hướng chảy
 uniform sampler2D noise_tex : filter_linear, repeat_enable;
 uniform sampler2D caustics_tex : filter_linear, repeat_enable;
-uniform sampler2D dust_tex : filter_linear, repeat_enable;
-uniform sampler2D flow_tex : filter_linear;
+uniform sampler2D dust_tex : filter_linear, repeat_enable;   // đỏ là bụi, lục là gợn cát thật quét từ bãi biển (Poly Haven, CC0)
 uniform vec2 world = vec2(3840.0, 2160.0);
 uniform float skirt = 0.0;    // phần đáy biển vẽ thêm ra ngoài bản đồ
 uniform vec4 lamps[14];       // x, y, tầm, độ mạnh
@@ -27,6 +24,8 @@ uniform vec4 areas[16];       // x, y, bán kính, độ sáng viền
 uniform vec3 area_tint[16];
 uniform bool lit = false;     // có ô nào đang sáng viền không
 uniform float ambient = 1.0;
+uniform float sand_light = 0.80;   // cát sáng chừng nào so với bản vẽ đầu
+uniform float deep = 1.0;          // 0 là sáng đều như bản cũ, 1 là vũng nhỏ giữa đáy sâu
 varying vec2 at;
 
 void vertex() { at = VERTEX - skirt; }
@@ -41,6 +40,8 @@ vec2 swirl(vec2 from_middle, float reach) {
 	float thin = texture(noise_tex, vec2(wind * 5.0 + 0.37, r * 0.10)).g;
 	return vec2(broad, thin);
 }
+
+vec3 ground(vec2 uv, float which) { return texture(ground_tex, vec2(uv.x, (which + clamp(uv.y, 0.001, 0.999)) / 4.0)).rgb; }
 
 float dust(vec2 p, float size) { return texture(dust_tex, p / size).r; }
 
@@ -57,8 +58,8 @@ void fragment() {
 	float high = shape.b;
 	vec3 albedo = texture(floor_color, suv).rgb;
 	vec3 base = texture(floor_light, suv).rgb;
-	vec3 ta = texture(terrain_a, uv).rgb * terrain;
-	vec3 tb = texture(terrain_b, uv).rgb * terrain;
+	vec3 ta = ground(uv, 1.0) * terrain;
+	vec3 tb = ground(uv, 2.0) * terrain;
 	// Chỗ nào trong ảnh là cát trần: sáng, hơi vàng, không phải cỏ
 	float bare = smoothstep(0.36, 0.52, albedo.r) * smoothstep(0.0, 0.025, albedo.r - albedo.g) * smoothstep(0.03, 0.07, albedo.r - albedo.b) * (1.0 - smoothstep(0.08, 0.13, albedo.r - albedo.g)) * (1.0 - smoothstep(0.20, 0.30, albedo.r - albedo.b));
 	float gray = dot(base, vec3(0.3, 0.5, 0.2));
@@ -69,25 +70,26 @@ void fragment() {
 			// Cát: gợn thật ở hai cỡ, sống gợn trắng kem, rãnh nâu ấm. Màu nhạt chứ không vàng gắt, để không ngả bùn
 			vec2 bendy = vec2(0.035 * sin(at.y / 170.0 + 1.3), 0.030 * sin(at.x / 210.0) + 0.018 * sin(at.x / 83.0 + at.y / 140.0));
 			vec2 lie = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34);
-			float small = texture(sand_ripple, lie / 1700.0 + bendy).r;
-			float fine_ = texture(sand_ripple, lie / 520.0 + bendy + 0.4).r;
+			float small = texture(dust_tex, (lie / 1700.0 + bendy) * 0.5).g;
+			float fine_ = texture(dust_tex, (lie / 520.0 + bendy + 0.4) * 0.5).g;
 			float broad = texture(noise_tex, at / 1500.0 + 0.15).r;
 			float glint = pow(texture(noise_tex, at / 60.0).r, 12.0) * 9.0;
 			// Giữa vũng sáng ấm, ra mép tối dần
 			float heart = smoothstep(0.15, 1.0, ta.r);
 			float lit_ = (mix(0.34, clamp(gray, 0.16, 0.44), 0.35) + 0.10 * (broad - 0.5)) * (0.16 + 1.18 * small + 0.20 * fine_) * mix(0.60, 1.06, heart);
-			vec3 warm = mix(vec3(0.200, 0.160, 0.122), vec3(0.58, 0.515, 0.405), smoothstep(0.08, 0.30, lit_));
+			vec3 warm = mix(vec3(0.115, 0.135, 0.155), vec3(0.560, 0.505, 0.405), smoothstep(0.08, 0.30, lit_));
 			warm = mix(warm, vec3(0.96, 0.92, 0.83), smoothstep(0.24, 0.50, lit_));
 			warm += vec3(0.30, 0.27, 0.21) * glint * smoothstep(0.30, 0.45, lit_);
 			float on = ta.r * mix(0.90, 1.0, bare);
-			base = mix(base, warm * 0.54 / vec3(0.63, 0.87, 1.02), on);
-			albedo = mix(albedo, vec3(0.74, 0.66, 0.52) * (0.6 + 0.6 * small), on * 0.8);
+			warm = mix(vec3(dot(warm, vec3(0.3, 0.5, 0.2))) * vec3(0.92, 1.0, 1.06), warm, 0.68);
+			base = mix(base, warm * 0.54 * sand_light / vec3(0.63, 0.87, 1.02), on);
+			albedo = mix(albedo, vec3(0.36, 0.42, 0.46) * (0.45 + 0.75 * small), on * 0.92);
 		}
 		if (ta.g > 0.0) {
 			// Rạn: san hô rõ màu hơn, và những chùm nhỏ mọc bám trên đáy
 			// Rạn: nhiều nắng nên sáng hơn chỗ khác. San hô thật phát quang, mỗi đốm một màu, lấp lánh lệch nhịp nhau
 			vec3 own = albedo - dot(albedo, vec3(0.333));
-			base = base * (1.0 + 0.50 * ta.g) + own * 0.10 * ta.g * (1.0 - bare);
+			base = base * (1.0 + 0.50 * ta.g) + own * 0.05 * ta.g * (1.0 - bare);
 			vec2 cell = floor(at / 15.0);
 			vec4 die = texture(noise_tex, cell * vec2(0.1371, 0.0933));
 			float roll = fract(die.r * 91.7 + die.g * 37.3);
@@ -113,6 +115,16 @@ void fragment() {
 		if (tb.b > 0.0) base = mix(base, gray * vec3(0.60, 1.0, 1.05) + vec3(0.0, 0.018, 0.024), tb.b * 0.65);
 	}
 	float lum = gray;
+	if (deep > 0.0) {
+		// Vũng nhỏ giữa đáy sâu: vũng và lối đi giữ nguyên ánh sáng, vách đá quanh đó chìm dần vào nước xanh đen.
+		// Nước sâu nuốt màu đỏ trước rồi tới lục, nên chỗ tối còn lại toàn lam.
+		float glade = smoothstep(0.10, 0.62, ground(uv, 3.0).r);
+		float sunk = (1.0 - glade) * deep;
+		base = mix(base, vec3(gray), 0.35 * sunk) * mix(vec3(1.0), vec3(0.34, 0.44, 0.56), sunk);
+		// Chỗ sáng nhất dịu xuống, để không chỗ nào chói giữa vùng tối
+		float now = dot(base, vec3(0.3, 0.5, 0.2));
+		base /= 1.0 + 0.9 * deep * max(now - 0.26, 0.0);
+	}
 
 	// Vân nước chỉ rơi ở chỗ sáng và nông
 	float beat = mod(clock * 0.42, 3.0);
@@ -139,7 +151,7 @@ void fragment() {
 	}
 
 	// Bụi biển trôi theo dòng: hai pha đổi ca cho nhau nên không bao giờ giật
-	vec3 flow = texture(flow_tex, uv).rgb;
+	vec3 flow = ground(uv, 0.0);
 	vec2 way = (flow.rg * 2.0 - 1.0) * flow.b;
 	float pa = fract(drift * 0.16), pb = fract(pa + 0.5);
 	vec2 rest = vec2(clock * 5.0, clock * -3.5);

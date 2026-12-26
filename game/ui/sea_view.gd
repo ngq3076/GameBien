@@ -54,12 +54,12 @@ func setup(from: Board) -> void:
 	floor_rect.size = size - floor_rect.position * 2.0
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skin.shader = FLOOR
-	for name_: String in ["floor_light", "floor_color", "floor_shape", "terrain_a", "terrain_b", "sand_ripple"]:
+	for name_: String in ["floor_light", "floor_color", "floor_shape"]:
 		_skin.set_shader_parameter(name_, load("res://art/zone_1/%s.webp" % name_))
 	_skin.set_shader_parameter("noise_tex", noise)
 	_skin.set_shader_parameter("caustics_tex", preload("res://art/water/caustics.png"))
 	_skin.set_shader_parameter("dust_tex", preload("res://art/water/dust.png"))
-	_skin.set_shader_parameter("flow_tex", preload("res://art/water/flow.png"))
+	_skin.set_shader_parameter("ground_tex", preload("res://art/water/ground.png"))
 	_skin.set_shader_parameter("world", size)
 	_skin.set_shader_parameter("skirt", SKIRT)
 	_place_water()
