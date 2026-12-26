@@ -21,14 +21,18 @@ Phần nhìn thấy, bấm được và nghe được của [Nuôi đàn](design
 
 ![Hình phác Kẻ Nuốt nằm chắn Cửa Vực](chan-cua.jpg)
 
-Thay cho cảnh nó lướt qua và đàn bị đánh tan. Chừng 12 giây, bấm thì xem nhanh:
+Thay cho cảnh nó lướt qua và đàn bị đánh tan. Chừng 16 giây, bấm thì xem nhanh:
 
 1. Tổ sáng lên quanh cả đàn.
 2. Máy quay lùi ra, đi theo vệt máu của chính người chơi: Khe Thứ Hai, Hốc Cụt, rồi Cửa Vực.
-3. Kẻ Nuốt trồi lên từ vực, nằm chắn kín cửa, há miệng một lần rồi khép lại. Nó ở lại đó, không bơi đi.
+3. Kẻ Nuốt chui từ đáy hố lên và **mắc kẹt** (D-093):
+   - Đầu hiện dần từ đáy tối, to dần khi lên gần. Chưa vào đúng dáng thì chưa được vẽ, dù chỉ một hình.
+   - Hai vây đập lên miệng hố, bụng phình ra và mắc lại. Đá quanh miệng hố vỡ, kẹp hai bên.
+   - Giãy ba lần không thoát, gầm một tiếng, gục xuống nằm chắn. Nửa thân sau vẫn ở dưới hố.
+   - Rung khung hình theo từng cú va, không rung liên tục. Tắt Rung màn hình thì không rung.
 4. Ba câu, bấm để đọc tiếp. Rồi máy về tổ và bảng đội mở ra.
 
-Từ lúc này, mở Toàn cảnh lúc nào cũng thấy nó nằm ở Cửa Vực, và mép màn hình luôn có phao chỉ về phía nó.
+Từ lúc này, mở Toàn cảnh lúc nào cũng thấy nó nằm kẹt ở Cửa Vực, đúng dáng cuối cảnh, và mép màn hình luôn có phao chỉ về phía nó.
 
 ## Màn hướng dẫn bản đồ
 
@@ -84,6 +88,16 @@ Bảng này là cái trục của cả game: chuyến nào cũng bắt đầu v�
 | Q hoặc nút chiêu | Dùng chiêu tại chỗ. Mũi Lao thì bấm thẳng vào ô cách hai ô |
 | H | Gợi ý |
 | Tab | Toàn cảnh |
+
+### Nút tốc độ
+
+Từ 5.2.10 (D-092). Nút nhỏ ở góc phải trên, cạnh nút Hướng dẫn, ghi mức đang dùng.
+
+- Bấm nút hoặc phím **V** thì đổi vòng: x1, x1.5, x2, x3. Game nhớ mức cho lần sau.
+- Chỉ đoạn diễn một mùa chạy nhanh. Lời dẫn, thẻ, cảnh truyện, buổi tập, trận trùm và nhạc giữ nhịp gốc.
+- Bị cắn, mất đầu đàn, mọc thân hay lột xác thì mùa đó tự về x1, mùa sau nhanh lại.
+- Bấm thêm lần nữa lúc đang diễn không còn tua nhanh nữa. Nút này thay cho lối đó.
+- Đổi mức giữa lúc đang diễn thì đổi ngay. Tạm dừng thì không đổi gì.
 
 ### Làm đúng thì thấy gì
 

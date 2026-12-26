@@ -56,7 +56,7 @@ Trong phần tạm dừng có hai lựa chọn: **Đẩy mép để lia** (mặc
 - Máy tự đi (tới nhóm, trả khung) thì vào chậm, ra chậm. Bản cũ bật đi ngay ở tốc độ cao nhất, mắt thấy như bị giật.
 - Biển, chữ trên biển và phao dùng cùng một vị trí máy trong cùng một hình. Bản cũ chữ đi sau biển một hình.
 - Đang lia thì không tính lại phần xem trước ở ô nằm dưới chuột, để dành sức cho hình.
-- Tua nhanh mùa thì chỉ cảnh diễn nhanh lên, tay lia vẫn như thường.
+- Qua mùa ở x1.5, x2, x3 (D-092) thì chỉ cảnh diễn nhanh lên, tay lia vẫn như thường.
 
 ## Khỏi lạc
 

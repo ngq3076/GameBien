@@ -68,7 +68,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.9 Năm mức đồ họa | 86 | Máy yếu chơi được mà không lỗi hình, máy mạnh được đẹp hơn, chỉnh được từng phần (D-079) | `ban-5.2.9` |
 | ✓ | 5.3.0 Phiếu bản ba và đường qua màn Vùng 2 | nháp 12 | Bản ba của map: ba tầng, 86 ô, cửa riêng bắt phải dùng chiêu, 71 tới 80 mùa một nhóm, ít nhất bốn cách giải mỗi tầng, đều do [phép tính](features/ban-do/toan-map.md) chứng minh (D-080). Người thiết kế góp ý: cả đàn phải đi cùng, xem 5.3.0b | |
 | ✓ | 5.3.0b Luật cả đàn và phiếu bản bốn | nháp 12 | Luật [Cả đàn qua tầng](features/ca-dan/design.md), ba tầng 26, 34, 41 ô, trang đi thử, máy soát. Duyệt cả hai lần (D-082 tới D-088), xếp [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) (D-089). Chưa đụng tới game nên không có tag | |
-| ▶ | 5.3.1 Hình Vùng 2, **đợi người thiết kế bảo đi tiếp** | nháp 12 | Nén file html trước. Vẽ thử cả vùng và năm dạng bậc 4, đủ mọi mức đồ họa, duyệt rồi mới dựng (D-062, D-079) | |
+| ▶ | 5.2.10 Bốn chỗ sau chơi thử, **đợi duyệt lần hai** | 87 | Mồi theo số còn thiếu, cách xếp quân, nút tốc độ, Kẻ Nuốt mắc kẹt (D-090 tới D-093). Chỉ đụng bốn chỗ này | |
+| ○ | 5.3.1 Hình Vùng 2, **đợi người thiết kế bảo đi tiếp** | nháp 12 | Nén file html trước. Vẽ thử cả vùng và năm dạng bậc 4, đủ mọi mức đồ họa, duyệt rồi mới dựng (D-062, D-079) | |
 | ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Trước đó phải giải [chỗ hở của đội trinh sát](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game). Cả đàn, trinh sát, mẫu gen, cửa riêng, chỉ số trên đường vào game, so với mô hình lệch 0, `dan_kiem.js` vào `kiem_tra.py` | |
 | ○ | 5.3.3 Tầng 3 và bậc 4 | nháp 12 | Chỗ nấp cạnh trùm, bước lên bậc 4 (vào mô hình trước), bảng số bậc 4 | |
 | ○ | 5.3.4 Trận Lưỡi Hái | nháp 12 | Đo đủ bốn đội, năm đội hình, 4 và 5 con | |
@@ -140,6 +141,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Đã nhập vào `main` ở mốc 5.2.7 |
 | `thu/toi` | Tông tối của map, gộp ảnh nền | `ban-5.2.7` | Đã nhập vào `main` ở mốc 5.2.8 |
 | `thu/may-yeu` | Năm mức đồ họa, bảng chỉnh, mức Rất cao | `ban-5.2.8` | Đã nhập vào `main` ở mốc 5.2.9 |
+| `thu/bon-cho` | Bốn chỗ của 5.2.10, bản gần thật để duyệt lần hai | `ban-5.2.9` | Đang mở |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

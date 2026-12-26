@@ -11,6 +11,10 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
+## Đang làm: 5.2.10, bốn chỗ sau khi chơi thử 5.2.9
+
+Người thiết kế duyệt lần một ngày 26/12/2026. Luật đã ghi: D-090 tới D-093. Bản gần thật ở nhánh `thu/bon-cho`, **đợi duyệt lần hai mới nhập vào `main`**. Dặn riêng: chỉ sửa bốn chỗ này, không động phần khác.
+
 ## Đang dừng: xong 5.3.0b, chưa bắt đầu 5.3.1
 
 Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2, chưa đụng tới game. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.

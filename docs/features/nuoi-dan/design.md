@@ -124,7 +124,12 @@ Năm dạng đều theo một nhịp đó: lột xác, mùa sau dùng chiêu, r�
 
 ### Ăn, và về tổ
 
-- Hai phần ăn đẻ một con, mỗi nhóm nhiều nhất 12 con. Mồi mọc lại sau **3 mùa**.
+- Hai phần ăn đẻ một con. Mỗi nhóm nhiều nhất **5 con**, đúng bằng số con một hàng ra trận được (D-090).
+- Mỗi mùa biển đếm: nhóm còn thiếu mấy phần ăn, ngoài kia còn mấy con mồi. **Còn đủ để lớn thì không sinh thêm.** Thiếu thì mỗi mùa mọc một con.
+- Mồi mọc ở một ô **ngẫu nhiên** trong các ô đủ điều kiện: là vùng sống của một thân nào đó, chưa đầy (nhiều nhất 2 con), đàn không đứng ở đó, không có Bầy Mút, không có nọc. Đầu chuyến cũng rải ngẫu nhiên, dư 2 con để có đường mà chọn.
+- Hai điều giữ cho chuyến nào cũng đi được: đầu chuyến mỗi loại đất nhà của thân đang nuôi có ít nhất 1 con, và nhà mà hết mồi thì con kế tiếp mọc ở nhà. Chưa lột xác thì biển luôn chừa 2 con, vì Rễ Xương cần máu.
+- Ngẫu nhiên nhưng **báo trước được**: cùng một ván, cùng một mùa thì ra cùng một ô, nên xem trước nói sao thì xảy ra vậy, lùi một mùa cũng không đổi.
+- Chặng một giữ nguyên chỗ mồi để lời dẫn không lệch, chỉ thêm mức dừng ở 5 con.
 - Tổ là nhà. Vào lúc nào cũng được, ở bao lâu cũng được, không ai vào cắn. Nhưng mùa nằm trong tổ không tính vào việc nào.
 - Đứng trong tổ mà đủ 4 con, đã lột xác và đang có đầu đàn thì chuyến đi xong.
 
@@ -267,7 +272,10 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 | Bấm dồn lúc thẻ đặt tên vừa hiện | 0,6 giây đầu chưa nhận bấm |
 | Mở ván lưu của bản 5.2.3 giữa chuyến, đã mọc thân mà chưa lột xác | Hỏi tên một lần. Nhóm đã nuôi xong thì giữ tên cũ |
 | Chui vào tổ khi chưa đủ | Được, và lời dẫn nói còn thiếu gì |
-| Nằm mãi trong tổ | Không mất gì. Ngoài kia mồi mọc lại, bầy săn ngủ lại |
+| Nằm mãi trong tổ | Không mất gì. Ngoài kia mồi mọc tới vừa đủ thì thôi, bầy săn ngủ lại |
+| Ở lại biển ăn mãi | Dừng ở 5 con, ăn thêm cũng không đẻ nữa (D-090) |
+| Bị cắn mất con sau khi đã đủ | Biển sinh mồi lại cho tới khi đủ |
+| Mở ván lưu cũ có nhóm hơn 5 con | Không mất con nào. Năm con ra trận, số dư hiện rõ ở kho đội hình và thay kẻ đã chết |
 | Bơi ra ngoài vùng của chuyến | Được. Ở đó không có mồi, lời dẫn nhắc đường về |
 | Bấm vào chỗ sắp bị cắn | Xem trước đã báo đỏ. Vẫn bấm thì vẫn đi |
 | Đầu đàn chết trước khi lột xác | Việc đã làm vẫn còn, đợi 3 mùa có con kế thừa thì lên |
@@ -280,6 +288,7 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
+- 2026-12-26: mỗi nhóm nhiều nhất 5 con, mồi sinh theo số còn thiếu và ở ô ngẫu nhiên (D-090). Duyệt lần một, vào game ở 5.2.10.
 - 2026-12-26: tổ giữ được năm dạng, nuôi thêm từ bảng đội, thua mà còn đủ ba nhóm thì đánh lại ngay (D-074). Bản 5.2.7.
 - 2026-12-26: map mới vào game ở bản 5.2.6, nuôi theo thứ tự Vòm, Lướt, Trườn (D-074). Đổi chữ: phái và ngả thành dạng, lên phái thành lột xác, nhà của thân thành vùng sống.
 - 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.

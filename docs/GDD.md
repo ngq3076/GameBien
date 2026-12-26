@@ -260,6 +260,10 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-087 | 2026-12-26 | Bản tinh gọn ngay ngắn, map thật phải hỗn loạn tự nhiên mà giữ đúng ô nối ô. Mười luật map mới. Ba tầng Vùng 2 dựng lại cho dài hơn, chừng 30, 40, 50 mùa cho cả đàn, sửa D-080 | Dựng map thật theo đúng lưới của phiếu | Map thẳng hàng thì không thật và không huyền bí. Cả đàn đi chung thì ba tầng cũ chỉ còn 22 tới 25 mùa | [ban-do](features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2) |
 | D-088 | 2026-12-26 | Người thiết kế duyệt lần hai bản bốn của Vùng 2: ba tầng 26, 34, 41 ô cho cả đàn, thay chín phiếu của D-080. Chốt thêm: nút Vào trận khóa tới khi đủ ba thân và đủ con; máu loang vào vực thì mỗi nhóm trong hốc mất một con; thua thì lùi về chỗ nấp; xác còn ấm chỉ bớt mồi, vẫn tốn một mẫu gen; tới ô có mồi là ăn luôn trong mùa đó | Xác thay được mẫu gen. Thua thì về đầu vùng. Ăn tốn một mùa riêng | Xác thay được mẫu thì mẫu hết giá trị. Chỗ nấp phải có ích cả sau trận thua | [ca-dan](features/ca-dan/design.md), [vung-2](features/ban-do/vung-2.md) |
 | D-089 | 2026-12-26 | Mọi luật nằm trong một bảng thứ tự ưu tiên tám bậc ở đầu `CLAUDE.md`. Bậc trên thắng bậc dưới, bậc nào cũng bắt buộc. Làm map thì theo chín bước cố định, mười luật map có thứ tự giữ khi kéo ngược nhau | Để mỗi luật một mục, không nói cái nào trước | Người thiết kế yêu cầu xếp đúng độ ưu tiên để về sau không bỏ sót | [CLAUDE.md](../CLAUDE.md#thứ-tự-ưu-tiên), [ban-do](features/ban-do/design.md#thứ-tự-làm-một-map) |
+| D-090 | 2026-12-26 | Mỗi nhóm nhiều nhất 5 con, bằng số con một hàng ra trận được. Biển đếm số còn thiếu rồi mới sinh mồi, đủ thì thôi. Mồi mọc ở ô ngẫu nhiên trong các ô đủ điều kiện | Mồi mọc lại mãi đúng chỗ cũ, nhóm lớn tới 12 con. Giữ số dư làm quân thay | Người thiết kế nuôi sáu con mà ra trận còn năm, và mồi vô hạn thì tiến hóa vô hạn | [nuoi-dan](features/nuoi-dan/design.md#ăn-và-về-tổ) |
+| D-091 | 2026-12-26 | Xếp quân bằng một luật: bấm hàng rồi bấm quân để đưa vào, bấm hai hàng để đổi chỗ. Bài học chỉ gợi ý, không khóa cú bấm nào | Bài học từng bước, mỗi bước chỉ mở vài chỗ | Trận đầu người thiết kế không xếp được gì và không biết vì sao | [chien-dau](features/chien-dau/design.md#cách-xếp-quân) |
+| D-092 | 2026-12-26 | Có nút tốc độ qua mùa: x1, x1.5, x2, x3. Chuyện lớn thì tự về x1. Trận trùm và cảnh truyện giữ nhịp gốc | Bấm thêm lần nữa lúc đang diễn để tua, không ai biết | Người thiết kế yêu cầu. Chơi quen rồi thì đợi hết mùa là lâu | [nuoi-dan](features/nuoi-dan/man-hinh.md#nút-tốc-độ) |
+| D-093 | 2026-12-26 | Kẻ Nuốt chui từ đáy hố lên, mắc bụng ở miệng hố, giãy không thoát rồi nằm chắn. Nửa thân sau vẫn ở dưới | Nó trượt từ mép bản đồ lên rồi nằm yên | Phải nhìn ra là nó bị kẹt, vì đó là lý do nó chắn cửa mà không đuổi theo đàn | [nuoi-dan](features/nuoi-dan/man-hinh.md#thấy-kẻ-nuốt) |
 
 ## Chờ duyệt
 
@@ -300,6 +304,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.12 (2026-12-26):** bốn chỗ sau khi chơi thử 5.2.9: mồi sinh theo số còn thiếu, cách xếp quân, nút tốc độ, cảnh Kẻ Nuốt mắc kẹt. D-090 tới D-093. Duyệt lần một, chưa vào game.
 
 **0.11 (2026-12-26):** duyệt lần hai luật cả đàn và ba tầng bản bốn của Vùng 2 (D-088). Một bảng thứ tự ưu tiên cho mọi luật, chín bước làm một map (D-089). Chưa vẽ, chưa vào game.
 

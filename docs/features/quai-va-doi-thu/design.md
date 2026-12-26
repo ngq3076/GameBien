@@ -15,7 +15,7 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 
 **Bản 5.2 đổi ba điều:**
 
-- **Hạt Trôi** trong chuyến nuôi mọc lại sau 3 mùa thay vì 2.
+- **Hạt Trôi** trong chuyến nuôi mọc theo số nhóm còn thiếu, ở ô ngẫu nhiên (D-090, [Nuôi đàn](../nuoi-dan/design.md#ăn-và-về-tổ)).
 - **Bầy Mút** trong chuyến nuôi thì ngủ say từ đầu và chỉ tỉnh khi có con lột xác. Tỉnh rồi mà 3 mùa không ngửi thấy gì thì ngủ lại 3 mùa. Đâm vào chỗ Khép tổ thì choáng 2 mùa.
 - **Kẻ Nuốt** không lướt qua nữa. Nó nằm chắn Cửa Vực từ cuối chặng một, to quá nên không chui lên được, và ở đó cho tới lúc bị hạ.
 

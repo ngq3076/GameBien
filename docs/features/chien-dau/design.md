@@ -51,9 +51,21 @@ Từ 5.2.7 (D-073). Trước đó đáp đúng là thắng, xếp kiểu nào c�
 - **Thiếu hẳn một nhóm** thì nhóm khác gượng đỡ, kém hơn nhiều: Lướt đỡ cú nuốt, Trườn đỡ cú quét, Vòm đỡ cú lao.
 - Đội hình đổi quãng bơi và đổi ai hứng đòn nào: Vành trăng có hai sừng chia nhau cú nuốt, Vòng tròn thì ai cũng tới kịp nhưng ai cũng dính.
 - Màn xếp quân ghi sẵn từng đòn ai đỡ, chặn được bao nhiêu phần trăm, và chỉ số của ba nhóm cạnh chỉ số Kẻ Nuốt.
-- Bài học xếp quân hiện một lần, trước trận thật đầu tiên: đọc ba đòn, đưa Trườn lên mũi, đưa Vòm vào giữa, thấy ba số thành 100%.
+- Bài học xếp quân hiện một lần, trước trận thật đầu tiên, và chỉ gợi ý. Cách bấm ở [Cách xếp quân](#cách-xếp-quân).
 - Phần chặn được = 1 nếu đứng đúng chỗ. Không thì = Tốc độ ÷ (Tốc độ + số chỗ phải bơi × quãng bơi × Tốc độ của nó ÷ 6). Gượng đỡ thì nhân thêm 0,35.
 - Đúng nhóm đứng đúng chỗ mà không ai gọi thì tự đỡ được 0,35.
+
+### Cách xếp quân
+
+Từ 5.2.10 (D-091). Trước đó bài học khóa gần hết cú bấm, và bước cuối chỉ còn nút Vào trận.
+
+- **Bấm một hàng rồi bấm một quân ở kho** thì quân đó vào hàng. Bấm quân trước, hàng sau cũng vậy.
+- **Bấm hai hàng** thì hai hàng đổi chỗ. Chọn quân đang đứng ở hàng khác cũng là đổi chỗ, không bao giờ nhân đôi quân.
+- Bấm lại chỗ đang chọn thì bỏ chọn. Bấm vào con vật trên sân hay vào khung của hàng đều được.
+- Hàng nào cũng ghi tên hàng, đang hứng đòn nào, và một dòng luôn nói bước kế: "Hàng Mũi đang chọn. Bấm quân để đưa vào, hoặc bấm hàng khác để đổi chỗ."
+- **Kho đội hình** hiện đủ năm dạng: ra trận mấy con, trong kho mấy con. Dạng chưa đủ 4 con vẫn hiện, ghi còn thiếu mấy con.
+- Nút **Xếp giúp tôi** đưa về cách xếp chặn được nhiều nhất.
+- Bài học chỉ là dòng gợi ý và viền sáng. Lúc nào cũng xếp được, lúc nào cũng vào trận được.
 
 ### Chọn quân ra trận
 
@@ -61,9 +73,9 @@ Từ 5.2.7 (D-074). Người thiết kế chỉ ra lỗ hổng: không đánh K�
 
 - Tổ giữ tới **năm nhóm, mỗi dạng một nhóm**. Đủ ba nhóm rồi thì bảng đội cho nuôi thêm dạng còn lại của Trườn và của Vòm.
 - Ra trận **nhiều nhất 3 nhóm, mỗi nhóm 4 tới 5 con**, tức nhiều nhất 15 con. Cửa Vực hẹp nên nuôi thêm không làm đội đông hơn, chỉ có thêm lựa chọn và quân thay.
-- Góc trái màn xếp quân ghi "3/3 nhóm, 13/15 con" và từng dạng: ra trận mấy con, giữ tổ mấy con. Nhóm dưới 4 con thì mờ đi, ghi còn mấy con, cần mấy con.
-- Bấm nhóm ở tổ rồi bấm nhóm ngoài sân là đổi. Được mang hai nhóm cùng thân, và phần trăm của ba đòn cho thấy ngay là đang thiếu gì.
-- Chỉ con ra trận mới bị cắn. Kẻ ở tổ còn nguyên, trận sau ra thay được. Con dư của chính nhóm đó bù vào chỗ đã mất.
+- Kho đội hình ở góc trái màn xếp quân ghi "3/3 nhóm, 13/15 con" và từng dạng: ra trận mấy con, trong kho mấy con. Nhóm dưới 4 con thì mờ đi, ghi còn mấy con, cần mấy con.
+- Được mang hai nhóm cùng thân, và phần trăm của ba đòn cho thấy ngay là đang thiếu gì.
+- Chỉ con ra trận mới bị cắn. Kẻ ở tổ còn nguyên, trận sau ra thay được. Từ D-090 mỗi nhóm dừng ở 5 con nên không còn con dư, trừ ván lưu cũ: con dư nằm trong kho và bù vào chỗ đã mất.
 - Còn đủ ba nhóm 4 con thì đánh lại ngay, không bắt nuôi lại đúng nhóm vừa mất.
 
 ### Kẻ Nuốt
@@ -245,7 +257,9 @@ Màn `battle.tscn`.
 | Bấm một dạng ở tổ chưa đủ 4 con (5.2.7) | Không nhấc lên được, dòng dưới ghi còn mấy, cần mấy |
 | Bấm một dạng ở tổ rồi đổi ý (5.2.7) | Bấm lại chính nó là bỏ, hoặc bấm nhóm trên sân ở góc trái |
 | Mang hai nhóm cùng thân (5.2.7) | Được. Đòn thiếu thân thì ghi ai gượng đỡ, chặn được bao nhiêu |
-| Bấm lung tung lúc đang học xếp quân (5.2.7) | Chỉ hai nhóm đang sáng là bấm được, đội hình và nút Vào trận đợi tới bước cuối |
+| Bấm lung tung lúc đang học xếp quân (5.2.10) | Cú bấm nào cũng có tác dụng như thường, lời gợi ý đổi theo thế vừa xếp |
+| Bấm một hàng rồi không biết làm gì tiếp (5.2.10) | Dòng dưới nói bước kế, quân bấm được thì sáng viền |
+| Xếp dở quá rồi muốn quay lại (5.2.10) | Nút Xếp giúp tôi |
 | Mở ván 5.2.6 đang đánh dở (5.2.7) | Về ngay trước trận, đủ quân, có câu nói vì sao. Đã thắng rồi thì vẫn là đã thắng |
 | Bấm lệnh của nhóm đã hết con (5.2) | Không tính, nút ghi "Mất nhóm Dạt rồi". Vạch thời gian vẫn chạy, vẫn bấm được nút khác |
 | Bỏ ngang buổi tập ngắn (5.2) | Về bảng đội. Nhóm vừa nuôi vẫn được tính là xong |
@@ -257,6 +271,7 @@ Màn `battle.tscn`.
 
 ## History
 
+- 2026-12-26: xếp quân bằng một luật, bài học không khóa nữa (D-091). Duyệt lần một, vào game ở 5.2.10.
 - 2026-12-26: chỗ đứng quyết định đỡ được bao nhiêu (D-073), chọn ba nhóm trong năm dạng, sáu chỉ số và Kẻ Nuốt mạnh hơn (D-074) vào game ở bản 5.2.7. Thêm luật gọi một lệnh ba nhịp liền thì nó đoán ra, vì bấm mãi một nút từng thắng được. Máu 800 lên 1.800.
 - 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.
