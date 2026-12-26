@@ -63,7 +63,7 @@ var Luat = (function () {
     m.quai = m.quai.filter((q, i) => m.quai.findIndex(x => x.o === q.o) === i);
     m.ca = m.ca.filter(c => (m.o[c.vao || c.sau] && c.duong.length && c.duong.every(x => m.o[x.o])) || (loi.push('Dòng cá có ô chưa vẽ'), false));
     if (!m.o[m.to]) loi.push('Chưa có tổ'); if (!m.o[m.tu]) loi.push('Chưa có chỗ xuất phát');
-    m.loi = loi; m.xa = {}; for (const id of m.thu) m.xa[id] = _do(m, id);
+    m.loi = loi; m.xa = lap(m);
     return m;
   }
   function viet(m) {
@@ -78,6 +78,7 @@ var Luat = (function () {
   }
   const khoa = (m, id) => m.o[id].dat === 'khoa';
   function _do(m, tu) { const f = { [tu]: 0 }, q = [tu]; while (q.length) { const h = q.shift(); if (khoa(m, h)) continue; for (const k of m.o[h].loi) if (!(k in f)) { f[k] = f[h] + 1; q.push(k); } } return f; }
+  const lap = m => Object.fromEntries(m.thu.map(id => [id, _do(m, id)])); // bảng quãng cách giữa mọi cặp ô
   const xa = (m, a, b) => m.xa[a][b] ?? 99;
   function duong(m, a, b) { const r = []; let h = a; while (h !== b) { const k = m.o[h].loi.find(x => xa(m, x, b) < xa(m, h, b)); if (!k) return []; r.push(k); h = k; } return r; }
 
@@ -246,6 +247,6 @@ var Luat = (function () {
     }
     return { duong: null, thu, het: true };
   }
-  return { giai, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, quaio, du, xa, khoa, thanCua };
+  return { giai, lap, CHISO, QUAI, may, ket, bua, tre, nuoi, DAT, THAN, DANG, SO, CHIEU, doc, viet, dau, chep, can, di, nuocDi, chon, viecCon, nham, doi, quaio, du, xa, khoa, thanCua };
 })();
 if (typeof module !== 'undefined') module.exports = Luat;
