@@ -43,6 +43,7 @@ backlog task edit <số> -s "In Progress" --plan "3 tới 5 bước ngắn"
 
 ## 4. Làm
 
+- Việc đổi thứ nhìn thấy trên màn hình thì dừng ở ảnh vẽ thử, đưa người thiết kế duyệt trước, theo mục Luật đứng đầu của `CLAUDE.md`.
 - Luật chơi vào `game/systems/`, số vào `game/data/`, test vào `game/tests/`.
 - Viết test cho luật trước, dựng màn hình sau.
 - Nảy ra ý ngoài phạm vi thì `backlog draft create "..."` rồi làm tiếp.

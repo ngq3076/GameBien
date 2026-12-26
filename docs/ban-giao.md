@@ -11,14 +11,17 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.1, thấy dòng nước
+## Vừa xong: 5.2.1 và 5.2.2, thấy dòng nước
 
-Nguyên văn: "k có hướng dòng chảy của nước nên cảm giác không biết tính toán như nào. thay vì đến tận nơi rồi rê chuột thì bây giờ có vài đường mờ mờ để biểu thị dòng chảy của nước thì tốt".
+Nguyên văn lần một: "k có hướng dòng chảy của nước nên cảm giác không biết tính toán như nào. thay vì đến tận nơi rồi rê chuột thì bây giờ có vài đường mờ mờ để biểu thị dòng chảy của nước thì tốt".
 
-- `ui/current_view.gd` dựng cả bản đồ thành một lưới lúc vào màn (chừng 15 phần nghìn giây), `current.gdshader` cho vệt chạy. Hướng lấy từ `board.flows_to`, không có bản chép nào khác.
-- Muốn đậm nhạt hơn thì sửa `CALM`, `BRIGHT`. Muốn thưa hay dày thì sửa `PER_AREA`.
+Nguyên văn lần hai, sau 5.2.1: "nhìn luồng nước quá sáng giống như con j bơi vậy, và nó quá đều quá dày đặc, chỉ cần vài đường mỏng mờ mờ xuất hiện rồi biến mất là được rồi".
+
+- `ui/current_view.gd` dựng sẵn bảy đường cho mỗi ô, mỗi lúc chỉ cho một đường hiện. `_live` lo hiện, nghỉ, đổi đường. `current.gdshader` chỉ vẽ đường đang được chọn. Hướng lấy từ `board.flows_to`, không có bản chép nào khác.
+- Đậm nhạt: `CALM`, `BRIGHT`, `MARKED`. Thưa hay dày: `LIFE` và `REST`. `PER_AREA` phải bằng số trong shader.
+- Đừng vẽ lại thứ có đầu có đuôi mà chạy: trông như con vật.
+- **Từ đây, đổi hình thì đưa ảnh cho người thiết kế duyệt trước (D-062, đầu `CLAUDE.md`).** Mốc 5.3 có vùng mới nên bắt đầu bằng ảnh vẽ thử, chưa viết code.
 - Màu đỏ, tím hỏi `BloodView.lying()`, tức là vết đang thấy trên màn hình chứ không phải sổ, vì lúc diễn sổ đã đi trước (L-012).
-- Màu cộng dồn thì chỗ hai dòng gặp nhau trắng xóa, nên shader trộn màu thường. Nước đứng mà vẽ tròn đều thì trông như vòng của nút bấm, nên phải cho méo.
 
 ## Vừa xong: mốc 5.2, luồng chơi cho rõ
 

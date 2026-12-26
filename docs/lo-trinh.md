@@ -6,7 +6,8 @@
 
 **Vừa xong 5.2: thấy Kẻ Nuốt trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Mốc kế tiếp là 5.3 Rừng Tảo Trôi, nhưng nên chờ người thiết kế chơi 5.2 và nói đã biết mình đang làm gì chưa rồi mới bắt đầu.**
 
-- **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Giờ biển có vệt mờ luôn hiện, xem [Vết trong nước](features/vet-nuoc/design.md).
+- **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
+- **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
 - Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
@@ -48,6 +49,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.1 Hàm Cát và Hoa Nọc | 69 | Đủ năm phái, bốn đội khác nhau ra trận, có lý do chơi vòng hai | `ban-5.1` |
 | ✓ | 5.2 Luồng chơi cho rõ | 70 tới 77 | Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn của nó | `ban-5.2` |
 | ✓ | 5.2.1 Thấy dòng nước | 78 | Vệt mờ trên biển cho biết nước chảy đi đâu, máu trôi tới đâu | `ban-5.2.1` |
+| ✓ | 5.2.2 Dòng nước mờ và thưa | 79 | Vài đường mảnh hiện rồi tan, thay cho vệt sáng chạy khắp biển | `ban-5.2.2` |
 | ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
@@ -55,6 +57,7 @@ Hai việc lặt vặt không chặn đường chính: cài công cụ trên má
 
 ## Mỗi khi xong một mốc
 
+0. Mốc có đổi hình thì hình đã được người thiết kế duyệt từ trước (D-062).
 1. `python tools/kiem_tra.py` báo 0 hỏng. Có phần nhìn thấy được thì qua `soi-game` và `python tools/dong_goi.py`.
 2. Ở trang này: đổi dấu của mốc vừa xong, dời ▶, sửa mục Đang ở đây. Cập nhật [Bàn giao](ban-giao.md).
 3. Commit, tên bắt đầu bằng tên mốc, rồi `git tag -a <dấu mốc> -m "<ra được gì>"`.
@@ -102,7 +105,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | Nhánh | Ý | Rẽ từ | Tình trạng |
 |---|---|---|---|
 | `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Đã nhập vào `main` ở mốc 5.2 |
-| `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1 |
+| `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1 và 5.2.2 |
 
 ## Chờ người thiết kế quyết
 
