@@ -68,6 +68,7 @@ func setup(many: int) -> void:
 	_wide = _add_button(looked_wide.emit)
 	_recall = _add_button(recalled.emit)
 	_ask = _add_button(asked.emit)
+	thinking(false)
 	skill = _add_button(skilled.emit)
 	skill.custom_minimum_size.y = 54.0
 

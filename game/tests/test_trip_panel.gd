@@ -45,3 +45,16 @@ func test_the_panel_follows_blind_walks() -> bool:
 				if state.groups[0].body != "" and state.groups[0].aim == "":
 					turn.kins.choose(state.groups[0], turn.kins.paths(state.groups[0])[number % turn.kins.paths(state.groups[0]).size()])
 	return true
+
+
+## Mở lại game đúng lúc đang chọn ngả thì bảng hiện trước khi tới lượt: nút nào hiện cũng phải có chữ rồi.
+func test_no_button_is_blank_before_the_first_turn() -> bool:
+	var turn := Sample.trip("crawler")
+	var state := turn.start()
+	var panel := TripPanel.new()
+	panel.setup(4)
+	panel.show_state(turn, state, Tip.new(), false, false)
+	for button: Button in panel.side.get_children():
+		ok(not button.visible or button.text != "", "nút thứ %d có chữ" % button.get_index())
+	panel.free()
+	return true

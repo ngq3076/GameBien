@@ -187,13 +187,13 @@ func _who_is_where() -> Array[Dictionary]:
 	for pack: LeechPackView in _stage.packs.values():
 		_note(found, "hunter", pack.middle(), 95.0)
 	var clouds: Dictionary[String, Vector3] = {}
+	# Vệt máu của cá và dải máu trong cảnh truyện chỉ để nhìn, người chơi không phải tính tới
 	for puff in _stage.blood._puffs:
-		if puff.target > 0.0 and puff.area != "trail":
+		if puff.target > 0.0 and not puff.area in ["trail", "stream"]:
 			var sum: Vector3 = clouds.get(puff.area, Vector3.ZERO)
 			clouds[puff.area] = sum + Vector3(puff.at.x, puff.at.y, 1.0)
 	for area in clouds:
-		# Kẻ Nuốt nằm đè lên Cửa Vực thì máu ở đó khuất dưới đầu nó, đúng như ý đồ của cảnh
-		if clouds[area].z >= 17.0 and not (area == "abyss_door" and _stage.boss != null):
+		if clouds[area].z >= 17.0:
 			_note(found, "blood", Vector2(clouds[area].x, clouds[area].y) / clouds[area].z, 85.0)
 	return found
 
