@@ -1,6 +1,6 @@
 shader_type canvas_item;
 render_mode unshaded, blend_mix;
-// Dòng nước: một đường mảnh hiện dần theo chiều nước chảy, rồi tan dần từ phía đầu nguồn.
+// Dòng nước: một chùm sợi mảnh hiện dần theo chiều nước chảy, rồi tan dần từ phía đầu nguồn.
 // Về cuối dòng thì đậm và rộng hơn một chút, để ảnh đứng yên cũng đoán được chiều.
 // Không có đầu sáng, không có đuôi: thứ gì có đầu có đuôi mà chạy thì trông như con vật đang bơi.
 
@@ -17,18 +17,18 @@ varying float life;
 varying float along;
 
 void vertex() {
-	// CUSTOM0: hướng sang ngang, đường thứ mấy tính cả bản đồ, số riêng của đường. UV: quãng đã đi, bên nào. COLOR: r đi được mấy phần, a mờ dần ở hai đầu
+	// CUSTOM0: hướng sang ngang, đường thứ mấy tính cả bản đồ, số riêng của đường. UV: quãng đã đi, bên nào. COLOR: r đi được mấy phần, g hiện trễ, b dày mỏng, a mờ dần ở hai đầu
 	int line = int(CUSTOM0.z + 0.5);
 	int area = line / PER_AREA;
 	vec4 mine = now[area];
 	seed = CUSTOM0.w;
 	paint = tone[area];
-	life = mine.y;
+	life = clamp((mine.y - COLOR.g) / (1.0 - 0.5 * COLOR.g), 0.0, 1.0);
 	along = COLOR.r;
 	fade = COLOR.a * mine.z;
 	float wide = 0.8 + 0.35 * sin(UV.x * 0.011 + seed * 30.0);
 	float sway = sin(UV.x * 0.006 + clock * 0.35 + seed * 40.0) * 9.0;
-	VERTEX += CUSTOM0.xy * (UV.y * max(8.0, 5.5 * thick) * wide + sway);
+	VERTEX += CUSTOM0.xy * (UV.y * max(8.0, 5.5 * thick) * wide * COLOR.b + sway);
 	if (int(mine.x + 0.5) != line - area * PER_AREA || mine.z <= 0.0) {
 		VERTEX = vec2(0.0);
 	}

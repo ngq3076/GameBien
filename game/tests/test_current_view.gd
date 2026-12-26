@@ -57,6 +57,30 @@ func test_lines_never_kink() -> bool:
 	return true
 
 
+## Một đường lẻ thì không giống nước. Phải là chùm, các sợi tách nhau thấy được, mà vẫn đi cùng một ngả và không gãy.
+func test_lines_come_in_bundles() -> bool:
+	for level in LEVELS:
+		var board := Board.new("zone_1", level)
+		var all := CurrentView.threads(board)
+		var bundles: Dictionary[String, Array] = {}
+		for one in CurrentView.strands(all):
+			var points: PackedVector2Array = one.points
+			var to := board.flows_to(one.from)
+			bundles.get_or_add("%s %d" % [one.from, one.index], []).append(one.number)
+			for i in range(1, points.size() - 1):
+				ok(absf((points[i] - points[i - 1]).angle_to(points[i + 1] - points[i])) < 0.7, "sợi %d của %s gãy" % [one.number, one.from])
+			if to != "":
+				var way := board.position(to) - board.position(one.from)
+				ok((points[-1] - points[0]).dot(way) > 0.0 or one.points.size() < 12, "sợi %d của %s chạy ngược" % [one.number, one.from])
+			else:
+				for at in points:
+					ok(at.distance_to(board.position(one.from)) < float(board.areas[one.from].radius) * 1.15, "sợi %d ở %s chạy ra khỏi ô nước đứng" % [one.number, one.from])
+		equal(bundles.size(), all.size(), "đường nào cũng thành chùm")
+		for id: String in bundles:
+			ok(bundles[id].size() >= 5, "chùm %s có %d sợi" % [id, bundles[id].size()])
+	return true
+
+
 ## Người thiết kế chê bản đầu dày, đều và sáng như có con gì đang bơi. Mỗi ô chỉ một đường mờ, hiện rồi tan.
 func test_lines_come_and_go() -> bool:
 	var board := Board.new()

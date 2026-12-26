@@ -152,11 +152,11 @@ Hai vết: Máu từ Bản 1, Độc từ Bản 5 cho chiêu của Hoa Nọc. V�
 
 Người thiết kế chơi 5.2 rồi nói: không thấy hướng nước thì không tính toán được gì, phải tới tận nơi rê chuột. Đúng vậy, vì cả luật dụ Bầy Mút dựa vào hướng nước (D-061).
 
-- **Mỗi ô một đường mờ, hiện rồi tan.** Đường mảnh, mọc dần từ ô đó sang ô mà nước chảy tới, sống chừng 4 tới 6 giây, rồi tan dần từ phía đầu nguồn. Nghỉ 1 tới 3 giây thì hiện một đường khác, không lần nào đúng chỗ cũ. Các ô lệch nhịp nhau, nên trên màn hình lúc nào cũng chỉ có vài đường.
+- **Mỗi ô một chùm sợi mờ, hiện rồi tan.** Chùm có sáu sợi mảnh, dài ngắn và đậm nhạt khác nhau, xòe thưa ở hai đầu và chụm lại một chút ở giữa. Chùm mọc dần từ ô đó sang ô mà nước chảy tới, sống chừng 4 tới 6 giây, rồi tan dần từ phía đầu nguồn. Nghỉ 2 tới 5 giây thì hiện một chùm khác, không lần nào đúng chỗ cũ. Các ô lệch nhịp nhau, nên trên màn hình lúc nào cũng chỉ có vài chùm. Bản 5.2.2 chỉ vẽ một đường lẻ, người thiết kế thấy không giống nước.
 - **Không có đầu, không có đuôi.** Bản 5.2.1 vẽ tám vệt mỗi ô, đầu sáng đuôi thuôn, chạy không nghỉ. Người thiết kế thấy quá sáng, quá dày, quá đều, như có con gì đang bơi. Thứ gì có đầu có đuôi mà chạy thì mắt đọc là con vật.
 - **Nước đứng thì chỉ lượn quanh.** Vũng Ấm, Hố Xoáy và Cửa Vực không có vệt nào chạy ra, nghĩa là máu ở đó không trôi đi đâu.
 - **Máu nhuốm màu dòng nước.** Ô đang có máu thì đường chảy ra từ đó thành đỏ và rõ hơn, có nọc thì tím nhạt. Nhìn là biết mùa sau vết sang ô nào.
-- **Rê chuột vào một ô thì đường của ô đó hiện ngay và ở yên đó**, rõ hơn, kèm mũi tên nhỏ như cũ. Không ai phải ngồi đợi tới lượt nó hiện.
+- **Rê chuột vào một ô thì chùm của ô đó hiện ngay và ở yên đó**, rõ hơn, kèm mũi tên nhỏ như cũ. Không ai phải ngồi đợi tới lượt nó hiện.
 - **Qua mùa thì nước chảy nhanh lên**, cùng lúc máu trôi.
 - Vệt lấy thẳng hướng nước từ `flows_to` của bản đồ, nên không bao giờ nói khác luật. `test_current_view.gd` giữ điều đó. Đổi hướng nước trong file bản đồ thì vệt đổi theo.
 - Vệt nằm sát đáy biển, dưới mọi con vật, chữ và dấu xem trước. Màu nhạt hơn viền các ô bơi tới được.
@@ -169,6 +169,7 @@ Người thiết kế chơi 5.2 rồi nói: không thấy hướng nước thì 
 
 ## History
 
+- 2026-12-26: đường lẻ thành chùm sáu sợi, người thiết kế duyệt kiểu B2 qua phim thử. Bản 5.2.3.
 - 2026-12-26: vệt nước thưa, mảnh, hiện rồi tan. Bản 5.2.2.
 - 2026-12-26: vệt nước luôn hiện trên biển, có máu thì nhuốm đỏ. D-061, bản 5.2.1.
 - 2026-12-25: lên phái cũng để lại máu. Bản 5.2.
