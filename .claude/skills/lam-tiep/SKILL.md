@@ -7,9 +7,9 @@ description: Làm việc kế tiếp trên bảng việc của dự án game nà
 
 Mỗi lần gọi làm đúng một việc, từ lúc nhận tới lúc chạy được.
 
-## 0. Đọc lộ trình và bàn giao
+## 0. Đọc thứ tự ưu tiên, lộ trình và bàn giao
 
-Mở `docs/lo-trinh.md` để biết đang ở mốc nào, rồi `docs/ban-giao.md`. Mục Còn lại còn gì thì làm tiếp từ đó, theo đúng thứ tự, không quét lại cả dự án. Mục đó trống thì sang bước 1.
+Đọc bảng Thứ tự ưu tiên ở đầu `CLAUDE.md`. Mở `docs/lo-trinh.md` để biết đang ở mốc nào, rồi `docs/ban-giao.md`. Mục Còn lại còn gì thì làm tiếp từ đó, theo đúng thứ tự, không quét lại cả dự án. Mục đó trống thì sang bước 1.
 
 ## 1. Chọn việc
 
@@ -33,7 +33,7 @@ Nói một câu cho người thiết kế biết việc này sẽ ra cái gì.
 - Phần Chờ duyệt trong `docs/GDD.md`. Mục nào việc này đụng tới mà chưa chốt thì hỏi chốt luôn.
 - Phần code trong `game/` mà việc này đụng vào.
 
-Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được trả lời thì ghi vào `design.md` trước, viết code sau.
+Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được duyệt thì ghi vào `design.md`, làm bản thử, đợi duyệt lần hai rồi mới viết code.
 
 ## 3. Nhận việc
 
@@ -43,7 +43,7 @@ backlog task edit <số> -s "In Progress" --plan "3 tới 5 bước ngắn"
 
 ## 4. Làm
 
-- Việc đổi thứ nhìn thấy trên màn hình thì dừng ở ảnh vẽ thử, đưa người thiết kế duyệt trước, theo mục Hình thì duyệt trước của `CLAUDE.md`. Mọi việc đổi luật hay game thì đi đủ sáu bước ở mục Luật cao nhất.
+- Việc đổi thứ nhìn thấy trên màn hình thì dừng ở ảnh vẽ thử, đưa người thiết kế duyệt trước, theo Bậc 2 của `CLAUDE.md`. Mọi việc đổi luật hay game thì đi đủ sáu bước ở Bậc 1.
 - Luật chơi vào `game/systems/`, số vào `game/data/`, test vào `game/tests/`.
 - Viết test cho luật trước, dựng màn hình sau.
 - Nảy ra ý ngoài phạm vi thì `backlog draft create "..."` rồi làm tiếp.

@@ -2,9 +2,30 @@
 
 Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godot 4.8, GDScript, chạy trên PC trước. Người dùng là người thiết kế game: nói chuyện bằng tiếng Việt, ngắn, trả lời trước rồi mới giải thích.
 
-## Luật cao nhất: tự tìm cách, nêu, bàn, duyệt, rồi mới sửa
+## Thứ tự ưu tiên
 
-Người thiết kế khóa quy trình này ngày 26/12/2026 (D-081). Nó đứng trên mọi luật khác ở trang này và áp cho **mọi việc**: luật chơi, map, hình, lời, code.
+Đọc bảng này trước khi làm bất cứ việc gì. Người thiết kế bảo xếp lại ngày 26/12/2026 để về sau không sót luật nào (D-089).
+
+- **Hai luật vướng nhau thì bậc trên thắng.** Cùng một bậc thì quyết định mới hơn thắng.
+- **Bậc dưới vẫn bắt buộc.** Thứ tự chỉ để biết làm gì trước và nhường cái nào, không phải để bỏ bớt.
+- **Lời mới của người thiết kế thắng dòng đã ghi.** Nghe xong thì ghi lại thành quyết định mới, đừng để hai nơi nói khác nhau.
+
+| Bậc | Khi | Phải | Nhà của luật |
+|---|---|---|---|
+| **1** | Mọi việc | **Tự tìm cách, nêu, bàn, duyệt lần một, ghi quy tắc, thiết kế, duyệt lần hai, rồi mới sửa** (D-081) | [Bậc 1](#bậc-1-tự-tìm-cách-nêu-bàn-duyệt-rồi-mới-sửa) |
+| **2** | Đổi thứ nhìn thấy trên màn hình | Đưa hình xem, được gật đầu rồi mới làm (D-062) | [Bậc 2](#bậc-2-hình-thì-duyệt-trước-làm-sau) |
+| **3** | Đụng tới điều đã chốt | Không làm trái một quyết định đã chốt mà chưa hỏi | [GDD](docs/GDD.md#quyết-định-decisions) |
+| **4** | Map từ Vùng 2, hay việc nào có nhiều nhóm cùng đi | Đủ luật **cả đàn qua tầng**: đi chung, giúp nhau tốn lượt, mẫu gen, nuôi lại, trinh sát, mùi nước, chỗ nấp cạnh trùm (D-082 tới D-086, D-088). Vùng 1 giữ nguyên | [ca-dan](docs/features/ca-dan/design.md) |
+| **5** | Làm map hay màn mới | Theo đúng [thứ tự làm một map](docs/features/ban-do/design.md#thứ-tự-làm-một-map): **phiếu tối giản** trước (D-070), tách chỗ ở và lối qua (D-068), đủ **mười luật map** (D-087), **sáu chỉ số** đều có việc trên đường đi (D-067) | [ban-do](docs/features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2), [thu-linh](docs/features/thu-linh/design.md#làm-map-mới-thì-điền-bảng-này) |
+| **6** | Đặt chỉ số, làm trận, đội hình | Số nhỏ, vài điểm, không vẽ thanh, chung một phép tính (D-072). Đứng chỗ nào hứng đòn đó (D-073) | [thu-linh](docs/features/thu-linh/design.md#cách-ghi-và-cách-tính), [chien-dau](docs/features/chien-dau/design.md#đứng-chỗ-nào-hứng-đòn-đó) |
+| **7** | Vẽ map, địa hình, hiệu ứng, con vật | Map thật hỗn loạn tự nhiên mà giữ đúng ô nối ô (D-087). Tông tối, vũng nhỏ giữa đáy sâu (D-078). Nhìn là biết đất gì (D-069). Đủ **mọi mức đồ họa**, mức nào cũng đủ thứ để tính đường (D-079) | [ban-do](docs/features/ban-do/design.md#nhìn-ra-địa-hình), [do-hoa](docs/features/do-hoa/design.md) |
+| **8** | Viết chữ người chơi đọc | Giọng u tối biển sâu, dùng skill `viet-loi-game` (D-071) | [giong-ke](docs/features/giong-ke/design.md) |
+
+Bậc 4 tới 8 xếp theo thứ tự làm: sai ở bậc trên thì mọi thứ ở bậc dưới phải làm lại. Thêm luật mới thì đặt nó vào đúng một bậc ở bảng này, luật chi tiết ghi ở nhà của nó.
+
+## Bậc 1: tự tìm cách, nêu, bàn, duyệt, rồi mới sửa
+
+Người thiết kế khóa quy trình này ngày 26/12/2026 (D-081). Áp cho **mọi việc**: luật chơi, map, hình, lời, code.
 
 1. **Tự tìm cách.** Tự soi hết lỗ hổng, câu hỏi mâu thuẫn, tình huống xấu, rồi tự nghĩ cách tối ưu. Thử được bằng máy thì thử. Không đẩy câu hỏi sang người thiết kế khi mình tự nghĩ được.
 2. **Nêu.** Gửi bản phân tích: hiểu ý người thiết kế ra sao, lỗ nào, cách lấp nào, chỗ nào mình muốn sửa khác đi và vì sao.
@@ -13,11 +34,11 @@ Người thiết kế khóa quy trình này ngày 26/12/2026 (D-081). Nó đứn
 5. **Thiết kế, rồi đợi duyệt lần hai.** Làm phiếu, bản vẽ, bản thử theo quy tắc vừa ghi, đưa xem.
 6. **Duyệt lần hai mới sửa game.**
 
-Im lặng không phải là duyệt. Trong lúc đợi thì được phân tích, tính thử, vẽ nháp ở chỗ riêng. Lời giao "tự làm đi" ngày trước không thay được hai lần duyệt này. Sửa lỗi cho game chạy lại đúng như bản đã duyệt thì không phải hỏi.
+Im lặng không phải là duyệt. Trong lúc đợi thì được phân tích, tính thử, vẽ nháp ở chỗ riêng, trừ khi người thiết kế bảo dừng hẳn. Lời giao "tự làm đi" ngày trước không thay được hai lần duyệt này. Sửa lỗi cho game chạy lại đúng như bản đã duyệt thì không phải hỏi.
 
-## Hình thì duyệt trước, làm sau
+## Bậc 2: hình thì duyệt trước, làm sau
 
-Người thiết kế dặn ngày 26/12/2026 (D-062). Luật này đứng ngay sau luật cao nhất ở trên, kể cả khi được giao "tự làm đi".
+Người thiết kế dặn ngày 26/12/2026 (D-062). Áp cả khi được giao "tự làm đi".
 
 Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình cho người thiết kế xem và đợi gật đầu, rồi mới sửa game**. Tính cả màu, ánh sáng, shader, hiệu ứng, chuyển động, sinh vật, bản đồ, bố cục màn, nút, cỡ chữ.
 
@@ -27,25 +48,6 @@ Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình c
 4. Người thiết kế duyệt thì mới làm cho xong. Chê thì sửa bản nháp rồi đưa xem lại.
 
 Trong lúc đợi thì làm việc khác không đụng tới hình. Sửa lỗi mà hình trở lại đúng như bản đã duyệt thì không phải hỏi.
-
-## Làm map mới thì sáu chỉ số phải có việc
-
-Người thiết kế dặn ngày 26/12/2026 (D-067). Nhóm nào cũng có đủ Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản. Từ map thứ hai trở đi, chỉ số ảnh hưởng cả đường đi và đường về, không chỉ trận đánh. **Map chưa trả lời đủ bảng ở [Sáu chỉ số của mỗi nhóm](docs/features/thu-linh/design.md#sáu-chỉ-số-của-mỗi-nhóm) thì chưa được coi là xong.** Map tân thủ (Vùng 1) thì không bật phần đường đi.
-
-## Lõi đã chốt, làm phần nào cũng phải theo
-
-Người thiết kế duyệt ngày 26/12/2026. Trước khi làm map, trận hay viết lời thì đọc dòng tương ứng.
-
-| Khi | Phải | Nhà của luật |
-|---|---|---|
-| Làm map hay màn mới | Làm **phiếu tối giản** trước, đi thử, máy tìm được đường về tổ, rồi mới dựng và vẽ (D-070) | [mo_hinh_map](tools/mo_hinh_map/README.md) |
-| Đặt ô, mồi, quái | Tách **chỗ ở** và **lối qua**. Mỗi thân có đúng hai chỗ ở, phải tới cả hai mới mọc thân. Mồi chỉ có ở chỗ ở (D-068) | [ban-do](docs/features/ban-do/design.md#chỗ-ở-và-lối-qua) |
-| Làm map từ Vùng 2, hay việc gì đụng tới nhiều nhóm cùng đi | Đủ **mười luật map** (D-087), và luật cả đàn, mẫu gen, trinh sát, mùi nước, **chỗ nấp cạnh trùm** (D-082 tới D-086). Vùng 1 giữ nguyên | [ban-do](docs/features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2), [ca-dan](docs/features/ca-dan/design.md) |
-| Vẽ địa hình | Nhìn là biết đất gì, cả map vẫn tối. Vào map có màn hướng dẫn bản đồ (D-069) | [ban-do](docs/features/ban-do/design.md#nhìn-ra-địa-hình) |
-| Vẽ map, hiệu ứng, con vật mới | Thiết kế đủ **mọi mức đồ họa**, từ Rất nhẹ tới Rất cao. Mức nào cũng đủ thứ để tính đường. Thiếu mức là chưa xong (D-079) | [do-hoa](docs/features/do-hoa/design.md) |
-| Đặt chỉ số cho dạng, quái, trùm | Ghi bằng **số nhỏ, vài điểm**, không vẽ thanh, không trần, chung một phép tính (D-072) | [thu-linh](docs/features/thu-linh/design.md#cách-ghi-và-cách-tính) |
-| Làm trận, đội hình | Đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần, thiếu nhóm thì có nhóm gượng đỡ (D-073) | [chien-dau](docs/features/chien-dau/design.md#đứng-chỗ-nào-hứng-đòn-đó) |
-| Viết chữ người chơi đọc | Giọng u tối biển sâu, dùng skill `viet-loi-game` (D-071) | [giong-ke](docs/features/giong-ke/design.md) |
 
 ## Mỗi thứ một nhà
 
@@ -70,10 +72,10 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 ## Cách làm một việc
 
 1. Mỗi phiên một việc. Bắt đầu bằng skill `lam-tiep`, khép bằng `ket-phien`.
-2. Đọc `design.md` của tính năng trước khi viết code. Thiếu số hay thiếu luật thì đề xuất rồi hỏi, không tự điền.
+2. Đọc `design.md` của tính năng trước khi viết code. Thiếu số hay thiếu luật thì đề xuất rồi đợi duyệt theo Bậc 1, không tự điền.
    Việc có phần nhìn hay nghe thì mở thêm `docs/tai-nguyen.md`, nói cho người thiết kế biết kho có món nào hợp, rồi mới làm.
    Cần bất cứ thứ gì thì tìm nguồn mở trước, trong kho rồi trên mạng. Không có món hợp mới tự làm (người thiết kế dặn 2026-12-24). Lấy món nào thì xem giấy phép và ghi vào bảng Đã lấy ra dùng.
-3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`.
+3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`, vẫn đủ hai lần duyệt.
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
    Trước khi giao bản cho người thiết kế thì chạy thêm `python tools/kiem_sau.py`, cũng phải 0 hỏng.
    Gặp lỗi thì đi đủ sáu bước ở `docs/kiem-thu.md`. Màn mới thì viết mục Tình huống xấu trước khi viết code.

@@ -1,8 +1,10 @@
 # Game Biển: sổ thiết kế
 
-**Version:** 0.10 · **Updated:** 2026-12-26 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
+**Version:** 0.11 · **Updated:** 2026-12-26 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
 
 Tên game là tên tạm. Trang này chỉ nói game là gì, bản đầu gồm những gì, và chỉ đường tới từng tính năng. Luật và con số nằm trong `design.md` của tính năng đó. Thứ để dành cho các chương sau nằm trong [Kho](kho.md).
+
+**Trước khi đổi bất cứ điều gì, đọc [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên).**
 
 Thư mục này là bản chính. Bản trên web để đọc và duyệt: [Thiết kế game](https://claude.ai/artifact/TqNZ68VQbFRodzZdKMnZYE).
 
@@ -248,7 +250,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-077 | 2026-12-26 | Map mới phải được phép tính nói "chắc chắn đi được" cho mọi dạng, và đủ rối: không ô cụt, không chỗ thắt, từ mười vòng lối trở lên. Số của trùm mới cũng chọn bằng phép tính trước, đo bằng trận thật sau. Claude tự tìm cách, người thiết kế giao | Chơi thử nhiều lần. Chỉ dựa vào máy đi thử hết mọi cách | Người thiết kế muốn đỡ phải test. Tránh được mùi thì quái chỉ còn là lịch biết trước, nên chứng minh được | [toan-map](features/ban-do/toan-map.md) |
 | D-078 | 2026-12-26 | Map lấy tông của bản 5.2.5 làm gốc: một vũng nhỏ giữa đáy sâu. Vũng và lối đi giữ ánh sáng, vách đá quanh đó chìm vào nước xanh đen, cát dịu và bớt vàng, không chỗ nào chói. Người thiết kế xem hai kiểu và chọn kiểu B | Sáng đều như bản cũ | Người thiết kế cần sự u tối của bản cũ và cảm giác một vùng nước nhỏ sâu dưới biển. Chỗ đi được sáng hơn chỗ không đi được nên nhìn là biết lối | [ban-do](features/ban-do/design.md) |
 | D-079 | 2026-12-26 | Đồ họa có năm mức cộng Theo máy và Tự chọn. Map, hiệu ứng, con vật mới nào cũng phải thiết kế đủ mọi mức, mức thấp chỉ bớt phần đẹp chứ không bớt thứ để tính đường | Chỉ hạ độ nét như trước 5.2.9 | Người thiết kế sợ máy yếu gặp lỗi hình, và muốn máy mạnh được đẹp hơn. Đo thấy chỉ hạ nét thì bớt được bốn phần mười | [do-hoa](features/do-hoa/design.md) |
-| D-080 | 2026-12-26 | Vùng 2 là ba tầng nối nhau, mỗi thân đi cả ba, 71 tới 80 mùa một nhóm. Tầng chia thành khu, sang khu khác chỉ có cửa riêng của từng thân và phải dùng chiêu. Map từ đây do máy tính đường trước rồi mới dựng: chắc chắn đi được, không dùng chiêu thì không qua, ít nhất bốn cách giải, không ô thừa. Thay phần ba chuyến dời tổ của D-076 và phần đếm vòng lối của D-077 | Thêm lối, thêm vòng vào map một màn | Người thiết kế thấy map cũ chồng chéo mà bốn mùa đã xong. Thêm lối chỉ thêm đường tắt, vách mới làm đường dài ra và mỗi thân một đường | [vung-2](features/ban-do/vung-2.md), [toan-map](features/ban-do/toan-map.md) |
+| D-080 | 2026-12-26 | Vùng 2 là ba tầng nối nhau, mỗi thân đi cả ba, 71 tới 80 mùa một nhóm. Tầng chia thành khu, sang khu khác chỉ có cửa riêng của từng thân và phải dùng chiêu. Map từ đây do máy tính đường trước rồi mới dựng: chắc chắn đi được, không dùng chiêu thì không qua, ít nhất bốn cách giải, không ô thừa. Chín phiếu và số mùa ở đây đã thay bằng D-088. Thay phần ba chuyến dời tổ của D-076 và phần đếm vòng lối của D-077 | Thêm lối, thêm vòng vào map một màn | Người thiết kế thấy map cũ chồng chéo mà bốn mùa đã xong. Thêm lối chỉ thêm đường tắt, vách mới làm đường dài ra và mỗi thân một đường | [vung-2](features/ban-do/vung-2.md), [toan-map](features/ban-do/toan-map.md) |
 | D-081 | 2026-12-26 | Quy trình cao nhất cho mọi việc: tự tìm cách, nêu, bàn, duyệt rồi mới cập nhật quy tắc, thiết kế, duyệt lần hai rồi mới sửa game | Tự làm luôn rồi báo sau | Người thiết kế khóa quy trình này để không phải sửa lại nhiều thứ, và để luật mới được bàn kỹ trước khi vào game | [CLAUDE.md](../CLAUDE.md) |
 | D-082 | 2026-12-26 | Từ Vùng 2, cả đàn bơi chung một khối, tách nhiều nhất hai đoàn, mỗi mùa mỗi đoàn một việc. Giúp nhau là dùng chiêu và tốn trọn lượt. Thay phần từng nhóm một của D-076 | Lần lượt từng nhóm. Giúp nhau miễn phí | Đi lần lượt thì hai nhóm kia không có việc gì. Người thiết kế muốn giúp nhau cũng phải tính vào lượt | [ca-dan](features/ca-dan/design.md) |
 | D-083 | 2026-12-26 | Dạng đã mất thì nuôi lại theo ba đường: tại tầng, rút từ mẫu gen, lùi về map cũ. Mẫu gen đếm một lần khi tới mỗi tầng, cứ 4 con sống là 1 mẫu, hết tầng thì hỏng | Giữ một con ở nhà làm giống. Kho gen giữ mãi | Gen phải còn mới và chỉ con sống mới cho được. Mẫu có hạn thì nuôi đông trước khi xuống tầng mới có nghĩa | [ca-dan](features/ca-dan/design.md) |
@@ -256,6 +258,8 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-085 | 2026-12-26 | Mùi nước: ở một tầng càng lâu thì quái càng thức nhiều, nhiều nhất ba mốc | Đói thì mất con. Mồi có hạn. Chấm điểm | Phải có thứ khiến mùa đắt lên thì mọi cái giá tính bằng mùa mới là giá. Đói và mồi có hạn dễ thua dồn thua | [ca-dan](features/ca-dan/design.md) |
 | D-086 | 2026-12-26 | Map có trùm chắn lối thì phải có chỗ nấp cho đoàn tới trước: hốc ngay trong vực trùm, ô trú cạnh vực, hoặc cả hai, máy bốc theo từng map | Bắt cả đàn tới cùng lúc mới gặp trùm | Người thiết kế nêu: đoàn tới trước mà thiếu dạng thì không dọn được trùm và không có chỗ ở | [ca-dan](features/ca-dan/design.md) |
 | D-087 | 2026-12-26 | Bản tinh gọn ngay ngắn, map thật phải hỗn loạn tự nhiên mà giữ đúng ô nối ô. Mười luật map mới. Ba tầng Vùng 2 dựng lại cho dài hơn, chừng 30, 40, 50 mùa cho cả đàn, sửa D-080 | Dựng map thật theo đúng lưới của phiếu | Map thẳng hàng thì không thật và không huyền bí. Cả đàn đi chung thì ba tầng cũ chỉ còn 22 tới 25 mùa | [ban-do](features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2) |
+| D-088 | 2026-12-26 | Người thiết kế duyệt lần hai bản bốn của Vùng 2: ba tầng 26, 34, 41 ô cho cả đàn, thay chín phiếu của D-080. Chốt thêm: nút Vào trận khóa tới khi đủ ba thân và đủ con; máu loang vào vực thì mỗi nhóm trong hốc mất một con; thua thì lùi về chỗ nấp; xác còn ấm chỉ bớt mồi, vẫn tốn một mẫu gen; tới ô có mồi là ăn luôn trong mùa đó | Xác thay được mẫu gen. Thua thì về đầu vùng. Ăn tốn một mùa riêng | Xác thay được mẫu thì mẫu hết giá trị. Chỗ nấp phải có ích cả sau trận thua | [ca-dan](features/ca-dan/design.md), [vung-2](features/ban-do/vung-2.md) |
+| D-089 | 2026-12-26 | Mọi luật nằm trong một bảng thứ tự ưu tiên tám bậc ở đầu `CLAUDE.md`. Bậc trên thắng bậc dưới, bậc nào cũng bắt buộc. Làm map thì theo chín bước cố định, mười luật map có thứ tự giữ khi kéo ngược nhau | Để mỗi luật một mục, không nói cái nào trước | Người thiết kế yêu cầu xếp đúng độ ưu tiên để về sau không bỏ sót | [CLAUDE.md](../CLAUDE.md#thứ-tự-ưu-tiên), [ban-do](features/ban-do/design.md#thứ-tự-làm-một-map) |
 
 ## Chờ duyệt
 
@@ -265,7 +269,6 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 |---|---|---|
 | 5.2 | Mọi con số của ba chuyến nuôi: điều kiện của từng dạng 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
 | 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
-| 5.3 | Phần Claude bổ sung cho chỗ nấp cạnh trùm: nút Vào trận khóa tới khi đủ, trong hốc không được làm loang máu, thua thì lùi về chỗ nấp | [ca-dan](features/ca-dan/design.md) |
 | 5.2.7 | Luật đoán lệnh và Máu mới của Kẻ Nuốt (D-075) | [chien-dau](features/chien-dau/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
@@ -297,6 +300,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.11 (2026-12-26):** duyệt lần hai luật cả đàn và ba tầng bản bốn của Vùng 2 (D-088). Một bảng thứ tự ưu tiên cho mọi luật, chín bước làm một map (D-089). Chưa vẽ, chưa vào game.
 
 **0.10 (2026-12-26):** cả đàn đi chung, mẫu gen, trinh sát, mùi nước, chỗ nấp cạnh trùm, luật bố cục map thật. D-082 tới D-087, trang mới [Cả đàn qua tầng](features/ca-dan/design.md). Chưa vào game.
 

@@ -103,7 +103,16 @@ Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở tran
 
 ## Luật cho mọi map từ Vùng 2
 
-Người thiết kế duyệt ngày 26/12/2026 (D-087). Mỗi luật có người canh: máy kiểm trên phiếu, hoặc mắt người lúc duyệt hình.
+Người thiết kế duyệt ngày 26/12/2026 (D-087). **Cả mười đều phải đạt.** Luật 5 tới 10 máy kiểm trên phiếu: `node tools/mo_hinh_map/dan_kiem.js map-2-dan`. Luật 1 tới 4 thì mắt người canh lúc duyệt hình.
+
+Hai luật kéo ngược nhau thì sửa map cho tới khi đạt cả hai. Trong lúc sửa, lo theo thứ tự này:
+
+1. **Không bao giờ kẹt:** luật 7, rồi luật 6.
+2. **Luôn còn đường an toàn:** luật 8.
+3. **Có chỗ nấp cạnh trùm:** luật 10.
+4. **Trinh sát xong có nhiều lối đáng chọn:** luật 9. Người thiết kế dặn phần này phải được ưu tiên khi thiết kế map, nên không được bỏ để lấy map đẹp hơn hay ngắn hơn.
+5. **Có đất để nuôi lại:** luật 5.
+6. **Bố cục tự nhiên:** luật 1 tới 4. Làm sau cùng vì nó không được đổi ô nào nối ô nào.
 
 **Bố cục map thật.** Phiếu thì ngay ngắn cho dễ tính. Map thật thì **không được thẳng đuột theo hàng**: phải hỗn loạn tự nhiên, gợi huyền bí, mà vẫn giữ đúng ô nào nối ô nào, cửa, nước, mồi, quái.
 
@@ -121,9 +130,27 @@ Người thiết kế duyệt ngày 26/12/2026 (D-087). Mỗi luật có ngườ
 9. Đội trinh sát mở xong thì ít nhất hai trong ba lối đáng chọn: quay về, nằm chờ, đi song song. Muốn vậy phải có chỗ nấp gần đường đàn đi, và cửa giữ sẵn từ bên kia thì đàn lợi hẳn. Lối nào luôn thắng thì sửa map.
 10. Có trùm chắn lối thì phải có [chỗ nấp cạnh trùm](../ca-dan/design.md#chỗ-nấp-cạnh-trùm): hốc trong vực trùm, ô trú cạnh vực, hoặc cả hai. Khu của trùm làm to hơn các khu khác. Máy bốc kiểu nào, đừng map nào cũng một kiểu.
 
+## Thứ tự làm một map
+
+Áp cho mọi map và mọi tầng từ Vùng 2. Xong bước trên mới sang bước dưới. Hai chỗ có chữ **duyệt** thì dừng lại đợi.
+
+1. **Đọc luật** [Cả đàn qua tầng](../ca-dan/design.md) và mười luật ở trên.
+2. **Dựng phiếu tối giản** (D-070): ngay ngắn, tách [chỗ ở và lối qua](#chỗ-ở-và-lối-qua) (D-068), chia khu, cửa riêng, có trùm thì bốc kiểu chỗ nấp. Máy tính đường trước, không vẽ gì ở bước này.
+3. **Máy soát phiếu:** luật 5 tới 10, đường êm cho mọi đội hình dạng, ít nhất bốn cách qua khác nhau, mốc Mùi nước.
+4. **Điền bảng [sáu chỉ số](../thu-linh/design.md#làm-map-mới-thì-điền-bảng-này)** (D-067): chỉ số nào cũng có việc, thân nào cũng có chặng giỏi và chặng kém.
+5. **Trang đi thử, đợi duyệt phiếu.**
+6. **Vẽ thử map thật, đợi duyệt hình** (D-062): hỗn loạn tự nhiên theo luật 1 tới 4, tông tối (D-078), nhìn ra địa hình (D-069), đủ mọi mức đồ họa (D-079).
+7. **Đưa vào game**, cho mô hình và game đi cùng đường, lệch 0 mới xong.
+8. **Viết lời và màn hướng dẫn đầu map** theo [giọng kể](../giong-ke/design.md) (D-071): chỉ số ảnh hưởng đường đi ra sao, chọn đội trinh sát thế nào.
+9. **Kiểm đủ sáu cửa** ở [Kiểm thử](../../kiem-thu.md) rồi mới giao.
+
+Vùng 2 đã xong bước 5, đang dừng trước bước 6.
+
 ## Công thức để thêm một vùng
 
 Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn, không phải sửa luật.
+
+Từng map trong vùng làm theo [thứ tự làm một map](#thứ-tự-làm-một-map).
 
 **Bước đầu tiên là phiếu tối giản (D-070).** Viết phiếu, đi thử, để máy tìm đường ngắn nhất. Phiếu chưa đi được từ đầu tới tổ thì chưa vẽ gì. Cách viết ở [Mô hình map tối giản](../../../tools/mo_hinh_map/README.md). Người thiết kế gửi phiếu thì dựng đúng theo phiếu, thấy lỗ hổng thì báo lại trước khi dựng.
 
@@ -141,6 +168,7 @@ Mỗi vùng cần đúng chừng này:
 
 ## History
 
+- 2026-12-26: xếp thứ tự ưu tiên cho mười luật và thứ tự chín bước làm một map (D-089). Phiếu bản bốn của Vùng 2 đã duyệt (D-088).
 - 2026-12-26: mười luật map từ Vùng 2 (D-087), thay dòng 16 ô trong công thức.
 - 2026-12-26: Vùng 2 thành ba tầng, chia khu, có cửa riêng cho từng thân (D-080). Mới là phiếu.
 - 2026-12-26: phiếu và đường qua màn của Vùng 2 (D-076), chưa vào game.

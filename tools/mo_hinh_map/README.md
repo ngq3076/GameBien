@@ -59,7 +59,9 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 
 Luật và phiếu mẫu của Vùng 1 ở đây theo bản 5.2.6. Ba kiểu dời, tầng, lớn và cửa riêng chưa có trong game nên chưa so được, vào game rồi thì thêm vào `so.js`. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.
 
-## Cả đàn qua tầng (bản bốn, chờ duyệt lần hai)
+## Cả đàn qua tầng (bản bốn)
+
+Người thiết kế đã duyệt cả hai lần (D-088), chưa vào game. Trang bấm được: https://claude.ai/artifact/LcacUQiJPmPeWGRFECPyBs
 
 Luật ở [ca-dan/design.md](../../docs/features/ca-dan/design.md). Phiếu ở `map-2-dan/`: `t1` tới `t3` là ba tầng, `v1` là Vùng 1 đi ngược để lùi về nuôi lại.
 

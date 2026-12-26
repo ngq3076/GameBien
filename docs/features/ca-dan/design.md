@@ -2,7 +2,9 @@
 
 **Status:** designed · **Updated:** 2026-12-26 · [GDD](../../GDD.md) · [Bản đồ](../ban-do/design.md) · [Vùng 2](../ban-do/vung-2.md)
 
-Luật cho mọi map từ Vùng 2 trở đi: nhiều nhóm đi cùng lúc, mất dạng thì nuôi lại, map tối phải cử đội đi mở, và tới trước trùm thì nấp ở đâu. Vùng 1 là map tân thủ, giữ nguyên. Người thiết kế duyệt ngày 26/12/2026 (D-082 tới D-087). Chưa vào game: còn phiếu, mô hình và lần duyệt thứ hai.
+Luật cho mọi map từ Vùng 2 trở đi: nhiều nhóm đi cùng lúc, mất dạng thì nuôi lại, map tối phải cử đội đi mở, và tới trước trùm thì nấp ở đâu. Vùng 1 là map tân thủ, giữ nguyên. Người thiết kế duyệt cả hai lần ngày 26/12/2026 (D-082 tới D-088). **Chưa vào game**, và chưa bắt đầu khi người thiết kế chưa bảo.
+
+Khi làm map hay làm màn, luật ở trang này đứng trên mọi luật bố cục và hình, xem [Thứ tự ưu tiên](../../../CLAUDE.md#thứ-tự-ưu-tiên). Đi thử cả ba tầng: [trang Cả đàn qua tầng](https://claude.ai/artifact/LcacUQiJPmPeWGRFECPyBs). Phiếu, mô hình và máy soát ở [mo_hinh_map](../../../tools/mo_hinh_map/README.md#cả-đàn-qua-tầng-bản-bốn).
 
 **Gọi tên bậc trên đường đi.** Bậc 1 là con trơn, chưa có thân. Bậc 2 là thân: Vòm, Lướt, Trườn. Bậc 3 là dạng, có chiêu. Bậc 4 là lần lớn lên ở đáy rừng. Cây bốn bậc của cả loài ở trang [Tiến hóa](../tien-hoa/design.md) đếm khác, đừng lẫn hai bảng.
 
@@ -14,12 +16,13 @@ Luật cho mọi map từ Vùng 2 trở đi: nhiều nhóm đi cùng lúc, mất
 4. **Vỡ sáng.** Mở đủ thì một con tự vỡ, cả map sáng lóa lên rồi dịu xuống, từ đó lối đi thấy rõ.
 5. **Xem lại bản đồ.** Nơi sống của từng thân, cửa, dòng nước, quái, chỗ nấp, nơi nuôi lại được dạng đã mất. Mở lại lúc nào cũng được.
 6. **Cả đàn đi.** Vừa đi vừa đón đội trinh sát, ăn đủ, nuôi lại nhóm đã mất.
-7. **Qua cửa xuống.** Mỗi nhóm còn sống phải ăn ở đủ hai nơi sống của mình và đủ số con cửa đòi. Nhóm vừa nuôi lại ở tầng này chỉ cần 4 con.
+7. **Qua cửa xuống.** Mỗi nhóm còn sống phải ăn ở đủ hai nơi sống của mình và đủ số con cửa đòi. Nhóm vừa nuôi lại ở tầng này chỉ cần 4 con. Tầng có trùm thì thay cửa xuống bằng nút Vào trận, xem [Chỗ nấp cạnh trùm](#chỗ-nấp-cạnh-trùm).
 
 ## Cả đàn di chuyển
 
 - Bơi chung một khối. Tách được thành **nhiều nhất hai đoàn**, gặp nhau ở một ô thì nhập lại.
-- Mỗi mùa mỗi đoàn làm **đúng một việc**: bơi một ô, ăn, dùng chiêu, hoặc nằm yên. Đoàn không có lệnh thì nằm yên.
+- Mỗi mùa mỗi đoàn làm **đúng một việc**: bơi một ô, dùng chiêu, hoặc nằm yên. Đoàn không có lệnh thì nằm yên.
+- **Ăn không tốn lượt riêng.** Tới ô có mồi là ăn luôn trong mùa đó, nằm lại thì mùa sau ăn tiếp. Mồi có vỏ thì phải cạy trước nếu Công chưa đủ (D-088).
 - Con trơn và con mới có thân thì bám theo đoàn mà qua cửa.
 
 | Đi chung thì | Tính theo |
@@ -74,7 +77,7 @@ Chỉ nuôi lại được dạng không còn con nào, mỗi lúc một dạng.
 - Con trơn chỉ cần **sống** một mùa ở mỗi nơi của thân đó, không bắt phải ăn. Có thân rồi thì làm việc lên dạng như [Nuôi đàn](../nuoi-dan/design.md#chọn-dạng). Lột xác vẫn loang máu, vẫn đánh thức quái.
 - Lên tới bậc 2 thì được chọn dạng khác cùng thân, kể cả dạng chưa từng nuôi.
 - Con trơn không có chiêu, không đứng mũi. Chết thì làm lại.
-- **Xác còn ấm:** nhóm chết hết để lại xác 5 mùa tại chỗ. Đàn tới ăn kịp thì rút dạng đó chỉ tốn 2 mồi thay vì 5.
+- **Xác còn ấm:** nhóm chết hết để lại xác 5 mùa tại chỗ. Đàn tới ăn kịp thì rút dạng đó chỉ tốn 2 mồi thay vì 5. Xác chỉ bớt mồi, **vẫn tốn 1 mẫu gen** (D-088). Hết mẫu thì xác không giúp được gì.
 
 ### Lùi về map cũ
 
@@ -125,7 +128,13 @@ Chỉ nuôi lại được dạng không còn con nào, mỗi lúc một dạng.
 
 ## Mùi nước
 
-Không có gì khiến mùa trở nên đắt thì mọi cái giá tính bằng mùa đều là miễn phí. Vì vậy ở một tầng càng lâu, mùi đàn càng đậm. Qua mỗi mốc, Bầy Mút thức thêm **1 mùa mỗi giấc**, nhiều nhất **3 mốc**. Mốc nháp: 40, 70, 100 mùa, đo lại theo độ dài từng tầng.
+Không có gì khiến mùa trở nên đắt thì mọi cái giá tính bằng mùa đều là miễn phí. Vì vậy ở một tầng càng lâu, mùi đàn càng đậm. Qua mỗi mốc, Bầy Mút thức thêm **1 mùa mỗi giấc**, nhiều nhất **3 mốc**. Mốc đặt theo độ dài từng tầng và ghi trong phiếu. Ba tầng Vùng 2:
+
+| Tầng | Mốc 1 | Mốc 2 | Mốc 3 |
+| --- | --- | --- | --- |
+| 1. Mái Tán | mùa 45 | 65 | 85 |
+| 2. Lưng Rừng | mùa 60 | 90 | 120 |
+| 3. Lòng Rễ | mùa 80 | 120 | 160 |
 
 - Đếm cả lúc trinh sát, lúc chờ đội và lúc nấp cạnh trùm. Sang tầng mới thì về không.
 - Màn hình có một thanh nhỏ, ghi còn mấy mùa tới mốc sau.
@@ -141,15 +150,19 @@ Người thiết kế nêu ngày 26/12/2026: trùm chắn lối sang vùng sau, 
 | **Ô trú cạnh vực** | Một ô an toàn sát khu của trùm | Quái không vào được |
 | **Cả hai** | Hốc cho đoàn tới trước, ô trú cho đoàn tới sau | Cả hai điều trên |
 
-Phần dưới là Claude bổ sung cho khỏi hở, **chờ duyệt lần hai**:
+Người thiết kế duyệt thêm những điều sau ở lần duyệt thứ hai (D-088):
 
 - **Đủ chỗ** cho mọi nhóm, thân nào cũng vào được. Hốc chỉ hợp một thân thì đoàn tới trước mà khác thân sẽ chết oan.
-- **Trùm nằm im** cho tới khi người chơi bấm Vào trận. Nút chỉ sáng khi đã có đủ ba thân, mỗi nhóm ít nhất 4 con. Thiếu gì thì nút ghi rõ thiếu nấy.
-- **Trong hốc thì không ăn, không dùng chiêu, không lột xác.** Máu loang trong vực là trùm quẫy, mỗi nhóm đang nấp mất một con. Ô trú thì máu không loang vào vực, nên không sợ.
-- **Gần chỗ nấp phải có mồi**, cách nhiều nhất ba ô, để còn nuôi lại từ đó.
+- **Trùm nằm im** cho tới khi người chơi bấm Vào trận.
+- **Nút Vào trận khóa tới khi đủ cả:** đủ ba thân; mỗi nhóm đủ số con như cửa xuống của tầng đó (ở Lòng Rễ là 8), nhóm vừa nuôi lại thì 4; nhóm nào cũng đã ăn đủ hai nơi sống; mọi đoàn đã ở chỗ nấp; không còn dạng nào đang nuôi dở. Thiếu gì thì nút ghi rõ thiếu nấy.
+- **Trong hốc thì không ăn, không dùng chiêu, không lột xác.**
+- **Máu loang vào vực thì trùm quẫy**, mỗi nhóm đang nấp trong hốc mất một con. Ô trú thì máu không loang vào vực, nên không sợ.
+- **Gần chỗ nấp phải có mồi**, cách nhiều nhất ba ô, để còn nuôi lại từ đó. Mồi nằm ngoài vực.
 - **Đi nuôi dạng còn thiếu:** đoàn kia nấp lại, một đội đi theo ba đường ở mục Nuôi lại. Đội vắng tính là đoàn thứ hai.
-- **Thua trận** thì những con còn sống lùi về chỗ nấp, không về tận đầu vùng. Mỗi nhóm vẫn giữ ít nhất một con (D-052).
+- **Thua trận thì lùi về chỗ nấp** với những con còn sống, không về tận đầu vùng. Mỗi nhóm vẫn giữ ít nhất một con (D-052).
 - **Cửa xuống tầng không có trùm** cũng là chỗ nấp, vì đoàn tới trước cũng phải đợi đoàn kia.
+
+Vùng 2 bốc trúng kiểu cả hai: hốc H1 trong vực, ô trú G5 sát bên.
 
 ## Tình huống xấu
 
@@ -164,10 +177,19 @@ Phần dưới là Claude bổ sung cho khỏi hở, **chờ duyệt lần hai**
 | Lùi một mùa để nhìn trộm chỗ tối | Được, tốn Lý trí như mọi lần lùi |
 | Cố tình cho chết rồi nuôi lại | Không lợi. Bắt đầu từ một con và mất bậc 4 |
 
+## Còn hở, phải giải trước khi vào game
+
+| Chỗ hở | Đã biết gì | Khi nào phải xong |
+| --- | --- | --- |
+| Lối quay về của đội trinh sát hơi yếu | Trong 15 lần máy thử, nằm chờ ở cửa chưa lần nào chậm hơn quay về, song song luôn nhanh nhất. Quay về chỉ lợi là đàn đủ con khi đi, và nó đang đụng [luật map số 9](../ban-do/design.md#luật-cho-mọi-map-từ-vùng-2) | Trước 5.3.2, nêu cách sửa rồi đợi duyệt |
+| Trận trùm chưa có trong mô hình | Mới có chỗ nấp và nút Vào trận | 5.3.4 |
+| Bước lên bậc 4 chưa có trong mô hình | Mới có bảng số nháp ở [Vùng 2](../ban-do/vung-2.md#bậc-4-bản-nháp) | 5.3.3 |
+
 ## Để dành
 
 Bào tử ngủ gửi trước ở Hốc Trú, và tầng cố ý thiếu một loại đất: để Vùng 3.
 
 ## History
 
+- 2026-12-26: người thiết kế duyệt lần hai (D-088). Chốt nút Vào trận, máu loang vào vực, thua lùi về chỗ nấp, xác còn ấm vẫn tốn mẫu, tới ô có mồi là ăn luôn, mốc mùi từng tầng.
 - 2026-12-26: trang mới. Người thiết kế duyệt sau hai vòng bàn, thêm luật đếm mẫu gen và chỗ nấp cạnh trùm.

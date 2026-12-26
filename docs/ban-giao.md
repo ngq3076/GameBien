@@ -11,22 +11,16 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang dở: 5.3.0b, cả đàn qua tầng
+## Đang dừng: xong 5.3.0b, chưa bắt đầu 5.3.1
 
-Người thiết kế duyệt lần một sau hai vòng bàn (D-082 tới D-087). Luật ở [Cả đàn qua tầng](features/ca-dan/design.md), mười luật map ở [Bản đồ](features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2). Việc đang làm: phiếu bản bốn cho ba tầng, rồi mô hình đi thử, đưa **duyệt lần hai**. Chưa được sửa game.
+Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2, chưa đụng tới game. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.
 
+- Đọc trước: [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên), [Cả đàn qua tầng](features/ca-dan/design.md), [Thứ tự làm một map](features/ban-do/design.md#thứ-tự-làm-một-map), [Vùng 2](features/ban-do/vung-2.md).
 - Vùng 1 giữ nguyên, người thiết kế nói đã ổn.
-- Bản ba có hai chỗ kẹt khi chỉ còn một thân: tầng 1 còn Lướt, tầng 2 còn Trườn. Cửa C3 và C4 tầng 1 thành xiết, C3 và D3 tầng 2 thành kẽ thì hết, đường êm của năm dạng giữ nguyên.
-- Mục Chỗ nấp cạnh trùm có phần Claude bổ sung chưa duyệt.
-
-## 5.3.0, map Vùng 2 bản ba
-
-Người thiết kế chê bản hai "cố lồng chồng chéo" mà bốn mùa đã xong, muốn mỗi đàn một đường riêng, bắt buộc dùng chiêu, nhiều cách giải, đi nhiều mùa, máy tính đường trước. D-080, trang [Vùng 2](features/ban-do/vung-2.md).
-
-- Chín phiếu ở `tools/mo_hinh_map/map-2/`, tên là tầng, thứ tự nhóm, thân. Ba phiếu cùng tầng là cùng một map, `kiem.js` bắt lỗi nếu lệch nhau.
-- `tang.js` dựng tầng. Bản ra trong một phút thường chưa đủ, chạy tiếp vài lần từ file cũ, rồi thử giao thêm cửa cho thân còn ít cách giải.
+- Mô hình ở `tools/mo_hinh_map/`: `dan.js` là luật, `dan_toan.js` tính đường, `dan_kiem.js` soát, phiếu ở `map-2-dan/`. Chạy ba tầng cùng lúc cho nhanh.
+- Ba chỗ [còn hở](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game): lối quay về của đội trinh sát hơi yếu, mô hình chưa có trận trùm, chưa có bước lên bậc 4. Thêm một chỗ của truyện: Lưỡi Hái nằm sẵn ở I1 chứ không lần tới cửa tổ nữa.
+- Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
-- Chờ người thiết kế đi thử xong mới vẽ hình.
 
 ## 5.2.9, năm mức đồ họa
 
