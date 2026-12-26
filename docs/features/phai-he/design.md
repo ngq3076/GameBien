@@ -1,6 +1,6 @@
 # Phái hệ
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Đây là lõi của game. Một con thuộc **phái** nào là do thân và cách sống của nó. Nó mang **hệ** nào là do nó sống sót qua kỷ nào. Không phái nào mạnh ở mọi nơi, mọi lúc, nên thắng thua nằm ở việc đưa đúng phái tới đúng chỗ, đúng thời.
 
@@ -45,6 +45,15 @@ Năm chiêu:
 - **Giăng bẫy:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Bầy đói bơi vào thì không cắn được ai mà mắc kẹt tại chỗ. Trong 2 mùa sau, ô nó bỏ trống và cả ô có bẫy đều đi qua được. Hết 2 mùa thì nó vùng ra, ai còn đứng chung ô là bị cắn.
 - **Gieo nọc:** nút riêng hoặc phím Q. Nhóm ở lại, ăn trước rồi thả nọc. Cuối mùa nọc trôi xuôi một ô và nhạt 1, nên nó chắn ba ô liền nhau trong ba mùa. Nọc trôi trúng chỗ một bầy đang nằm thì bầy đó phải bơi sang ô kề. Đổi lại, ô có nọc thì không ai ăn được, kể cả đàn mình.
 - Phải còn đầu đàn mới dùng được chiêu. Số ở `game/data/kins.json`, luật ở `game/systems/kins.gd`.
+
+### Tờ mô tả chiêu
+
+Mỗi chiêu có đúng một tờ, dùng y như nhau ở mọi chỗ để người chơi chỉ phải học một lần:
+
+1. **Cảnh mẫu** tự chạy ba bước bằng chính sinh vật trong game, mỗi bước một câu ngắn.
+2. **Làm gì**, **Dùng lúc nào**, **Nhớ là** (chỗ dễ sai). Ở thẻ ngả thì thêm **Trong trận**.
+
+Nó hiện ở bốn chỗ: hai thẻ ngả, thẻ mừng lúc vừa có chiêu, cạnh nút chiêu, và màn [Ba thế cờ](../cau-do/design.md). Thêm chiêu mới thì viết đủ các câu `<phái>_does`, `_when`, `_mind`, `_battle`, `_1` tới `_3`, `_short` trong mục `skill_card`, và dựng cảnh trong `game/ui/skill_film.gd`.
 
 ### Vì sao hai chiêu này không thừa
 
@@ -355,6 +364,7 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
+- 2026-12-26: mỗi chiêu một tờ mô tả có cảnh mẫu, dùng chung ở mọi chỗ. Bản 5.2.4.
 - 2026-12-25: chọn ngả bằng hai thẻ rồi mới làm việc, lên phái là lột xác, bớt điều kiện để khỏi kẹt. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc vào game ở Bản 5.1. Trườn và Vòm có hai ngả. Gieo nọc thả tại chỗ rồi trôi, thay cho thả ở ô kề, để đọc được y như đọc máu và khỏi thêm một bước bấm.
 - 2026-12-24: Mai Đá vào game sớm, từ Bản 5 lên Bản 4. Lên phái phải qua thân trước.

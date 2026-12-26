@@ -229,6 +229,9 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-060 | 2026-12-25 | Sau mỗi chuyến có buổi tập chừng nửa phút, dùng chính nhóm vừa nuôi để đỡ đúng đòn của nó | Để tới trận thật mới gặp cả ba đòn cùng lúc | Nuôi xong là thấy dùng được ngay | [chien-dau](features/chien-dau/design.md) |
 | D-061 | 2026-12-26 | Hướng nước chảy tự hiện trên biển bằng vài chùm sợi mảnh mờ, hiện rồi tan. Máu ở đâu thì chùm chảy ra từ đó nhuốm đỏ | Rê chuột vào từng ô mới thấy | Người thiết kế chơi rồi nói: không thấy hướng nước thì không tính được gì | [vet-nuoc](features/vet-nuoc/design.md) |
 | D-062 | 2026-12-26 | Mọi thay đổi về hình phải đưa ảnh cho người thiết kế duyệt trước, rồi mới sửa game | Làm xong cả bản rồi mới đưa xem | Vệt nước 5.2.1 làm trọn rồi phải làm lại. Duyệt sớm thì chỉnh ít thứ hơn | [Luật làm việc](../CLAUDE.md) |
+| D-063 | 2026-12-26 | Người chơi đặt tên cho đầu đàn lúc nó mọc thân, trên một thẻ giữa màn, mỗi nhóm đúng một lần. Con lên thay thì tự có tên | Máy tự đặt từ mùa đầu. Gõ tên ngay dưới con vật giữa biển | Người thiết kế muốn vậy và đã duyệt hình. Tên tự đặt thì tiếc hơn khi mất | [nuoi-dan](features/nuoi-dan/design.md) |
+| D-064 | 2026-12-26 | Thế cờ chơi bằng bất kỳ dạng nào đã nuôi ra được, dạng chưa có thì khóa | Luôn chỉ có Mũi Lao và Rễ Xương | Dạng mình nuôi mà không thấy ở đó thì vô lý. Thế 3 phải đổi chỗ bắt đầu thì cả năm mới giải được | [cau-do](features/cau-do/design.md) |
+| D-065 | 2026-12-26 | Mỗi chiêu một tờ mô tả có cảnh mẫu tự chạy, dùng chung ở mọi chỗ có chiêu | Mỗi màn một câu riêng | Người thiết kế nói cơ chế và mô tả chiêu chưa rõ. Nhìn cảnh thì hiểu nhanh hơn đọc | [phai-he](features/phai-he/design.md) |
 
 ## Chờ duyệt
 
@@ -268,6 +271,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.5.1 (2026-12-26):** đặt tên đầu đàn, thế cờ đủ năm dạng, tờ mô tả chiêu. D-063 tới D-065, người thiết kế duyệt hình trước.
 
 **0.5 (2026-12-25):** viết lại mạch từ chặng một tới Kẻ Nuốt cho người chơi biết mình đang làm gì và để làm gì. Thấy trùm trước, rồi nuôi từng nhóm để đỡ từng đòn. D-056 tới D-060, trang mới [Từng màn](features/nuoi-dan/man-hinh.md). Người thiết kế duyệt cả năm.
 

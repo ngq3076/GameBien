@@ -11,7 +11,18 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.1 tới 5.2.3, thấy dòng nước
+## Vừa xong: 5.2.4, đặt tên, thế cờ đủ dạng, tờ mô tả chiêu
+
+Nguyên văn: "Cần thêm 1 giao diện đặt tên khi nó tiến hóa thành con đầu đàn, chỉ đặt tên 1 lần là đủ. ở màn 3 thế cờ cần có đủ các dạng người chơi đã thực sự tiến hóa ra. cơ chế và mô tả chiêu thức cần rõ ràng hơn". Vẽ thử trước, duyệt rồi mới làm (D-063 tới D-065).
+
+- Tên đã đặt nằm ở `Roster.given`, theo thân. `Trips.asks_name` quyết định có hỏi không, `christen` ghi tên, `recognise` trả tên về sau khi lùi mùa. Trước đó con dẫn đầu tên là `Leaders.nobody()`, không để rỗng, vì rỗng nghĩa là đang không có đầu đàn và mất chiêu.
+- Thẻ hiện giữa lúc diễn mùa (`TripScreen._cheer`), và `_settle` hỏi bù nếu lúc mọc thân đang không có đầu đàn.
+- Đừng sửa chữ trong ô lúc đang gõ: bộ gõ tiếng Việt còn đang ghép dấu. Chỉ dọn tên lúc bấm Đặt tên (`Leaders.tidy`).
+- Bàn phím của điện thoại chỉ bật khi `experimentalVK: true` trong `tools/dong_goi.py`. Đã thử bằng Chromium giả làm máy cảm ứng, chưa thử trên điện thoại thật.
+- Dạng nào chơi được ở thế cờ: `Forms.raised()`, gộp sổ tiến độ và ván đang lưu. Đổi luật hay chỗ bắt đầu thì chạy `test_puzzles`, nó giải lại cả ba thế với cả năm dạng.
+- `SkillFilm` tạo `PreviewView` thì phải gắn cả `captions` của nó vào, không thì mỗi vòng cảnh để lại một node.
+
+## 5.2.1 tới 5.2.3, thấy dòng nước
 
 Nguyên văn lần một: "k có hướng dòng chảy của nước nên cảm giác không biết tính toán như nào. thay vì đến tận nơi rồi rê chuột thì bây giờ có vài đường mờ mờ để biểu thị dòng chảy của nước thì tốt".
 

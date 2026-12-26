@@ -274,7 +274,10 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Chuyến nuôi, chuyến 1, 2, 3 | `trip: crawler, dome, glider` |
 | Rời tổ, lên đường | `set_out` |
 | Bảng Đội đánh Kẻ Nuốt, một chỗ trên bảng | `roster, slot` |
+| Thẻ đặt tên, tên người chơi đặt, con đi đầu lúc chưa có tên | `name_card, given, nobody` |
 | Hai thẻ ngả, ngả đã chọn | `fork, aim` |
+| Dạng (phái đã nuôi ra được) | `form, raised` |
+| Tờ mô tả chiêu, cảnh mẫu của chiêu | `skill_card, skill_film` |
 | Những việc đã làm đủ | `done` |
 | Lột xác | `shed` |
 | Ngủ, đánh thức, choáng | `nap, rouse, daze` |

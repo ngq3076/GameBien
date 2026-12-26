@@ -90,9 +90,9 @@ Lúc căng nhất của mỗi chuyến là vừa lên phái xong. Đây cũng l�
 | Ăn | Mồi bay vào đàn, chấm con kế tiếp đầy nửa |
 | Thêm một con | Chấm con bật sáng, có "+1" cạnh đàn |
 | Ở đúng nhà một mùa | Quầng sáng của ô chạy vào đàn, việc "Mọc thân" đầy thêm một chấm |
-| Mọc thân | Thẻ mừng: dáng cũ hóa dáng mới, một câu. Rồi tới hai thẻ ngả |
+| Mọc thân | Thẻ đặt tên: dáng cũ hóa dáng mới, ô gõ tên, ba tên có sẵn. Rồi tới hai thẻ ngả |
 | Một mùa đúng việc của ngả | Việc "Lên phái" đầy thêm một chấm |
-| Lên phái | Thẻ mừng ngắn, rồi máu loang và Bầy Mút tỉnh dậy ngay trên biển. Nút chiêu hiện ra lần đầu |
+| Lên phái | Thẻ mừng kèm tờ mô tả chiêu mới, bấm "Hiểu rồi", rồi máu loang và Bầy Mút tỉnh dậy ngay trên biển. Nút chiêu hiện ra lần đầu |
 | Dùng chiêu | Cảnh của chiêu, rồi một câu nói nó vừa cứu đàn khỏi chuyện gì |
 | Đủ 4 con | Chấm thứ tư sáng, việc đó có dấu |
 | Xong cả ba việc đầu | Việc "Về Tổ" sáng lên, phao Tổ nháy |
@@ -115,7 +115,9 @@ Gợi ý nói **định làm gì** trước, rồi mới nói **bước này**. 
 
 ![Hình phác hai thẻ ngả của Trườn](hai-nga.jpg)
 
-Hiện ngay sau thẻ mừng mọc thân, biển phía sau tối đi. Câu hỏi: "Dạt sẽ đỡ cú nuốt theo cách nào?"
+Hiện ngay sau thẻ đặt tên, biển phía sau tối đi. Câu hỏi: "Bống sẽ đỡ cú nuốt theo cách nào?"
+
+Từ 5.2.4 mỗi thẻ có cảnh mẫu của chiêu tự chạy ở trên, rồi bốn dòng Làm gì, Dùng lúc nào, Trong trận, Muốn lên phái. Bảng dưới là ý chính, câu chữ thật ở mục `skill_card` và `fork` trong `game/data/text_vi.json`.
 
 | Thẻ | Chiêu | Trong trận | Muốn lên phái thì |
 | --- | --- | --- | --- |
@@ -126,6 +128,10 @@ Hiện ngay sau thẻ mừng mọc thân, biển phía sau tối đi. Câu hỏi
 | Mũi Lao | **Đột kích:** lao hai ô một mùa, vọt qua cả đầu Bầy Mút | Tạt sang bên, cho nó lao hụt | Bơi liền 3 mùa, đừng dừng |
 
 Chọn xong thì việc thứ hai ở góc trái ghi đúng tên phái và việc phải làm, cạnh đó có chữ nhỏ "đổi ngả" cho tới lúc lên phái.
+
+## Nút chiêu
+
+Nút ghi hai dòng: tên chiêu, và chiêu làm gì trong vài chữ. Rê chuột vào thì tờ mô tả hiện ngay bên cạnh. Màn cảm ứng thì chạm lần đầu để đọc, chạm lần nữa mới dùng, y như chạm vào một ô.
 
 ## Trong trận
 

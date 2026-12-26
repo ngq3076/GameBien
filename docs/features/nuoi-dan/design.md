@@ -1,6 +1,6 @@
 # Nuôi đàn
 
-**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 > Người thiết kế duyệt ngày 2026-12-25 (D-056 tới D-060). Luật cũ, ba nhóm cùng lúc, đọc ở [trang này của bản 5.1](https://github.com/ngq3076/GameBien/blob/68a3feef8ed494c831df161f3f65d0c8dce81664/docs/features/nuoi-dan/design.md).
 
@@ -53,7 +53,7 @@ Sáu dạng trước trùm vẫn giữ như người thiết kế đã chọn (D
 
 ## Một chuyến nuôi
 
-Một con rời Khe Đá, hoặc 2 con nếu có điểm Sinh sản cho chuyến đó. Con đi đầu có tên ngay và là đầu đàn của nhóm mới. Bấm một chỗ là bơi tới đó và qua một mùa, y như chặng một. Không còn đặt lệnh cho ba nhóm rồi mới bấm Qua mùa.
+Một con rời Khe Đá, hoặc 2 con nếu có điểm Sinh sản cho chuyến đó. Lúc này nó chỉ là "Con đi đầu", tới khi mọc thân mới thành đầu đàn có tên riêng. Bấm một chỗ là bơi tới đó và qua một mùa, y như chặng một. Không còn đặt lệnh cho ba nhóm rồi mới bấm Qua mùa.
 
 Bốn việc, hiện thành danh sách ở góc trái và tự đánh dấu:
 
@@ -74,9 +74,18 @@ Bốn việc, hiện thành danh sách ở góc trái và tự đánh dấu:
 - Có thân rồi thì ở nhà mình một con mồi bằng **hai**, tức là cứ một con mồi là thêm một con.
 - Khe Đá là tổ nên không tính là nhà của Vòm.
 
+### Đặt tên đầu đàn
+
+Vừa mọc thân thì con dẫn đầu thành đầu đàn, và người chơi đặt tên cho nó trên một thẻ giữa màn: gõ tên, hoặc bấm một trong ba tên có sẵn. Rồi mới tới hai thẻ ngả.
+
+- **Mỗi nhóm chỉ hỏi một lần.** Lùi mùa, đi lại chuyến, tắt rồi mở lại đều giữ tên đã đặt, và đi nuôi lại sau khi thua cũng không hỏi.
+- Con lên thay tự có tên theo [chuyện của nó](../thu-linh/design.md), game không hỏi nữa.
+- Đang không có đầu đàn mà mọc thân thì đợi con lên thay rồi mới hỏi.
+- Tên dài nhất 12 chữ cái. Hai nhóm không được trùng tên, vì trong trận mỗi lệnh gọi nhóm bằng tên đầu đàn.
+
 ### Lên phái
 
-Vừa mọc thân thì hai thẻ hiện ra, mỗi thẻ là một ngả: tên phái, chiêu, trong trận nó làm gì, và **việc phải làm** để lên. Chọn thẻ chưa phải là có phái. Phái nào, chiêu gì xem [Phái hệ](../phai-he/design.md).
+Vừa mọc thân thì hai thẻ hiện ra, mỗi thẻ là một ngả: tên phái, [tờ mô tả chiêu](../phai-he/design.md), trong trận nó làm gì, và **việc phải làm** để lên. Chọn thẻ chưa phải là có phái. Phái nào, chiêu gì xem [Phái hệ](../phai-he/design.md).
 
 | Thân | Ngả | Việc phải làm |
 | --- | --- | --- |
@@ -238,6 +247,14 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 | Bấm dồn lúc bảng đội hay thẻ mừng hiện ra | Như trên, và mỗi nút chỉ nhận một lần |
 | Bấm đúp Lùi một mùa | Lùi một mùa, vì lượt lùi có hạn |
 | Lùi về trước lúc chọn ngả | Hai thẻ hiện lại |
+| Lùi về trước lúc đặt tên, hay đi lại cả chuyến | Tên vẫn còn, không hỏi lại |
+| Tắt game lúc đang đặt tên | Mở lại ở đầu mùa đó. Chưa đặt thì hỏi, đặt rồi thì thôi |
+| Để trống, gõ toàn dấu cách, gõ hình mặt cười | Nút Đặt tên không bấm được |
+| Gõ `{`, `%`, `[` | Bỏ những dấu đó, vì câu chữ trong game dùng chúng để ghép tên |
+| Đặt trùng tên nhóm khác | Báo ngay dưới ô, nút tắt tới khi đổi tên |
+| Gõ a, s, d, w vào ô tên | Là chữ, bản đồ không trôi theo |
+| Bấm dồn lúc thẻ đặt tên vừa hiện | 0,6 giây đầu chưa nhận bấm |
+| Mở ván lưu của bản 5.2.3 giữa chuyến, đã mọc thân mà chưa lên phái | Hỏi tên một lần. Nhóm đã nuôi xong thì giữ tên cũ |
 | Chui vào tổ khi chưa đủ | Được, và lời dẫn nói còn thiếu gì |
 | Nằm mãi trong tổ | Không mất gì. Ngoài kia mồi mọc lại, bầy săn ngủ lại |
 | Bơi ra ngoài vùng của chuyến | Được. Ở đó không có mồi, lời dẫn nhắc đường về |
@@ -252,6 +269,7 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 
 ## History
 
+- 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.
 - 2026-12-25: viết lại cả mạch cho bản 5.2, người thiết kế duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
 - 2026-12-25: Trườn và Vòm có hai ngả lên phái (Bản 5.1). Việc đã xong thì không mất.
 - 2026-12-24: trang mới, thay cho "lượt hai" của Bản 2.

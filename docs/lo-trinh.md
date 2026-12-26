@@ -52,6 +52,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.1 Thấy dòng nước | 78 | Vệt mờ trên biển cho biết nước chảy đi đâu, máu trôi tới đâu | `ban-5.2.1` |
 | ✓ | 5.2.2 Dòng nước mờ và thưa | 79 | Vài đường mảnh hiện rồi tan, thay cho vệt sáng chạy khắp biển | `ban-5.2.2` |
 | ✓ | 5.2.3 Dòng nước thành chùm | 80 | Chùm sáu sợi mảnh, đúng kiểu người thiết kế đã duyệt | `ban-5.2.3` |
+| ✓ | 5.2.4 Đặt tên và mô tả chiêu | 81 | Tự đặt tên đầu đàn, thế cờ đủ năm dạng, mỗi chiêu một tờ mô tả có cảnh mẫu | `ban-5.2.4` |
 | ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
@@ -109,6 +110,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 |---|---|---|---|
 | `phu/ba-chuyen-nuoi` | Nuôi từng nhóm một, ba chuyến ngắn, mỗi chuyến để đỡ một đòn của Kẻ Nuốt | `ban-5.1` | Đã nhập vào `main` ở mốc 5.2 |
 | `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1, 5.2.2 và 5.2.3 |
+| `phu/dat-ten-the-co` | Đặt tên đầu đàn, thế cờ đủ dạng, tờ mô tả chiêu. Bản vẽ thử ở `thu/ten-the-co-chieu` | `ban-5.2.3` | Đã nhập vào `main` ở mốc 5.2.4 |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

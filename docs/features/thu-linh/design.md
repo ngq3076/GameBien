@@ -1,6 +1,6 @@
 # Chỉ số và thủ lĩnh
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 ## Bản đầu: mỗi nhóm một đầu đàn có tên
 
@@ -8,7 +8,8 @@
 - Đầu đàn chết thì nhóm còn đó nhưng **mất chiêu**. Ba mùa sau con kế thừa lên thay, mang tên mới.
 - Tên đến từ chuyện vừa xảy ra với nó: bị sóng đánh dạt (từ 5.2 là rời tổ đi xa), là con cuối cùng còn lại, lớn lên giữa đám máu, hay chỉ là lớn nhanh. Một vòng không lặp tên. Bảng tên ở `game/data/names.json`, theo cách của [Vòng có tên](../vong-co-ten/design.md).
 - Nhóm từ **4 con** trở lên che được đầu đàn: bị cắn thì mất con khác. Ít hơn thì đầu đàn chết trước. Game nói trước tên con sẽ chết, trước khi bấm qua mùa.
-- **Từ 5.2** đầu đàn là con rời tổ đi trước trong mỗi [chuyến nuôi](../nuoi-dan/design.md), có tên ngay từ mùa đầu. Tên đó đi suốt với người chơi: thẻ ngả, bảng đội, nút lệnh trong trận đều gọi nó.
+- **Từ 5.2** đầu đàn là con rời tổ đi trước trong mỗi [chuyến nuôi](../nuoi-dan/design.md), gọi tạm là "Con đi đầu".
+- **Từ 5.2.4** lúc mọc thân thì người chơi tự [đặt tên cho nó](../nuoi-dan/design.md), mỗi nhóm một lần. Tên đó đi suốt với người chơi: thẻ ngả, bảng đội, thế cờ, nút lệnh trong trận đều gọi nó. Tên tự sinh ở trên chỉ còn dùng cho con lên thay và làm tên gợi ý.
 - Ba dáng, tô đen vẫn nhận ra: nhóm 1 là con thoi có hai đuôi và nhân dài, nhóm 2 là ba thùy với ba nhân, nhóm 3 là sao gai với nhân hình vòng. Từ 5.2 thì ba dáng đó theo chuyến 1, 2, 3. Con kế thừa giữ dáng của nhóm.
 - Đầu đàn chết được ghi lại tên, ô và mùa. Hết chặng thì hiện ở màn kết và cất vào file tiến độ, để dành cho lúc biển nhớ ở Bản 6.
 - Con đứng đầu nhóm của người chơi là thủ lĩnh. Di huấn, hào quang và linh trí tính theo điểm nằm trong [Kho](../../kho.md).

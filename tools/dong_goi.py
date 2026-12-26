@@ -98,7 +98,7 @@ if (window.AudioWorklet) {
     if (!window.WebGL2RenderingContext || !window.WebAssembly || !window.DecompressionStream) { say('Trình duyệt này cũ quá. Mở bằng Chrome hoặc Edge bản mới nhé.'); return; }
     const names = Object.keys(PACKED); let k = 0;
     for (const n of names) { await unpack(n); fill(0.4 * ++k / names.length); await new Promise((r) => setTimeout(r)); }
-    const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: false, fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
+    const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
     await engine.startGame({ onProgress: (now, all) => { if (all) fill(0.4 + 0.5 * now / all); } });
     document.getElementById('wait').remove();
   } catch (error) { say('Không mở được: ' + (error && error.message || error)); console.error(error); }

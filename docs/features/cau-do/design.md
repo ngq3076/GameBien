@@ -1,6 +1,6 @@
 # Câu đố
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Câu đố nào cũng trả lời một câu hỏi về thế giới, và câu trả lời nào cũng dùng lại được khi chơi. Có bốn kiểu, dùng chung một cuốn sổ tay.
 
@@ -129,15 +129,25 @@ Mười hai trang chữ, mỗi trang 3 chữ mới, vừa đủ 36.
 
 ## Ba thế cờ của Bản 2
 
-Một nhóm, một chiêu, trên Vùng 1. Về Khe Đá với đủ số con, trong số mùa cho trước, không bị cắn lần nào. Lùi lại bao nhiêu lần cũng được. Lùi ba lần thì có gợi ý. Mở khóa sau lượt đầu.
+Một nhóm, một chiêu, trên Vùng 1. Về Khe Đá với đủ số con, trong số mùa cho trước, không bị cắn lần nào. Lùi lại bao nhiêu lần cũng được. Lùi ba lần thì có gợi ý. Mở khóa khi đã nuôi ra được dạng đầu tiên.
 
 | Thế | Bắt đầu | Bầy săn | Cần | Số mùa | Điều mới |
 | --- | --- | --- | --- | --- | --- |
 | 1. Ăn rồi chạy | Khoảng Trời, 2 con | Máng Dưới | 3 con | 5 | Dùng chiêu để lời một mùa |
 | 2. Kẻ nằm cạnh | Khoảng Trời, 2 con | Thềm Rêu | 4 con | 10 | Chiêu có nghỉ, phải chọn lúc dùng |
-| 3. Hai bầy canh cửa | Trước Khe, 2 con | Máng Sâu và Hốc Cụt | 4 con | 11 | Hai bầy cùng lúc, phải tính đường xa |
+| 3. Hai bầy canh cửa | Bậc Nắng, 2 con | Máng Sâu và Hốc Cụt | 4 con | 11 | Hai bầy cùng lúc, phải tính đường xa |
 
-Máy đã thử hết mọi nước đi: phái nào cũng giải được cả ba thế, không dùng chiêu thì không giải được thế nào. Đáp án mẫu của hai phái khác nhau ít nhất một nửa số nước. Độ khó thật với người chơi thì chưa đo.
+**Chơi bằng dạng mình đã nuôi ra.** Màn chọn có năm ô, mỗi ô một dạng, kèm tên đầu đàn nếu nó thuộc ván đang chơi. Dạng chưa nuôi được thì tối và không chọn được. Mỗi màn ghi đã qua bằng mấy dạng, và qua xong thì mời thử bằng dạng còn lại.
+
+Máy đã thử hết mọi nước đi với luật hiện giờ: cả năm dạng giải được cả ba thế, không dùng chiêu thì không giải được thế nào.
+
+| Thế | Rễ Xương | Hàm Cát | Mai Đá | Hoa Nọc | Mũi Lao | Hạn |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 5 | 5 | 5 | 5 | 5 | 5 |
+| 2 | 10 | 10 | 10 | 10 | 9 | 10 |
+| 3 | 9 | 9 | 9 | 11 | 11 | 11 |
+
+Số trong bảng là số mùa ít nhất. Đáp án của Mũi Lao và Rễ Xương khác nhau ít nhất một nửa số nước. Ở thế 1 thì bốn chiêu tại chỗ đi cùng một đường, chỉ khác lúc nhìn Bầy Mút bị xử lý ra sao. Độ khó thật với người chơi thì chưa đo.
 
 **Từ 5.2** thế cờ cũng bấm là đi, như chặng một. Máy thử lại với luật mới (Mũi Lao vọt qua đầu bầy đói, Khép tổ làm bầy choáng): đáp án cũ vẫn đúng, và không dùng chiêu thì vẫn không giải được thế nào.
 
@@ -160,11 +170,14 @@ Màn `puzzles.tscn`, thế cờ mở trong `trip.tscn`.
 | Người chơi làm | Game làm |
 |---|---|
 | Bấm dồn vào một thế cờ, hoặc bấm hai thế liền nhau | Mở thế đầu tiên |
+| Bấm vào dạng chưa nuôi được | Không chọn được, dưới tên ghi "chưa nuôi được" |
+| Mở màn này khi chưa nuôi được dạng nào | Ở màn đầu không có nút này. Lỡ vào được thì có một câu nói phải làm gì |
 | Bấm đúp Lùi lại một mùa | Lùi một mùa |
 | Chơi lại giữa thế cờ | Về đầu thế cờ đó, ván nuôi đàn đang lưu không bị đụng tới |
 
 ## History
 
+- 2026-12-26: thế cờ có đủ năm dạng, chỉ mở dạng đã nuôi ra. Thế 3 bắt đầu ở Bậc Nắng thay vì Trước Khe, vì chỗ cũ thì ba phái mới không giải nổi. Bản 5.2.4.
 - 2026-12-25: thế cờ bấm là đi, thử lại với luật của ba chuyến nuôi. Bản 5.2.
 - 2026-12-24: thêm ba thế cờ của Bản 2, đã có code.
 - 2026-12-24: trang mới, thay cho phần "Ba kiểu câu đố" trong [Văn minh và di tích](../van-minh/design.md). Chưa có code.
