@@ -1,20 +1,20 @@
 # Nuôi đàn: từng màn
 
-Phần nhìn thấy, bấm được và nghe được của [Nuôi đàn](design.md) bản 5.2. Luật và số thì nằm ở trang đó. Các hình ở đây là hình phác lúc thiết kế, để thấy cái gì nằm đâu, không phải ảnh chụp game.
+Phần nhìn thấy, bấm được và nghe được của [Nuôi đàn](design.md) từ bản 5.2, chữ và thứ tự theo bản 5.2.6. Luật và số thì nằm ở trang đó. Các hình ở đây là hình phác lúc thiết kế, để thấy cái gì nằm đâu, không phải ảnh chụp game.
 
 ## Năm luật chung
 
-1. **Mục tiêu luôn có lý do.** Dòng giữa mép trên không nói "nuôi đủ 4 con" mà nói "nuôi nhóm Trườn để đỡ cú nuốt".
+1. **Mục tiêu luôn có lý do.** Dòng giữa mép trên không nói "nuôi đủ 4 con" mà nói "nuôi nhóm Vòm để đỡ cú quét".
 2. **Mỗi lúc một giọng.** Thứ tự ưu tiên: thẻ mừng, lời dẫn, giọng của đàn, giọng máy. Giọng sau đợi giọng trước nói xong. Đang có thẻ hoặc câu phải bấm mới qua thì hai giọng sau im hẳn.
 3. **Lời dẫn nhiều nhất hai câu:** chuyện gì vừa xảy ra hoặc vì sao, rồi làm gì. Đúng một chỗ được chỉ.
 4. **Làm đúng thì thấy ngay**, trong cùng mùa đó, bằng hình trước, chữ sau.
-5. **Nhà phải khác hẳn mọi chỗ khác.** Vùng 1 có sáu tên na ná nhau: Trước Khe, Khe Hẹp, Khe Thứ Hai, Khe Đá, Cửa Đá, Cửa Vực. Từ lúc đàn có nhà, Khe Đá hiện trên màn hình là **Tổ**.
+5. **Tổ phải khác hẳn mọi chỗ khác.** Vùng 1 có sáu tên na ná nhau: Trước Khe, Khe Hẹp, Khe Thứ Hai, Khe Đá, Cửa Đá, Cửa Vực. Từ lúc đàn có tổ, Khe Đá hiện trên màn hình là **Tổ**.
 
 ## Màn đầu
 
 - Sau chữ là Vùng 1 đang sống, tối đi một chút, máy quay trôi thật chậm. Bản 5.1 chỉ có nền đen.
-- Dưới tên game là một câu nói trọn mục tiêu: "Nuôi một con vi khuẩn thành một đàn đủ sức hạ Kẻ Nuốt, thứ khổng lồ chắn lối xuống biển sâu."
-- Nút chơi tiếp nói rõ đang ở đâu: "Chơi tiếp: chuyến 2, nuôi nhóm Vòm, mùa 4".
+
+- Nút chơi tiếp nói rõ đang ở đâu: "Chơi tiếp: chuyến 2, nuôi nhóm Lướt, mùa 4".
 - Không thêm ảnh mới, dùng luôn đáy biển đã có, vì file chơi đang 24,2 MB và phải dưới 25.
 
 ## Thấy Kẻ Nuốt
@@ -30,6 +30,12 @@ Thay cho cảnh nó lướt qua và đàn bị đánh tan. Chừng 12 giây, b�
 
 Từ lúc này, mở Toàn cảnh lúc nào cũng thấy nó nằm ở Cửa Vực, và mép màn hình luôn có phao chỉ về phía nó.
 
+## Màn hướng dẫn bản đồ
+
+![Trang cuối: máu trôi về đâu](../ban-do/vung-1.jpg)
+
+Hiện một lần, sau khi thấy Kẻ Nuốt và trước bảng đội. Năm trang: cả vùng biển, ba trang ba thân theo thứ tự nuôi, và dòng nước. Trang của mỗi thân chỉ để sáng đúng hai vùng sống của nó, nói sống ở đó thì vì sao ra thân đó, và thân đó đỡ đòn nào. Bỏ qua được. Xem lại bất cứ lúc nào: Toàn cảnh, rồi Đọc lại bản đồ.
+
 ## Bảng Đội đánh Kẻ Nuốt
 
 ![Hình phác bảng đội sau chuyến 1](bang-doi.jpg)
@@ -44,10 +50,10 @@ Bảng này là cái trục của cả game: chuyến nào cũng bắt đầu v�
 | --- | --- |
 | Chưa nuôi | Viền đứt, ghi "Chuyến 2" |
 | Tới lượt | Viền sáng, nháy nhẹ |
-| Đã đủ | Dáng của đầu đàn, tên, phái, chấm con, chữ "Đỡ được" |
+| Đã đủ | Dáng của đầu đàn, tên, dạng, chấm con, chữ "Đỡ được" |
 | Thiếu con sau khi thua | Như trên nhưng chấm con khuyết, ghi "còn 2, cần 4" |
 
-- Dưới bảng chỉ có **một nút chính**, chữ đổi theo lúc: "Mang theo gì", "Lên đường: nuôi nhóm Trườn", "Nuôi lại nhóm Trườn", "Ra Cửa Vực". Bên cạnh có nút nhỏ để tập lại những đòn đã học.
+- Dưới bảng chỉ có **một nút chính**, chữ đổi theo lúc: "Mang theo gì", "Lên đường: nuôi nhóm Vòm", "Nuôi lại nhóm Vòm", "Ra Cửa Vực". Bên cạnh có nút nhỏ để tập lại những đòn đã học.
 
 ## Mang theo gì
 
@@ -61,12 +67,12 @@ Bảng này là cái trục của cả game: chuyến nào cũng bắt đầu v�
 
 | Chỗ trên màn hình | Có gì |
 | --- | --- |
-| Giữa mép trên | "Chuyến 1 trên 3: nuôi nhóm Trườn để đỡ cú nuốt" |
+| Giữa mép trên | "Chuyến 1 trên 3: nuôi nhóm Vòm để đỡ cú quét" |
 | Góc trái, trên | Tên đầu đàn và bốn chấm con. Dưới đó là bốn việc: xong thì có dấu, đang làm thì sáng, việc nào phải đếm mùa thì có chấm đếm riêng. Dòng cuối là mùa thứ mấy và Giáp còn đỡ được mấy lần |
 | Góc trái, dưới | Bản đồ nhỏ |
 | Đáy, ở giữa | Khung lời dẫn |
 | Góc phải, dưới | Chiêu, Gợi ý, Lùi một mùa, Toàn cảnh |
-| Trên biển | Ô nhà của thân đang nuôi có quầng sáng riêng. Dưới tên mỗi chỗ có kiểu nước: "Hốc Cụt, hang". Bầy Mút có tên và tình trạng: "đang ngủ" |
+| Trên biển | Vùng sống của thân đang nuôi có quầng sáng riêng. Dưới tên mỗi chỗ có tên đất, chữ mờ: "Hốc Cụt, hang". Bầy Mút có tên và tình trạng: "đang ngủ" |
 
 **Khung nhìn đứng yên cả chuyến,** vừa đủ thấy Tổ, mọi ô có mồi và chỗ Bầy Mút ngủ. Người chơi lia đi đâu tùy ý, F là về khung đó. Luật ở [Góc nhìn](../goc-nhin/design.md).
 
@@ -81,53 +87,53 @@ Bảng này là cái trục của cả game: chuyến nào cũng bắt đầu v�
 
 ### Làm đúng thì thấy gì
 
-Lúc căng nhất của mỗi chuyến là vừa lên phái xong. Đây cũng là lần đầu nút chiêu hiện ra, đúng lúc cần dùng:
+Lúc căng nhất của mỗi chuyến là vừa lột xác xong. Đây cũng là lần đầu nút chiêu hiện ra, đúng lúc cần dùng:
 
-![Hình phác lúc vừa lên phái](len-phai.jpg)
+![Hình phác lúc vừa lột xác](len-phai.jpg)
 
 | Chuyện | Thấy ngay |
 | --- | --- |
 | Ăn | Mồi bay vào đàn, chấm con kế tiếp đầy nửa |
 | Thêm một con | Chấm con bật sáng, có "+1" cạnh đàn |
-| Ở đúng nhà một mùa | Quầng sáng của ô chạy vào đàn, việc "Mọc thân" đầy thêm một chấm |
-| Mọc thân | Thẻ đặt tên: dáng cũ hóa dáng mới, ô gõ tên, ba tên có sẵn. Rồi tới hai thẻ ngả |
-| Một mùa đúng việc của ngả | Việc "Lên phái" đầy thêm một chấm |
-| Lên phái | Thẻ mừng kèm tờ mô tả chiêu mới, bấm "Hiểu rồi", rồi máu loang và Bầy Mút tỉnh dậy ngay trên biển. Nút chiêu hiện ra lần đầu |
+| Ở đúng vùng sống một mùa | Quầng sáng của ô chạy vào đàn, việc "Mọc thân" đầy thêm một chấm |
+| Mọc thân | Thẻ đặt tên: dáng cũ hóa dáng mới, ô gõ tên, ba tên có sẵn. Rồi tới hai thẻ dạng |
+| Một mùa đúng điều kiện của dạng | Việc "Lột xác" đầy thêm một chấm |
+| Lột xác | Thẻ mừng kèm tờ mô tả chiêu mới, bấm "Đã rõ", rồi máu loang và Bầy Mút tỉnh dậy ngay trên biển. Nút chiêu hiện ra lần đầu |
 | Dùng chiêu | Cảnh của chiêu, rồi một câu nói nó vừa cứu đàn khỏi chuyện gì |
 | Đủ 4 con | Chấm thứ tư sáng, việc đó có dấu |
 | Xong cả ba việc đầu | Việc "Về Tổ" sáng lên, phao Tổ nháy |
-| Về tổ | Thẻ mừng: "Giờ có kẻ đỡ được cú nuốt rồi" |
+| Về tổ | Thẻ mừng: "Từ nay đã có kẻ đỡ được cú quét" |
 
-Hai chuyện rơi vào cùng một mùa thì thẻ mừng hiện trước, rồi nói chuyện gấp hơn. Ví dụ vừa đủ 4 con vừa lên phái thì nói Bầy Mút tỉnh dậy trước, còn chuyện đủ con thì để chấm thứ tư tự nói.
+Hai chuyện rơi vào cùng một mùa thì thẻ mừng hiện trước, rồi nói chuyện gấp hơn. Ví dụ vừa đủ 4 con vừa lột xác thì nói Bầy Mút tỉnh dậy trước, còn chuyện đủ con thì để chấm thứ tư tự nói.
 
 ### Gợi ý
 
-Gợi ý nói **định làm gì** trước, rồi mới nói **bước này**. Bản 5.1 chỉ nói bước, nên làm theo mà vẫn không hiểu.
+Gợi ý nói **mục đích** trước, rồi mới nói **bước này**. Bản 5.1 chỉ nói bước, nên làm theo mà vẫn không hiểu.
 
-> **Định làm gì:** ăn cho đủ 4 con trong lúc Bầy Mút còn ngủ.
+> **Mục đích:** ăn cho đủ 4 con trong lúc Bầy Mút còn ngủ.
 > **Bước này:** ở lại Hốc Cụt, chỗ này còn 2 con mồi.
 
 - Phải đợi thì nói đợi cái gì và mấy mùa: "Đợi nó ngủ lại rồi qua khe. Nó còn thức 2 mùa."
 - Vừa có chiêu mới thì gợi ý luôn mời dùng chiêu đó trước, dù có đường khác bằng hoặc ngắn hơn một mùa.
 - Bao giờ cũng là nước đi không bị cắn, tính bằng đúng luật thật.
 
-## Hai thẻ ngả
+## Hai thẻ dạng
 
-![Hình phác hai thẻ ngả của Trườn](hai-nga.jpg)
+![Hình phác hai thẻ dạng của Trườn](hai-nga.jpg)
 
-Hiện ngay sau thẻ đặt tên, biển phía sau tối đi. Câu hỏi: "Bống sẽ đỡ cú nuốt theo cách nào?"
+Hiện ngay sau thẻ đặt tên, biển phía sau tối đi. Câu hỏi: "Thân Vòm có hai dạng. Chọn một."
 
-Từ 5.2.4 mỗi thẻ có cảnh mẫu của chiêu ở trên (từ 5.2.5 là ba khung, mỗi khung một bước), rồi bốn dòng Làm gì, Dùng lúc nào, Trong trận, Muốn lên phái. Bảng dưới là ý chính, câu chữ thật ở mục `skill_card` và `fork` trong `game/data/text_vi.json`.
+Từ 5.2.4 mỗi thẻ có cảnh mẫu của chiêu ở trên (từ 5.2.5 là ba khung, mỗi khung một bước), rồi bốn dòng Làm gì, Dùng lúc nào, Trong trận, Điều kiện. Bảng dưới là ý chính, câu chữ thật ở mục `skill_card` và `fork` trong `game/data/text_vi.json`.
 
-| Thẻ | Chiêu | Trong trận | Muốn lên phái thì |
+| Thẻ | Chiêu | Trong trận | Điều kiện |
 | --- | --- | --- | --- |
 | Rễ Xương | **Rút xương:** ăn xong xóa sạch máu, Bầy Mút không hay biết | Càng đánh càng hồi Máu | Đứng giữa máu 2 mùa. Máu do mình ăn cũng tính |
-| Hàm Cát | **Giăng bẫy:** Bầy Mút bơi vào là mắc kẹt 2 mùa | Đáp đúng thì cắn rất đau | Nằm yên 2 mùa liền ở cát hoặc hang. Vừa nằm vừa ăn cũng được |
-| Mai Đá | **Khép tổ:** bịt kín chỗ mình, Bầy Mút đâm vào thì choáng | Đỡ đòn tốt nhất | Nằm yên 3 mùa liền ở rạn hoặc rừng tảo |
+| Hàm Cát | **Giăng bẫy:** Bầy Mút bơi vào là mắc kẹt 2 mùa | Đáp đúng thì cắn rất đau | Nằm yên 2 mùa liền ở vùng sống. Vừa nằm vừa ăn cũng được |
+| Mai Đá | **Khép tổ:** bịt kín chỗ mình, Bầy Mút đâm vào thì choáng | Đỡ đòn tốt nhất | Nằm yên 3 mùa liền ở vùng sống |
 | Hoa Nọc | **Gieo nọc:** thả nọc trôi theo dòng, Bầy Mút phải dạt đi | Nọc ngấm, nó mất Máu dần | Ở sát Bầy Mút 2 mùa. Nó đang ngủ cũng tính |
 | Mũi Lao | **Đột kích:** lao hai ô một mùa, vọt qua cả đầu Bầy Mút | Tạt sang bên, cho nó lao hụt | Bơi liền 3 mùa, đừng dừng |
 
-Chọn xong thì việc thứ hai ở góc trái ghi đúng tên phái và việc phải làm, cạnh đó có chữ nhỏ "đổi ngả" cho tới lúc lên phái.
+Chọn xong thì việc thứ hai ở góc trái ghi đúng tên dạng và điều kiện, cạnh đó có chữ nhỏ "đổi dạng" cho tới lúc lột xác.
 
 ## Nút chiêu
 
@@ -137,44 +143,39 @@ Nút ghi hai dòng: tên chiêu, và chiêu làm gì trong vài chữ. Rê chu�
 
 ![Hình phác nút lệnh có tên nhóm](goi-nhom.jpg)
 
-Nút lệnh ghi luôn ai sẽ làm: "Dồn, nhóm Dạt", "Giữ, nhóm Trôi", "Vòng sườn, nhóm Khách". Bấm nút nào thì nhóm đó xông lên trước. Nhóm hết con thì nút của nó tắt. Luật ở [Chiến đấu](../chien-dau/design.md).
+Nút lệnh ghi luôn ai sẽ làm: "Dồn, nhóm Dạt", "Giữ, nhóm Trôi", "Vòng sườn, nhóm Sương". Bấm nút nào thì nhóm đó xông lên trước. Nhóm hết con thì nút của nó tắt. Luật ở [Chiến đấu](../chien-dau/design.md).
 
 ## Câu mẫu
 
-Đọc để thấy giọng văn. Tên đầu đàn mỗi ván một khác, ở đây lấy ví dụ là Dạt, Trôi và Khách.
+Lấy thẳng từ `game/data/text_vi.json` ở bản 5.2.6, để thấy giọng (D-071). Tên đầu đàn mỗi ván một khác.
 
 | Lúc nào | Câu |
 | --- | --- |
-| Thấy Kẻ Nuốt, câu 1 | Đàn có nhà rồi. Vào tới đây thì Bầy Mút không với được. |
-| Câu 2 | Nhưng vùng nước này nhỏ, mồi chỉ đủ cho một đàn nhỏ. Muốn lớn nữa thì phải xuống biển sâu, mà chỉ có một lối là Cửa Vực. |
-| Câu 3 | Máu của đàn trôi xuống đó đánh thức Kẻ Nuốt, nó to quá không chui lên được nên nằm chắn ngay cửa. Muốn đi tiếp thì phải hạ nó. |
-| Bảng đội lần đầu | Nó có ba đòn. Mỗi đòn phải có một nhóm đỡ, mà giờ mình chưa có nhóm nào. |
-| Mang theo gì | Về tới nhà còn 4 con nên có 4 điểm mang theo. Đã chia sẵn rồi, muốn đổi thì đổi. |
+| Thấy Kẻ Nuốt | Đàn đã có tổ. Bầy Mút không vào được tới đây. Nhưng vùng nước này nhỏ, mồi chỉ đủ nuôi một đàn nhỏ. Muốn lớn hơn thì phải xuống biển sâu, và lối duy nhất là Cửa Vực. Máu của đàn đã trôi xuống đó, đánh thức Kẻ Nuốt. Nó quá lớn, không chui lên được, nên nằm chắn cửa mà đợi. Muốn đi qua thì phải hạ nó. |
+| Màn hướng dẫn bản đồ | Sáu chỗ khoanh xanh có mồi. Sống qua một mùa ở đó, biển bắt đầu nắn lại thân, mỗi chỗ một kiểu. Những chỗ còn lại chỉ để đi qua. Trơ trọi, không mồi, và không nắn được gì. |
+| Bảng đội lần đầu | Kẻ Nuốt có ba đòn. Mỗi đòn cần một nhóm đỡ. Chưa có nhóm nào. |
+| Mang theo gì | 4 con về tới tổ, đổi được 4 điểm. Điểm đã chia sẵn, muốn thì chia lại. |
 | Giáp | Đỡ trọn một lần bị cắn. Dùng chung cho cả ba chuyến. |
-| Sinh sản | Chuyến đó lên đường với 2 con thay vì 1. |
-| Lý trí | Đi sai thì lùi lại được một mùa. Dùng chung cho cả ba chuyến. |
-| Lên đường, chuyến 1 | Dạt rời tổ đi gây một nhóm mới. Trườn sống ở cát và hang, nên tới Khe Thứ Hai trước đi. |
-| Rời tổ được một mùa | Bầy Mút đang ngủ ở Máng Sâu, no lắm. Cứ ăn thoải mái, nó chỉ tỉnh khi có đứa lột xác. |
-| Mọc thân | Dạt mọc thân Trườn! Từ giờ ở cát và hang, cứ một con mồi là thêm một con. |
-| Lên phái, trên thẻ mừng | Dạt thành Rễ Xương! |
-| Ngay sau đó | Dạt vừa lột xác, máu loang ra và Bầy Mút tỉnh rồi. Rút xương ngay đi, sạch máu thì nó không biết mình ở đâu. |
-| Vừa dùng chiêu xong | Nước sạch trơn. Nó nằm sát bên mà không hay biết gì. |
-| Đủ 4 con mà chưa lên phái | Đủ 4 con rồi. Còn mỗi việc lên phái nữa là về được. |
-| Xong cả ba việc đầu | Đủ rồi. Về nhà thôi. |
-| Vào tổ khi còn thiếu | Nghỉ ở đây thì yên, nhưng còn thiếu 1 con. Lúc nào thấy ổn thì ra ăn tiếp. |
-| Về tổ, trên thẻ mừng | Nhóm Trườn về tới nhà, 4 con. Giờ có kẻ đỡ được cú nuốt rồi. |
-| Hai nút dưới thẻ đó | "Thử luôn" và "Để sau" |
-| Buổi tập | Nó há miệng kìa. Gọi Dạt xông vào họng nó! |
-| Đáp đúng | Nó sặc rồi! Không nuốt được ai cả. |
-| Đáp sai | Chưa trúng, thấy nó há miệng thì phải gọi Dồn. Nó làm lại đây. |
-| Bảng đội sau chuyến 1 | Đỡ được một đòn rồi, còn hai. Giờ nuôi nhóm Vòm để đỡ cái đuôi. |
-| Lên đường, chuyến 2 | Trôi rời tổ, mà Bầy Mút đã mò về ngủ ngay cửa nhà mình. Nó chưa tỉnh đâu, cứ bơi qua. |
-| Lên đường, chuyến 3 | Khách rời tổ, mà Lướt sống ở nước mở nên lần này phải đi xa. Bầy Mút vẫn ngủ ở cửa, cứ bơi qua. |
-| Bảng đội đủ ba | Đòn nào cũng có kẻ đỡ rồi. Ra Cửa Vực thôi. |
-| Trong trận, một nhóm hết con | Nhóm Dạt không còn ai. Nó há miệng thì chỉ còn cách chịu. |
-| Thua trận | Cả đàn phải chạy về, nhóm Dạt còn 2 con, nhóm Khách còn 1. Nuôi lại cho đủ 4 là ra đánh tiếp, phái và chiêu vẫn còn nguyên. |
+| Sinh sản | Chuyến đó rời tổ với 2 con, không phải 1. |
+| Lý trí | Đi sai thì lùi lại một mùa. Dùng chung cho cả ba chuyến. |
+| Lên đường, chuyến 1 | Dạt rời tổ, tìm lên Bậc Nắng và Thềm Rêu. Bầy Mút nằm ngay ngoài cửa, nhưng đang ngủ. Bơi qua nó được. |
+| Chuyến 2 | Trôi rời tổ. Hai nơi phải tới nằm ở hai đầu biển: Khoảng Trời trên cùng, Hố Xoáy dưới đáy. |
+| Chuyến 3 | Chậm rời tổ. Hốc Cụt ở ngay bên dưới. Vũng Ấm ở tận đầu kia biển, nơi con đầu tiên đã nở. |
+| Bầy Mút đang ngủ | Bầy Mút đã no, đang ngủ ở Khe Thứ Hai. Máu mồi không đánh thức được nó. Máu lột xác thì có. |
+| Mọc thân, trên thẻ đặt tên | Dạt đã mọc thân Vòm. Từ nay nó là đầu đàn, cả nhóm đi theo nó. Đặt cho nó một cái tên. |
+| Thẻ Mai Đá, vì sao | Thứ nằm yên quá lâu thì cặn đá phủ lên lưng, cứng dần thành mai. Cắn vào nó là cắn vào đá. |
+| Lột xác | Dạt đã thành Mai Đá. Dạt vừa lột xác. Máu loang khắp chỗ này, và Bầy Mút đã tỉnh. |
+| Vừa dùng chiêu xong | Nó đâm vào đá, còn choáng 2 mùa. Đi lúc này. |
+| Đủ 4 con mà chưa lột xác | Đã đủ 4 con. Chưa lột xác thì chưa về được. |
+| Vào tổ khi còn thiếu | Trong tổ không gì cắn được, nhưng cũng không có mồi. Nhóm còn thiếu 1 con. |
+| Về tổ | Nhóm Vòm đã về tổ, 4 con. Từ nay đã có kẻ đỡ được cú quét. |
+| Buổi tập | Đuôi nó vung lên. Gọi nhóm Dạt, che cho cả đàn. |
+| Đáp đúng | Đỡ được. Cả đàn chỉ choáng nhẹ. |
+| Bảng đội sau chuyến 1 | Đã đỡ được một đòn, còn hai. Tới lượt nhóm Lướt, để né cú lao. |
+| Bảng đội đủ ba | Ba đòn đều đã có kẻ đỡ. Ra Cửa Vực. |
+| Thua trận | 5 con chạy thoát, dạng và chiêu vẫn còn. Nuôi lại nhóm nào thiếu con là ra đánh tiếp được. |
 | Mất cả nhóm giữa chuyến | Không con nào về được. Lùi lại một mùa, hay đi lại chuyến này từ lúc rời tổ? |
-| Vào tổ mà nhóm đang không có đầu đàn | Dạt mất rồi, còn 2 mùa nữa mới có con lên thay. Cứ nằm đây mà đợi, không ai vào được đâu. |
+| Vào tổ mà không có đầu đàn | Dạt đã chết. Còn 2 mùa nữa mới có con lên thay. Đợi trong tổ, không gì vào được đây. |
 
 ## Để người làm tự quyết
 

@@ -240,6 +240,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-071 | 2026-12-26 | Mọi chữ trong game theo giọng u tối biển sâu, gãy gọn, như sinh vật từ trên cao nhìn xuống sự sống nhỏ bé | Người dẫn đường nói như người ngồi cạnh | Người thiết kế thấy giọng nói chuyện thường không hợp game | [giong-ke](features/giong-ke/design.md) |
 | D-072 | 2026-12-26 | Chỉ số ghi bằng số nhỏ, mỗi thứ vài điểm, không trần. Kẻ địch cũng có số. Mọi chỗ dùng một phép tính: số mình chia tổng hai số | Vẽ thanh. Số hàng chục, hàng trăm | Thanh thì dạng mạnh hơn sau này không vẽ nổi. Số to từ đầu thì các dạng sau khó ghi và khó cân | [thu-linh](features/thu-linh/design.md) |
 | D-073 | 2026-12-26 | Xếp quân có ý nghĩa: đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần theo quãng bơi và Tốc độ, thiếu nhóm thì nhóm khác gượng đỡ. Có bài học xếp quân | Chỗ đứng gần như không ảnh hưởng, như bản 5.2.5 | Đo bản 5.2.5: đáp đúng thì xếp kiểu nào cũng thắng từ 99% | [chien-dau](features/chien-dau/design.md) |
+| D-074 | 2026-12-26 | Ra trận nhiều nhất ba nhóm, mỗi nhóm 4 tới 5 con, tổ giữ được cả năm dạng, chọn quân ở góc màn xếp quân. Bảng số nhỏ của năm dạng và Kẻ Nuốt mạnh hơn. Thứ tự nuôi là Vòm, Lướt, Trườn, sửa D-057 | Mang hết quân ra trận. Giữ thứ tự Trườn, Vòm, Lướt | Người chơi có thể không đánh mà nuôi đủ năm dạng. Trên map mới, Trườn phải đi xa nhất nên để sau cùng | [chien-dau](features/chien-dau/design.md), [nuoi-dan](features/nuoi-dan/design.md) |
 
 ## Chờ duyệt
 
@@ -247,9 +248,7 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
-| 5.2.7 | Bảng số nhỏ của năm dạng, Kẻ Nuốt mạnh hơn, giữ tới năm nhóm ở tổ và góc chọn quân ra trận | [chien-dau](features/chien-dau/design.md#chờ-chốt-chọn-quân-ra-trận) |
-| 5.2.6 | Thứ tự nuôi theo map mới: Vòm, Lướt, Trườn (nên chọn), hay giữ Trườn, Vòm, Lướt | [nuoi-dan](features/nuoi-dan/design.md) |
-| 5.2 | Mọi con số của ba chuyến nuôi: 2 mùa ở đúng nhà thì mọc thân, việc của từng ngả 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
+| 5.2 | Mọi con số của ba chuyến nuôi: điều kiện của từng dạng 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
 | 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
 | 4 | Bản chơi kết ở sau Cửa Vực: sáu chiếc vỏ trống xếp thẳng hàng, một chỗ còn chừa | [cot-truyen](features/cot-truyen/design.md) |
@@ -282,7 +281,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.6 (2026-12-26):** người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map tối giản, chỉ số bằng số và cách xếp quân. D-068 tới D-073. **Đã chốt nhưng chưa vào game**, sẽ làm ở mốc 5.2.6 và 5.2.7.
+**0.6 (2026-12-26):** người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map tối giản, chỉ số bằng số và cách xếp quân. D-068 tới D-074. Map mới, địa hình, giọng lời vào game ở 5.2.6, chỉ số và xếp quân ở 5.2.7.
 **0.5.3 (2026-12-26):** luật sáu chỉ số cho mọi nhóm và mọi map mới. D-067.
 
 **0.5.2 (2026-12-26):** cảnh mẫu của chiêu thành ba khung. D-066, sửa D-065.

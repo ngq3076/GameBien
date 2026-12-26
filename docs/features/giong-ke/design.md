@@ -54,7 +54,7 @@ Bốn trang còn lại (một mùa, xem trước, máu và Bầy Mút, đội h�
 
 **Cách viết mọi chữ trong game (D-071):** u tối, gãy gọn, như một sinh vật ở rất cao nhìn xuống sự sống nhỏ bé. Không xưng, không gọi, không dỗ, không khen. Lệnh và luật vẫn phải trần trụi, đủ tên, đủ số: người chơi không hiểu phải làm gì là lỗi nặng nhất. Gọi mỗi thứ bằng đúng một tên. Bộ từ, ví dụ và cách tự soát nằm ở skill `viet-loi-game`.
 
-Đã duyệt, chưa vào game: 349 trên 734 câu đã viết lại ở nhánh `thu/luat-ban-do`, nhập ở mốc 5.2.6. Các câu mẫu cũ trong sổ thiết kế sẽ đổi theo lúc đó.
+Vào game ở bản 5.2.6: 349 trên 734 câu đã viết lại. Câu mẫu nằm ở [Từng màn](../nuoi-dan/man-hinh.md#câu-mẫu).
 
 ## Đàn nói bằng giác quan của mình
 

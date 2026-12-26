@@ -11,15 +11,20 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Đang chờ: 5.2.6 và 5.2.7
+## Đang làm: 5.2.7
 
-Người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map, chỉ số bằng số, cách xếp quân, và dặn "cập nhật vô cốt lõi của game để sau này k bị bỏ qua". Đã ghi thành D-068 tới D-073. Dặn thêm "chưa sửa vội, chờ chốt nốt phần này rồi mới sửa", nên **code trên `main` vẫn là 5.2.5**.
+Người thiết kế chốt cả ba ngày 26/12 (D-074): ra trận ba nhóm, bảng số nhỏ, thứ tự nuôi. Làm trên nhánh `thu/xep-quan`. Tổ từ ba chỗ thành năm nhóm là đổi `Roster`, nên phải chuyển được ván đang lưu.
 
-- Chờ chốt: bảng số nhỏ, Kẻ Nuốt mạnh hơn, góc chọn quân ra trận, thứ tự nuôi.
-- Chốt rồi thì làm 5.2.6 từ nhánh `thu/luat-ban-do`, rồi 5.2.7 từ `thu/xep-quan`. Hai nhánh đó là bản vẽ thử: chưa có phép thử, chưa chạy `kiem_tra.py`.
-- Tổ từ ba chỗ thành năm nhóm là đổi `Roster`, nên phải chuyển được ván đang lưu.
+## Vừa xong: 5.2.6, map mới, địa hình, giọng lời
 
-## Vừa xong: 5.2.5, cảnh mẫu của chiêu thành ba khung
+- Đất của từng ô nằm ở `zone_1.json`. Thân nào sống ở đất nào nằm ở `kins.json`. Mồi chuyến nuôi nằm ở ba file `trip_*.json` và **ba file phải giống nhau**, chỉ khác thân và khung nhìn.
+- Thứ tự nuôi chỉ có một chỗ quyết định: `Trips.ORDER`. Buổi tập trong `boss.json` mục `lessons` chỉ được dùng đòn của nhóm đã nuôi, đổi thứ tự thì đổi theo.
+- `ui/map_tour.gd` là năm trang hướng dẫn bản đồ và cả bảng nhỏ lúc Toàn cảnh. `Roster.shown_map` nhớ đã xem chưa. Bảng nhỏ phải để chuột đi xuyên qua.
+- `Hud.kept` là những chỗ đang chờ bấm, phao ở mép né ra (L-025).
+- Ván lưu của 5.2.5 đang đi dở một chuyến thì về bảng đội (`moved: "map"`), nhóm đã nuôi giữ nguyên.
+- Đổi luật map thì chạy `tools/mo_hinh_map/chay.sh`, phải ra lệch 0. Đổi hình vùng 1 thì chụp lại `mini.webp` và hình trang 2, 3, 4, 5, 10 của sách hướng dẫn.
+
+## 5.2.5, cảnh mẫu của chiêu thành ba khung
 
 Nguyên văn: "cái ô ở giữa là j, lâu lâu nó thấp thoáng nhấp nhá. phải để rõ ràng chứ". Vẽ thử trước, duyệt rồi mới làm (D-066).
 

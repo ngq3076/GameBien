@@ -5,7 +5,7 @@ Một map là một **phiếu chữ**, mỗi ô một dòng, đủ luật y như
 ## Đọc một phiếu
 
 ```
-# Chuyến 1
+# Chuyến 3
 kiểu nuôi Trườn
 cần 4
 mọc 4
@@ -47,4 +47,4 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 
 `GODOT_BIN=<file godot> GAME=<thư mục game> sh chay.sh <hạt> <lượt mỗi phiếu> <số map ngẫu nhiên>`
 
-**Luật và phiếu mẫu ở đây theo bản map 5.2.6**, đang nằm ở nhánh `thu/luat-ban-do`. Trong lúc 5.2.6 chưa vào `main` thì trỏ `GAME` vào nhánh đó. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.
+Luật và phiếu mẫu ở đây theo bản 5.2.6. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.

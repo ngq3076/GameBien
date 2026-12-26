@@ -1,9 +1,12 @@
 ---
 id: TASK-84
 title: 5.2.7 Xếp quân và sáu chỉ số
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-26T10:55:00Z'
+updated_date: '2026-12-26T11:57:35Z'
+field_updated_at:
+  status: '2026-12-26T11:57:35.160Z'
 labels: []
 milestone: m-13
 dependencies: []
@@ -11,6 +14,9 @@ ordinal: 38000
 workflow_history:
   - at: '2026-12-26T10:55:00Z'
     status: To Do
+  - at: '2026-12-26T11:57:35Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

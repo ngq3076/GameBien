@@ -64,10 +64,10 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Nuôi đàn | `growing` |
 | Chuyến nuôi | `trip` |
 | Sổ đội, bảng Đội | `roster` |
-| Ngả lên phái | `fork` |
+| Dạng đang chọn (trước 5.2.6 gọi là ngả lên phái) | `fork` |
 | Thẻ mừng | `cheer_card` |
 | Người mới (phép thử) | `newcomer` |
-| Việc để lên phái | `deed` |
+| Điều kiện để lột xác thành một dạng | `deed` |
 | Gây lại một nhóm | `founded` |
 | Về nuôi tiếp | `regroup` |
 
@@ -275,7 +275,7 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Rời tổ, lên đường | `set_out` |
 | Bảng Đội đánh Kẻ Nuốt, một chỗ trên bảng | `roster, slot` |
 | Thẻ đặt tên, tên người chơi đặt, con đi đầu lúc chưa có tên | `name_card, given, nobody` |
-| Hai thẻ ngả, ngả đã chọn | `fork, aim` |
+| Hai thẻ dạng, dạng đã chọn | `fork, aim` |
 | Dạng (phái đã nuôi ra được) | `form, raised` |
 | Tờ mô tả chiêu, cảnh mẫu của chiêu | `skill_card, skill_film` |
 | Những việc đã làm đủ | `done` |

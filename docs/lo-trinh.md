@@ -56,8 +56,8 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.3 Dòng nước thành chùm | 80 | Chùm sáu sợi mảnh, đúng kiểu người thiết kế đã duyệt | `ban-5.2.3` |
 | ✓ | 5.2.4 Đặt tên và mô tả chiêu | 81 | Tự đặt tên đầu đàn, thế cờ đủ năm dạng, mỗi chiêu một tờ mô tả có cảnh mẫu | `ban-5.2.4` |
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
-| ▶ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Mỗi thân hai chỗ ở, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới (D-068, D-069, D-071). Đã duyệt, đợi chốt nốt 5.2.7 rồi làm luôn hai mốc | |
-| ○ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072, D-073). Còn chờ chốt bảng số và góc chọn quân | |
+| ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
+| ▶ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-074) | |
 | ○ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu. Bắt buộc: phiếu tối giản trước (D-070), sáu chỉ số ảnh hưởng đường đi, có màn hướng dẫn đầu map (D-067) | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
@@ -119,8 +119,8 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1, 5.2.2 và 5.2.3 |
 | `phu/dat-ten-the-co` | Đặt tên đầu đàn, thế cờ đủ dạng, tờ mô tả chiêu. Bản vẽ thử ở `thu/ten-the-co-chieu` | `ban-5.2.3` | Đã nhập vào `main` ở mốc 5.2.4 |
 | `phu/canh-mau-chieu` | Cảnh mẫu của chiêu thành ba khung. Bản vẽ thử ở `thu/canh-mau-chieu` | `ban-5.2.4` | Đã nhập vào `main` ở mốc 5.2.5 |
-| `thu/luat-ban-do` | Map mới, địa hình, lời mới. Bản vẽ thử của 5.2.6 | `ban-5.2.5` | Đã duyệt, chờ làm thật. Lấy `main` về nhánh trước khi làm |
-| `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Chờ chốt bảng số và góc chọn quân |
+| `thu/luat-ban-do` | Map mới, địa hình, lời mới | `ban-5.2.5` | Đã nhập vào `main` ở mốc 5.2.6 |
+| `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Đã duyệt (D-074), đang làm thật |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

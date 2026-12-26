@@ -17,6 +17,6 @@ def phieu(ten,kieu,lv=None):
         n=len(c['path']); q=' '.join(f"{O[o]}/{c['last_blood'] if k==n-1 else c['blood']}" for k,o in enumerate(c['path']))
         r.append((f"cá vào {O[c['enter']]}" if 'enter' in c else f"cá sau {O[c['after']]} {c['seasons']}/{c['every']}")+' : '+q)
     return '\n'.join(r)
-M=[phieu('Màn mở đầu','đầu'),phieu('Chuyến 1: nuôi Trườn','nuôi Trườn','trip_crawler'),phieu('Chuyến 2: nuôi Vòm','nuôi Vòm','trip_dome'),phieu('Chuyến 3: nuôi Lướt','nuôi Lướt','trip_glider'),phieu('Thế cờ 1, Rễ Xương','thế 5 Rễ Xương','puzzle_1'),phieu('Thế cờ 2, Mai Đá','thế 10 Mai Đá','puzzle_2'),phieu('Thế cờ 3, Hoa Nọc','thế 11 Hoa Nọc','puzzle_3'),phieu('Thế cờ 3, Mũi Lao','thế 11 Mũi Lao','puzzle_3'),phieu('Thế cờ 2, Hàm Cát','thế 10 Hàm Cát','puzzle_2')]
+M=[phieu('Màn mở đầu','đầu'),phieu('Chuyến 1: nuôi Vòm','nuôi Vòm','trip_dome'),phieu('Chuyến 2: nuôi Lướt','nuôi Lướt','trip_glider'),phieu('Chuyến 3: nuôi Trườn','nuôi Trườn','trip_crawler'),phieu('Thế cờ 1, Rễ Xương','thế 5 Rễ Xương','puzzle_1'),phieu('Thế cờ 2, Mai Đá','thế 10 Mai Đá','puzzle_2'),phieu('Thế cờ 3, Hoa Nọc','thế 11 Hoa Nọc','puzzle_3'),phieu('Thế cờ 3, Mũi Lao','thế 11 Mũi Lao','puzzle_3'),phieu('Thế cờ 2, Hàm Cát','thế 10 Hàm Cát','puzzle_2')]
 json.dump(M,open(NHA+'mau.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); json.dump(O,open(NHA+'ten.json','w'))
 print(len(M),'phiếu')

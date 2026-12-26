@@ -8,7 +8,7 @@ Trang này giữ **mạch luật từ con vi khuẩn đầu tiên tới Kẻ Nu�
 
 ## Vì sao viết lại
 
-Người thiết kế chơi bản 5.1 mà vẫn không biết mình đang làm gì. Claude đóng vai người mới, chơi lại từ đầu và thấy đúng như vậy. Gốc là game chưa bao giờ nối trùm với việc làm mỗi mùa: không chỗ nào nói vì sao phải nuôi ba nhóm, vì sao phải khác phái, nhóm nào dùng để làm gì. Chuyện này được góp ý từ bản 1. Bản 1.1 và 2.5 trả lời bằng thêm lời dẫn, bản 4.3 thì thêm luật, nên chưa lần nào trúng gốc (L-015 trong [Sổ lỗi](../../so-loi.md)).
+Người thiết kế chơi bản 5.1 mà vẫn không biết mình đang làm gì. Claude đóng vai người mới, chơi lại từ đầu và thấy đúng như vậy. Gốc là game chưa bao giờ nối trùm với việc làm mỗi mùa: không chỗ nào nói vì sao phải nuôi ba nhóm, vì sao phải khác dạng, nhóm nào dùng để làm gì. Chuyện này được góp ý từ bản 1. Bản 1.1 và 2.5 trả lời bằng thêm lời dẫn, bản 4.3 thì thêm luật, nên chưa lần nào trúng gốc (L-015 trong [Sổ lỗi](../../so-loi.md)).
 
 Luồng mới theo ba ý:
 
@@ -22,23 +22,23 @@ Luồng mới theo ba ý:
 | --- | --- | --- | --- |
 | 1. [Năm phút đầu](../nam-phut-dau/design.md) | Ăn, lừa Bầy Mút bằng máu | Cách đi một mùa | Về Khe Đá với ít nhất **3 con** |
 | 2. Thấy Kẻ Nuốt | Xem cảnh chừng 12 giây | Nó nằm chắn Cửa Vực, lối đi tiếp duy nhất | Đọc xong ba câu |
-| 3. Bảng Đội đánh Kẻ Nuốt | Xem ba đòn của nó | Mỗi đòn cần một nhóm đỡ, giờ chưa có nhóm nào | Bấm đi tiếp |
+| 3. [Màn hướng dẫn bản đồ](../ban-do/design.md#nhìn-ra-địa-hình), rồi bảng Đội đánh Kẻ Nuốt | Đọc năm trang về sáu vùng sống và dòng nước, rồi xem ba đòn của nó | Sống ở đâu thì ra thân gì, vì sao. Mỗi đòn cần một nhóm đỡ, giờ chưa có nhóm nào | Bấm đi tiếp |
 | 4. [Mang theo gì](../diem-thuoc-tinh/design.md) | Chia điểm, đã điền sẵn | Sắp có ba chuyến đi | Bấm Lên đường |
-| 5. Chuyến 1: nhóm Trườn | Nuôi một nhóm, rồi tập đỡ **cú nuốt** | Mọc thân, chọn ngả, lên phái, dùng chiêu | Đủ 4 con, đã lên phái, về Khe Đá |
-| 6. Chuyến 2: nhóm Vòm | Như trên, rồi tập đỡ **cú quét** | Bầy Mút ngủ ngay cửa nhà | Như trên |
-| 7. Chuyến 3: nhóm Lướt | Như trên, rồi tập đỡ **cú lao** | Bơi liền không dừng, lao qua đầu Bầy Mút | Như trên |
+| 5. Chuyến 1: nhóm Vòm | Nuôi một nhóm, rồi tập đỡ **cú quét** | Mọc thân, chọn dạng, lột xác, dùng chiêu | Đủ 4 con, đã lột xác, về Khe Đá |
+| 6. Chuyến 2: nhóm Lướt | Như trên, rồi tập đỡ **cú lao** | Vùng sống nằm ở hai đầu biển, bơi liền không dừng | Như trên |
+| 7. Chuyến 3: nhóm Trườn | Như trên, rồi tập đỡ **cú nuốt** | Đi tới tận Vũng Ấm rồi về, qua cả hai khe có Bầy Mút | Như trên |
 | 8. [Trận thật](../chien-dau/design.md) | Chọn đội hình, thấy dáng thì gọi đúng nhóm | Mọi thứ đã nuôi giờ dùng hết | Hạ được nó |
 | 9. [Hóa hình](../tien-hoa/design.md) | Chọn một đầu đàn nhận đèn của nó | Bên kia Cửa Vực có gì | Hết bản chơi |
 
 Xong chuyến nào cũng quay về bảng ở bước 3, và bảng sáng thêm một chỗ. Lúc nào người chơi cũng thấy mình còn thiếu gì.
 
-Cả vòng khoảng 15 tới 18 phút. Đây là ước lượng, chưa ai đo.
+Cả vòng khoảng 20 tới 29 phút theo người mới giả lập. Chưa đo người thật.
 
 ## Vì sao phải hạ Kẻ Nuốt, và vì sao cần đúng ba nhóm này
 
 - Vùng nước này nhỏ, mồi chỉ đủ cho một đàn nhỏ. Muốn lớn nữa thì phải xuống biển sâu, và Cửa Vực là lối duy nhất.
 - Máu của đàn trôi xuống vực đánh thức Kẻ Nuốt. Nó to quá, không chui lên được, nên nằm chắn ngay cửa mà đợi. Vì vậy nó không tới ăn đàn trong lúc nuôi.
-- Nó có ba đòn. **Thân nào đỡ đòn nấy, còn phái là cách nó đỡ.**
+- Nó có ba đòn. **Thân nào đỡ đòn nấy, còn dạng là cách nó đỡ.**
 
 | Đòn của nó | Thấy dáng gì | Ai đỡ | Bằng lệnh | Vì sao là nhóm đó |
 | --- | --- | --- | --- | --- |
@@ -57,63 +57,65 @@ Một con rời Khe Đá, hoặc 2 con nếu có điểm Sinh sản cho chuyến
 
 Bốn việc, hiện thành danh sách ở góc trái và tự đánh dấu:
 
-1. **Mọc thân.** Sống 2 mùa ở nhà của thân đó, không cần liền nhau.
-2. **Lên phái.** Vừa có thân thì hiện hai thẻ ngả, chọn một, rồi làm việc của ngả đó.
+1. **Mọc thân.** Sống một mùa ở mỗi vùng sống của thân đó, vùng nào trước cũng được.
+2. **Lột xác.** Vừa có thân thì hiện hai thẻ dạng, chọn một, rồi làm đủ điều kiện của dạng đó.
 3. **Đủ 4 con.**
 4. **Về Khe Đá.**
 
 ### Mọc thân
 
-| Thân | Nhà | Ô ở Vùng 1 |
-| --- | --- | --- |
-| Trườn | Đồng cát, hang | Vũng Ấm, Bãi Sạn, Khe Hẹp, Khe Thứ Hai, Hốc Cụt |
-| Vòm | Rạn, rừng tảo | Trước Khe, Bậc Nắng, Cửa Đá, Sườn Nghiêng, Thềm Rêu |
-| Lướt | Nước mở, dòng chảy | Máng Dưới, Hố Xoáy, Khoảng Trời, Máng Sâu |
+| Thân | Hai vùng sống ở Vùng 1 |
+| --- | --- |
+| Vòm | Bậc Nắng (rạn) và Thềm Rêu (rừng tảo) |
+| Lướt | Khoảng Trời (nước mở) và Hố Xoáy (nước xoáy) |
+| Trườn | Vũng Ấm (cát) và Hốc Cụt (hang) |
 
-- Mỗi chuyến chỉ mọc được đúng thân của chuyến đó. Ở nhà của thân khác thì không đếm.
-- Có thân rồi thì ở nhà mình một con mồi bằng **hai**, tức là cứ một con mồi là thêm một con.
-- Khe Đá là tổ nên không tính là nhà của Vòm.
+Vì sao mỗi nơi nắn ra thân đó thì xem [Chỗ ở và lối qua](../ban-do/design.md#chỗ-ở-và-lối-qua).
+
+- Mỗi chuyến chỉ mọc được đúng thân của chuyến đó. Ở vùng sống của thân khác thì ăn được mà không đếm.
+- Có thân rồi thì ở vùng sống của mình một con mồi bằng **hai**, tức là cứ một con mồi là thêm một con.
+- Lối qua không có mồi và không đếm cho thân nào.
 
 ### Đặt tên đầu đàn
 
-Vừa mọc thân thì con dẫn đầu thành đầu đàn, và người chơi đặt tên cho nó trên một thẻ giữa màn: gõ tên, hoặc bấm một trong ba tên có sẵn. Rồi mới tới hai thẻ ngả.
+Vừa mọc thân thì con dẫn đầu thành đầu đàn, và người chơi đặt tên cho nó trên một thẻ giữa màn: gõ tên, hoặc bấm một trong ba tên có sẵn. Rồi mới tới hai thẻ dạng.
 
 - **Mỗi nhóm chỉ hỏi một lần.** Lùi mùa, đi lại chuyến, tắt rồi mở lại đều giữ tên đã đặt, và đi nuôi lại sau khi thua cũng không hỏi.
 - Con lên thay tự có tên theo [chuyện của nó](../thu-linh/design.md), game không hỏi nữa.
 - Đang không có đầu đàn mà mọc thân thì đợi con lên thay rồi mới hỏi.
 - Tên dài nhất 12 chữ cái. Hai nhóm không được trùng tên, vì trong trận mỗi lệnh gọi nhóm bằng tên đầu đàn.
 
-### Lên phái
+### Chọn dạng
 
-Vừa mọc thân thì hai thẻ hiện ra, mỗi thẻ là một ngả: tên phái, [tờ mô tả chiêu](../phai-he/design.md), trong trận nó làm gì, và **việc phải làm** để lên. Chọn thẻ chưa phải là có phái. Phái nào, chiêu gì xem [Phái hệ](../phai-he/design.md).
+Vừa mọc thân thì hai thẻ hiện ra, mỗi thẻ là một dạng: tên dạng, [tờ mô tả chiêu](../phai-he/design.md), trong trận nó làm gì, và **việc phải làm** để lên. Chọn thẻ chưa phải là đã lột xác. Dạng nào, chiêu gì xem [Phái hệ](../phai-he/design.md).
 
-| Thân | Ngả | Việc phải làm |
+| Thân | Dạng | Việc phải làm |
 | --- | --- | --- |
 | Trườn | Rễ Xương | Đứng giữa máu 2 mùa, máu do mình ăn cũng tính |
-| Trườn | Hàm Cát | Nằm yên 2 mùa liền ở cát hoặc hang, vừa nằm vừa ăn cũng được |
-| Vòm | Mai Đá | Nằm yên 3 mùa liền ở rạn hoặc rừng tảo, vừa nằm vừa ăn cũng được |
+| Trườn | Hàm Cát | Nằm yên 2 mùa liền ở vùng sống, vừa nằm vừa ăn cũng được |
+| Vòm | Mai Đá | Nằm yên 3 mùa liền ở vùng sống, vừa nằm vừa ăn cũng được |
 | Vòm | Hoa Nọc | Ở ô kề Bầy Mút 2 mùa, nó đang ngủ cũng tính |
 | Lướt | Mũi Lao | Bơi 3 mùa liền, không dừng |
 
-- Lướt mới có một ngả nên chỉ hiện một thẻ.
-- Đổi ngả được tới lúc lên phái. Game đếm sẵn việc của cả hai ngả nên đổi thì không mất công đã làm.
+- Lướt mới có một dạng nên chỉ hiện một thẻ.
+- Đổi dạng được tới lúc lột xác. Game đếm sẵn việc của cả hai dạng nên đổi thì không mất công đã làm.
 - Việc nào cần làm liền mà đứt quãng thì đếm lại, nhưng đã đủ rồi thì không mất nữa.
-- Không cần đủ 3 con như trước. Ăn cho đông rồi mới lên phái, hay lên phái trước rồi dùng chiêu mà ăn, là do người chơi chọn.
-- Đầu đàn chết thì đợi con kế thừa rồi mới lên phái được.
+- Không cần đủ 3 con như trước. Ăn cho đông rồi mới lột xác, hay lột xác trước rồi dùng chiêu mà ăn, là do người chơi chọn.
+- Đầu đàn chết thì đợi con kế thừa rồi mới lột xác được.
 
-### Lên phái là lột xác
+### Lột xác
 
 Đây là lúc căng nhất của mỗi chuyến, và là lúc chiêu mới có việc để làm:
 
-1. Con vừa lên phái lột xác, **3 vết Máu** loang ra ngay chỗ đứng.
+1. Con vừa lột xác lột xác, **3 vết Máu** loang ra ngay chỗ đứng.
 2. Bầy Mút đang ngủ **tỉnh dậy** và tìm tới.
 3. Lời dẫn mời dùng chiêu mới ngay mùa sau.
 
-Năm ngả đều theo một nhịp đó: lên phái, mùa sau dùng chiêu, rồi về nhà. Máy tìm đường ngắn nhất cho cả năm thì đường nào cũng ra đúng nhịp này.
+Năm dạng đều theo một nhịp đó: lột xác, mùa sau dùng chiêu, rồi về tổ. Máy tìm đường ngắn nhất cho cả năm thì đường nào cũng ra đúng nhịp này.
 
 ### Bầy Mút trong chuyến nuôi
 
-- Mỗi chuyến có đúng một bầy 6 con. Nó no nê, **ngủ say** từ đầu chuyến và chỉ tỉnh khi có con lột xác. Máu do ăn mồi không đánh thức được nó. Lời dẫn nói rõ điều này ngay đầu chuyến.
+- Mỗi chuyến có hai bầy, 4 con ở Khe Hẹp và 6 con ở Khe Thứ Hai. Chúng no nê, **ngủ say** từ đầu chuyến và chỉ tỉnh khi có con lột xác. Máu do ăn mồi không đánh thức được nó. Lời dẫn nói rõ điều này ngay đầu chuyến.
 - Bơi qua hay đứng cạnh bầy đang ngủ thì không sao.
 - Tỉnh rồi mà 3 mùa không ngửi thấy gì thì nó ngủ lại 3 mùa. Vì vậy trốn trong tổ mà đợi luôn là một cách.
 - Tên nó trên màn hình luôn ghi tình trạng và còn mấy mùa: đang ngủ, còn thức, choáng, mắc bẫy, no.
@@ -122,7 +124,7 @@ Năm ngả đều theo một nhịp đó: lên phái, mùa sau dùng chiêu, r�
 
 - Hai phần ăn đẻ một con, mỗi nhóm nhiều nhất 12 con. Mồi mọc lại sau **3 mùa**.
 - Tổ là nhà. Vào lúc nào cũng được, ở bao lâu cũng được, không ai vào cắn. Nhưng mùa nằm trong tổ không tính vào việc nào.
-- Đứng trong tổ mà đủ 4 con, đã lên phái và đang có đầu đàn thì chuyến đi xong.
+- Đứng trong tổ mà đủ 4 con, đã lột xác và đang có đầu đàn thì chuyến đi xong.
 
 ### Mất cả nhóm giữa chuyến
 
@@ -130,39 +132,33 @@ Người chơi chọn: lùi một mùa nếu còn [Lý trí](../diem-thuoc-tinh/
 
 ## Ba chuyến
 
-> Map mới (D-068) đã duyệt, làm ở mốc 5.2.6: mỗi thân phải sống ở đúng [hai chỗ ở](../ban-do/design.md#chỗ-ở-và-lối-qua), chuyến nuôi dài hơn. Bảng dưới là bản đang chơi. Thứ tự theo map mới còn chờ chốt: Vòm, Lướt, Trườn, vì Trườn thành chuyến khó nhất.
+Thứ tự cố định là **Vòm, Lướt, Trườn** (D-074), từ gần tới xa, mỗi chuyến thêm đúng một điều mới. Mồi và Bầy Mút thì ba chuyến như nhau: mồi chỉ ở sáu vùng sống, hai bầy ngủ ở hai khe.
 
-Thứ tự cố định, mỗi chuyến thêm đúng một điều mới:
-
-| | Chuyến 1. Trườn | Chuyến 2. Vòm | Chuyến 3. Lướt |
+| | Chuyến 1. Vòm | Chuyến 2. Lướt | Chuyến 3. Trườn |
 | --- | --- | --- | --- |
-| Để đỡ | Cú nuốt | Cú quét | Cú lao |
-| Mồi | Hốc Cụt 4 | Cửa Đá 2, Sườn Nghiêng 2, Bậc Nắng 1 | Máng Sâu 3, Khoảng Trời 2, Thềm Rêu 1, Sườn Nghiêng 1 |
-| Bầy Mút ngủ ở | Máng Sâu | Khe Thứ Hai, ngay cửa nhà | Khe Thứ Hai |
-| Điều mới | Mọc thân, chọn ngả, dùng chiêu | Kẻ săn nằm giữa mình và nhà | Phải bơi liền, và lao được qua đầu nó |
-| Đường ngắn nhất, đi 1 con | Rễ Xương 7 mùa, Hàm Cát 7 mùa | Mai Đá 10 mùa, Hoa Nọc 9 mùa | Mũi Lao 9 mùa |
-| Đi 2 con | 6 và 6 mùa | 9 và 8 mùa | 8 mùa |
-| Không dùng chiêu, đi 1 con | 12 và 7 mùa | 13 và 11 mùa | 11 mùa |
+| Để đỡ | Cú quét | Cú lao | Cú nuốt |
+| Phải tới | Bậc Nắng, Thềm Rêu | Khoảng Trời, Hố Xoáy | Vũng Ấm, Hốc Cụt |
+| Điều mới | Mọc thân, chọn dạng, dùng chiêu. Đi một khe | Đi cả hai khe, bơi liền, lao được qua đầu Bầy Mút | Chuyến xa nhất, tới tận chỗ đã nở ra rồi về, chiêu phải để dành cho đường về |
+| Đường ngắn nhất, đi 1 con | Mai Đá 14 mùa, Hoa Nọc 14 mùa | Mũi Lao 14 mùa | Rễ Xương 20 mùa, Hàm Cát 21 mùa |
+| Đi 2 con | 13 và 13 mùa | 13 mùa | 20 và 21 mùa |
+
+Vì sao Vòm đi trước dù Kẻ Nuốt hay nuốt nhất: hai vùng sống của Vòm gần tổ nhất và chỉ phải qua một khe. Trườn thành chuyến khó nhất nên để sau cùng.
 
 ### Đường mẫu
 
-Máy tìm ra năm đường này bằng đúng luật ở trên, đi từ một con. Không đường nào bị cắn. Ba hình dưới đây là hình phác, số trong vòng tròn là mùa thứ mấy.
+![Màn hướng dẫn bản đồ, trang của Vòm](chuyen-1.jpg)
 
-![Đường mẫu chuyến 1, ngả Rễ Xương](chuyen-1.jpg)
+![Trang của Lướt](chuyen-2.jpg)
 
-**Chuyến 1, Rễ Xương, 7 mùa.** Mùa 1 qua Khe Thứ Hai. Mùa 2 xuống Hốc Cụt ăn, mọc thân. Mùa 3 và 4 ăn tiếp, được 3 con, lên phái. Bầy ở Máng Sâu, sát bên, tỉnh dậy. Mùa 5 **Rút xương**: ăn thêm thành 4 con mà nước sạch trơn, bầy nằm im vì không ngửi thấy gì. Mùa 6 và 7 về nhà.
+![Trang của Trườn](chuyen-3.jpg)
 
-**Chuyến 1, Hàm Cát, 7 mùa.** Bốn mùa đầu y như trên. Mùa 5 **Giăng bẫy**: ăn thêm thành 4 con, bầy lao vào và mắc kẹt 2 mùa ngay trước mặt. Mùa 6 và 7 về nhà.
+Năm đường dưới đây nằm trong `ROADS` của `game/tests/test_trip.gd`, đi từ một con, không lần nào bị cắn. Máy thử đi lại mỗi lần kiểm.
 
-![Đường mẫu chuyến 2, ngả Mai Đá](chuyen-2.jpg)
-
-**Chuyến 2, Mai Đá, 10 mùa.** Mùa 1 lẻn qua bầy đang ngủ ở Khe Thứ Hai. Mùa 2 tới 4 ăn ở Cửa Đá, Bậc Nắng rồi Cửa Đá, mọc thân, được 3 con. Mùa 5 tới 7 nằm yên, lên phái, bầy tỉnh ngay ở cửa nhà. Mùa 8 **Khép tổ** và ăn con thứ tư, bầy đâm vào rồi choáng 2 mùa. Mùa 9 bơi ngang qua nó, mùa 10 về nhà.
-
-**Chuyến 2, Hoa Nọc, 9 mùa.** Mùa 1 lẻn qua bầy đang ngủ. Mùa 2 tới 5 ăn ở Cửa Đá, Sườn Nghiêng rồi Cửa Đá, mọc thân, đủ 4 con. Mùa 6 nằm sát bầy, lên phái, nó tỉnh. Mùa 7 **Gieo nọc**: nó không dám lên chỗ có nọc, phải xuống Hốc Cụt, rồi nọc trôi vào Khe Thứ Hai chặn nó quay lại. Mùa 8 qua khe trống, mùa 9 về nhà.
-
-![Đường mẫu chuyến 3, Mũi Lao](chuyen-3.jpg)
-
-**Chuyến 3, Mũi Lao, 9 mùa.** Mùa 1 lẻn qua bầy đang ngủ. Mùa 2 tới 5 xuống Máng Sâu ăn, mọc thân, được 3 con. Mùa 6 tới 8 bơi liền qua Thềm Rêu, Sườn Nghiêng, Cửa Đá, vừa bơi vừa ăn, đủ 4 con và lên phái. Bầy tỉnh dậy, đứng giữa mình và nhà. Mùa 9 nó lao tới thì mình **Đột kích**, vọt qua đầu nó vào thẳng Khe Đá.
+- **Mai Đá, 15 mùa.** Qua Khe Thứ Hai đang ngủ, lên Bậc Nắng ăn, sang Khoảng Trời ăn thêm, xuống Thềm Rêu mọc thân. Nằm yên ở đó tới lúc lột xác, **Khép tổ**, rồi về khi hai bầy còn choáng hoặc chưa tới.
+- **Hoa Nọc, 16 mùa.** Mọc thân y như trên, rồi về nằm sát bầy ở Khe Thứ Hai cho tới lúc lột xác. **Gieo nọc** ở Hốc Cụt, bầy phải dạt đi, khe trống.
+- **Mũi Lao, 14 mùa.** Ăn ở Bậc Nắng và Khoảng Trời, xuống Khe Hẹp, tới Hố Xoáy mọc thân, rồi bơi liền không dừng về lại. Bầy tỉnh thì **Đột kích** từ Cửa Đá vào thẳng tổ.
+- **Rễ Xương, 20 mùa.** Xuống Hốc Cụt trước, rồi đi suốt biển tới Vũng Ấm mọc thân và ăn cho đủ. Lột xác xong thì **Rút xương** ở Khoảng Trời, về mà không để lại mùi.
+- **Hàm Cát, 23 mùa.** Đường như Rễ Xương, nằm yên ở Vũng Ấm tới lúc lột xác, rồi **Giăng bẫy** hai lần trên đường về.
 
 ## Buổi tập ngắn sau mỗi chuyến
 
@@ -173,8 +169,8 @@ Về tới tổ là được thử ngay nhóm vừa nuôi với đúng đòn nó
 > Chờ chốt ở mốc 5.2.7: tổ giữ được năm nhóm, mỗi dạng một nhóm, và nuôi thêm được dạng thứ tư, thứ năm. Xem [chọn quân ra trận](../chien-dau/design.md#chờ-chốt-chọn-quân-ra-trận). Dưới đây là luật đang chơi.
 
 - Con nào chạy thoát thì về. Nhóm nào cũng còn **ít nhất 1 con** (D-052).
-- Giữ nguyên phái, đầu đàn, Giáp và Lý trí còn lại.
-- Bảng đội hiện mỗi nhóm còn mấy con. Nhóm nào dưới 4 con thì đi nuôi lại, từng nhóm một, vẫn ở vùng nước cũ. Đã có phái rồi nên chỉ cần ăn cho đủ rồi về, 4 tới 9 mùa.
+- Giữ nguyên dạng, đầu đàn, Giáp và Lý trí còn lại.
+- Bảng đội hiện mỗi nhóm còn mấy con. Nhóm nào dưới 4 con thì đi nuôi lại, từng nhóm một, vẫn ở vùng nước cũ. Đã lột xác rồi nên chỉ cần ăn cho đủ rồi về, 4 tới 10 mùa.
 - Trong chuyến nuôi lại, Bầy Mút chỉ ngủ một giấc 3 mùa rồi tỉnh. Chiêu dùng được từ đầu.
 - Đủ cả ba là đánh lại ngay.
 
@@ -185,14 +181,15 @@ Về tới tổ là được thử ngay nhóm vừa nuôi với đúng đòn nó
 
 ## Có kẹt không
 
-Thử bằng máy, đúng luật và số ở trên. Chưa phải người thật:
+Thử bằng máy trên map 5.2.6, đúng luật và số ở trên. Chưa phải người thật:
 
 | Thử gì | Kết quả |
 | --- | --- |
-| Đi bừa một lúc rồi tìm đường về, 60 lần cho mỗi ngả | Lần nào cũng còn đường, xa nhất còn 11 mùa. Mất cả nhóm 1 lần trong 300 |
-| Chỉ nhìn trước đúng một mùa rồi đi | Lần nào cũng về được: 7, 7, 10, 13 và 11 mùa |
-| Không dùng chiêu bao giờ | Vẫn về được, chậm hơn 2 tới 5 mùa. Riêng Hàm Cát thì bằng nhau, vì bẫy là để cho yên chứ không để cho nhanh |
-| Ba thế cờ với luật mới | Đáp án cũ vẫn đúng, và không có chiêu thì vẫn không qua được |
+| Tìm đường ngắn nhất cho mọi dạng, đi 1 con và 2 con | Cả mười lần đều về được mà không bị cắn |
+| Cứ làm theo Gợi ý, mọi dạng, đi 1, 2, 3 con | Luôn về được, dài hơn đường ngắn nhất nhiều nhất 2 mùa |
+| Nuôi lại nhóm thiếu con sau khi thua | 4 tới 10 mùa |
+| Người mới giả lập, làm theo lời dẫn và đôi lúc bấm sai | Từ đầu tới hạ Kẻ Nuốt 20 tới 29 phút, không phải đoán lần nào |
+| Ba thế cờ, cả năm dạng | Vẫn giải được, và không có chiêu thì không qua được |
 
 ## Đổi gì so với bản 5.1
 
@@ -247,10 +244,10 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 | Người chơi làm | Game làm |
 |---|---|
 | Bấm dồn vào một chỗ | Một mùa. Mùa đang diễn thì cú bấm chỉ làm nó nhanh lên |
-| Bấm dồn lúc hai thẻ ngả vừa hiện | 0,6 giây đầu chưa nhận bấm. Lỡ chọn nhầm thì đổi được tới lúc lên phái |
+| Bấm dồn lúc hai thẻ dạng vừa hiện | 0,6 giây đầu chưa nhận bấm. Lỡ chọn nhầm thì đổi được tới lúc lột xác |
 | Bấm dồn lúc bảng đội hay thẻ mừng hiện ra | Như trên, và mỗi nút chỉ nhận một lần |
 | Bấm đúp Lùi một mùa | Lùi một mùa, vì lượt lùi có hạn |
-| Lùi về trước lúc chọn ngả | Hai thẻ hiện lại |
+| Lùi về trước lúc chọn dạng | Hai thẻ hiện lại |
 | Lùi về trước lúc đặt tên, hay đi lại cả chuyến | Tên vẫn còn, không hỏi lại |
 | Tắt game lúc đang đặt tên | Mở lại ở đầu mùa đó. Chưa đặt thì hỏi, đặt rồi thì thôi |
 | Để trống, gõ toàn dấu cách, gõ hình mặt cười | Nút Đặt tên không bấm được |
@@ -258,23 +255,23 @@ Màn `trip.tscn`: bảng đội, màn mang theo và ba chuyến nuôi.
 | Đặt trùng tên nhóm khác | Báo ngay dưới ô, nút tắt tới khi đổi tên |
 | Gõ a, s, d, w vào ô tên | Là chữ, bản đồ không trôi theo |
 | Bấm dồn lúc thẻ đặt tên vừa hiện | 0,6 giây đầu chưa nhận bấm |
-| Mở ván lưu của bản 5.2.3 giữa chuyến, đã mọc thân mà chưa lên phái | Hỏi tên một lần. Nhóm đã nuôi xong thì giữ tên cũ |
+| Mở ván lưu của bản 5.2.3 giữa chuyến, đã mọc thân mà chưa lột xác | Hỏi tên một lần. Nhóm đã nuôi xong thì giữ tên cũ |
 | Chui vào tổ khi chưa đủ | Được, và lời dẫn nói còn thiếu gì |
 | Nằm mãi trong tổ | Không mất gì. Ngoài kia mồi mọc lại, bầy săn ngủ lại |
 | Bơi ra ngoài vùng của chuyến | Được. Ở đó không có mồi, lời dẫn nhắc đường về |
 | Bấm vào chỗ sắp bị cắn | Xem trước đã báo đỏ. Vẫn bấm thì vẫn đi |
-| Đầu đàn chết trước khi lên phái | Việc đã làm vẫn còn, đợi 3 mùa có con kế thừa thì lên |
-| Về tới tổ với đủ con, đủ phái mà đầu đàn vừa mất | Chưa xong. Nằm trong tổ đợi con kế thừa, lời dẫn nói còn mấy mùa. Nhờ vậy lúc vào trận nút lệnh nào cũng có tên để gọi |
-| Đóng game giữa chuyến | Mở lại ở đầu mùa đó, đúng ngả đã chọn |
-| Đóng game ở bảng đội, màn mang theo, thẻ ngả hay buổi tập | Mở lại đúng chỗ đó |
+| Đầu đàn chết trước khi lột xác | Việc đã làm vẫn còn, đợi 3 mùa có con kế thừa thì lên |
+| Về tới tổ với đủ con, đã lột xác mà đầu đàn vừa mất | Chưa xong. Nằm trong tổ đợi con kế thừa, lời dẫn nói còn mấy mùa. Nhờ vậy lúc vào trận nút lệnh nào cũng có tên để gọi |
+| Đóng game giữa chuyến | Mở lại ở đầu mùa đó, đúng dạng đã chọn |
+| Đóng game ở bảng đội, màn mang theo, thẻ dạng hay buổi tập | Mở lại đúng chỗ đó |
 | Chơi lại từ đầu | Về chặng một. Ván cũ chỉ bị thay khi ván mới vào mùa đầu |
-| Mở ván lưu của bản 5.1 đang nuôi ba nhóm | Nhóm nào đủ 4 con và đã có phái thì vào chỗ trên bảng. Nhóm có phái mà thiếu con thì đi nuôi lại. Nhóm còn lại thì đi chuyến của thân đó. Giáp và Lý trí giữ nguyên, và có một câu nói vì sao màn hình khác lúc tắt |
+| Mở ván lưu của bản 5.1 đang nuôi ba nhóm | Nhóm nào đủ 4 con và đã lột xác thì vào chỗ trên bảng. Nhóm đã lột xác mà thiếu con thì đi nuôi lại. Nhóm còn lại thì đi chuyến của thân đó. Giáp và Lý trí giữ nguyên, và có một câu nói vì sao màn hình khác lúc tắt |
 | Mở ván lưu của bản 5.1 đang đánh dở | Về ngay trước trận, đủ quân như lúc vào |
 
 ## History
 
-- 2026-12-26: map mới đã duyệt, nuôi thêm dạng thứ tư và thứ năm chờ chốt. Chưa vào game.
+- 2026-12-26: map mới vào game ở bản 5.2.6, nuôi theo thứ tự Vòm, Lướt, Trườn (D-074). Đổi từ: phái và ngả thành dạng, lột xác thành lột xác, nhà của thân thành vùng sống.
 - 2026-12-26: người chơi tự đặt tên đầu đàn lúc mọc thân, một lần. Bản 5.2.4.
 - 2026-12-25: viết lại cả mạch cho bản 5.2, người thiết kế duyệt. Khóa trước chìa sau, ba chuyến nuôi thay cho ba nhóm cùng lúc.
-- 2026-12-25: Trườn và Vòm có hai ngả lên phái (Bản 5.1). Việc đã xong thì không mất.
+- 2026-12-25: Trườn và Vòm có hai ngả lột xác (Bản 5.1). Việc đã xong thì không mất.
 - 2026-12-24: trang mới, thay cho "lượt hai" của Bản 2.

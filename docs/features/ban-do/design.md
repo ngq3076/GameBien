@@ -25,8 +25,6 @@ Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọ
 
 ## Chỗ ở và lối qua
 
-> Đã duyệt (D-068), chưa vào game. Làm ở mốc 5.2.6, bản vẽ thử ở nhánh `thu/luat-ban-do`. Bảng mười sáu ô bên dưới vẫn là bản đang chơi.
-
 Mỗi ô là một trong hai loại, và người chơi nhìn là phân biệt được:
 
 - **Chỗ ở:** có đất riêng, có mồi, và nắn được thân. Mỗi thân có **đúng hai** chỗ ở, hai loại đất khác nhau, nằm xa nhau. Phải sống ở cả hai thì mới mọc thân.
@@ -35,17 +33,15 @@ Mỗi ô là một trong hai loại, và người chơi nhìn là phân biệt �
 | Thân | Chỗ ở thứ nhất | Chỗ ở thứ hai | Vì sao ra thân đó |
 | --- | --- | --- | --- |
 | Trườn | Vũng Ấm, cát | Hốc Cụt, hang | Ở cát, nước lặng nên mồi chìm xuống đáy, phải lần dọc đáy và mọc chân. Trong hang, nước hút về phía Kẻ Nuốt, chỉ thứ có móc găm vào đá mới nằm lại |
-| Vòm | Bậc Nắng, rạn | Thềm Rêu, rêu | Trên rạn, nắng rọi mà không có chỗ nấp, lưng dày lên rồi xòe thành mũ. Giữa rêu, lá quật không ngừng, phải có tua quấn vào gốc |
-| Lướt | Khoảng Trời, nước mở | Hố Xoáy, xoáy | Nước mở không vách không đáy, phải bơi mãi nên hai bên thân thành vây. Trong xoáy, chỉ kẻ liệng theo vòng mới thoát, thân dẹp như lưỡi dao |
+| Vòm | Bậc Nắng, rạn | Thềm Rêu, rừng tảo | Trên rạn, nắng rọi mà không có chỗ nấp, lưng dày lên rồi xòe thành mũ. Giữa tảo, lá quật không ngừng, phải có tua quấn vào gốc |
+| Lướt | Khoảng Trời, nước mở | Hố Xoáy, nước xoáy | Nước mở không vách không đáy, phải bơi mãi nên hai bên thân thành vây. Trong xoáy, chỉ kẻ liệng theo vòng mới thoát, thân dẹp như lưỡi dao |
 
 - Hai Bầy Mút luôn nằm ở hai khe hẹp, nên đi xa là phải tính chuyện qua mặt nó.
 - Tên và đất phải khớp nhau. Khoảng Trời rộng và sáng thì phải được gọi là vùng sáng.
-- Đo bằng máy, đường ngắn nhất đi 1 con: Trườn 20 mùa, Vòm 14, Lướt 14. Bản 5.2.5 là 7, 9, 9.
+- Đo bằng máy, đường ngắn nhất đi 1 con: Vòm 14 mùa, Lướt 14, Trườn 20. Bản 5.2.5 là 9, 9, 7.
 - **Vùng sau cũng theo khuôn này:** mỗi thân đúng hai chỗ ở, mọi chỗ ở phải có người cần tới, và lý do ra thân nào phải đứng vững khi đọc lên.
 
 ## Nhìn ra địa hình
-
-> Đã duyệt (D-069), chưa vào game. Làm ở mốc 5.2.6.
 
 - Cát vàng trắng, ấm mà tối, thấy gợn cát. Rạn sáng hơn, lấp lánh nhiều màu. Xoáy thấy được hướng nước quay. Cả map vẫn tối, không chỗ nào sáng tới mức phá bố cục.
 - Dưới tên khu vực có tên loại đất, chữ mờ hơn tên.
@@ -56,24 +52,24 @@ Mỗi ô là một trong hai loại, và người chơi nhìn là phân biệt �
 
 ![Vùng 1 nhìn từ trên, mũi tên là hướng nước chảy](vung-1.jpg)
 
-| Ô | Trong code | Địa hình | Nước chảy tới | Hạt Trôi | Có gì |
-| --- | --- | --- | --- | --- | --- |
-| Vũng Ấm | `warm_pool` | Đồng cát | Nước đứng | 2 | Chỗ bắt đầu |
-| Bãi Sạn | `gravel_flat` | Đồng cát | Trước Khe |  |  |
-| Trước Khe | `before_gap` | Rạn | Máng Dưới |  |  |
-| Khe Hẹp | `narrow_gap` | Hang | Máng Dưới |  | Bầy Mút 4 con canh |
-| Máng Dưới | `lower_run` | Dòng chảy | Hố Xoáy |  |  |
-| Hố Xoáy | `whirl_pit` | Nước mở | Nước đứng |  | Con cá bị thương trôi tới đây |
-| Khoảng Trời | `open_sky` | Nước mở | Khe Hẹp | 2 | Nắng rọi, đàn cá nhỏ |
-| Bậc Nắng | `sun_step` | Rạn | Cửa Đá | 1 | Bẫy: ăn ở đây thì bầy tìm tới |
-| Cửa Đá | `stone_door` | Rạn | Khe Thứ Hai |  |  |
-| Khe Thứ Hai | `second_gap` | Hang | Hốc Cụt |  | Bầy Mút 6 con canh |
-| Hốc Cụt | `blind_hollow` | Hang | Cửa Vực |  | Nơi máu từ Thềm Rêu đọng về |
-| Khe Đá | `rock_cleft` | Rạn | Khe Thứ Hai |  | Đích của Năm phút đầu |
-| Sườn Nghiêng | `slant` | Rạn | Cửa Đá |  |  |
-| Thềm Rêu | `moss_shelf` | Rừng tảo | Máng Sâu | 2 | Ăn ở đây thì máu trôi tới bầy ở Khe Thứ Hai |
-| Máng Sâu | `deep_run` | Dòng chảy | Hốc Cụt |  |  |
-| Cửa Vực | `abyss_door` | Vùng tối | Nước đứng |  | Khóa. Chỗ ở của Kẻ Nuốt |
+| Ô | Trong code | Đất | Nước chảy tới | Mồi chặng một | Mồi chuyến nuôi | Có gì |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vũng Ấm | `warm_pool` | Cát | Nước đứng | 2 | 3 | Chỗ bắt đầu |
+| Bãi Sạn | `gravel_flat` | Lối qua | Trước Khe |  |  |  |
+| Trước Khe | `before_gap` | Lối qua | Máng Dưới |  |  |  |
+| Khe Hẹp | `narrow_gap` | Lối qua, khe hẹp | Máng Dưới |  |  | Bầy Mút 4 con ngủ |
+| Máng Dưới | `lower_run` | Lối qua | Hố Xoáy |  |  |  |
+| Hố Xoáy | `whirl_pit` | Nước xoáy | Nước đứng |  | 3 | Con cá bị thương trôi tới đây |
+| Khoảng Trời | `open_sky` | Nước mở | Khe Hẹp | 2 | 2 | Nước rộng và sáng, đàn cá nhỏ |
+| Bậc Nắng | `sun_step` | Rạn | Cửa Đá | 1 | 2 | Nắng rọi. Ở chặng một thì là bẫy: ăn ở đây bầy tìm tới |
+| Cửa Đá | `stone_door` | Lối qua | Khe Thứ Hai |  |  |  |
+| Khe Thứ Hai | `second_gap` | Lối qua, khe hẹp | Hốc Cụt |  |  | Bầy Mút 6 con ngủ |
+| Hốc Cụt | `blind_hollow` | Hang | Cửa Vực |  | 2 | Máu từ Thềm Rêu đọng về |
+| Khe Đá | `rock_cleft` | Tổ | Khe Thứ Hai |  |  | Đích của Năm phút đầu, sau đó là Tổ |
+| Sườn Nghiêng | `slant` | Lối qua | Cửa Đá |  |  |  |
+| Thềm Rêu | `moss_shelf` | Rừng tảo | Máng Sâu | 2 | 2 | Ăn ở đây thì máu trôi tới bầy ở Khe Thứ Hai |
+| Máng Sâu | `deep_run` | Lối qua | Hốc Cụt |  |  |  |
+| Cửa Vực | `abyss_door` | Vực tối | Nước đứng |  |  | Kẻ Nuốt nằm chắn, khóa tới trận trùm |
 
 Vị trí, bán kính và lối đi giữa các ô nằm trong `game/data/zone_1.json`. Đáy biển được dựng từ chính file đó, nên dời một ô thì chạy lại `art/zone_1/build_sea_floor.py` là hình khớp theo.
 
@@ -119,7 +115,7 @@ Mỗi vùng cần đúng chừng này:
 
 ## History
 
-- 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Đã duyệt, chưa vào game.
+- 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Bản 5.2.6.
 - 2026-12-26: công thức thêm vùng có thêm bảng sáu chỉ số (D-067).
 - 2026-12-25: ba chuyến nuôi có ba file riêng, Khe Đá hiện là Tổ. Bản 5.2.
 - 2026-12-24: Vùng 1 có đủ 16 ô, có hình thật và chơi được.
