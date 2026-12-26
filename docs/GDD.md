@@ -1,6 +1,6 @@
 # Game Biển: sổ thiết kế
 
-**Version:** 0.5 · **Updated:** 2026-12-25 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
+**Version:** 0.6 · **Updated:** 2026-12-26 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
 
 Tên game là tên tạm. Trang này chỉ nói game là gì, bản đầu gồm những gì, và chỉ đường tới từng tính năng. Luật và con số nằm trong `design.md` của tính năng đó. Thứ để dành cho các chương sau nằm trong [Kho](kho.md).
 
@@ -234,6 +234,12 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-065 | 2026-12-26 | Mỗi chiêu một tờ mô tả có cảnh mẫu tự chạy, dùng chung ở mọi chỗ có chiêu | Mỗi màn một câu riêng | Người thiết kế nói cơ chế và mô tả chiêu chưa rõ. Nhìn cảnh thì hiểu nhanh hơn đọc | [phai-he](features/phai-he/design.md) |
 | D-066 | 2026-12-26 | Cảnh mẫu của chiêu là ba khung đứng yên, mỗi khung một bước. Sửa D-065 | Một cảnh diễn đi diễn lại qua ba chỗ trên biển. Một cảnh rộng không có khung | Ba vòng tròn nối bằng mũi tên trông như ba bước, mà ô giữa lại là chỗ nước trống, lâu lâu nháy lên. Người thiết kế không biết đó là gì, đã duyệt hình mới | [phai-he](features/phai-he/design.md) |
 | D-067 | 2026-12-26 | Mỗi nhóm có đủ sáu chỉ số: Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản. Có việc trong trận trùm, và từ map thứ hai thì cả trên đường đi, theo tỉ lệ và báo trước. Map mới nào cũng phải điền bảng chỉ số mới được coi là xong | Chỉ số chỉ dùng trong trận. Bật luôn phần đường đi ở map tân thủ | Người thiết kế đặt luật và dặn đừng để sót khi làm map mới | [thu-linh](features/thu-linh/design.md) |
+| D-068 | 2026-12-26 | Bản đồ tách chỗ ở và lối qua. Vùng 1 còn sáu chỗ ở, mỗi thân đúng hai, phải tới cả hai mới mọc thân. Mồi chỉ có ở chỗ ở | Gần như ô nào cũng mọc được thân, như bản 5.2.5 | Người thiết kế thấy quá nhiều điểm tiến hóa nên quá dễ, và phải có lý do để đi xa | [ban-do](features/ban-do/design.md) |
+| D-069 | 2026-12-26 | Địa hình phải nhìn ra được: cát vàng trắng ấm tối, rạn lấp lánh nhiều màu, xoáy thấy hướng xoáy, cả map vẫn tối. Có màn hướng dẫn bản đồ sau bài về Tổ | Chỉ ghi tên địa hình bằng chữ | Không nhìn ra đất gì thì không tính được sống ở đâu | [ban-do](features/ban-do/design.md) |
+| D-070 | 2026-12-26 | Map nào cũng làm phiếu tối giản trước, đi thử và máy giải được, rồi mới dựng map thật. Người thiết kế cũng tự làm phiếu và gửi | Dựng thẳng map thật rồi mới thử | Sửa một dòng chữ rẻ hơn sửa một bức tranh. Hai bên cùng nói một thứ tiếng về map | [mo_hinh_map](../tools/mo_hinh_map/README.md) |
+| D-071 | 2026-12-26 | Mọi chữ trong game theo giọng u tối biển sâu, gãy gọn, như sinh vật từ trên cao nhìn xuống sự sống nhỏ bé | Người dẫn đường nói như người ngồi cạnh | Người thiết kế thấy giọng nói chuyện thường không hợp game | [giong-ke](features/giong-ke/design.md) |
+| D-072 | 2026-12-26 | Chỉ số ghi bằng số nhỏ, mỗi thứ vài điểm, không trần. Kẻ địch cũng có số. Mọi chỗ dùng một phép tính: số mình chia tổng hai số | Vẽ thanh. Số hàng chục, hàng trăm | Thanh thì dạng mạnh hơn sau này không vẽ nổi. Số to từ đầu thì các dạng sau khó ghi và khó cân | [thu-linh](features/thu-linh/design.md) |
+| D-073 | 2026-12-26 | Xếp quân có ý nghĩa: đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần theo quãng bơi và Tốc độ, thiếu nhóm thì nhóm khác gượng đỡ. Có bài học xếp quân | Chỗ đứng gần như không ảnh hưởng, như bản 5.2.5 | Đo bản 5.2.5: đáp đúng thì xếp kiểu nào cũng thắng từ 99% | [chien-dau](features/chien-dau/design.md) |
 
 ## Chờ duyệt
 
@@ -241,6 +247,8 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 
 | Trước bản | Mục chờ chốt | Nằm ở |
 |---|---|---|
+| 5.2.7 | Bảng số nhỏ của năm dạng, Kẻ Nuốt mạnh hơn, giữ tới năm nhóm ở tổ và góc chọn quân ra trận | [chien-dau](features/chien-dau/design.md#chờ-chốt-chọn-quân-ra-trận) |
+| 5.2.6 | Thứ tự nuôi theo map mới: Vòm, Lướt, Trườn (nên chọn), hay giữ Trườn, Vòm, Lướt | [nuoi-dan](features/nuoi-dan/design.md) |
 | 5.2 | Mọi con số của ba chuyến nuôi: 2 mùa ở đúng nhà thì mọc thân, việc của từng ngả 2 hoặc 3 mùa, mồi mọc lại sau 3 mùa, Bầy Mút thức 3 mùa rồi ngủ 3 mùa, mỗi nhóm nhiều nhất 5 con vào sân | [nuoi-dan](features/nuoi-dan/design.md) |
 | 4 | Nhạc cụ của từng phái: Rễ Xương là kalimba, Mai Đá là đàn ống, Mũi Lao là đàn hạc | [am-thanh](features/am-thanh/design.md) |
 | 4 | Năm đội hình và số của từng hình. Thời gian chọn lệnh 3,2 giây, lúc trùm yếu 2,2 giây | [chien-dau](features/chien-dau/design.md) |
@@ -274,6 +282,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
+**0.6 (2026-12-26):** người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map tối giản, chỉ số bằng số và cách xếp quân. D-068 tới D-073. **Đã chốt nhưng chưa vào game**, sẽ làm ở mốc 5.2.6 và 5.2.7.
 **0.5.3 (2026-12-26):** luật sáu chỉ số cho mọi nhóm và mọi map mới. D-067.
 
 **0.5.2 (2026-12-26):** cảnh mẫu của chiêu thành ba khung. D-066, sửa D-065.
