@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Mô hình map tối giản của game GameBien. Mỗi ô là một hình tròn, có đất, mồi, quái, hướng nước. Bấm ô để đi một mùa, biển đi theo đúng luật của game. Tự vẽ map mới rồi chép phiếu chữ để gửi. Còn gọi là bản đồ giấy, trình vẽ màn, level editor.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#10131a,#e8ecef);--mo:light-dark(#5b6470,#9aa5b0);--vien:light-dark(#c3cad1,#3a444e);--ta:light-dark(#0b4f8a,#6db7f2);--quai:light-dark(#b3141c,#ff7b7b);--T:light-dark(#f3dfa6,#6b5423);--V:light-dark(#f6c9d6,#6d2f49);--L:light-dark(#c3e2f5,#1f4d6b);--qua:light-dark(#eceff2,#262e36)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#10131a,#e8ecef);--mo:light-dark(#5b6470,#9aa5b0);--vien:light-dark(#c3cad1,#3a444e);--ta:light-dark(#0b4f8a,#6db7f2);--quai:light-dark(#b3141c,#ff7b7b);--T:light-dark(#f3dfa6,#6b5423);--V:light-dark(#f6c9d6,#6d2f49);--L:light-dark(#c3e2f5,#1f4d6b);--qua:light-dark(#eceff2,#262e36);--cT:light-dark(#8a6100,#e6b84a);--cV:light-dark(#a3264f,#f08bab);--cL:light-dark(#0b6a9c,#6cc6f5);--khu:light-dark(#f5f7f9,#171d23);--vach:light-dark(#6b7681,#8793a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",sans-serif}
@@ -33,13 +33,13 @@ ol{padding-left:20px;margin:0}
 <div id="nhom"></div><p id="ke" aria-live="polite"></p>
 <div class="b"><svg id="b" role="group" aria-label="Map" preserveAspectRatio="xMidYMin"></svg></div>
 <div class="h" id="nut"></div>
-<p id="ky">Ô vuông là đàn, số trong là mấy con. Chấm là mồi, chấm rỗng là đã ăn. Tam giác là Bầy Mút, hình thoi là Dây Thắt, đặc là thức, rỗng là ngủ. Số đỏ cạnh ô là máu, số xanh là nọc. Mũi tên là nước chảy. Viền đậm là ô đi được.</p>
+<p id="ky">Ô vuông là đàn, số trong là mấy con. Chấm là mồi, chấm rỗng là đã ăn. Tam giác là Bầy Mút, hình thoi là Dây Thắt, đặc là thức, rỗng là ngủ. Số đỏ cạnh ô là máu, số xanh là nọc. Mũi tên là nước chảy. Viền đậm là ô đi được. Đường xám đậm là vách, nhãn trên vách là cửa: kẽ của Trườn, gai của Vòm, xiết của Lướt.</p>
 </section>
 <section>
 <h2 style="margin-top:0">Toán tính map này</h2>
 <div id="toan" aria-live="polite"></div>
 <details id="chiso"><summary>Chỉnh chỉ số của dạng và quái</summary><div class="b"><table class="so" id="bang"></table></div><div class="h"><button id="ve0">Trả về số của game</button></div></details>
-<details><summary>Để máy nối lại các lối</summary><p>Giữ nguyên ô, đất, mồi, quái. Máy thử nhiều cách nối tới khi mọi dạng của map này chắc chắn đi được.</p><div class="h"><label>Số vòng lối <input class="nho" id="vong" type="number" min="1" max="30" value="12"></label><button id="noi">Nối lại</button></div><p id="noikq" aria-live="polite"></p></details>
+<details><summary>Để máy dựng một tầng mới</summary><p>Máy tự chia khu, đặt cửa, mồi, quái, nước rồi chọn bản có điểm cao nhất: đường dài, mỗi thân một đường, nhiều cách giải, đi bừa thì không qua.</p><div class="h"><button data-y="1">Tầng nhỏ</button><button data-y="2">Tầng vừa</button><button data-y="3">Tầng lớn</button></div><p id="noikq" aria-live="polite"></p></details>
 <details id="trum"><summary>Tính trận trùm</summary><div id="tr"></div><div class="h"><button id="tinhtrum">Tính</button></div><div id="trkq" aria-live="polite"></div></details>
 <h2>Máy đi thử hết mọi cách</h2>
 <button id="giai">Tìm đường ngắn nhất</button><div id="kq" aria-live="polite"></div>
@@ -51,19 +51,21 @@ ol{padding-left:20px;margin:0}
 <tr><td>B5 cát 3 &gt;C4 : A4 C4</td><td>ô ở cột B hàng 5, đất cát, 3 mồi, nước chảy sang C4, có lối tới A4 và C4</td></tr>
 <tr><td>cát hang</td><td>vùng sống của Trườn</td></tr><tr><td>rạn rêu</td><td>vùng sống của Vòm</td></tr><tr><td>mở xoáy</td><td>vùng sống của Lướt</td></tr>
 <tr><td>. &nbsp;khóa</td><td>lối qua, và ô chưa vào được</td></tr>
+<tr><td>B5 . : A5 C5/kẽ</td><td>lối sang C5 là cửa riêng: kẽ của Trườn, gai của Vòm, xiết của Lướt. Qua cửa là tốn chiêu, quái không qua được</td></tr>
 <tr><td>quái C3 3/3</td><td>quái ở C3, thức 3 mùa rồi ngủ 3 mùa</td></tr>
 <tr><td>tổ G2, từ G2 1</td><td>về đâu là xong, đi từ đâu, mấy con</td></tr>
 <tr><td>cần 4, mọc 3</td><td>về với mấy con, mấy mùa mọc lại 1 mồi</td></tr>
-<tr><td>kiểu nuôi Trườn</td><td>hoặc: kiểu đầu; kiểu thế 10 Mai Đá (10 mùa); kiểu dời Vòm; kiểu lớn Vòm</td></tr>
+<tr><td>kiểu nuôi Trườn</td><td>hoặc: kiểu đầu; kiểu thế 10 Mai Đá (10 mùa); kiểu dời Vòm; kiểu tầng Vòm; kiểu lớn Vòm</td></tr>
 <tr><td>D1 . xa4</td><td>quãng xa: Tốc độ đọ với 4. Chậm thì kẹt giữa đường</td></tr><tr><td>C3 . rậm4</td><td>rừng rậm: Lý trí đọ với 4. Kém thì lạc</td></tr>
 <tr><td>C5 cát 3 vỏ3</td><td>mồi có vỏ: Công đọ với 3. Yếu thì phải cạy</td></tr><tr><td>quái C3 dây</td><td>Dây Thắt, siết ai nằm lại sát nó sang mùa thứ hai</td></tr>
-<tr><td>hình map</td><td>vòng là số lối thừa ra so với một cái cây, càng nhiều càng rối</td></tr><tr><td>cá vào C4 : D4/3 D5/4</td><td>cá bị thương hiện khi tới C4, chảy 3 máu ở D4, 4 máu ở D5</td></tr></table></details>
+<tr><td>cá vào C4 : D4/3 D5/4</td><td>cá bị thương hiện khi tới C4, chảy 3 máu ở D4, 4 máu ở D5</td></tr></table></details>
 <details><summary>Chỉ số trên đường, từ map thứ hai</summary><ol>
 <li>Phần của mình = số mình ÷ (số mình + số nó). Mỗi mùa cộng thêm một phần, được nửa là xong.</li>
 <li>Quãng xa hỏi Tốc độ, rừng rậm hỏi Lý trí, vỏ hỏi Công, tách con hỏi Sinh sản (đọ với 3).</li>
 <li>Bị cắn thì mất Công của nó ÷ (Công của nó + Thủ của mình) số con, làm tròn xuống, ít nhất 1.</li>
 <li>Né bằng hoặc hơn Lý trí của nó thì nó đớp hụt. Bầy Mút 4, Dây Thắt 5.</li>
-<li>Kiểu dời: tới tổ là xong. Kiểu lớn: ăn ở cả hai vùng sống, đủ con, về tổ.</li></ol></details>
+<li>Kiểu dời: tới tổ là xong. Kiểu tầng và kiểu lớn: ăn ở cả hai vùng sống, đủ con, rồi tới ô tổ.</li>
+<li>Cửa riêng: đúng thân, chiêu đang sẵn thì sang được. Qua xong chiêu nghỉ 2 mùa.</li></ol></details>
 <details><summary>Một mùa tính thế nào</summary><ol>
 <li>Đi sang ô kề, hoặc đứng yên, hoặc dùng chiêu.</li>
 <li>Ô còn mồi: mồi − 1, ăn + 1 (đúng vùng sống + 2), máu + 3. Đủ 2 ăn: con + 1.</li>
@@ -85,24 +87,24 @@ const KHO='map-toi-gian-1';
 const nap=t=>{chu=t;m=L.doc(t);lai();toan()};
 const lai=()=>{cu=[];lich=[];may=null;if(!L.THAN[m.than]||!L.THAN[m.than].dang.includes(dang))dang='';s=m.o[m.tu]&&m.o[m.to]?L.dau(m,dang):null;$('ke').textContent='';$('kq').innerHTML='';hien()};
 // ---- Toán ----
-const T=Toan,GOC=JSON.stringify([L.CHISO,L.QUAI]),TEN={};for(const k in L.DANG)TEN[k]=L.DANG[k].ten;let duong=[];
+const T=Toan,GOC=JSON.stringify([L.CHISO,L.QUAI]),TEN={};for(const k in L.DANG)TEN[k]=L.DANG[k].ten;let duong=[],cach=[];
 function toan(){
  if(m.loi.length||!m.o[m.tu]||!m.o[m.to]){$('toan').textContent='Phiếu còn lỗi nên chưa tính được.';return}
- const h=T.hinh(m),noi=m.thu.filter(o=>o!==m.to&&!L.khoa(m,o)&&(m.o[o].moi||o===m.tu)),it=Math.min(...noi.map(o=>T.roi(m,m.to,o)));
- let g=`<p>${h.o} ô, ${h.loi} lối, <b>${h.vong} vòng</b>, ${h.re} ngã rẽ. ${h.khoi>1?'<span class="loi">Map bị đứt thành '+h.khoi+' mảnh.</span>':h.cut.length?'Ô cụt: '+h.cut.join(', ')+'.':'Không ô cụt.'} ${h.that.length?'Bịt '+h.that.join(', ')+' là map đứt đôi.':'Bịt ô nào cũng vẫn còn đường khác.'} ${noi.length&&it<9?`Từ tổ tới chỗ phải ghé có ít nhất ${it} đường không chung ô.`:''}</p>`;
- g+=`<p id="ky">Đi mỗi lối đúng một lần (Euler): ${h.euler?'được':'không, có '+h.le+' ô lẻ lối'}. Ghé mỗi ô đúng một lần (Hamilton): ${h.hamilton===null?'chưa tính xong':h.hamilton?'được':'không'}.</p>`.replace(' id="ky"',' style="color:var(--mo);font-size:15px"');
+ const h=T.hinh(m),nhieu=T.khu(m).so,co=m.thu.some(o=>Object.keys(m.o[o].cua).length),so=m.thu.reduce((n,o)=>n+T.cuaCua(m,o).length,0)/2;
+ let g=co?`<p>${h.o} ô, <b>${nhieu} khu</b> ngăn nhau bằng vách. ${L.THAN[m.than].ten} có <b>${so} cửa riêng</b>, mỗi lần qua tốn chiêu. ${h.khoi>1?'<span class="loi">Có khu thân này không vào được.</span>':''}</p>`
+  :`<p>${h.o} ô, ${h.loi} lối, ${h.vong} vòng, ${h.re} ngã rẽ. ${h.khoi>1?'<span class="loi">Map bị đứt thành '+h.khoi+' mảnh.</span>':''}</p>`;
  duong=[];if(!L.tre(m))g+='<p>Phép tính đường đi dùng cho kiểu dời và kiểu lớn, từ map thứ hai.</p>';
- else g+='<table>'+L.THAN[m.than].dang.map((d,i)=>{const r=T.kha(m,d);duong.push([d,r.duong]);return`<tr><td><b>${TEN[d]}</b></td><td>${r.muc==='chắc'?`<b>Chắc chắn được, ${r.mua} mùa.</b> Khéo mấy cũng không dưới ${r.it} mùa.`:r.muc==='không'?'<b class="loi">Chắc chắn không được.</b> Bỏ hết quái ra cũng không tới.':`<b class="loi">Chưa chắc.</b> Không có đường nào yên hẳn, phải dụ quái hay dùng chiêu. Bấm nút tìm bên dưới để biết.`}${r.duong?`<br><button data-t="${i}">Xem đường</button>`:''}</td></tr>`}).join('')+'</table>';
+ else g+='<table>'+L.THAN[m.than].dang.map((d,i)=>{const r=T.kha(m,d);duong.push([d,r.duong]);return`<tr><td><b>${TEN[d]}</b></td><td>${r.muc==='chắc'?`<b>Chắc chắn được, ${r.mua} mùa.</b> Khéo mấy cũng không dưới ${r.it} mùa.`:r.muc==='không'?'<b class="loi">Chắc chắn không được.</b> Bỏ hết quái ra cũng không tới.':`<b class="loi">Chưa chắc.</b> Không có đường nào yên hẳn, phải dụ quái hay dùng chiêu. Bấm nút tìm bên dưới để biết.`}${r.duong&&co?` Phải dùng chiêu qua cửa ${Tang.quaCua(m,r.duong).length} lần.`:''}${T.san(m,d,{khongchieu:true})||!co?'':' Không dùng chiêu thì không qua được.'}${r.duong?`<br><button data-t="${i}">Xem đường</button> ${co?`<button data-c="${i}">Đếm cách giải</button>`:''}`:''}<div></div></td></tr>`}).join('')+'</table>';
  $('toan').innerHTML=g}
-$('toan').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const[d,r]=duong[b.dataset.t];ve=false;dang=d;lai();may=[...r];may.d=d;hien();toan()};
+$('toan').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const o=c.parentNode.querySelector('div'),d=duong[c.dataset.c][0];o.textContent='Đang đếm…';setTimeout(()=>{cach=Tang.cach(m,d,7)||[];cach.d=d;o.innerHTML=`<b>${cach.length} cách</b>, mỗi cách qua một chuỗi cửa khác nhau:<br>`+cach.map((r,i)=>`<button data-x="${i}">${r.mua} mùa</button>`).join(' ')},30);return}
+ const x=e.target.closest('[data-x]'),b=e.target.closest('[data-t]');if(!x&&!b)return;const[d,r]=x?[cach.d,cach[x.dataset.x].duong]:duong[b.dataset.t];ve=false;dang=d;lai();may=[...r];may.d=d;hien();if(b)toan()};
 function bang(){const k=Object.keys(TENSO_);$('bang').innerHTML='<tr><th></th>'+k.map(x=>`<th>${TENSO_[x]}</th>`).join('')+'</tr>'+Object.keys(L.CHISO).map(d=>`<tr><td>${TEN[d]}</td>`+k.map(x=>`<td><input type="number" min="1" max="99" data-d="${d}" data-x="${x}" value="${L.CHISO[d][x]}" aria-label="${TENSO_[x]} của ${TEN[d]}"></td>`).join('')+'</tr>').join('')+Object.keys(L.QUAI).map(d=>`<tr><td>${L.QUAI[d].ten}</td>`+k.map(x=>x in L.QUAI[d]?`<td><input type="number" min="1" max="99" data-q="${d}" data-x="${x}" value="${L.QUAI[d][x]}" aria-label="${TENSO_[x]} của ${L.QUAI[d].ten}"></td>`:'<td></td>').join('')+'</tr>').join('')}
 const TENSO_={cong:'Công',thu:'Thủ',ne:'Né',toc:'Tốc',ly:'Trí',sinh:'Sinh'};
 $('bang').addEventListener('input',e=>{const i=e.target,v=Math.round(+i.value);if(!(v>=1&&v<=99))return;(i.dataset.d?L.CHISO[i.dataset.d]:L.QUAI[i.dataset.q])[i.dataset.x]=v;lai();toan()});
 $('ve0').onclick=()=>{const[a,b]=JSON.parse(GOC);for(const k in a)Object.assign(L.CHISO[k],a[k]);for(const k in b)Object.assign(L.QUAI[k],b[k]);bang();lai();toan()};
-let hatNoi=1;$('noi').onclick=()=>{if(!L.tre(m)||m.loi.length){$('noikq').textContent='Chỉ nối được map kiểu dời hay kiểu lớn, và phiếu không còn lỗi.';return}$('noikq').textContent='Đang nối…';$('noi').disabled=true;const vong=Math.max(1,+$('vong').value||12),het=Date.now()+15000;let thu=0;
- const noi=m.thu.filter(o=>o!==m.to&&!L.khoa(m,o)&&(m.o[o].moi||o===m.tu)).map(o=>[m.to,o]);
- const buoc_=()=>{const nghi=Date.now()+120;while(Date.now()<nghi){thu++;const n=Sinh.noi(m,Sinh.ng(hatNoi++*7919),{vong,nhieu:4});if(T.hinh(n).vong<vong||!Sinh.hinhTot(n,noi))continue;if(L.THAN[m.than].dang.every(d=>T.kha(n,d,{toi:40000}).muc==='chắc')){$('noi').disabled=false;$('mau').value='x';chon=keo='';nap(L.viet(n));$('phieu').value=chu;luu();$('noikq').textContent=`Nối xong sau ${thu} lần thử. Bấm nữa để có kiểu khác.`;return}}
-  if(Date.now()>het){$('noi').disabled=false;$('noikq').textContent=`Thử ${thu} kiểu mà chưa ra. Bớt số vòng, bớt quái hoặc đặt các ô sát nhau hơn.`;return}$('noikq').textContent=`Đang nối, đã thử ${thu} kiểu…`;setTimeout(buoc_)};setTimeout(buoc_)};
+let hatDung=Date.now()%100000;for(const nut of document.querySelectorAll('[data-y]'))nut.onclick=()=>{const t=nut.dataset.y,than=L.THAN[m.than]?m.than:'T',cac=document.querySelectorAll('[data-y]'),het=Date.now()+40000;let b,d=-1e9,so=0,sau=0;cac.forEach(x=>x.disabled=true);
+ const buoc_=()=>{const x=Tang.tim(+t,hatDung++,.6,()=>{},b);so+=x.so;if(x.b&&x.d.diem>d){b=x.b;d=x.d.diem}if(Date.now()<het){$('noikq').textContent=`Đã thử ${so} bản, còn ${Math.ceil((het-Date.now())/1000)} giây.`;setTimeout(buoc_);return}
+  cac.forEach(x=>x.disabled=false);if(!b){$('noikq').textContent='Chưa ra bản nào, bấm lại nhé.';return}$('mau').value='x';chon=keo='';ve=false;nap(Tang.phieu(b,Tang.YEU[t],than,'Tầng máy dựng, '+L.THAN[than].ten));$('phieu').value=chu;luu();$('noikq').textContent=`Xong sau ${so} bản. Bấm nữa để có bản khác.`};setTimeout(buoc_)};
 // ---- Trùm ----
 const KIN={bone_root:'RX',sand_maw:'HC',stone_shell:'MD',venom_bloom:'HN',lance_fin:'ML'},HINH={ranks:'Ba hàng',wedge:'Mũi nhọn',crescent:'Vành trăng',ball:'Vòng tròn',scatter:'Tản rộng'},NAMSO=['attack','armor','dodge','speed','reason','brood'],ZU=['cong','thu','ne','toc','ly','sinh'];
 {const f=DU.stats.foes.swallower,ch=(id,o,v)=>`<select class="nho r" id="${id}">${Object.keys(o).map(k=>`<option value="${k}" ${k===v?'selected':''}>${o[k]}</option>`).join('')}</select>`,ten=Object.fromEntries(Object.keys(KIN).map(k=>[k,TEN[KIN[k]]]));
@@ -111,10 +113,12 @@ $('tinhtrum').onclick=()=>{$('trkq').textContent='Đang tính…';setTimeout(()=
  du.boss.health=so('tm',100,6000);f.attack=so('ta',1,99);f.rage.attack+=f.attack-g;f.armor=so('tb',1,99);f.speed=so('tt',1,99);f.rage.speed+=f.speed-v;f.reason=so('tl',1,99);const h=$('dh').value,c=so('dc',1,6),d=Trum.cho(du,[0,1,2].map(i=>$('d'+i).value),h),du3=new Set(d.map(k=>Trum.THAN[k])).size===3,nac=Math.max(40,du.boss.health/45);let g2=`<p>Đứng từ đầu tới cuối: <b>${d.map(k=>TEN[KIN[k]]).join(', ')}</b></p><table><tr><td>Đáp đúng</td><td>Thắng</td><td>Hạ nó sau</td></tr>`;const hang=[1,.8,.6,.33];
  const tiep=()=>{if(!hang.length){$('trkq').innerHTML=g2+`</table><p style="color:var(--mo);font-size:15px">${du3?'So với trận đo thật thì lệch chừng 3 điểm, có khi tới 12. Riêng Vòng tròn bốn con thì tính thấp hơn thật.':'Đội thiếu một thân thì phép tính lệch nhiều hơn, có khi tới 26 điểm.'} Muốn chốt số thì vẫn phải đo bằng trận thật.</p>`;return}const p=hang.shift(),r=Trum.tinh(du,d,h,c,p,nac);g2+=`<tr><td>${p===.33?'bấm bừa':Math.round(p*100)+'%'}</td><td><b>${Math.round(100*r.thang)}%</b></td><td>${r.thang>.005?Math.round(r.nhip)+' nhịp':''}</td></tr>`;$('trkq').innerHTML=g2+'</table><p>Đang tính…</p>';setTimeout(tiep,20)};tiep()},30)};
 const luu=()=>{try{localStorage.setItem(KHO,chu)}catch(e){}};
-const NOI={di:x=>x[1]===x[2]?`Đứng yên ở ${x[2]}.`:`${x[1]} sang ${x[2]}${x[3]?`, vọt qua ${x[3]}`:''}.`,an:x=>`Ăn 1 mồi ở ${x[1]}.`,tach:x=>`Thành ${x[1]} con.`,chieu:x=>`${x[1]}.`,quai:x=>`Quái ${x[1]} sang ${x[2]}.`,anca:x=>`Quái ăn cá ở ${x[1]}.`,bay:x=>`Quái mắc bẫy ở ${x[1]}.`,can:x=>x[2]?`Quái ở ${x[1]} cắn, mất ${x[2]} con, giờ ở ${x[3]}.`:`Quái ở ${x[1]} đớp hụt, giờ ở ${x[3]}.`,cay:x=>`Đang cạy vỏ ở ${x[1]}.`,bac:x=>`${L.DANG[x[1]].ten} lên bậc hai.`,ca:x=>`Cá bị thương ở ${x[1]}.`,than:x=>`Mọc thân ${L.THAN[x[1]].ten}.`,dang:x=>`Thành ${L.DANG[x[1]].ten}.`,thuc:x=>`Quái ở ${x[1]} thức dậy.`,ve:()=>'Về tới tổ.',kethua:()=>'Có đầu đàn mới.',lai:()=>'Mất hết, đi lại với 1 con.',viec:x=>x[1]==='dut'?'Đứt quãng, đếm lại.':''};
+const NOI={di:x=>x[1]===x[2]?`Đứng yên ở ${x[2]}.`:`${x[1]} sang ${x[2]}${x[3]?`, vọt qua ${x[3]}`:''}${x[4]?`, tốn chiêu qua cửa ${L.CUA[x[4]]}`:''}.`,an:x=>`Ăn 1 mồi ở ${x[1]}.`,tach:x=>`Thành ${x[1]} con.`,chieu:x=>`${x[1]}.`,quai:x=>`Quái ${x[1]} sang ${x[2]}.`,anca:x=>`Quái ăn cá ở ${x[1]}.`,bay:x=>`Quái mắc bẫy ở ${x[1]}.`,can:x=>x[2]?`Quái ở ${x[1]} cắn, mất ${x[2]} con, giờ ở ${x[3]}.`:`Quái ở ${x[1]} đớp hụt, giờ ở ${x[3]}.`,cay:x=>`Đang cạy vỏ ở ${x[1]}.`,bac:x=>m.kieu==='tang'?'Đã ăn đủ hai vùng sống.':`${L.DANG[x[1]].ten} lên bậc hai.`,ca:x=>`Cá bị thương ở ${x[1]}.`,than:x=>`Mọc thân ${L.THAN[x[1]].ten}.`,dang:x=>`Thành ${L.DANG[x[1]].ten}.`,thuc:x=>`Quái ở ${x[1]} thức dậy.`,ve:()=>'Về tới tổ.',kethua:()=>'Có đầu đàn mới.',lai:()=>'Mất hết, đi lại với 1 con.',viec:x=>x[1]==='dut'?'Đứt quãng, đếm lại.':''};
 function buoc(n){if(!s||L.can(m,s,n)!==''||s.ve||s.thua)return;cu.push([s,$('ke').textContent]);s=L.chep(s);lich.push(n);const r=L.di(m,s,n);$('ke').textContent=r.map(x=>NOI[x[0]]?NOI[x[0]](x):'').filter(Boolean).join(' ');hien()}
 const TENSO={cong:'Công',thu:'Thủ',ne:'Né',toc:'Tốc',ly:'Lý trí',sinh:'Sinh sản'};
-function viecCua(){if(!s)return'';if(L.tre(m)){const c=L.CHISO[s.dang],k=L.ket(m,s,s.at)-s.vua;return`${L.DANG[s.dang].ten}: ${Object.keys(c).map(x=>`${TENSO[x]} ${c[x]}`).join(', ')}. `+(m.kieu==='doi'?'Tìm đường tới tổ mới':s.bac?'Đã lên bậc hai':'Cần ăn ở: '+L.THAN[m.than].dat.map(d=>`${L.DAT[d][0]} ${s.song[d]?1:0}/1`).join(', '))+(k>0?`. CÒN KẸT ${k} MÙA`:'')+(s.met?`. Chiêu nghỉ ${s.met} mùa`:'')}if(m.kieu!=='nuoi')return'';if(!s.than){const T=L.THAN[m.than];return'Cần ở: '+T.dat.map(d=>`${L.DAT[d][0]} ${Math.min(1,s.song[d]||0)}/1`).join(', ')}
+function tot(){const r=duong.find(x=>x[0]===s.dang&&x[1]);return r?s.mua<=r[1].length?' Bằng hoặc hơn đường an toàn nhất của máy.':` Máy có đường ${r[1].length} mùa.`:''}
+const duoi=()=>{const t=/tầng (\d)/.exec(m.ten);return t?MAU.findIndex(x=>x.split('\n')[0].includes(`tầng ${+t[1]+1}`)&&x.split('\n')[0].endsWith(L.THAN[m.than].ten)):-1};
+function viecCua(){if(!s)return'';if(L.tre(m)){const c=L.CHISO[s.dang],k=L.ket(m,s,s.at)-s.vua;return`${L.DANG[s.dang].ten}: ${Object.keys(c).map(x=>`${TENSO[x]} ${c[x]}`).join(', ')}. `+(m.kieu==='doi'?'Tìm đường tới tổ mới':s.bac?(m.kieu==='tang'?'Đủ hai vùng sống, tìm cửa xuống':'Đã lên bậc hai, về tổ'):'Cần ăn ở: '+L.THAN[m.than].dat.map(d=>`${L.DAT[d][0]} ${s.song[d]?1:0}/1`).join(', '))+(k>0?`. CÒN KẸT ${k} MÙA`:'')+(s.met?`. Chiêu nghỉ ${s.met} mùa`:'. Chiêu sẵn')}if(m.kieu!=='nuoi')return'';if(!s.than){const T=L.THAN[m.than];return'Cần ở: '+T.dat.map(d=>`${L.DAT[d][0]} ${Math.min(1,s.song[d]||0)}/1`).join(', ')}
  if(s.dang)return L.DANG[s.dang].ten+(L.DANG[s.dang].chieu?`, chiêu ${s.met?`nghỉ ${s.met} mùa`:'sẵn'}`:'');return(s.ngam?'Việc: ':'Chọn dạng muốn thành. ')+L.THAN[s.than].dang.map(d=>{const D=L.DANG[d];return`${D.ten} ${D.can-L.viecCon(s,d)}/${D.can} (${D.noi})`}).join(', ')}
 function hien(){
  $('choi').setAttribute('aria-pressed',!ve);$('ve').setAttribute('aria-pressed',ve);
@@ -124,6 +128,12 @@ function hien(){
  const X=o=>(o.charCodeAt(0)-65-(c0===99?0:c0))*W+50,Y=o=>(+o.slice(1)-(h0===99?1:h0))*W+50;
  const rong=(Math.min(c1,25)-(c0===99?0:c0)+1)*W,cao=(h1-(h0===99?1:h0)+1)*W;let g='';
  const mep=(a,b,r)=>{const dx=X(b)-X(a),dy=Y(b)-Y(a),l=Math.hypot(dx,dy)||1;return[X(a)+dx/l*r,Y(a)+dy/l*r]};
+ // Khu là nền liền một mảng, vách là đường đậm quanh khu, cửa là khúc hở trên vách, có tên và màu của thân qua được
+ const coCua=ids.some(o=>Object.keys(m.o[o].cua).length),K=coCua?T.khu(m).cua:{};
+ if(coCua)for(const a of ids){const x=X(a)-50,y=Y(a)-50,c=a.charCodeAt(0),h=+a.slice(1);g+=`<rect x="${x}" y="${y}" width="100" height="100" fill="var(--khu)"/>`;
+  for(const[b,p]of[[String.fromCharCode(c+1)+h,`M${x+100} ${y}v100`],[String.fromCharCode(c-1)+h,`M${x} ${y}v100`],[String.fromCharCode(c)+(h+1),`M${x} ${y+100}h100`],[String.fromCharCode(c)+(h-1),`M${x} ${y}h100`]])if(!m.o[b]||K[b]!==K[a])g+=`<path d="${p}" stroke="var(--vach)" stroke-width="4" stroke-linecap="square"/>`}
+ for(const a of ids)for(const b in m.o[a].cua)if(a<b){const t=m.o[a].cua[b],x=(X(a)+X(b))/2,y=(Y(a)+Y(b))/2,ngang=Y(a)===Y(b),cua=t===m.than;
+  g+=`<g pointer-events="none" opacity="${cua||ve?1:.55}"><path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="var(--c${t})" stroke-width="${cua?4:2}" ${cua?'':'stroke-dasharray="4 5"'}/><rect x="${x-20}" y="${y-11}" width="40" height="22" rx="4" fill="var(--bg)" stroke="var(--c${t})" stroke-width="${cua?3:1.5}"/><text x="${x}" y="${y+5}" font-size="14" ${cua?'font-weight="700"':''} style="fill:var(--c${t})">${L.CUA[t]}</text></g>`}
  for(const a of ids)for(const b of m.o[a].loi)if(a<b){const p=mep(a,b,R),q=mep(b,a,R),nuoc=m.o[a].nuoc===b?[a,b]:m.o[b].nuoc===a?[b,a]:0;
   g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(${nuoc?'--ta':'--vien'})" stroke-width="${nuoc?3:2}"/>`;
   if(nuoc){const t=mep(nuoc[1],nuoc[0],R+1),k=Math.atan2(Y(nuoc[1])-Y(nuoc[0]),X(nuoc[1])-X(nuoc[0]))*180/Math.PI;g+=`<path d="M0 0L-13 -7L-13 7Z" fill="var(--ta)" transform="translate(${t[0]} ${t[1]}) rotate(${k})"/>`}}
@@ -131,7 +141,7 @@ function hien(){
  const duoc=s&&!ve&&!s.ve&&!s.thua?L.nuocDi(m,s):[];
  for(const o of ids){const q=m.o[o],x=X(o),y=Y(o),t=L.DAT[q.dat],di=duoc.includes(o),moi=s&&!ve?s.moi[o]:q.moi;
   g+=`<g data-o="${o}" ${di||ve?'tabindex="0" role="button" style="cursor:pointer"':''} aria-label="${o} ${t[0]==='.'?'lối qua':t[0]}, ${moi} mồi">`;
-  g+=`<circle cx="${x}" cy="${y}" r="${R}" fill="var(--${t[1]||'qua'})" stroke="var(--${di||chon===o&&ve?'ink':'vien'})" stroke-width="${chon===o&&ve?5:di?3:1.5}"/>`;
+  g+=`<circle cx="${x}" cy="${y}" r="${R-(coCua?3:0)}" fill="var(--${t[1]||'qua'})" stroke="var(--${di||chon===o&&ve?'ink':'vien'})" stroke-width="${chon===o&&ve?5:di?3:1.5}"/>`;
   if(o===m.to)g+=`<circle cx="${x}" cy="${y}" r="${R-5}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
   g+=`<text x="${x}" y="${y-15}" font-size="13">${o}${o===m.to?' tổ':t[0]==='.'?'':' '+t[0]}</text>`;if(q.xa||q.ram)g+=`<text x="${x}" y="${y+(q.moi?46:26)}" font-size="13">${q.xa?'xa'+q.xa:''}${q.ram?'rậm'+q.ram:''}</text>`;if(q.vo)g+=`<text x="${x}" y="${y+46}" font-size="12">vỏ${q.vo}</text>`;
   if(q.dat==='khoa')g+=`<path d="M${x-9} ${y-5}l18 18m0 -18l-18 18" stroke="var(--ink)" stroke-width="2"/>`;
@@ -143,7 +153,7 @@ function hien(){
  const ca=s&&!ve&&s.ca?m.ca[s.ca.i].duong[s.ca.b].o:'';if(ca)g+=`<text x="${X(ca)-26}" y="${Y(ca)+34}" font-size="13" style="fill:var(--quai)">cá</text>`;
  const ta=s&&!ve?[s.at,s.con]:m.o[m.tu]?[m.tu,m.con]:0;if(ta){const cung=quai.some(q=>q[0]===ta[0]),x=X(ta[0])-(cung?14:0),y=Y(ta[0])+4;g+=`<rect pointer-events="none" x="${x-12}" y="${y-12}" width="24" height="24" fill="var(--ink)"/><text pointer-events="none" x="${x}" y="${y+6}" font-size="17" font-weight="700" style="fill:var(--bg)">${ta[1]}</text>`}
  const b=$('b');b.setAttribute('viewBox',`0 0 ${rong} ${cao}`);b.style.maxHeight='66vh';b.innerHTML=g;
- $('nhom').textContent=ve?'Bấm chỗ trống để thêm ô. Bấm một ô để sửa.':!s?'Phiếu chưa đủ để đi.':`Mùa ${s.mua}${m.gioi?'/'+m.gioi:''}. ${s.con}/${m.can} con, ăn dở ${s.an}${s.giap?`, giáp ${s.giap}`:''}${s.dan||m.kieu==='dau'?'':', mất đầu đàn'}. ${viecCua()}${s.ve?' XONG.':s.thua?' THUA.':''}`;
+ $('nhom').textContent=ve?'Bấm chỗ trống để thêm ô. Bấm một ô để sửa.':!s?'Phiếu chưa đủ để đi.':`Mùa ${s.mua}${m.gioi?'/'+m.gioi:''}. ${s.con}/${m.can} con, ăn dở ${s.an}${s.giap?`, giáp ${s.giap}`:''}${s.dan||m.kieu==='dau'?'':', mất đầu đàn'}. ${viecCua()}${s.ve?` XONG sau ${s.mua} mùa.${tot()}`:s.thua?' THUA.':''}`;
  nut()}
 const B=(t,f,o={})=>({t,f,...o});let ds=[];
 function nut(){ds=[];
@@ -151,22 +161,22 @@ function nut(){ds=[];
    if(s.than&&!s.dang&&L.THAN[s.than].dang.length>1)for(const d of L.THAN[s.than].dang)ds.push(B('Nhắm '+L.DANG[d].ten,()=>{L.chon(s,d);hien()},{p:s.ngam===d}));
    if(s.than&&!s.dang&&L.THAN[s.than].dang.length===1&&!s.ngam){L.chon(s,L.THAN[s.than].dang[0])}
    if(may&&may.length)ds.push(B('Theo máy: '+(may[0]==='chieu'?'chiêu':may[0]),()=>{const n=may.shift();buoc(n);if(s.than&&!s.dang&&!s.ngam&&may.d)L.chon(s,may.d);hien()}));
-   ds.push(B('Lùi một mùa',()=>{if(cu.length){[s,$('ke').textContent]=cu.pop();lich.pop();may=null;hien()}},{d:!cu.length}),B('Đi lại',lai,{d:!cu.length}))}}
+   if(s.ve&&m.kieu==='tang'&&duoi()>=0)ds.push(B(`Xuống tầng dưới với ${s.con} con`,()=>{const i=duoi(),c=s.con,d=s.dang;dang=d;nap(MAU[i].replace(/^(từ \S+).*$/m,`$1 ${c}`));$('mau').value=i;$('phieu').value=chu}));ds.push(B('Lùi một mùa',()=>{if(cu.length){[s,$('ke').textContent]=cu.pop();lich.pop();may=null;hien()}},{d:!cu.length}),B('Đi lại',lai,{d:!cu.length}))}}
  else if(chon&&m.o[chon]){const o=m.o[chon],sua=f=>()=>{f();ghi()};
   if(keo)ds.push(B('Bấm ô muốn nối với '+chon,()=>{keo='';hien()},{p:true}));
   else{for(const k in L.DAT)ds.push(B(L.DAT[k][0]==='.'?'lối qua':L.DAT[k][0],sua(()=>o.dat=k),{p:o.dat===k}));
   ds.push(B('mồi −',sua(()=>o.moi--),{d:!o.moi}),B('mồi +',sua(()=>o.moi++),{d:o.moi>=5}));
-  ds.push(B('Nối lối',()=>{keo='loi';hien()}),B('Nước chảy sang',()=>{keo='nuoc';hien()}));
+  ds.push(B('Nối lối',()=>{keo='loi';hien()}),...Object.keys(L.CUA).map(t=>B('Cửa '+L.CUA[t],()=>{keo='cua'+t;hien()})),B('Nước chảy sang',()=>{keo='nuoc';hien()}));
   const q=m.quai.find(x=>x.o===chon);ds.push(B('Quái',sua(()=>q?m.quai.splice(m.quai.indexOf(q),1):m.quai.push({o:chon,loai:'mut',thuc:L.nuoi(m)?3:0,ngu:L.nuoi(m)?3:0})),{p:!!q&&q.loai!=='day'}));
   if(L.tre(m)){for(const[k,t,n]of[['xa','Quãng xa',4],['ram','Rậm',4],['vo','Vỏ',3]])ds.push(B(t,sua(()=>o[k]=o[k]?0:n),{p:!!o[k]}));ds.push(B('Dây Thắt',sua(()=>{m.quai=m.quai.filter(z=>z.o!==chon);if(!q||q.loai!=='day')m.quai.push({o:chon,loai:'day',thuc:0,ngu:0})}),{p:!!q&&q.loai==='day'}))}
   ds.push(B('Tổ',sua(()=>m.to=chon),{p:m.to===chon}),B('Xuất phát',sua(()=>m.tu=chon),{p:m.tu===chon}));
-  ds.push(B('Xóa ô',sua(()=>{const x=chon;delete m.o[x];m.thu=m.thu.filter(k=>k!==x);for(const k of m.thu){m.o[k].loi=m.o[k].loi.filter(z=>z!==x);if(m.o[k].nuoc===x)m.o[k].nuoc=''}m.quai=m.quai.filter(z=>z.o!==x);m.ca=m.ca.filter(z=>z.vao!==x&&z.sau!==x&&!z.duong.some(d=>d.o===x));chon=''})))}}
+  ds.push(B('Xóa ô',sua(()=>{const x=chon;delete m.o[x];m.thu=m.thu.filter(k=>k!==x);for(const k of m.thu){delete m.o[k].cua[x];m.o[k].loi=m.o[k].loi.filter(z=>z!==x);if(m.o[k].nuoc===x)m.o[k].nuoc=''}m.quai=m.quai.filter(z=>z.o!==x);m.ca=m.ca.filter(z=>z.vao!==x&&z.sau!==x&&!z.duong.some(d=>d.o===x));chon=''})))}}
  $('nut').innerHTML=ds.map((d,i)=>`<button data-i="${i}" ${d.d?'disabled':''} ${d.p!==undefined?`aria-pressed="${!!d.p}"`:''}>${esc(d.t)}</button>`).join('')}
 function ghi(){nap(L.viet(m));$('phieu').value=chu;luu()}
 function bam(o){if(!ve){if(L.can(m,s||{},o)==='')buoc(o);return}
- if(keo&&m.o[o]&&o!==chon){const a=m.o[chon],b=m.o[o];if(keo==='loi'){if(a.loi.includes(o)){a.loi=a.loi.filter(x=>x!==o);b.loi=b.loi.filter(x=>x!==chon);if(a.nuoc===o)a.nuoc='';if(b.nuoc===chon)b.nuoc=''}else{a.loi.push(o);b.loi.push(chon)}}
+ if(keo&&m.o[o]&&o!==chon){const a=m.o[chon],b=m.o[o];if(keo.startsWith('cua')){const t=keo[3];if(a.cua[o]===t){delete a.cua[o];delete b.cua[chon]}else{a.cua[o]=b.cua[chon]=t;a.loi=a.loi.filter(x=>x!==o);b.loi=b.loi.filter(x=>x!==chon);if(a.nuoc===o)a.nuoc='';if(b.nuoc===chon)b.nuoc=''}}else if(keo==='loi'){delete a.cua[o];delete b.cua[chon];if(a.loi.includes(o)){a.loi=a.loi.filter(x=>x!==o);b.loi=b.loi.filter(x=>x!==chon);if(a.nuoc===o)a.nuoc='';if(b.nuoc===chon)b.nuoc=''}else{a.loi.push(o);b.loi.push(chon)}}
   else{if(!a.loi.includes(o)){a.loi.push(o);b.loi.push(chon)}if(a.nuoc===o)a.nuoc='';else{a.nuoc=o;if(b.nuoc===chon)b.nuoc=''}}keo='';ghi();return}
- keo='';if(!m.o[o]){const truoc=chon;m.o[o]={id:o,dat:'qua',moi:0,nuoc:'',xa:0,ram:0,vo:0,loi:[]};m.thu.push(o);if(m.o[truoc]){m.o[o].loi.push(truoc);m.o[truoc].loi.push(o)}if(!m.o[m.to])m.to=o;if(!m.o[m.tu])m.tu=o;chon=o;ghi();return}
+ keo='';if(!m.o[o]){const truoc=chon;m.o[o]={id:o,dat:'qua',moi:0,nuoc:'',xa:0,ram:0,vo:0,loi:[],cua:{}};m.thu.push(o);if(m.o[truoc]){m.o[o].loi.push(truoc);m.o[truoc].loi.push(o)}if(!m.o[m.to])m.to=o;if(!m.o[m.tu])m.tu=o;chon=o;ghi();return}
  chon=chon===o?'':o;hien()}
 $('b').addEventListener('click',e=>{const g=e.target.closest('[data-o]');if(g&&(ve||s))bam(g.dataset.o)});
 $('b').addEventListener('keydown',e=>{const g=e.target.closest('[data-o]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const o=g.dataset.o;bam(o);const t=$('b').querySelector(`[data-o="${s&&!ve?s.at:o}"]`);t&&t.focus&&t.focus()}});
@@ -180,7 +190,7 @@ $('chep').onclick=async()=>{try{await navigator.clipboard.writeText(chu);$('chep
 $('giai').onclick=()=>{if(!s){$('kq').textContent='Phiếu chưa đủ để đi.';return}$('kq').textContent='Đang tìm…';setTimeout(()=>{const ra=(L.nuoi(m)?L.THAN[m.than].dang:[m.dang]).map(d=>[d,L.giai(m,d,60000)]);
  $('kq').innerHTML=ra.map(([d,r],i)=>`<p><b>${d?L.DANG[d].ten+': ':''}${r.duong?r.duong.length+' mùa':r.het?'không có đường nào về được mà không bị cắn':'chưa tìm ra, map quá rộng'}</b>${r.duong?`<br>${r.duong.map(x=>x==='chieu'?'chiêu':x).join(' ')}<br><button data-k="${i}">Đi theo đường này</button>`:''}</p>`).join('');
  $('kq').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const[d,r]=ra[b.dataset.k],h=$('kq').innerHTML;ve=false;dang=d;lai();$('kq').innerHTML=h;may=[...r.duong];may.d=d;hien()}},30)};
-bang();{const i=Math.max(1,MAU.findIndex(t=>/^kiểu dời/m.test(t)));nap(MAU[i]);$('mau').value=i}
+bang();{const i=Math.max(1,MAU.findIndex(t=>/^kiểu tầng/m.test(t)));nap(MAU[i]);$('mau').value=i}
 const giu=()=>({chu,dang,ve,chon,lich,mau:$('mau').value}),tra=d=>{if(!d||!d.chu)return;dang=d.dang||'';nap(d.chu);ve=!!d.ve;chon=d.chon||'';$('mau').value=d.mau;if(!ve)for(const n of d.lich||[])buoc(n);$('phieu').value=chu;hien()};
 self.claude?.hot?.snapshot(giu);self.claude?.hot?.ready?.(tra);
 }
