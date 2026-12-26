@@ -85,7 +85,7 @@ func _clear(what: String) -> String:
 	return what
 
 
-## Xếp giúp: chọn ba nhóm và chỗ đứng chặn được nhiều nhất trong hình này. Ngang nhau thì giữ nguyên nhóm đang đứng.
+## Xếp giúp: chọn ba nhóm và chỗ đứng chặn được nhiều nhất trong hình này. Ngang nhau thì lấy đội đông hơn.
 func help(shape: String) -> void:
 	_clear(DROPPED)
 	var able: Array[Dictionary] = crew.duplicate()
@@ -99,10 +99,14 @@ func help(shape: String) -> void:
 			for c in range(b + 1, able.size()):
 				var line := cover.best_places(shape, [able[a], able[b], able[c]] as Array[Dictionary])
 				var got := cover.worth(shape, line)
-				if got > most + 0.001:
+				if got > most + 0.001 or (got > most - 0.001 and heads(line) > heads(best)):
 					most = got
 					best = line
 	crew = best
+
+
+static func heads(line: Array[Dictionary]) -> int:
+	return line.reduce(func(sum: int, one: Dictionary) -> int: return sum + int(one.size), 0)
 
 
 ## Lời khuyên kế tiếp của bài học: {move, row, kin}, dạng này nên vào hàng này để đỡ đòn này. Rỗng là không còn gì để nhắc.

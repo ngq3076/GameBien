@@ -135,6 +135,16 @@ func test_help_finds_the_best() -> bool:
 	return true
 
 
+## Hai dạng cùng thân đỡ ngang nhau thì đưa nhóm đông hơn ra trận.
+func test_help_prefers_the_bigger_group() -> bool:
+	var up := _full()
+	up.press_row(0)
+	up.press_kin("venom_bloom")
+	up.help("ranks")
+	equal(_line(up), ["bone_root", "stone_shell", "lance_fin"], "Mai Đá 5 con, Hoa Nọc 4 con")
+	return true
+
+
 ## Làm theo lời gợi ý thì trong ba bước là hết gợi ý, dù bắt đầu từ thế nào và hình nào.
 func test_following_hints_ends() -> bool:
 	for shape: String in Formations.new().names():

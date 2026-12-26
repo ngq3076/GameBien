@@ -845,7 +845,7 @@
   "foe": "Kẻ Nuốt",
   "foe_rage": "Dưới nửa máu: Công {attack}, Tốc {speed}",
   "band": "Kho đội hình",
-  "band_pick": "Chọn quân cho hàng {place}",
+  "band_pick": "Quân cho hàng {place}",
   "band_count": "{n}/{rows} nhóm, {m}/{most} con",
   "band_in": "Hàng {place}, {n} con",
   "band_more": "Hàng {place}, {n} con. Kho {home}",
