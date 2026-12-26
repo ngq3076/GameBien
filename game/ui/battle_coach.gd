@@ -55,7 +55,7 @@ func after(battle: BossBattle, state: BattleState, report: Dictionary) -> String
 	if not battle.can_call(state, battle.boss.moves[report.move].answer):
 		return _say("gone_hit", battle, state, words)
 	if report.late:
-		return _say("late", battle, state, words)
+		return _say("late" if gone > 0 else "late_none", battle, state, words)
 	return _say("scraped" if gone == 0 else str(report.move) + "_hit", battle, state, words)
 
 

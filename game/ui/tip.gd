@@ -99,7 +99,7 @@ func plan() -> String:
 		return _plan("lure" if words.place != "" and (eats or _waits() > 0) else "flock_home", words)
 	if group.body == "":
 		var body: Dictionary = _turn.kins.rules.bodies[board.data.body]
-		words.merge({"body": body.name, "all": int(body.seasons), "home": Words.of("tip", "home_" + str(board.data.body))})
+		words.merge({"body": body.name, "home": MapTour.places_left(_turn, group, board.data.body)})
 		return _plan("body", words)
 	if group.size < need and (eats or group.kin != "") and _new_skill() == "":
 		var asleep := not _state.hunters.any(func(hunter: Dictionary) -> bool: return Hunters.hungry(hunter))

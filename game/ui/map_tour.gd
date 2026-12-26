@@ -136,6 +136,14 @@ func _place_row(kind: String) -> HBoxContainer:
 	return row
 
 
+## Những chỗ còn phải sống một mùa nữa mới mọc được thân, viết thành chữ để ghép vào câu.
+static func places_left(turn: Turn, group: Dictionary, body: String) -> String:
+	var found: Array[String] = []
+	for kind in turn.kins.homes_left(group, body):
+		found.append(place_of(turn.board, kind))
+	return Words.of("map_tour", "both").join(found)
+
+
 static func place_of(board: Board, kind: String) -> String:
 	for id in board.areas:
 		if board.areas[id].terrain == kind:

@@ -53,6 +53,15 @@ func body_left(group: Dictionary, body: String) -> int:
 	return left
 
 
+## Những vùng sống mà nhóm này chưa ở đủ mùa để mọc thân, theo tên địa hình.
+func homes_left(group: Dictionary, body: String) -> Array[String]:
+	var found: Array[String] = []
+	for kind: String in rules.bodies[body].home:
+		if int(group.lived.get(kind, 0)) < int(rules.bodies[body].seasons):
+			found.append(kind)
+	return found
+
+
 ## Những phái mà thân này lên được. Chưa có thân thì rỗng.
 func paths(group: Dictionary) -> Array[String]:
 	var found: Array[String] = []

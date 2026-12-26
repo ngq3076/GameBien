@@ -131,7 +131,7 @@ func _words(turn: Turn, state: RunState) -> Dictionary:
 		"skill": Words.of("skill", group.kin) if group.kin != "" else ""}
 	words.n = int(group.heir) if group.leader == "" else (kins.body_left(group, body) if group.body == "" and body != "" else kins.deed_left(group))
 	if body != "":
-		words.merge({"body": kins.rules.bodies[body].name, "home": Words.of("tip", "home_" + body)})
+		words.merge({"body": kins.rules.bodies[body].name, "home": MapTour.places_left(turn, group, body) if group.body == "" else Words.of("tip", "home_" + body)})
 	for hunter in state.hunters:
 		words.merge({"rest": int(hunter.rest), "den": turn.board.areas[hunter.at].name}, true)
 	return words

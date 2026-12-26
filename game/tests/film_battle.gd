@@ -51,7 +51,7 @@ func _team() -> Roster:
 	var kins: Dictionary = DataFiles.read("kins").bodies
 	for i in Trips.ORDER.size():
 		var body := Trips.ORDER[i]
-		roster.slots[body] = {"kin": kins[body].kins[-1 if _args.others != "" else 0], "leader": ["Khách", "Dạt", "Trôi"][i], "size": int((_args.crew as String).get_slice(",", i))}
+		roster.slots[body] = {"kin": kins[body].kins[-1 if _args.others != "" else 0], "leader": ["Tro Nguội", "Vảy Lạnh", "Đáy Vắng"][i], "size": int((_args.crew as String).get_slice(",", i))}
 		if body == _args.lesson:
 			break
 	return roster
