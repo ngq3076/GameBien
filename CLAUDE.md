@@ -2,6 +2,19 @@
 
 Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godot 4.8, GDScript, chạy trên PC trước. Người dùng là người thiết kế game: nói chuyện bằng tiếng Việt, ngắn, trả lời trước rồi mới giải thích.
 
+## Luật đứng đầu: hình thì duyệt trước, làm sau
+
+Người thiết kế dặn ngày 26/12/2026 (D-062). Luật này đứng trước mọi luật khác ở trang này, kể cả khi được giao "tự làm đi".
+
+Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình cho người thiết kế xem và đợi gật đầu, rồi mới sửa game**. Tính cả màu, ánh sáng, shader, hiệu ứng, chuyển động, sinh vật, bản đồ, bố cục màn, nút, cỡ chữ.
+
+1. Nói một câu: định đổi gì, vì sao.
+2. Vẽ thử ở một nhánh hay bản nháp riêng, đủ để chụp. Chưa sửa bản chính, chưa viết test, chưa chụp lại hình hướng dẫn, chưa đóng gói.
+3. Đưa ảnh cũ và mới cạnh nhau, chụp trong game thật. Có hai ba cách thì đưa cả và nói nên chọn cách nào. Thứ chuyển động thì đưa đoạn phim ngắn hoặc vài ảnh liền nhau.
+4. Người thiết kế duyệt thì mới làm cho xong. Chê thì sửa bản nháp rồi đưa xem lại.
+
+Trong lúc đợi thì làm việc khác không đụng tới hình. Sửa lỗi mà hình trở lại đúng như bản đã duyệt thì không phải hỏi.
+
 ## Mỗi thứ một nhà
 
 | Cần tìm hoặc sửa | Nhà của nó |

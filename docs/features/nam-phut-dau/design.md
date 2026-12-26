@@ -57,7 +57,7 @@ Mỗi màu dưới đây chỉ có một nghĩa, không dùng để trang trí:
 | Vàng ấm | Mình | Nhân tròn sáng ở giữa |
 | Xanh bạc hà | Ăn được | Con sứa bốn cánh, có râu |
 | Đỏ | Máu và kẻ săn | Khói cuộn; thân dài có hai hàng đốm |
-| Xanh nhạt | Đi được, và hướng nước chảy | Ba đốm quay, viền chấm. Nước thì là vệt mờ đầu sáng đuôi thuôn, luôn hiện (D-061) |
+| Xanh nhạt | Đi được, và hướng nước chảy | Ba đốm quay, viền chấm. Nước thì là đường mảnh mờ, hiện rồi tan (D-061) |
 | Trắng tím lạnh | Máy. Chỉ có ở vòng đá quanh Cửa Vực | Nháy đều |
 
 Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader trong `game/ui/shaders/`, tiếng động tạo bằng công thức ở `art/sound/`. Nhạc thì từ Bản 4.4 dùng nhạc cụ thu thật, xem [Âm thanh](../am-thanh/design.md).

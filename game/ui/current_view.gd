@@ -1,38 +1,59 @@
 class_name CurrentView
 extends Node2D
-## Dòng nước: những sợi mờ chạy từ ô này sang ô kế, đúng theo hướng nước mà luật dùng để đẩy vết.
+## Dòng nước: ở mỗi ô thỉnh thoảng có một đường mảnh hiện dần theo chiều nước chảy rồi tan.
+## Hướng của đường đúng là hướng mà luật dùng để đẩy vết.
 ##
-## Cả bản đồ là một lưới dựng một lần, shader lo phần chuyển động, nên không tốn thêm gì khi chơi.
+## Mọi đường có thể có được dựng một lần thành một lưới. Lúc chơi chỉ chọn mỗi ô đang hiện đường nào.
 
 const SHADER := preload("res://ui/shaders/current.gdshader")
 const MOST := 16
-const PER_AREA := 8
+## Mỗi ô có chừng này đường để chọn, mỗi lúc chỉ hiện một, nên không lần nào giống lần trước.
+const PER_AREA := 7
 ## Hai điểm liền nhau trên một sợi cách chừng này.
 const STEP := 26.0
 ## Nửa bề ngang của cả chùm ở chỗ hẹp giữa hai ô.
 const WAIST := 58.0
 ## Nhạt và xanh hơn viền các ô bơi tới được, để hai thứ không tranh nhau.
-const WATER := Color(0.52, 0.86, 0.93)
+const WATER := Color(0.66, 0.84, 0.88)
 const BLOOD := Color(1.0, 0.36, 0.34)
 const VENOM := Color(0.80, 0.70, 1.0)
-const CALM := 0.46
-const BRIGHT := 0.80
+const CALM := 0.56
+const BRIGHT := 0.95
+const MARKED := 0.92
+## Một đường sống bao lâu và nghỉ bao lâu, tính bằng giây lúc nước chảy bình thường.
+const LIFE := Vector2(4.2, 6.4)
+const REST := Vector2(0.8, 3.4)
+## Sống tới phần này là lúc đường hiện đủ từ đầu tới cuối.
+const WHOLE := 0.55
+## Biển trôi được chừng này trong một giây bình thường.
+const PACE := 0.42
 
 ## Ô đang rê chuột vào: nước từ đó chảy đi đâu thì sáng hẳn lên.
 var asked: String = ""
-## Ô đang có máu, có nọc trên màn hình: sợi chảy ra từ đó nhuốm màu của vết.
+## Ô đang có máu, có nọc trên màn hình: đường chảy ra từ đó nhuốm màu của vết.
 var stained: Dictionary[String, Color] = {}
 var _board: Board
 var _order: Array[String] = []
 var _tone: Array[Vector4] = []
+## Mỗi ô: đường đang hiện, đã sống được mấy phần, và độ rõ lúc này.
+var _now: Array[Vector4] = []
+var _age: Array[float] = []
+var _life: Array[float] = []
+var _dice := RandomNumberGenerator.new()
+var _flowed: float = 0.0
 var _skin := ShaderMaterial.new()
 
 
 func setup(board: Board) -> void:
 	_board = board
+	_dice.seed = 23
 	_order.assign(board.areas.keys())
 	for i in MOST:
 		_tone.append(Vector4(WATER.r, WATER.g, WATER.b, CALM))
+		_now.append(Vector4(_dice.randi_range(0, PER_AREA - 1), 0.0, 0.0, 0.0))
+		_life.append(_dice.randf_range(LIFE.x, LIFE.y))
+		# Mỗi ô bắt đầu lệch nhau, để không cùng hiện cùng tan
+		_age.append(-_dice.randf_range(0.0, 5.0))
 	_skin.shader = SHADER
 	material = _skin
 	var web := MeshInstance2D.new()
@@ -41,17 +62,45 @@ func setup(board: Board) -> void:
 	add_child(web)
 
 
-## drift và clock lấy từ biển để sợi nước và bụi chạy cùng một nhịp.
+## drift và clock lấy từ biển. Qua mùa nước chảy nhanh thì đường cũng hiện và tan nhanh theo.
 func frame(drift: float, clock: float, zoom: float, delta: float) -> void:
+	var passed := maxf(0.0, drift - _flowed) / PACE
+	_flowed = drift
 	for i in _order.size():
 		var id := _order[i]
 		var tint: Color = stained.get(id, WATER)
-		var want := Vector4(tint.r, tint.g, tint.b, BRIGHT if id == asked else (0.62 if stained.has(id) else CALM))
+		var want := Vector4(tint.r, tint.g, tint.b, BRIGHT if id == asked else (MARKED if stained.has(id) else CALM))
 		_tone[i] = _tone[i].lerp(want, 1.0 - exp(-5.0 * delta))
+		_live(i, passed)
 	_skin.set_shader_parameter("tone", _tone)
-	_skin.set_shader_parameter("drift", drift)
+	_skin.set_shader_parameter("now", _now)
 	_skin.set_shader_parameter("clock", clock)
 	_skin.set_shader_parameter("thick", 1.0 / zoom)
+
+
+## Đường ở ô này đang rõ tới đâu, 0 là không có gì.
+func strength(id: String) -> float:
+	var i := _order.find(id)
+	return _tone[i].w * _now[i].z
+
+
+## Tuổi âm là đang nghỉ. Hết nghỉ thì bốc một đường khác với lần trước.
+func _live(i: int, passed: float) -> void:
+	if _order[i] == asked:
+		# Đang hỏi thì đường mọc ra cho đủ rồi ở yên đó, đang tan dở thì hiện lại
+		_age[i] = move_toward(maxf(_age[i], 0.0), _life[i] * WHOLE, passed * 2.5)
+	else:
+		_age[i] += passed
+	if _age[i] >= _life[i]:
+		_age[i] = -_dice.randf_range(REST.x, REST.y)
+		_life[i] = _dice.randf_range(LIFE.x, LIFE.y)
+		_now[i].x = float((int(_now[i].x) + _dice.randi_range(1, PER_AREA - 1)) % PER_AREA)
+	if _age[i] < 0.0:
+		_now[i].z = 0.0
+		return
+	var part := _age[i] / _life[i]
+	_now[i].y = part
+	_now[i].z = smoothstep(0.0, 0.16, part) * smoothstep(1.0, 0.62, part)
 
 
 ## Mọi sợi nước của một bản đồ: chảy ra từ ô nào, và đi qua những điểm nào theo đúng chiều chảy.
@@ -64,7 +113,7 @@ static func threads(board: Board) -> Array[Dictionary]:
 			var side := (i + rng.randf_range(0.15, 0.85)) / PER_AREA * 2.0 - 1.0
 			var still := board.flows_to(id) == ""
 			var points := _pool(board, id, side, rng) if still else _run(board, id, side, rng)
-			all.append({"from": id, "points": points, "seed": rng.randf(), "weight": 0.55 if still else 1.0})
+			all.append({"from": id, "points": points, "index": i, "seed": rng.randf(), "weight": 0.8 if still else 1.0})
 	return all
 
 
@@ -90,7 +139,7 @@ static func _run(board: Board, id: String, side: float, rng: RandomNumberGenerat
 	var middle := board.position(to)
 	if board.flows_to(to) != "":
 		var onward := Water.path(board, to, board.flows_to(to))
-		for i in range(1, rng.randi_range(6, 11)):
+		for i in range(1, rng.randi_range(3, 9)):
 			spine.append(onward[i])
 	spine = _soften(_even(spine), 5)
 	var points := PackedVector2Array()
@@ -99,10 +148,13 @@ static func _run(board: Board, id: String, side: float, rng: RandomNumberGenerat
 		var ahead := (spine[mini(i + 1, spine.size() - 1)] - spine[maxi(i - 1, 0)]).normalized()
 		# Trong ô thì chùm xòe theo bề rộng của ô, giữa hai ô thì thắt lại
 		var wide := maxf(WAIST, maxf(here * 0.66 * _near(spine[i], road[0], here), there * 0.60 * _near(spine[i], middle, there)))
-		points.append(spine[i] + ahead.orthogonal() * (side * wide + 9.0 * sin(i * 0.22 + wave)))
+		var next := spine[i] + ahead.orthogonal() * (side * wide + 16.0 * sin(i * 0.19 + wave))
+		# Ở phía trong chỗ ngoặt, điểm lệch có thể lùi ngược chiều nước. Bỏ những điểm đó, kẻo đường gập thành móc
+		if points.is_empty() or (next - points[-1]).dot(ahead) > STEP * 0.35:
+			points.append(next)
 	if board.flows_to(to) == "":
 		points = _swallow(points, middle, there * rng.randf_range(0.55, 0.85), rng.randf_range(0.5, 0.9))
-	return _soften(points, 3)
+	return _soften(_even(_soften(_even(points), 14)), 8)
 
 
 static func _near(at: Vector2, middle: Vector2, reach: float) -> float:
@@ -160,7 +212,7 @@ func _weave(all: Array[Dictionary]) -> ArrayMesh:
 		for i in points.size():
 			var ahead := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized().orthogonal()
 			var t := float(i) / (points.size() - 1)
-			var fade := Color(1.0, 1.0, 1.0, thread.weight * smoothstep(0.0, 0.22, t) * smoothstep(1.0, 0.70, t))
+			var fade := Color(t, 0.0, 0.0, thread.weight * smoothstep(0.0, 0.25, t) * smoothstep(1.0, 0.72, t))
 			if i > 0:
 				gone += points[i].distance_to(points[i - 1])
 				var last := spots.size()
@@ -169,7 +221,7 @@ func _weave(all: Array[Dictionary]) -> ArrayMesh:
 				spots.append(points[i])
 				marks.append(Vector2(gone, side))
 				fades.append(fade)
-				extra.append_array(PackedFloat32Array([ahead.x, ahead.y, _order.find(thread.from), thread.seed]))
+				extra.append_array(PackedFloat32Array([ahead.x, ahead.y, _order.find(thread.from) * PER_AREA + thread.index, thread.seed]))
 	var parts := []
 	parts.resize(Mesh.ARRAY_MAX)
 	parts[Mesh.ARRAY_VERTEX] = spots

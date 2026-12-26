@@ -45,6 +45,68 @@ func test_still_water_stays() -> bool:
 	return true
 
 
+## Nước không gãy khúc. Lệch sang một bên ở chỗ ngoặt gắt thì đường tự gập lại thành một cái móc.
+func test_lines_never_kink() -> bool:
+	for level in LEVELS:
+		var board := Board.new("zone_1", level)
+		for thread in CurrentView.threads(board):
+			var points: PackedVector2Array = thread.points
+			for i in range(1, points.size() - 1):
+				var bend := absf((points[i] - points[i - 1]).angle_to(points[i + 1] - points[i]))
+				ok(bend < 0.6, "đường của %s gãy %.2f ở điểm %d trên %d" % [thread.from, bend, i, points.size()])
+	return true
+
+
+## Người thiết kế chê bản đầu dày, đều và sáng như có con gì đang bơi. Mỗi ô chỉ một đường mờ, hiện rồi tan.
+func test_lines_come_and_go() -> bool:
+	var board := Board.new()
+	var view := CurrentView.new()
+	view.setup(board)
+	var seen: Dictionary[String, int] = {}
+	var gap: Dictionary[String, float] = {}
+	var longest := 0.0
+	var fewest := 99
+	var most := 0
+	const TICKS := 900
+	for i in TICKS:
+		view.frame(i * 0.042, i * 0.1, 1.0, 0.1)
+		var now := 0
+		for id: String in board.areas:
+			var there := view.strength(id)
+			ok(there < CurrentView.CALM + 0.01, "đường ở %s lúc thường phải mờ" % id)
+			if there > 0.05:
+				now += 1
+				seen[id] = int(seen.get(id, 0)) + 1
+				gap[id] = 0.0
+			else:
+				gap[id] = float(gap.get(id, 0.0)) + 0.1
+				longest = maxf(longest, gap[id])
+		if i > 100:
+			fewest = mini(fewest, now)
+			most = maxi(most, now)
+	for id: String in board.areas:
+		var share := float(seen.get(id, 0)) / TICKS
+		ok(share > 0.4 and share < 0.9, "đường ở %s lúc có lúc không, đang là %.2f" % [id, share])
+	ok(longest < 6.0, "không ô nào vắng đường quá lâu, đang là %.1f giây" % longest)
+	ok(fewest > 0 and most < board.areas.size(), "các ô không hiện và tan cùng lúc, đang từ %d tới %d" % [fewest, most])
+	view.free()
+	return true
+
+
+## Hỏi ô nào thì ô đó trả lời ngay, không bắt đợi tới lượt.
+func test_asked_area_answers_at_once() -> bool:
+	var board := Board.new()
+	var view := CurrentView.new()
+	view.setup(board)
+	for round_no in 40:
+		view.asked = board.areas.keys()[round_no % board.areas.size()]
+		for i in 12:
+			view.frame((round_no * 12 + i) * 0.042, 0.0, 1.0, 0.1)
+		ok(view.strength(view.asked) > CurrentView.CALM * 0.5, "%s phải hiện đường ngay khi rê vào" % view.asked)
+	view.free()
+	return true
+
+
 ## Shader giữ màu của từng ô trong một mảng có sẵn cỡ. Thêm ô mà quên nới thì ô thừa mất màu.
 func test_every_area_has_a_tone() -> bool:
 	ok(Board.new().areas.size() <= CurrentView.MOST, "đủ chỗ cho mọi ô")
