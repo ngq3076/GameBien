@@ -67,9 +67,13 @@ func _card(index: int, rules: Kins, group: Dictionary) -> PanelContainer:
 	sheet.setup(kin, WIDE - 36.0, 124.0, ["does", "when", "battle"] as Array[String])
 	box.add_child(sheet)
 	box.add_child(_row("deed", Words.of("fork", kin + "_deed").format(numbers)))
+	var why := Buttons.words(Words.of("fork", kin + "_why"), 15, Water.PALE)
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	why.custom_minimum_size.x = WIDE - 40.0
 	var pips := Pips.new()
 	pips.show_count(rules.deed_all(kin) - rules.deed_left(group, kin), rules.deed_all(kin))
 	box.get_child(-1).add_child(pips)
+	box.add_child(why)
 	var push := Buttons.make(Words.of("fork", "keep" if group.aim == kin else "pick").format({"kin": rules.rules[kin].name}), Vector2(WIDE - 40.0, 46.0), 19)
 	push.focus_mode = Control.FOCUS_NONE
 	push.pressed.connect(_pick.bind(kin))

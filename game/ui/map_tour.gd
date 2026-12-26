@@ -98,11 +98,15 @@ func _fill_body(box: VBoxContainer, body: String) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	head.add_child(Portrait.of_flock(Vector2(96.0, 72.0), Trips.number(body), body, "", 1, 0.42))
-	var title := Buttons.words(Words.of("map_tour", "title_body").format({"body": name_}), 21, Water.GOLD)
+	var title := VBoxContainer.new()
+	title.add_theme_constant_override("separation", 0)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title.add_child(Buttons.words(Words.of("map_tour", "kicker"), 16, Water.PALE))
+	title.add_child(Buttons.words(Words.of("map_tour", "title_body").format({"body": name_}), 25, Water.GOLD))
 	head.add_child(title)
 	box.add_child(head)
-	box.add_child(_say(Words.of("map_tour", "body_do").format({"n": int(_kins.rules.bodies[body].seasons)})))
+	box.add_child(_say(Words.of("map_tour", "body_do").format({"a": place_of(_stage.turn.board, _kins.rules.bodies[body].home[0]),
+		"b": place_of(_stage.turn.board, _kins.rules.bodies[body].home[1])})))
 	for kind: String in _kins.rules.bodies[body].home:
 		box.add_child(_place_row(kind))
 	box.add_child(_say(Words.of("map_tour", body + "_for"), Water.PALE))
@@ -118,7 +122,13 @@ func _place_row(kind: String) -> HBoxContainer:
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 2)
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(Buttons.words(Words.of("map_tour", "place").format({"place": place_of(_stage.turn.board, kind), "terrain": Words.of("terrain", kind)}), 18, Water.GOLD.lightened(0.2)))
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	line.add_child(Buttons.words(place_of(_stage.turn.board, kind), 18, Water.GOLD.lightened(0.2)))
+	var sort := Buttons.words(Words.of("terrain", kind), 14, TripPanel.DIM)
+	sort.size_flags_vertical = Control.SIZE_SHRINK_END
+	line.add_child(sort)
+	side.add_child(line)
 	var why := Buttons.words(Words.of("map_tour", kind + "_why"), 16, TripPanel.BRIGHT)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(why)
