@@ -1,0 +1,45 @@
+# Rừng Tảo Trôi, tầng 3, Lòng Rễ, Vòm
+kiểu lớn Vòm
+cần 8
+mọc 5
+tổ H1
+từ A1 6
+A1 . : B1 A2/gai
+A2 . >A3 : A3 B2/kẽ
+A3 . : B3 A4 A2
+A4 mở 2 vỏ3 >A3 : A3
+B1 . >A1 : C1 A1 B2
+B2 . >B1 : C2 B1 B3/gai
+B3 . >A3 : C3 A3
+C1 . >B1 : B1 D1/gai
+C2 . >B2 : B2 C3/xiết D2/xiết
+C3 . >B3 : B3 C4 D3/xiết
+C4 . >C3 : C5 C3 D4/kẽ
+C5 rêu 1 >C4 : C4 D5/kẽ
+D1 . : E1 D2
+D2 . >D1 : D3 D1 E2/xiết
+D3 . xa4 >D2 : D4 D2 E3/gai
+D4 rạn 2 >D3 : D3 E4/kẽ
+D5 mở 2 >E5 : E5
+E1 hang 1 >D1 : D1 F1/xiết E2/gai
+E2 . >F2 : F2 E3/xiết
+E3 . rậm4 >F3 : F3 E4
+E4 . xa4 >E3 : F4 E3 E5/kẽ
+E5 rêu 1 : F5 D5
+F1 . >F2 : F2
+F2 . >G2 : G2 E2 F1 F3/gai
+F3 xoáy 2 : G3 E3
+F4 . rậm4 >E4 : E4 G4/gai F5/kẽ
+F5 xoáy 2 >E5 : G5 E5
+G2 . xa4 : H2 F2 G3/kẽ
+G3 . >F3 : F3 G4/xiết
+G4 rạn 1 vỏ3 >G5 : G5
+G5 cát 1 vỏ3 >F5 : H5 F5 G4
+H1 . >H2 : H2
+H2 cát 1 >G2 : G2 H1
+H5 hang 1 >G5 : G5
+quái B1 4/2
+quái D1 4/4
+quái G3 3/3
+quái F1 dây
+quái C2 dây

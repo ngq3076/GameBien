@@ -64,10 +64,10 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
 | ✓ | 5.2.8 Tông tối, hết màng xanh | 85 | Nền biển chỉ còn bảy ảnh, vũng nhỏ giữa đáy sâu (D-078, L-029) | `ban-5.2.8` |
 | ✓ | 5.2.9 Năm mức đồ họa | 86 | Máy yếu chơi được mà không lỗi hình, máy mạnh được đẹp hơn, chỉnh được từng phần (D-079) | `ban-5.2.9` |
-| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bảy bước, sáu chỉ số trên đường (D-076). Bản hai của map: 25 ô, 14 vòng, chứng minh được bằng [phép tính](features/ban-do/toan-map.md) (D-077). Chờ người thiết kế đi thử | |
+| ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bản ba của map: ba tầng, 86 ô, cửa riêng bắt phải dùng chiêu, 71 tới 80 mùa một nhóm, ít nhất bốn cách giải mỗi tầng, đều do [phép tính](features/ban-do/toan-map.md) chứng minh (D-080). Chờ người thiết kế đi thử | |
 | ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc hai, duyệt rồi mới dựng (D-062). Nén file html trước | |
-| ○ | 5.3.2 Dời tổ | nháp 12 | Ba chuyến ngắn, luật chỉ số vào game, so với mô hình lệch 0 | |
-| ○ | 5.3.3 Bậc hai | nháp 12 | Ba chuyến lớn lên, Dây Thắt, bảng số bậc hai | |
+| ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Cửa riêng và luật chỉ số vào game, so với mô hình lệch 0 | |
+| ○ | 5.3.3 Tầng 3 và bậc hai | nháp 12 | Dây Thắt, bảng số bậc hai | |
 | ○ | 5.3.4 Trận Lưỡi Hái | nháp 12 | Đo đủ bốn đội, năm đội hình, 4 và 5 con | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Cơ quan, Kỷ Lôi | |
 

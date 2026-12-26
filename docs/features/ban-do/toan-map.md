@@ -26,7 +26,7 @@ Nhưng quái không ngửi thấy gì thì chỉ thức và ngủ theo nhịp c�
 
 Lý do: trên đường êm, không con nào rời ổ. Con duy nhất có thể cắn mình là con đang thức ngay tại ổ, và phép tính đã cấm bước vào ô đó đúng mùa đó. Dây Thắt chỉ siết ai nằm lại, và phép tính cấm nằm lại cạnh nó.
 
-Trong lúc tính phải nhớ sáu thứ: đang ở ô nào, đã ở đó mấy mùa, cạy vỏ tới đâu, máu đang trôi cùng mình đậm mấy, mùa thứ mấy trong nhịp của quái, mỗi ô còn mấy mồi. Không phải nhớ quái đang ở đâu, và bớt được phần đó thì nhanh hẳn.
+Trong lúc tính phải nhớ bảy thứ: đang ở ô nào, đã ở đó mấy mùa, chiêu còn nghỉ mấy mùa, cạy vỏ tới đâu, máu đang trôi cùng mình đậm mấy, mùa thứ mấy trong nhịp của quái, mỗi ô còn mấy mồi. Không phải nhớ quái đang ở đâu, và bớt được phần đó thì nhanh hẳn.
 
 ## Số mùa ít nhất
 
@@ -75,20 +75,40 @@ So với 16 thế đã đo bằng trận thật, mỗi thế 300 trận, đội 
 
 Cả bảng là số tính, chưa phải số đo. Trận Lưỡi Hái có thêm luật nấp nên phải tính lại khi làm.
 
-## Máy tự nối lối
+## Cửa riêng
 
-Người thiết kế đặt ô, đất, mồi, tổ và quái. Máy nối thử nhiều kiểu, bỏ kiểu nào không đạt:
+Từ Vùng 2, map chia thành **khu**, giữa hai khu là vách. Trên vách chỉ có cửa riêng của từng thân, qua cửa là tốn chiêu, chiêu nghỉ hai mùa. Phép tính đường êm nhớ thêm một thứ: chiêu còn nghỉ mấy mùa.
 
-1. Hai ô chỉ nối nhau khi sát cạnh hoặc chéo, và không lối nào cắt lối nào.
-2. Không ô cụt. Bịt một ô bất kỳ thì phần còn lại vẫn liền.
-3. Từ tổ tới chỗ nào phải ghé cũng có ít nhất hai đường không chung ô.
-4. Đủ số vòng đã đặt.
-5. Mọi dạng của map đều ra "chắc chắn được".
+Nhờ vậy có thêm hai câu chắc chắn trước khi ai chơi:
 
-Map Vùng 2 còn thêm một điều: đường tốt nhất của mỗi thân phải khác nhau, và đi nhầm đường của thân kia thì lâu hơn hẳn.
+- **Bắt buộc dùng chiêu.** Bỏ hết cửa ra rồi tính lại số mùa ít nhất. Không ra số nào thì không dùng chiêu là không qua được.
+- **Không kẹt.** Mọi khu mà thân đó cần đều nối với nhau bằng cửa của chính nó, cửa mở được cả hai chiều.
+
+## Đếm cách giải
+
+Hai đường chỉ khác nhau chỗ đứng chờ thì không phải hai cách giải. Đổi thứ tự cửa cũng không. Ở đây hai **cách giải** phải dùng **khác nhau ít nhất một cửa**.
+
+1. Tìm đường êm ngắn nhất, ghi lại những cửa nó dùng.
+2. Lần lượt bịt từng cửa vừa dùng rồi tính lại. Ra đường mới với bộ cửa mới thì ghi thêm, và lại bịt tiếp từ đó.
+3. Dừng khi đường mới dài hơn đường ngắn nhất quá 7 mùa.
+
+Đây là ý của thuật toán Yen tìm k đường ngắn nhất, đổi từ bịt lối sang bịt cửa. Số ra là **ít nhất chừng đó cách**, vì đường liều và đường dài hơn không được đếm.
+
+## Máy tự dựng tầng
+
+Người thiết kế đặt yêu cầu bằng số, máy tìm map. Yêu cầu nằm ở đầu `tang.js`: cỡ lưới, số khu, số con, số quái, khoảng số mùa, số cách giải.
+
+1. Chia lưới thành khu, đặt cửa trên vách, chặn bớt vài lối trong khu cho khu có hình dạng.
+2. Rải mồi, quái, nước, chỗ xa, chỗ rậm.
+3. Chấm điểm bằng phép tính ở trên, rồi đổi một thứ và chấm lại. Tốt hơn thì giữ. Lúc đầu cho phép kém đi một chút để không mắc ở một bản tạm được (luyện kim mô phỏng).
+
+Điểm trừ khi: có dạng không có đường êm, đường ngắn hay dài quá khoảng đã đặt, ít cách giải, hai thân đi chung quá nhiều ô, có ô không cách giải nào dùng tới, quái không làm ai phải đổi đường.
+
+Điểm còn nhìn vào **người chơi thường**, một người chơi máy biết đường tới mồi gần nhất nhưng không tính trước quái. Người này phải qua được, mà phải lâu hơn hẳn người biết tính. Khoảng cách đó là phần để người chơi giỏi dần lên. Người **bấm bừa** thì phải gần như không qua.
 
 ## Tham khảo
 
 - [Đường Euler và Hamilton](https://www.cs.sfu.ca/~ggbaker/zju/math/euler-ham.html), [bài toán Hamilton](https://en.wikipedia.com/wiki/Hamiltonian_path_problem)
 - [Khoảng an toàn khi vật cản di chuyển, SIPP](https://www.ri.cmu.edu/publications/sipp-safe-interval-path-planning-for-dynamic-environments)
+- [Thuật toán Yen, k đường ngắn nhất](https://en.wikipedia.org/wiki/Yen%27s_algorithm)
 - [Sinh màn hành động phiêu lưu dựa trên đồ thị](https://researchportal.bath.ac.uk/en/publications/graph-based-generation-of-action-adventure-dungeon-levels-using-a/)

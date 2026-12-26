@@ -120,6 +120,7 @@ Mỗi vùng cần đúng chừng này:
 
 ## History
 
+- 2026-12-26: Vùng 2 thành ba tầng, chia khu, có cửa riêng cho từng thân (D-080). Mới là phiếu.
 - 2026-12-26: phiếu và đường qua màn của Vùng 2 (D-076), chưa vào game.
 - 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Bản 5.2.6.
 - 2026-12-26: tông tối, vũng nhỏ giữa đáy sâu (D-078). Bản 5.2.8.

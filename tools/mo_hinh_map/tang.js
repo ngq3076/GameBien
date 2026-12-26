@@ -1,4 +1,5 @@
-// Dựng một tầng rừng từ yêu cầu bằng số: node tang.js <tầng 1|2|3> <hạt> <giây>. In ra điểm và phiếu tốt nhất.
+// Dựng một tầng rừng từ yêu cầu bằng số: node tang.js <tầng 1|2|3> <hạt> <giây> [file.json]. File có sẵn thì tìm tiếp từ đó.
+// Thay hạt bằng T, V hoặc L thì chỉ thử giao thêm cửa cho thân đó, dùng khi thân đó còn ít cách giải.
 //
 // Tầng là một lưới ô, chia thành vài khu. Trong khu thì ô nào sát cạnh là đi được, không có lối chéo. Giữa hai khu là vách,
 // trên vách chỉ có cửa riêng của từng thân. Vì vậy không dùng chiêu thì không ra khỏi được khu đầu, đó là điều chắc chắn
@@ -52,11 +53,11 @@ var Tang = (function (L, T, S, N) {
       r.push([o, m ? L.DAT[m[0]][0] : '.', m ? m[1] : '', x, m && b.vo.includes(o) ? 'vỏ3' : '', b.nuoc[o] ? '>' + b.nuoc[o] : '', ':', ...loi(b, o), ...c].filter(z => z !== '').join(' ')); }
     for (const q of b.quai) if (b.co[q[0]] !== undefined) r.push(q[1] === 'day' ? `quái ${q[0]} dây` : `quái ${q[0]} ${q[2]}/${q[3]}`); return r.join('\n');
   }
-  // Có mấy cách giải: mỗi cách là một chuỗi cửa khác nhau. Lần lượt bịt từng cửa đã dùng rồi tính lại (cách Yen).
+  // Có mấy cách giải: hai cách khác nhau khi dùng khác ít nhất một cửa. Lần lượt bịt từng cửa đã dùng rồi tính lại (cách Yen).
   const quaCua = (m, d) => { const r = []; let h = m.tu; for (const o of d) { if (o !== h && !m.o[h].loi.includes(o)) r.push(h < o ? h + o : o + h); h = o; } return r; };
   function cach(m, dang, du, nhieu = 12, toi = 60000) {
-    const dau = T.tinh(m, dang, { toi }); if (!dau.em) return null; const co = new Map(), thay = new Set(['']), q = [[]]; co.set(quaCua(m, dau.duong).join(), dau); const het = dau.mua + du; let tinh = 0;
-    const hang = [[[], dau]]; while (hang.length && tinh < 40 && co.size < nhieu) { const [cam, r] = hang.shift(); for (const c of new Set(quaCua(m, r.duong))) { const n = [...cam, c].sort(), k = n.join(); if (thay.has(k)) continue; thay.add(k); tinh++; const s = T.tinh(m, dang, { cam: n, toi, dai: het }); if (s.em && s.mua <= het) { const z = quaCua(m, s.duong).join(); if (!co.has(z)) co.set(z, s); hang.push([n, s]); } } }
+    const bo = r => [...new Set(quaCua(m, r.duong))].sort().join(), dau = T.tinh(m, dang, { toi }); if (!dau.em) return null; const co = new Map(), thay = new Set(['']), q = [[]]; co.set(bo(dau), dau); const het = dau.mua + du; let tinh = 0;
+    const hang = [[[], dau]]; while (hang.length && tinh < 40 && co.size < nhieu) { const [cam, r] = hang.shift(); for (const c of new Set(quaCua(m, r.duong))) { const n = [...cam, c].sort(), k = n.join(); if (thay.has(k)) continue; thay.add(k); tinh++; const s = T.tinh(m, dang, { cam: n, toi, dai: het }); if (s.em && s.mua <= het) { const z = bo(s); if (!co.has(z)) co.set(z, s); hang.push([n, s]); } } }
     return [...co.values()].sort((a, b) => a.mua - b.mua);
   }
   // Điểm của một tầng, càng cao càng tốt. Dưới 0 là còn thiếu một điều bắt buộc.
@@ -76,7 +77,7 @@ var Tang = (function (L, T, S, N) {
     // Quái phải nằm chỗ làm người ta đổi đường, không nằm cho có
     let nga = 0; for (const [t, d] of DS) { const m = noi[t], tr = T.tinh({ ...m, quai: [] }, d, { toi: 25000 }); if (tr.em && kq[d].em.mua > tr.mua) nga++; kq[d].khong = tr.mua; diem -= 4 * Math.max(0, y.mua[0] - tr.mua) + 6 * Math.max(0, 3 - quaCua(m, kq[d].em.duong).length);
       // Người gặp gì ăn nấy vẫn qua được, nhưng phải dài hơn hẳn người biết tính
-      const c = kq[d].thuong = N.choi(m, d, 'thường', 10, S.ng(3), 110); if (c.xong < 0.5) diem -= 12; else diem -= 40 * Math.max(0, 1.35 - c.mua / tr.mua); } diem += 2.5 * nga;
+      const c = kq[d].thuong = N.choi(m, d, 'thường', 40, S.ng(3), 110); if (c.xong < 0.65) diem -= 12 + 20 * (0.65 - c.xong); else diem -= 40 * Math.max(0, 1.35 - c.mua / tr.mua); } diem += 2.5 * nga;
     return { diem, kq, chung, thua, nga };
   }
   function doi(R, b0, y) {
@@ -92,15 +93,22 @@ var Tang = (function (L, T, S, N) {
     const y = YEU[tang], R = S.ng(hat), het = Date.now() + giay * 1000; let nhat = null, so = 0;
     const bat = () => { let b = null, d = { diem: -1e9 }; for (let i = 0; i < 25 && Date.now() < het; i++) { const x = dung(R, y); if (!x) continue; const e = cham(x, y); so++; if (e.diem > d.diem) { b = x; d = e; } } return [b, d]; };
     let [b, d] = dauVao ? [dauVao, cham(dauVao, y)] : bat(), ket = 0; nhat = [b, d];
-    while (Date.now() < het) { const x = doi(R, b, y), e = cham(x, y); so++; const nong = 3 * Math.max(0.05, (het - Date.now()) / giay / 1000); if (e.diem >= d.diem - nong * R()) { if (e.diem > d.diem) ket = 0; b = x; d = e; } else ket++; if (d.diem > nhat[1].diem) { nhat = [b, d]; bao(d.diem, so); } if (ket > 220) { [b, d] = nhat[1].diem < -20 ? bat() : nhat; ket = 0; } }
+    while (Date.now() < het) { const x = doi(R, b, y), e = cham(x, y); so++; const nong = 3 * Math.max(0.05, (het - Date.now()) / giay / 1000); if (e.diem >= d.diem - nong * R()) { if (e.diem > d.diem) ket = 0; b = x; d = e; } else ket++; if (d.diem > nhat[1].diem) { nhat = [b, d]; bao(d.diem, so); } if (ket > 90) { [b, d] = nhat[1].diem < -20 ? bat() : nhat; ket = 0; } }
     return { b: nhat[0], d: nhat[1], so, y };
   }
-  return { YEU, DS, dung, phieu, cach, cham, tim, quaCua };
+  // Bước cuối, cho thân nào còn ít cách giải: thử giao cho nó thêm một hoặc hai chỗ trên vách, chấm lại từng bản
+  function va(b0, tang, than, giay) {
+    const y = YEU[tang], het = Date.now() + giay * 1000, cho = Object.values(b0.vach).flat().filter(e => b0.cua[e] !== than), bo = [...cho.map(e => [e]), ...cho.flatMap((e, i) => cho.slice(i + 1).map(g => [e, g]))];
+    let nhat = [b0, cham(b0, y)], so = 0; for (const es of bo) { if (Date.now() > het) break; const b = JSON.parse(JSON.stringify(b0)); es.forEach(e => b.cua[e] = than); const d = cham(b, y); so++; if (d.diem > nhat[1].diem) nhat = [b, d]; }
+    return { b: nhat[0], d: nhat[1], so, y };
+  }
+  return { YEU, DS, dung, phieu, cach, cham, tim, va, quaCua };
 })(typeof module !== 'undefined' ? require('./luat.js') : Luat, typeof module !== 'undefined' ? require('./toan.js') : Toan, typeof module !== 'undefined' ? require('./sinh.js') : Sinh, typeof module !== 'undefined' ? require('./nguoi.js') : Nguoi);
 if (typeof module !== 'undefined') {
   module.exports = Tang;
   if (typeof require !== 'undefined' && require.main === module) {
-    const [t, h, g, f] = process.argv.slice(2), fs = require('fs'), r = Tang.tim(+t, +h || 1, +g || 60, () => {}, f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)).b : undefined);
+    const [t, h, g, f] = process.argv.slice(2), fs = require('fs'), cu = f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)).b : undefined;
+    const r = cu && 'TVL'.includes(h) ? Tang.va(cu, +t, h, +g || 60) : Tang.tim(+t, +h || 1, +g || 60, () => {}, cu);
     if (f) fs.writeFileSync(f, JSON.stringify({ b: r.b, diem: r.d.diem }));
     console.log(`tầng ${t} hạt ${h}: điểm ${r.d.diem.toFixed(1)}, thử ${r.so} bản, chung ${(r.d.chung * 100 || 0).toFixed(0)}%, ô thừa ${r.d.thua && r.d.thua.length}, quái đổi đường ${r.d.nga} | ` + Object.entries(r.d.kq || {}).map(([k, v]) => `${k} ${v.it}/${v.khong}/${v.em ? v.em.mua : '-'} x${v.cach ? v.cach.length : 0} thường ${v.thuong ? (v.thuong.xong * 100).toFixed(0) + '%/' + v.thuong.mua.toFixed(0) : ''}`).join(', '));
   }

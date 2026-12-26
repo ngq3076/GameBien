@@ -247,6 +247,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-077 | 2026-12-26 | Map mới phải được phép tính nói "chắc chắn đi được" cho mọi dạng, và đủ rối: không ô cụt, không chỗ thắt, từ mười vòng lối trở lên. Số của trùm mới cũng chọn bằng phép tính trước, đo bằng trận thật sau. Claude tự tìm cách, người thiết kế giao | Chơi thử nhiều lần. Chỉ dựa vào máy đi thử hết mọi cách | Người thiết kế muốn đỡ phải test. Tránh được mùi thì quái chỉ còn là lịch biết trước, nên chứng minh được | [toan-map](features/ban-do/toan-map.md) |
 | D-078 | 2026-12-26 | Map lấy tông của bản 5.2.5 làm gốc: một vũng nhỏ giữa đáy sâu. Vũng và lối đi giữ ánh sáng, vách đá quanh đó chìm vào nước xanh đen, cát dịu và bớt vàng, không chỗ nào chói. Người thiết kế xem hai kiểu và chọn kiểu B | Sáng đều như bản cũ | Người thiết kế cần sự u tối của bản cũ và cảm giác một vùng nước nhỏ sâu dưới biển. Chỗ đi được sáng hơn chỗ không đi được nên nhìn là biết lối | [ban-do](features/ban-do/design.md) |
 | D-079 | 2026-12-26 | Đồ họa có năm mức cộng Theo máy và Tự chọn. Map, hiệu ứng, con vật mới nào cũng phải thiết kế đủ mọi mức, mức thấp chỉ bớt phần đẹp chứ không bớt thứ để tính đường | Chỉ hạ độ nét như trước 5.2.9 | Người thiết kế sợ máy yếu gặp lỗi hình, và muốn máy mạnh được đẹp hơn. Đo thấy chỉ hạ nét thì bớt được bốn phần mười | [do-hoa](features/do-hoa/design.md) |
+| D-080 | 2026-12-26 | Vùng 2 là ba tầng nối nhau, mỗi thân đi cả ba, 71 tới 80 mùa một nhóm. Tầng chia thành khu, sang khu khác chỉ có cửa riêng của từng thân và phải dùng chiêu. Map từ đây do máy tính đường trước rồi mới dựng: chắc chắn đi được, không dùng chiêu thì không qua, ít nhất bốn cách giải, không ô thừa. Thay phần ba chuyến dời tổ của D-076 và phần đếm vòng lối của D-077 | Thêm lối, thêm vòng vào map một màn | Người thiết kế thấy map cũ chồng chéo mà bốn mùa đã xong. Thêm lối chỉ thêm đường tắt, vách mới làm đường dài ra và mỗi thân một đường | [vung-2](features/ban-do/vung-2.md), [toan-map](features/ban-do/toan-map.md) |
 
 ## Chờ duyệt
 
@@ -287,6 +288,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.9 (2026-12-26):** Vùng 2 thành ba tầng, có cửa riêng cho từng thân, máy tính đường trước rồi mới dựng map. D-080. Mới là phiếu, chưa vào game.
 
 **0.8 (2026-12-26):** năm mức đồ họa, map nào cũng phải thiết kế đủ mọi mức. D-079. Vào game ở 5.2.9.
 

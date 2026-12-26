@@ -14,7 +14,7 @@ button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid v
 button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 :focus-visible{outline:3px solid var(--ta);outline-offset:1px}
 .h{display:flex;flex-wrap:wrap;gap:6px}
-svg{width:100%;display:block;touch-action:manipulation;user-select:none}svg text{fill:var(--ink);text-anchor:middle;font-family:inherit}
+svg{width:100%;display:block;touch-action:manipulation;user-select:none}svg text{fill:var(--ink);text-anchor:middle;font-family:inherit;paint-order:stroke;stroke:var(--khu);stroke-width:3px;stroke-linejoin:round}
 textarea{width:100%;height:330px;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--vien);border-radius:6px;padding:8px;resize:vertical;white-space:pre;overflow:auto}
 #tin{font-size:18px;min-height:27px}#nhom{font-weight:600}#ke{color:var(--mo);min-height:46px;margin:0}
 .loi{color:var(--quai)}table{border-collapse:collapse;width:100%;font-size:15px}td{padding:4px 6px 4px 0;vertical-align:top;border-top:1px solid var(--vien)}td:first-child{white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
@@ -96,7 +96,7 @@ function toan(){
  duong=[];if(!L.tre(m))g+='<p>Phép tính đường đi dùng cho kiểu dời và kiểu lớn, từ map thứ hai.</p>';
  else g+='<table>'+L.THAN[m.than].dang.map((d,i)=>{const r=T.kha(m,d);duong.push([d,r.duong]);return`<tr><td><b>${TEN[d]}</b></td><td>${r.muc==='chắc'?`<b>Chắc chắn được, ${r.mua} mùa.</b> Khéo mấy cũng không dưới ${r.it} mùa.`:r.muc==='không'?'<b class="loi">Chắc chắn không được.</b> Bỏ hết quái ra cũng không tới.':`<b class="loi">Chưa chắc.</b> Không có đường nào yên hẳn, phải dụ quái hay dùng chiêu. Bấm nút tìm bên dưới để biết.`}${r.duong&&co?` Phải dùng chiêu qua cửa ${Tang.quaCua(m,r.duong).length} lần.`:''}${T.san(m,d,{khongchieu:true})||!co?'':' Không dùng chiêu thì không qua được.'}${r.duong?`<br><button data-t="${i}">Xem đường</button> ${co?`<button data-c="${i}">Đếm cách giải</button>`:''}`:''}<div></div></td></tr>`}).join('')+'</table>';
  $('toan').innerHTML=g}
-$('toan').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const o=c.parentNode.querySelector('div'),d=duong[c.dataset.c][0];o.textContent='Đang đếm…';setTimeout(()=>{cach=Tang.cach(m,d,7)||[];cach.d=d;o.innerHTML=`<b>${cach.length} cách</b>, mỗi cách qua một chuỗi cửa khác nhau:<br>`+cach.map((r,i)=>`<button data-x="${i}">${r.mua} mùa</button>`).join(' ')},30);return}
+$('toan').onclick=e=>{const c=e.target.closest('[data-c]');if(c){const o=c.parentNode.querySelector('div'),d=duong[c.dataset.c][0];o.textContent='Đang đếm…';setTimeout(()=>{cach=Tang.cach(m,d,7)||[];cach.d=d;o.innerHTML=`<b>${cach.length} cách</b>, khác nhau ít nhất một cửa:<br>`+cach.map((r,i)=>`<button data-x="${i}">${r.mua} mùa</button>`).join(' ')},30);return}
  const x=e.target.closest('[data-x]'),b=e.target.closest('[data-t]');if(!x&&!b)return;const[d,r]=x?[cach.d,cach[x.dataset.x].duong]:duong[b.dataset.t];ve=false;dang=d;lai();may=[...r];may.d=d;hien();if(b)toan()};
 function bang(){const k=Object.keys(TENSO_);$('bang').innerHTML='<tr><th></th>'+k.map(x=>`<th>${TENSO_[x]}</th>`).join('')+'</tr>'+Object.keys(L.CHISO).map(d=>`<tr><td>${TEN[d]}</td>`+k.map(x=>`<td><input type="number" min="1" max="99" data-d="${d}" data-x="${x}" value="${L.CHISO[d][x]}" aria-label="${TENSO_[x]} của ${TEN[d]}"></td>`).join('')+'</tr>').join('')+Object.keys(L.QUAI).map(d=>`<tr><td>${L.QUAI[d].ten}</td>`+k.map(x=>x in L.QUAI[d]?`<td><input type="number" min="1" max="99" data-q="${d}" data-x="${x}" value="${L.QUAI[d][x]}" aria-label="${TENSO_[x]} của ${L.QUAI[d].ten}"></td>`:'<td></td>').join('')+'</tr>').join('')}
 const TENSO_={cong:'Công',thu:'Thủ',ne:'Né',toc:'Tốc',ly:'Trí',sinh:'Sinh'};
@@ -143,7 +143,7 @@ function hien(){
   g+=`<g data-o="${o}" ${di||ve?'tabindex="0" role="button" style="cursor:pointer"':''} aria-label="${o} ${t[0]==='.'?'lối qua':t[0]}, ${moi} mồi">`;
   g+=`<circle cx="${x}" cy="${y}" r="${R-(coCua?3:0)}" fill="var(--${t[1]||'qua'})" stroke="var(--${di||chon===o&&ve?'ink':'vien'})" stroke-width="${chon===o&&ve?5:di?3:1.5}"/>`;
   if(o===m.to)g+=`<circle cx="${x}" cy="${y}" r="${R-5}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
-  g+=`<text x="${x}" y="${y-15}" font-size="13">${o}${o===m.to?' tổ':t[0]==='.'?'':' '+t[0]}</text>`;if(q.xa||q.ram)g+=`<text x="${x}" y="${y+(q.moi?46:26)}" font-size="13">${q.xa?'xa'+q.xa:''}${q.ram?'rậm'+q.ram:''}</text>`;if(q.vo)g+=`<text x="${x}" y="${y+46}" font-size="12">vỏ${q.vo}</text>`;
+  g+=`<text x="${x}" y="${y-15}" font-size="13">${o}${o===m.to?(m.kieu==='tang'?' xuống':' tổ'):t[0]==='.'?'':' '+t[0]}</text>`;if(q.xa||q.ram)g+=`<text x="${x}" y="${y+(q.moi?46:26)}" font-size="13">${q.xa?'xa'+q.xa:''}${q.ram?'rậm'+q.ram:''}</text>`;if(q.vo)g+=`<text x="${x}" y="${y+46}" font-size="12">vỏ${q.vo}</text>`;
   if(q.dat==='khoa')g+=`<path d="M${x-9} ${y-5}l18 18m0 -18l-18 18" stroke="var(--ink)" stroke-width="2"/>`;
   for(let i=0;i<q.moi;i++)g+=`<circle cx="${x+(i-(q.moi-1)/2)*11}" cy="${y+23}" r="4" fill="${i<moi?'var(--ink)':'none'}" stroke="var(--ink)"/>`;
   if(s&&!ve){const u=s.mau.get(o),n=s.noc.get(o);if(u)g+=`<text x="${x+28}" y="${y-28}" font-size="17" font-weight="700" style="fill:var(--quai)">${u}</text>`;if(n)g+=`<text x="${x-28}" y="${y-28}" font-size="17" font-weight="700" style="fill:var(--ta)">${n}</text>`}
@@ -151,7 +151,7 @@ function hien(){
  const quai=s&&!ve?s.quai.map(q=>[q.at,q.long==='no'||q.long==='ket',q.nghi,q.loai]):m.quai.map(q=>[q.o,q.loai!=='day',0,q.loai]);
  for(const[o,ngu,n,loai]of quai){const cung=s&&!ve&&s.at===o,x=X(o)+(cung?14:0),y=Y(o)+4;g+=`<path pointer-events="none" d="${loai==='day'?`M${x} ${y-13}L${x+13} ${y}L${x} ${y+13}L${x-13} ${y}Z`:`M${x} ${y-12}L${x+13} ${y+10}L${x-13} ${y+10}Z`}" fill="${ngu?'var(--bg)':'var(--quai)'}" stroke="var(--quai)" stroke-width="2.5"/>`;if(ngu&&n&&n<50)g+=`<text pointer-events="none" x="${x}" y="${y+8}" font-size="12" style="fill:var(--quai)">${n}</text>`}
  const ca=s&&!ve&&s.ca?m.ca[s.ca.i].duong[s.ca.b].o:'';if(ca)g+=`<text x="${X(ca)-26}" y="${Y(ca)+34}" font-size="13" style="fill:var(--quai)">cá</text>`;
- const ta=s&&!ve?[s.at,s.con]:m.o[m.tu]?[m.tu,m.con]:0;if(ta){const cung=quai.some(q=>q[0]===ta[0]),x=X(ta[0])-(cung?14:0),y=Y(ta[0])+4;g+=`<rect pointer-events="none" x="${x-12}" y="${y-12}" width="24" height="24" fill="var(--ink)"/><text pointer-events="none" x="${x}" y="${y+6}" font-size="17" font-weight="700" style="fill:var(--bg)">${ta[1]}</text>`}
+ const ta=s&&!ve?[s.at,s.con]:m.o[m.tu]?[m.tu,m.con]:0;if(ta){const cung=quai.some(q=>q[0]===ta[0]),x=X(ta[0])-(cung?14:0),y=Y(ta[0])+4;g+=`<rect pointer-events="none" x="${x-12}" y="${y-12}" width="24" height="24" fill="var(--ink)"/><text pointer-events="none" x="${x}" y="${y+6}" font-size="17" font-weight="700" style="fill:var(--bg);stroke:none">${ta[1]}</text>`}
  const b=$('b');b.setAttribute('viewBox',`0 0 ${rong} ${cao}`);b.style.maxHeight='66vh';b.innerHTML=g;
  $('nhom').textContent=ve?'Bấm chỗ trống để thêm ô. Bấm một ô để sửa.':!s?'Phiếu chưa đủ để đi.':`Mùa ${s.mua}${m.gioi?'/'+m.gioi:''}. ${s.con}/${m.can} con, ăn dở ${s.an}${s.giap?`, giáp ${s.giap}`:''}${s.dan||m.kieu==='dau'?'':', mất đầu đàn'}. ${viecCua()}${s.ve?` XONG sau ${s.mua} mùa.${tot()}`:s.thua?' THUA.':''}`;
  nut()}
@@ -160,7 +160,7 @@ function nut(){ds=[];
  if(!ve){if(s){if(L.tre(m)&&!s.mua&&L.THAN[m.than].dang.length>1)for(const d of L.THAN[m.than].dang)ds.push(B('Đi với '+L.DANG[d].ten,()=>{dang=d;lai()},{p:s.dang===d}));ds.push(B('Đứng yên',()=>buoc(s.at),{d:s.ve||s.thua}));if(s.dang&&s.dang!=='ML')ds.push(B(L.DANG[s.dang].chieu,()=>buoc('chieu'),{d:s.ve||s.thua||L.can(m,s,'chieu')!==''}));
    if(s.than&&!s.dang&&L.THAN[s.than].dang.length>1)for(const d of L.THAN[s.than].dang)ds.push(B('Nhắm '+L.DANG[d].ten,()=>{L.chon(s,d);hien()},{p:s.ngam===d}));
    if(s.than&&!s.dang&&L.THAN[s.than].dang.length===1&&!s.ngam){L.chon(s,L.THAN[s.than].dang[0])}
-   if(may&&may.length)ds.push(B('Theo máy: '+(may[0]==='chieu'?'chiêu':may[0]),()=>{const n=may.shift();buoc(n);if(s.than&&!s.dang&&!s.ngam&&may.d)L.chon(s,may.d);hien()}));
+   if(may&&may.length)ds.push(B('Theo máy: '+(may[0]==='chieu'?'chiêu':may[0]===s.at?'đứng yên':may[0]),()=>{const n=may.shift();buoc(n);if(s.than&&!s.dang&&!s.ngam&&may.d)L.chon(s,may.d);hien()}));
    if(s.ve&&m.kieu==='tang'&&duoi()>=0)ds.push(B(`Xuống tầng dưới với ${s.con} con`,()=>{const i=duoi(),c=s.con,d=s.dang;dang=d;nap(MAU[i].replace(/^(từ \S+).*$/m,`$1 ${c}`));$('mau').value=i;$('phieu').value=chu}));ds.push(B('Lùi một mùa',()=>{if(cu.length){[s,$('ke').textContent]=cu.pop();lich.pop();may=null;hien()}},{d:!cu.length}),B('Đi lại',lai,{d:!cu.length}))}}
  else if(chon&&m.o[chon]){const o=m.o[chon],sua=f=>()=>{f();ghi()};
   if(keo)ds.push(B('Bấm ô muốn nối với '+chon,()=>{keo='';hien()},{p:true}));

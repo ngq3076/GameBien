@@ -5,7 +5,6 @@
 // đuổi theo mùi biến thành bài tìm đường tránh vật cản có lịch sẵn, giải được trọn vẹn (đồ thị trải theo thời gian,
 // khoảng an toàn). Có đường êm là chắc chắn đi được, không cần thử.
 var Toan = (function (L) {
-  const hang = a => [...a].sort().join();
 
   // ---- Tầng 1: hình dạng của map, chưa cần biết ai đi ----
   // Lối đi được của thân đang tính: lối thường, cộng cửa riêng của thân đó

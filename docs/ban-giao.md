@@ -11,7 +11,16 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.9, năm mức đồ họa
+## Đang dở: 5.3.0, map Vùng 2 bản ba
+
+Người thiết kế chê bản hai "cố lồng chồng chéo" mà bốn mùa đã xong, muốn mỗi đàn một đường riêng, bắt buộc dùng chiêu, nhiều cách giải, đi nhiều mùa, máy tính đường trước. D-080, trang [Vùng 2](features/ban-do/vung-2.md).
+
+- Chín phiếu ở `tools/mo_hinh_map/map-2/`, tên là tầng, thứ tự nhóm, thân. Ba phiếu cùng tầng là cùng một map, `kiem.js` bắt lỗi nếu lệch nhau.
+- `tang.js` dựng tầng. Bản ra trong một phút thường chưa đủ, chạy tiếp vài lần từ file cũ, rồi thử giao thêm cửa cho thân còn ít cách giải.
+- Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
+- Chờ người thiết kế đi thử xong mới vẽ hình.
+
+## 5.2.9, năm mức đồ họa
 
 Nguyên văn: "tôi cần tối ưu đến các đời máy cũ hơn nữa", "Rất cao cần đẹp hơn nữa", "cập nhật quy tắc thiết kế đồ họa cho map để ở các bản sau sẽ thiết kế đầy đủ các mức đồ họa". D-079, trang [Mức đồ họa](features/do-hoa/design.md).
 
