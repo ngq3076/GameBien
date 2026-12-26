@@ -28,6 +28,7 @@ Người thiết kế duyệt ngày 26/12/2026. Trước khi làm map, trận ha
 | Làm map hay màn mới | Làm **phiếu tối giản** trước, đi thử, máy tìm được đường về tổ, rồi mới dựng và vẽ (D-070) | [mo_hinh_map](tools/mo_hinh_map/README.md) |
 | Đặt ô, mồi, quái | Tách **chỗ ở** và **lối qua**. Mỗi thân có đúng hai chỗ ở, phải tới cả hai mới mọc thân. Mồi chỉ có ở chỗ ở (D-068) | [ban-do](docs/features/ban-do/design.md#chỗ-ở-và-lối-qua) |
 | Vẽ địa hình | Nhìn là biết đất gì, cả map vẫn tối. Vào map có màn hướng dẫn bản đồ (D-069) | [ban-do](docs/features/ban-do/design.md#nhìn-ra-địa-hình) |
+| Vẽ map, hiệu ứng, con vật mới | Thiết kế đủ **mọi mức đồ họa**, từ Rất nhẹ tới Rất cao. Mức nào cũng đủ thứ để tính đường. Thiếu mức là chưa xong (D-079) | [do-hoa](docs/features/do-hoa/design.md) |
 | Đặt chỉ số cho dạng, quái, trùm | Ghi bằng **số nhỏ, vài điểm**, không vẽ thanh, không trần, chung một phép tính (D-072) | [thu-linh](docs/features/thu-linh/design.md#cách-ghi-và-cách-tính) |
 | Làm trận, đội hình | Đứng chỗ nào hứng đòn đó. Sai chỗ thì đỡ được một phần, thiếu nhóm thì có nhóm gượng đỡ (D-073) | [chien-dau](docs/features/chien-dau/design.md#đứng-chỗ-nào-hứng-đòn-đó) |
 | Viết chữ người chơi đọc | Giọng u tối biển sâu, dùng skill `viet-loi-game` (D-071) | [giong-ke](docs/features/giong-ke/design.md) |

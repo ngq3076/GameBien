@@ -291,8 +291,11 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Trong game | Trong code |
 |---|---|
 | Tấm kính trước mặt biển | `lens` |
-| Canh độ mượt, tự hạ độ nét | `pace` |
-| Độ nét của biển | `clarity` |
+| Canh độ mượt, tự đổi mức | `pace` |
+| Mức đồ họa đang chọn | `clarity` |
+| Bảng các mức đồ họa | `looks` |
+| Bảng chọn đồ họa | `graphics_sheet` |
+| Nền biển vẽ sẵn cho mức nhẹ | `baked` |
 | Chấm và nét vẽ nhẹ | `soft` |
 | Chữ gắn vào chỗ trong biển | `captions` |
 | Hàm của Hàm Cát, tua của Hoa Nọc | `maw, bloom` |

@@ -109,7 +109,7 @@ Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn,
 
 Mỗi vùng cần đúng chừng này:
 
-- 1 bảng màu và bộ nền riêng
+- 1 bảng màu và bộ nền riêng, vẽ đủ [mọi mức đồ họa](../do-hoa/design.md#luật-cho-mọi-map-và-mọi-hiệu-ứng-mới), đưa duyệt cả bốn mức cạnh nhau (D-079)
 - 1 phiếu tối giản đã đi thử
 - 16 ô, dùng 2–4 địa hình trong chín loại, mỗi ô một hướng nước, chia rõ [chỗ ở và lối qua](#chỗ-ở-và-lối-qua)
 - 2–3 nơi cư trú hoặc di tích

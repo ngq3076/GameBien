@@ -152,6 +152,6 @@ Vùng 3 trở đi mới là nháp, lấy từ [Kho](../../kho.md), chốt khi t�
 ## Còn phải làm trước khi dựng
 
 1. Người thiết kế đi thử phiếu và nói chỗ nào chưa hợp lý.
-2. Vẽ thử hình cả vùng và hình bậc hai của năm dạng, đưa duyệt.
+2. Vẽ thử hình cả vùng và hình bậc hai của năm dạng, đủ [mọi mức đồ họa](../do-hoa/design.md) (D-079), đưa duyệt.
 3. Đưa luật vào game, cho mô hình và game đi cùng đường rồi so từng mùa.
 4. File html đang 24,7 MB, trần là 25. Hình Vùng 2 cần chừng 3 MB, nên phải nén bớt hoặc tách file trước.

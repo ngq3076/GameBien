@@ -114,6 +114,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | Năm phút đầu | implemented | 1, 5 | Bản chơi đầu tiên, bảy nhịp, hai bài đố. 5.2: Kẻ Nuốt chắn cửa, đàn không bị đánh tan | [design](features/nam-phut-dau/design.md) |
 | Nuôi đàn | implemented | 4, 5 | Mạch luật từ vi khuẩn tới Kẻ Nuốt: ba thân, ba phái, đủ 12 con, thua thì về nuôi tiếp. 5.2: ba chuyến, mỗi chuyến một nhóm để đỡ một đòn | [design](features/nuoi-dan/design.md), [từng màn](features/nuoi-dan/man-hinh.md) |
 | Góc nhìn | implemented | 4, 5 | Lia map bằng đẩy mép, kéo, lăn chuột, phím và bản đồ nhỏ. Máy không bao giờ tự đi. 5.2: mỗi chuyến một khung đứng yên | [design](features/goc-nhin/design.md) |
+| Mức đồ họa | draft | 5 | Năm mức từ Rất nhẹ tới Rất cao, Theo máy và Tự chọn. Map nào cũng phải thiết kế đủ mọi mức | [design](features/do-hoa/design.md) |
 | Âm thanh | implemented | 4 | Mỗi phái một nhạc cụ, nghe thấy nguy trước khi nhìn thấy, chỉnh riêng nhạc và tiếng động | [design](features/am-thanh/design.md) |
 | Bản đồ | in progress | 1, 5 | Vùng 1 đủ 16 ô có hình thật. Vùng 2 ở Bản 5 | [design](features/ban-do/design.md) |
 | Vết trong nước | in progress | 1, 2, 5 | Vết Máu, vết Độc của Hoa Nọc. Vết hằn ở Bản 6 | [design](features/vet-nuoc/design.md) |
@@ -245,6 +246,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-076 | 2026-12-26 | Vùng 2 đi theo bảy bước: ba chuyến dời tổ, ba chuyến lên bậc hai, trận Lưỡi Hái. Chỉ số trên đường dùng chung phép tính của trận, cộng dồn từng mùa và báo trước. Vẫn từng nhóm một. Claude quyết, người thiết kế giao toàn quyền | Tung xúc xắc xem có kẹt không. Ba nhóm cùng lúc ngay ở Vùng 2 | Game luôn cho thấy trước mùa sau, may rủi thì không tính được. Vùng này đã có ba luật mới | [vung-2](features/ban-do/vung-2.md) |
 | D-077 | 2026-12-26 | Map mới phải được phép tính nói "chắc chắn đi được" cho mọi dạng, và đủ rối: không ô cụt, không chỗ thắt, từ mười vòng lối trở lên. Số của trùm mới cũng chọn bằng phép tính trước, đo bằng trận thật sau. Claude tự tìm cách, người thiết kế giao | Chơi thử nhiều lần. Chỉ dựa vào máy đi thử hết mọi cách | Người thiết kế muốn đỡ phải test. Tránh được mùi thì quái chỉ còn là lịch biết trước, nên chứng minh được | [toan-map](features/ban-do/toan-map.md) |
 | D-078 | 2026-12-26 | Map lấy tông của bản 5.2.5 làm gốc: một vũng nhỏ giữa đáy sâu. Vũng và lối đi giữ ánh sáng, vách đá quanh đó chìm vào nước xanh đen, cát dịu và bớt vàng, không chỗ nào chói. Người thiết kế xem hai kiểu và chọn kiểu B | Sáng đều như bản cũ | Người thiết kế cần sự u tối của bản cũ và cảm giác một vùng nước nhỏ sâu dưới biển. Chỗ đi được sáng hơn chỗ không đi được nên nhìn là biết lối | [ban-do](features/ban-do/design.md) |
+| D-079 | 2026-12-26 | Đồ họa có năm mức cộng Theo máy và Tự chọn. Map, hiệu ứng, con vật mới nào cũng phải thiết kế đủ mọi mức, mức thấp chỉ bớt phần đẹp chứ không bớt thứ để tính đường | Chỉ hạ độ nét như trước 5.2.9 | Người thiết kế sợ máy yếu gặp lỗi hình, và muốn máy mạnh được đẹp hơn. Đo thấy chỉ hạ nét thì bớt được bốn phần mười | [do-hoa](features/do-hoa/design.md) |
 
 ## Chờ duyệt
 
