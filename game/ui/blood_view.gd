@@ -8,6 +8,8 @@ const PUFF := preload("res://art/water/puff.png")
 const SHADER := preload("res://ui/shaders/blood.gdshader")
 const PER_LEVEL := 17
 const MAX_PUFFS := 420
+## Những cụm không thuộc ô nào, chỉ chảy trong cảnh ở Cửa Vực.
+const STREAM := "stream"
 ## Cụm to nhất rộng 128 × 1,65 × 1,1, nửa đường chéo là chừng này, cộng 90 cho khói uốn.
 const REACH := 255.0
 
@@ -87,6 +89,13 @@ func raise(area: String, from: Vector2, level: int) -> void:
 		puff.anchor = from.lerp(_board.position(area), 0.45)
 
 
+## Dòng máu chảy tới Cửa Vực đã làm xong việc dẫn mắt thì tan đi.
+func fade_stream() -> void:
+	for puff in _puffs:
+		if puff.area == STREAM:
+			puff.target = 0.0
+
+
 ## Rễ Xương rút máu: cả đám bị hút về một chỗ rồi tan.
 func drain(area: String, to: Vector2) -> void:
 	for puff in _puffs:
@@ -135,7 +144,7 @@ func _trim(after: Dictionary[String, int]) -> void:
 	for id in after:
 		left[id] = after[id] * PER_LEVEL
 	for puff in _puffs:
-		if puff.target > 0.0 and puff.area != "stream":
+		if puff.target > 0.0 and puff.area != STREAM:
 			var room: int = left.get(puff.area, 0)
 			if room > 0:
 				left[puff.area] = room - 1
@@ -227,7 +236,7 @@ func _process(delta: float) -> void:
 ## Chỉ để nhìn: một dải máu mỏng chạy dọc một đường, không tính vào luật. Dùng ở đoạn kết.
 func stream(path: PackedVector2Array, count: int, seconds: float) -> void:
 	for i in count:
-		var puff := _new_puff("stream")
+		var puff := _new_puff(STREAM)
 		puff.path = path
 		puff.t = 0.0
 		puff.lag = _rng.randf() * 0.55

@@ -28,6 +28,7 @@ var rush: float = 0.0
 var flowed: float = 0.0
 var ambient: float = 1.0
 var shake: float = 0.0
+var _knocked: float = 0.0
 ## Người chơi tắt được rung màn hình trong phần tạm dừng.
 var motion: bool = true
 var camera := Camera2D.new()
@@ -277,7 +278,7 @@ func _process(delta: float) -> void:
 	flowed += delta * (0.42 + 3.2 * rush)
 	_move_camera(minf(delta, 0.1))
 	shake = move_toward(shake, 0.0, delta * 1.2)
-	camera.offset = Vector2(sin(_clock * 51.0), cos(_clock * 43.0)) * 15.0 * shake * shake * float(motion)
+	camera.offset = Vector2(sin(_clock * 51.0), cos(_clock * 43.0)) * 15.0 * shake * shake * float(motion) + Vector2(0.0, _knocked)
 	# Chữ, phao và chuột đều tính theo máy quay, nên phải thấy chỗ mới ngay trong hình này
 	camera.force_update_scroll()
 	var spots: Array[Vector4] = []
@@ -336,3 +337,10 @@ func _light_rims(delta: float) -> void:
 		tints.append(tint)
 	_skin.set_shader_parameter("areas", rims)
 	_skin.set_shader_parameter("area_tint", tints)
+
+
+## Một cú thúc: cả khung nảy một nhịp rồi lắng, không rung lật bật. Người gọi lo chuyện đã tắt Rung hay chưa.
+func knock(hard: float) -> void:
+	var tween := create_tween()
+	tween.tween_method(func(t: float) -> void: _knocked = hard * exp(-5.0 * t) * sin(t * 16.0), 0.0, 1.0, 1.0)
+	tween.tween_callback(func() -> void: _knocked = 0.0)

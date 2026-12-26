@@ -120,7 +120,7 @@ def check_code():
     """Luật code rút ra từ lỗi đã gặp. Mỗi luật ghi mã lỗi trong docs/so-loi.md để biết vì sao có nó."""
     bad, files = [], sorted((ROOT / "game").rglob("*.gd"))
     owners = {"change_scene_to": {"passage.gd"}, "reload_current_scene": {"passage.gd"},
-              "Engine.time_scale =": {"passage.gd", "first_minutes.gd", "trip_screen.gd"}}
+              "Engine.time_scale =": {"passage.gd", "tempo.gd"}}
     for file in files:
         code, name = text(file), file.relative_to(ROOT).as_posix()
         if "/ui/" not in name:

@@ -46,6 +46,8 @@ func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 			"split":
 				if one.size == int(turn.board.data.need) and group.kin == "":
 					_tell("enough", 3)
+				elif one.size == int(turn.hunters.kinds.first_cell.max):
+					_tell("full", 2)
 	if state.season == 1 and state.hunters.any(func(hunter: Dictionary) -> bool: return hunter.rest > 50):
 		_tell("asleep", 1)
 

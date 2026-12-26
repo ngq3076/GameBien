@@ -295,6 +295,7 @@
   "feed": "Nhóm {name} có {size} con, cần {need}. Ăn ở {home} thì một con mồi thêm một con.",
   "feed_awake": "Nhóm {name} có {size} con, cần {need}. Bầy Mút đang thức. Ăn ở đâu, nó lần tới đó.",
   "enough": "Đã đủ {need} con. Chưa lột xác thì chưa về được.",
+  "full": "Đã đủ {size} con, kín một hàng ra trận. Biển thôi không sinh mồi nữa.",
   "home": "Đã đủ. Về tổ.",
   "home_awake": "Đã đủ, về tổ. Bầy Mút còn thức. Nhìn vạch đỏ trước khi bấm.",
   "heir": "{lost} đã chết. Còn {n} mùa nữa mới có con lên thay. Tới lúc đó, nhóm không lột xác, không dùng chiêu được.",

@@ -11,8 +11,8 @@ const NOISE := preload("res://art/water/noise.png")
 const SWIM_SECONDS := 1.35
 const NORMAL_ZOOM := 0.78
 const CLOSE_ZOOM := 1.5
-## Tên Kẻ Nuốt nằm ngay trên lưng nó.
-const BOSS_NAME := Vector2(0.0, -230.0)
+## Tên Kẻ Nuốt nằm ngay trước mõm nó.
+const BOSS_NAME := Vector2(-1040.0, -30.0)
 ## Lề của phần nhìn rõ, không bị bảng, nút và khung lời dẫn che: trái, trên, phải, dưới, tính bằng điểm màn hình.
 const CLEAR := Vector4(70.0, 130.0, 70.0, 190.0)
 
@@ -39,7 +39,7 @@ var sound := SoundBoard.new()
 var packs: Dictionary[String, LeechPackView] = {}
 var fish: FishView
 ## Kẻ Nuốt nằm chắn Cửa Vực. null là nó chưa trồi lên.
-var boss: BossView
+var boss: StuckBossView
 ## Gọi khi một nhóm vừa mọc thân hoặc lên phái, để màn hiện thẻ mừng. Cảnh đợi thẻ cất rồi mới diễn tiếp.
 var cheer: Callable
 
@@ -122,15 +122,17 @@ func setup(rules: Turn, start: RunState, screen: Hud) -> void:
 	sea.add_snow(near)
 	add_child(sound)
 	if board.is_trip():
-		seat_boss("door")
+		seat_boss(true)
 
 
-## Kẻ Nuốt nằm ở Cửa Vực. "door" là đã chắn kín cửa, "door_deep" là còn ở dưới vực.
-func seat_boss(pose: String) -> void:
-	boss = BossView.new()
+## Kẻ Nuốt ở Cửa Vực. stuck là đã mắc kẹt sẵn, không thì còn ở dưới đáy hố.
+func seat_boss(stuck: bool) -> void:
+	boss = StuckBossView.new()
+	_layer(boss.rim, 8)
 	_layer(boss, 9)
 	boss.place(turn.board.position("abyss_door"), NOISE)
-	boss.stand(pose)
+	if stuck:
+		boss.settle()
 
 
 func _add_flock(index: int) -> void:
@@ -848,20 +850,16 @@ func door_shut() -> void:
 	await _wait(1.6)
 	_film(door + Vector2(-260.0, -60.0), 0.60)
 	await _wait(1.3)
-	seat_boss("door_deep")
+	seat_boss(false)
 	sound.play("giant")
 	create_tween().tween_property(sea, "ambient", 0.72, 3.0)
-	if motion:
-		sea.shake = 1.0
-	await boss.pose("door", 2.6)
-	await boss.pose("door", 0.5, 1.0)
-	if motion:
-		sea.shake = 0.6
-	await _wait(0.5)
-	await boss.pose("door", 0.6, 0.0)
+	blood.fade_stream()
+	await boss.rise(func(hard: float) -> void:
+		if motion:
+			sea.knock(hard))
 	create_tween().tween_property(nest, "bloom", 0.45, 1.2)
 	# Vừa đủ thấy cả tổ lẫn Kẻ Nuốt, trên khung lời dẫn
-	_film((nest.position + door) * 0.5 + Vector2(-420.0, 0.0), 0.40)
+	_film((nest.position + door) * 0.5 + Vector2(-420.0, 150.0), 0.40)
 	hud.say(Words.of("voice", "giant"), 1.6)
 	await _wait(1.6)
 	_names = "door"
@@ -870,7 +868,7 @@ func door_shut() -> void:
 ## Đã xem cảnh này rồi: vào thẳng khung cuối của nó.
 func skip_to_door() -> void:
 	over = true
-	seat_boss("door")
+	seat_boss(true)
 	nest.bloom = 0.45
 	sea.ambient = 0.72
 	_names = "door"
@@ -898,7 +896,7 @@ func _process(delta: float) -> void:
 	_write_beacons()
 	_write_names()
 	if boss != null:
-		boss.visible = _sees(boss.global_position + turn.board.position("abyss_door"), 900.0)
+		boss.visible = _sees(turn.board.position("abyss_door"), 900.0)
 		boss.process_mode = Node.PROCESS_MODE_INHERIT if boss.visible else Node.PROCESS_MODE_DISABLED
 	_light_up()
 	school.visible = _sees(school.center, 460.0)
@@ -981,7 +979,7 @@ func _name_the_door() -> void:
 	var board := turn.board
 	preview.labels.assign([
 		{"at": nest.position + Vector2(-330.0, 20.0), "name": Words.of("door", "nest_name"), "note": Words.of("door", "nest"), "tone": Water.GOLD},
-		{"at": board.position("abyss_door") + Vector2(-330.0, -210.0), "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)},
+		{"at": board.position("abyss_door") + BOSS_NAME, "name": Words.of("door", "boss"), "note": Words.of("door", "boss_note"), "tone": Water.RED.lightened(0.35)},
 		{"at": board.position("blind_hollow") + Vector2(-330.0, -60.0), "name": Words.of("door", "trail"), "note": "", "tone": Color(1.0, 0.62, 0.60)}])
 
 

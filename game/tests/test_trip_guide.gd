@@ -159,6 +159,20 @@ func test_puzzles_keep_their_words() -> bool:
 	return true
 
 
+## Con thứ năm vừa ra đời thì nói luôn là biển ngừng sinh mồi, kẻo người chơi đứng đợi mồi mọc lại (D-090).
+func test_says_the_sea_stops_at_five() -> bool:
+	var turn := Turn.new("zone_1", "trip_dome")
+	var state := turn.start({"size": 4, "body": "dome", "kin": Kins.SHELL, "leader": "Trôi"}, 3)
+	state.hunters.clear()
+	state.group_at = "sun_step"
+	state.prey["sun_step"] = 2
+	var guide := TripGuide.new()
+	while state.total() < 5 and state.season < 6:
+		guide.note(turn, state, turn.play(state, "sun_step"))
+	ok("không sinh mồi" in _advise(guide, turn, state).line, "Vừa đủ 5 con mà lời dẫn chỉ nói: " + str(_advise(guide, turn, state).line))
+	return true
+
+
 func _advise(guide: TripGuide, turn: Turn, state: RunState, bitten: Dictionary = {}) -> Dictionary:
 	var tip := Tip.new()
 	tip.prepare(turn, state)

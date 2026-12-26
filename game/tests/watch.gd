@@ -170,8 +170,10 @@ func _camera(scene: Node) -> Array[String]:
 	if not camera.position.is_finite() or stage.sea.fit(camera.position, camera.zoom.x).distance_to(camera.position) > 2.0:
 		wrong.append("góc nhìn ra ngoài bản đồ, đang ở %s, phóng %.2f" % [camera.position, camera.zoom.x])
 	var middle := stage.get_viewport_rect().size * 0.5
-	if stage.sea.shake <= 0.0 and not stage.get_tree().paused and (stage.get_canvas_transform() * camera.position).distance_to(middle) > 1.5:
-		wrong.append("chữ và chuột lệch khỏi biển %.1f điểm" % (stage.get_canvas_transform() * camera.position).distance_to(middle))
+	# Rung hay thúc là cố ý dời khung, nên tính luôn quãng dời đó
+	var off := (stage.get_canvas_transform() * (camera.position + camera.offset)).distance_to(middle)
+	if not stage.get_tree().paused and off > 1.5:
+		wrong.append("chữ và chuột lệch khỏi biển %.1f điểm" % off)
 	var late := 0.0
 	for one in stage.hud.beacons if stage.sea.shake <= 0.0 and not stage.get_tree().paused else [] as Array[Dictionary]:
 		late = maxf(late, (one.spot as Vector2).distance_to(stage.get_canvas_transform() * (one.at as Vector2)))

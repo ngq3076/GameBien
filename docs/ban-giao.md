@@ -15,6 +15,10 @@ python tools\don_dep.py
 
 Người thiết kế duyệt lần một ngày 26/12/2026. Luật đã ghi: D-090 tới D-093. Bản gần thật ở nhánh `thu/bon-cho`, **đợi duyệt lần hai mới nhập vào `main`**. Dặn riêng: chỉ sửa bốn chỗ này, không động phần khác.
 
+- Bốn chỗ đã dựng xong ở nhánh: `game/systems/food.gd` (mồi), `game/systems/line_up.gd` (xếp quân), `game/ui/tempo.gd` (tốc độ), `game/ui/stuck_boss_view.gd` và `game/ui/rim_view.gd` (Kẻ Nuốt mắc kẹt).
+- Lỗi đã ghi: L-030 tới L-032.
+- Khi mở 5.3.1 thì xem lại mức 12 con của mô hình Vùng 2 trong `tools/mo_hinh_map/luat.js`: Vùng 1 đã xuống 5.
+
 ## Đang dừng: xong 5.3.0b, chưa bắt đầu 5.3.1
 
 Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2, chưa đụng tới game. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.

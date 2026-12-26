@@ -146,8 +146,10 @@ Thứ tự cố định là **Vòm, Lướt, Trườn** (D-074), từ gần tớ
 | Để đỡ | Cú quét | Cú lao | Cú nuốt |
 | Phải tới | Bậc Nắng, Thềm Rêu | Khoảng Trời, Hố Xoáy | Vũng Ấm, Hốc Cụt |
 | Điều mới | Mọc thân, chọn dạng, dùng chiêu. Đi một khe | Đi cả hai khe, bơi liền, lao được qua đầu Bầy Mút | Chuyến xa nhất, tới tận chỗ đã nở ra rồi về, chiêu phải để dành cho đường về |
-| Đường ngắn nhất, đi 1 con | Mai Đá 14 mùa, Hoa Nọc 14 mùa | Mũi Lao 14 mùa | Rễ Xương 20 mùa, Hàm Cát 21 mùa |
-| Đi 2 con | 13 và 13 mùa | 13 mùa | 20 và 21 mùa |
+| Đường ngắn nhất, đi 1 con | Mai Đá 14 mùa, Hoa Nọc 14 mùa | Mũi Lao 14 mùa | Rễ Xương 20 tới 21 mùa, Hàm Cát 21 mùa |
+| Đi 2 con | Mai Đá 13, Hoa Nọc 13 tới 14 mùa | 13 tới 14 mùa | 20 tới 21 mùa |
+
+Số đo ở 5.2.10, mỗi dạng thử tám cách rải mồi khác nhau. Những đường mẫu dưới đây đi trên một cách rải cố định của phần thử.
 
 Vì sao Vòm đi trước dù Kẻ Nuốt hay nuốt nhất: hai vùng sống của Vòm gần tổ nhất và chỉ phải qua một khe. Trườn thành chuyến khó nhất nên để sau cùng.
 
