@@ -30,7 +30,7 @@ def in_browser(godot):
     subprocess.run([sys.executable, str(ROOT / "tools" / "dong_goi.py")], check=True, capture_output=True)
     # Chơi thật một lượt, và mở ở từng mức đồ họa trên card chỉ có giới hạn thấp nhất. Hai việc chạy cùng lúc
     with ThreadPoolExecutor(2) as pool:
-        done = list(pool.map(lambda how: subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html"), how], capture_output=True, timeout=400), (spot[1], "muc=5,2,3,4")))
+        done = list(pool.map(lambda how: subprocess.run([node, str(ROOT / "tools" / "thu_trinh_duyet.js"), str(ROOT / "build" / "NamPhutDau.html"), how], capture_output=True, timeout=400), (spot[1], "muc=1,5,2,3,4")))
     said, bad = [], []
     for one in done:
         log = (one.stdout + one.stderr).decode("utf-8", "replace")

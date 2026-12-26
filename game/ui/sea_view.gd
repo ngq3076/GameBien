@@ -101,8 +101,9 @@ func dress(level: Dictionary) -> void:
 				_baked.queue_free()
 				_baked = null
 	_skin.set_shader_parameter("dusty", 1.0 if level.water > 0 else 0.0)
-	for rect in _shaft_rects:
-		rect.visible = level.water > 0
+	for i in _shafts.size():
+		_shaft_rects[i].visible = level.water > 0
+		_shafts[i].set_shader_parameter("rich", level.water > 1)
 	if _snow != null:
 		_snow.visible = level.water > 0
 		(_snow.material as ShaderMaterial).set_shader_parameter("rich", level.water > 1)
@@ -168,6 +169,7 @@ func add_shafts(parent: Node, at: Vector2, size: float, power: float) -> void:
 	_shafts.append(skin)
 	_shaft_rects.append(rect)
 	rect.visible = _dressed.water > 0
+	skin.set_shader_parameter("rich", _dressed.water > 1)
 
 
 ## Lớp bụi gần mắt nhất, phủ kín khung hình.
@@ -296,6 +298,7 @@ func _process(delta: float) -> void:
 	_skin.set_shader_parameter("drift", flowed)
 	_skin.set_shader_parameter("rush", rush)
 	_skin.set_shader_parameter("ambient", ambient)
+	_skin.set_shader_parameter("eye", camera.get_screen_center_position())
 	if _snow != null:
 		var view := view_size()
 		var at := camera.get_screen_center_position()

@@ -26,9 +26,14 @@ uniform bool lit = false;     // có ô nào đang sáng viền không
 uniform float ambient = 1.0;
 uniform float sand_light = 0.80;   // cát sáng chừng nào so với bản vẽ đầu
 uniform float deep = 1.0;          // 0 là sáng đều như bản cũ, 1 là vũng nhỏ giữa đáy sâu
-varying vec2 at;
+varying vec2 over;            // chỗ đang nhìn, tính theo mặt bằng của bản đồ
+#ifdef RICH
+uniform vec2 eye;             // máy quay đứng trên chỗ nào
+const float GROUND = 0.655;   // đáy vũng cao chừng này trong floor_shape
+const float LEAN = 0.16;
+#endif
 
-void vertex() { at = VERTEX - skirt; }
+void vertex() { over = VERTEX - skirt; }
 
 // Nước xoáy: nhiều cánh cuộn vào giữa, cùng chiều kim đồng hồ như các chùm sợi. Càng vào trong càng quay nhanh.
 vec2 swirl(vec2 from_middle, float reach) {
@@ -41,14 +46,55 @@ vec2 swirl(vec2 from_middle, float reach) {
 	return vec2(broad, thin);
 }
 
-vec3 ground(vec2 uv, float which) { return texture(ground_tex, vec2(uv.x, (which + clamp(uv.y, 0.001, 0.999)) / 4.0)).rgb; }
 
 float dust(vec2 p, float size) { return texture(dust_tex, p / size).r; }
 
+vec3 ground(vec2 uv, float which) { return texture(ground_tex, vec2(uv.x, (which + clamp(uv.y, 0.001, 0.999)) / 4.0)).rgb; }
+
+#ifdef RICH
+float height_at(vec2 p) { return texture(floor_shape, 1.0 - abs(1.0 - mod(p / world, 2.0))).b; }
+
+// Đá cao hơn đáy vũng nên ở gần mắt hơn: càng xa giữa khung càng ngả ra ngoài, lia máy thì trôi nhanh hơn nền
+vec2 lean_over(vec2 p) {
+	vec2 slide = clamp(p - eye, vec2(-1100.0), vec2(1100.0)) * LEAN;
+	vec2 q = p;
+	// Bề cao đã làm mượt, để cả tảng đá cùng ngả chứ không xé theo từng cành
+	for (int i = 0; i < 4; i++) q = p - slide * (ground(1.0 - abs(1.0 - mod(q / world, 2.0)), 3.0).b - GROUND);
+	return q;
+}
+
+// Bóng đổ từ một ngọn đèn: đi từ chỗ này về phía đèn, gặp gì cao hơn tia sáng thì tối dần
+float shade_from(vec2 p, float high, vec2 to) {
+	float block = 0.0;
+	for (int i = 1; i <= 9; i++) {
+		float t = float(i) / 10.0; t *= t;
+		block = max(block, (height_at(p + to * t) - mix(high + 0.015, 1.02, t)) / (0.35 + t));
+	}
+	return 1.0 - 0.88 * smoothstep(0.0, 0.10, block);
+}
+
+// Phù du phát sáng: đốm nhỏ, mỗi đốm một nhịp, trôi theo nước
+float plankton(vec2 p, float size) {
+	vec2 cell = floor(p / size);
+	vec4 die = fract(sin(vec4(dot(cell, vec2(12.99, 78.23)), dot(cell, vec2(39.35, 11.14)), dot(cell, vec2(73.16, 52.24)), dot(cell, vec2(9.15, 83.16)))) * 4375.85);
+	float far = length(p / size - cell - 0.2 - 0.6 * die.xy) * size;
+	float wink = pow(0.5 + 0.5 * sin(clock * (0.7 + 1.6 * die.z) + die.w * 6.283), 4.0);
+	return (smoothstep(2.6, 0.4, far) + 0.16 * smoothstep(9.0, 0.0, far)) * wink * step(0.45, die.w);
+}
+#endif
+
 void fragment() {
+	vec2 at = over;
+#ifdef RICH
+	at = lean_over(over);
+	// Tảo và cỏ đáy lay theo nước
+	float kelp = ground(1.0 - abs(1.0 - mod(at / world, 2.0)), 1.0).b;
+	float bend = texture(noise_tex, over / 900.0 + vec2(clock * 0.030, clock * 0.012)).r - 0.5;
+	at += vec2(sin(clock * 1.1 + over.x * 0.013 + over.y * 0.021), 0.5 * cos(clock * 0.9 + over.x * 0.019)) * (0.35 + 1.6 * abs(bend)) * 7.0 * kelp + bend * 26.0 * kelp;
+#endif
 	// Ngoài bản đồ thì soi gương phần trong rồi tối dần, để lia sát mép không thấy một vạch cắt
 	vec2 uv = 1.0 - abs(1.0 - mod(at / world, 2.0));
-	float past = length(max(max(-at, at - world), 0.0));
+	float past = length(max(max(-over, over - world), 0.0));
 	float inside_map = 1.0 - 0.94 * smoothstep(0.0, 300.0, past);
 	vec2 wob = texture(noise_tex, at / 1100.0 + vec2(clock * 0.011, clock * -0.008)).rg - 0.5;
 	vec2 suv = uv + wob * (7.0 + min(past, 200.0) * 1.6) / world;
@@ -168,7 +214,8 @@ void fragment() {
 	if (open_ > 0.0) {
 		vec2 c3 = at / 340.0 + vec2(clock * -0.012, clock * 0.009) + wob * 0.22;
 		vec3 split = vec3(dot(texture(caustics_tex, c3 - 0.0035).rgb, mixer.brg), dot(texture(caustics_tex, c3).rgb, mixer.brg), dot(texture(caustics_tex, c3 + 0.0035).rgb, mixer.brg));
-		col += base * split * split * vec3(0.72, 0.95, 1.02) * open_ * ambient;
+		// Cát đã sáng sẵn: chỉ thoáng một lớp vân mờ, kẻo thành vệt trắng gắt
+		col += base * split * split * vec3(0.72, 0.95, 1.02) * open_ * ambient * mix(1.0, 0.22, ta.r) * (1.0 - 0.6 * smoothstep(0.20, 0.50, lum));
 	}
 	// Sương sâu trôi trong những chỗ tối quanh vũng
 	float deep_haze = texture(noise_tex, (at + vec2(clock * 9.0, clock * -5.0)) / 1700.0).r * 0.65 + texture(noise_tex, (at - vec2(clock * 6.0, clock * 8.0)) / 640.0).g * 0.35;
@@ -176,6 +223,9 @@ void fragment() {
 #endif
 
 	float room = 1.0 - 0.60 * smoothstep(0.12, 0.55, lum);   // nền đã sáng thì đèn không làm cháy thêm
+#ifdef RICH
+	float near_life = 0.0;
+#endif
 	for (int i = 0; i < lamp_count; i++) {
 		vec2 to = lamps[i].xy - at;
 		if (dot(to, to) < lamps[i].z * lamps[i].z) {
@@ -183,9 +233,29 @@ void fragment() {
 			vec3 dir = normalize(vec3(to, lamps[i].z * 0.28));
 			float fall = (1.0 - far) * (1.0 - far);
 			float hit = max(dot(normal, dir), 0.0) * 1.15 + 0.10;
+#ifdef RICH
+			// Đèn của sinh vật đứng thấp, nên đá quanh nó đổ bóng dài và mặt đá ướt ánh lên
+			// Đồng cát thì phẳng: sỏi vùi dưới cát không đổ bóng, không ánh ướt
+			float rocky = 1.0 - 0.92 * ta.r;
+			float open_way = mix(1.0, shade_from(at, high, to), rocky);
+			vec3 half_way = normalize(dir + vec3(0.0, 0.0, 1.0));
+			float wet = pow(max(dot(normal, half_way), 0.0), 26.0) * smoothstep(0.02, 0.25, far);
+			float grow = (1.0 - far) * lamps[i].w * open_way * rocky;
+			col += albedo * lamp_tint[i] * max(dot(normal, dir), 0.0) * grow * 0.85 * room;
+			col += lamp_tint[i] * wet * grow * 0.20;
+			near_life += (1.0 - far) * lamps[i].w * fall;
+			hit *= open_way;
+#endif
 			col += albedo * lamp_tint[i] * hit * fall * lamps[i].w * room * smoothstep(0.10, 0.55, high);
 		}
 	}
+
+#ifdef RICH
+	// Phù du thưa khắp đáy, dày và sáng hẳn lên quanh sinh vật
+	vec2 float_ = over - (over - eye) * 0.05 + vec2(clock * 5.0 + drift * 14.0, clock * -4.0 + sin(clock * 0.4) * 8.0);
+	float sparks = plankton(float_, 46.0) + plankton(float_ * 1.31 + 517.0, 71.0);
+	col += mix(vec3(0.16, 0.85, 0.95), vec3(0.45, 1.0, 0.72), plankton(float_ * 0.21, 90.0)) * sparks * (0.20 + 2.4 * min(near_life, 0.8));
+#endif
 
 	// Bụi biển trôi theo dòng: hai pha đổi ca cho nhau nên không bao giờ giật
 	vec3 flow = ground(uv, 0.0);
@@ -200,7 +270,7 @@ void fragment() {
 	col += vec3(0.30, 0.60, 0.66) * fine * (0.06 + 0.50 * flow.b * (0.25 + rush));
 
 	if (terrain > 0.0) {
-		vec2 out_of = at - whirl.xy;
+		vec2 out_of = over - whirl.xy;
 		float r = length(out_of) / whirl.z;
 		if (r < 1.25) {
 			vec2 arms = swirl(out_of + wob * 60.0, whirl.z);
@@ -210,7 +280,7 @@ void fragment() {
 			col += vec3(0.16, 0.34, 0.40) * line * ring * 0.62 * terrain;
 		}
 		if (tb.b > 0.0) for (int i = 0; i < 4; i++) {
-			vec2 far = at - streams[i].xy;
+			vec2 far = over - streams[i].xy;
 			if (dot(far, far) > 90000.0) continue;
 			vec2 dir = streams[i].zw;
 			vec2 p = vec2(dot(far, dir), dot(far, vec2(-dir.y, dir.x)) + wob.x * 90.0);
@@ -223,7 +293,7 @@ void fragment() {
 	// Viền ô: ranh giới mềm giữa hai tâm gần nhất, chỉ sáng ở ô được nhắc tới
 	if (lit) {
 		float near_d = 1e9, next_d = 1e9; int who = 0;
-		vec2 bent = at + (texture(noise_tex, at / 700.0).rg - 0.5) * 90.0;
+		vec2 bent = over + (texture(noise_tex, over / 700.0).rg - 0.5) * 90.0;
 		for (int i = 0; i < 16; i++) {
 			float d = length(bent - areas[i].xy) - areas[i].z;
 			if (d < near_d) { next_d = near_d; near_d = d; who = i; } else if (d < next_d) { next_d = d; }
@@ -231,7 +301,7 @@ void fragment() {
 		if (areas[who].w > 0.001) {
 			float inside = smoothstep(26.0, -30.0, near_d);
 			float rim = exp(-abs(near_d - 4.0) / 13.0) * smoothstep(0.0, 26.0, next_d - near_d);
-			float dash = 0.55 + 0.45 * sin((atan(at.y - areas[who].y, at.x - areas[who].x) * 26.0) + clock * 1.6);
+			float dash = 0.55 + 0.45 * sin((atan(over.y - areas[who].y, over.x - areas[who].x) * 26.0) + clock * 1.6);
 			col += area_tint[who] * areas[who].w * (inside * 0.045 + rim * 0.42 * dash);
 		}
 	}

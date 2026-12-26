@@ -46,6 +46,7 @@ const faults = [];
     };
   }, levels.length > 0);
   // Hình phải có chỗ sáng chỗ tối. Nền trống thì gần như một màu.
+  const bright = {};
   const look = async (name) => {
     const shot = await page.screenshot(out ? { path: path.join(out, name + '.png') } : {});
     const [spread, mean] = await page.evaluate(async (data) => {
@@ -60,6 +61,7 @@ const faults = [];
     if (spread < 4) faults.push(`màn ${name} gần như trống, độ lệch sáng ${spread.toFixed(1)}`);
     // Đáy biển sâu lúc nào cũng tối. Bản 5.2.5 đúng màu đo được chừng 60, lúc lóe xanh là 170
     if (mean > 110) faults.push(`màn ${name} sáng quá, độ sáng trung bình ${mean.toFixed(0)}`);
+    bright[name] = mean;
     return `${spread.toFixed(0)} (sáng ${mean.toFixed(0)})`;
   };
   const click = (x, y, many = 1) => page.mouse.click(x / 2, y / 2, { clickCount: many });
@@ -73,6 +75,11 @@ const faults = [];
       await wait(3000);
       await page.keyboard.press('Space'); await wait(7000);
       seen.push('mức ' + level + ' ' + await look('muc-' + level));
+    }
+    // Mọi mức cùng một tông với mức Cao. Bản nháp đầu của mức Rất cao sáng hơn tới một phần ba vì vân nắng đổ lên cát
+    for (const level of levels) {
+      const share = bright['muc-' + level] / bright['muc-1'];
+      if (share > 1.25 || share < 0.75) faults.push(`mức ${level} sáng bằng ${(share * 100).toFixed(0)}% mức Cao, phải nằm trong 75 tới 125`);
     }
     await page.evaluate(() => document.getElementById('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
     const button = page.locator('#wait button');

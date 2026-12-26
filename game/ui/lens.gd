@@ -8,6 +8,7 @@ extends CanvasLayer
 const GRADE := preload("res://ui/shaders/grade.gdshader")
 ## Lớp kính nhẹ cho mức thấp, không có quầng sáng.
 const PLAIN := preload("res://ui/shaders/glass_light.gdshader")
+const RICH := preload("res://ui/shaders/grade_rich.gdshader")
 const SHRINK := preload("res://ui/shaders/shrink.gdshader")
 ## Bề cao của ba khung thu nhỏ, tính theo màn hình cao 720.
 const GLOWS: Array[int] = [180, 60, 24]
@@ -92,7 +93,7 @@ func _dress() -> void:
 	if look == _look:
 		return
 	_look = look.duplicate()
-	grade.shader = GRADE if look.glow > 0 else PLAIN
+	grade.shader = [PLAIN, GRADE, RICH][look.glow]
 	get_tree().call_group(SeaView.GROUP, "dress", _look)
 	Engine.max_fps = pace.most()
 	_run(SubViewport.UPDATE_ONCE if get_tree().paused else SubViewport.UPDATE_ALWAYS)
@@ -157,7 +158,7 @@ func _run(mode: SubViewport.UpdateMode) -> void:
 	_sea.render_target_update_mode = mode
 	for one in _glows:
 		# Mức không có quầng sáng thì khỏi thu nhỏ hình
-		one.render_target_update_mode = mode if grade.shader == GRADE else SubViewport.UPDATE_DISABLED
+		one.render_target_update_mode = mode if grade.shader != PLAIN else SubViewport.UPDATE_DISABLED
 
 
 func _process(_delta: float) -> void:

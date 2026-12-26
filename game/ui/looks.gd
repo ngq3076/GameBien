@@ -9,16 +9,16 @@ const ORDER: Array[int] = [AUTO, ULTRA, HIGH, MIDDLE, LIGHT, TINY, CUSTOM]
 const NAMES: Dictionary[int, String] = {AUTO: "auto", ULTRA: "ultra", HIGH: "high", MIDDLE: "middle", LIGHT: "light", TINY: "tiny", CUSTOM: "custom"}
 
 ## sharp: độ nét của biển so với màn hình. floor: nền 0 vẽ sẵn một lần, 1 vẽ sống, 2 có khối và bóng.
-## water: nước 0 trong, 1 có bụi và nắng, 2 thêm sương sâu và bụi gần. glow: quầng sáng quanh chỗ sáng.
+## water: nước 0 trong, 1 có bụi và nắng, 2 thêm sương sâu và bụi gần. glow: quầng sáng 0 không, 1 có, 2 lan rộng và rìa khung nhòe theo độ sâu.
 const TABLE: Dictionary[int, Dictionary] = {
 	TINY: {"sharp": 0.45, "floor": 0, "water": 0, "glow": 0},
 	LIGHT: {"sharp": 0.6, "floor": 0, "water": 1, "glow": 0},
 	MIDDLE: {"sharp": 0.75, "floor": 1, "water": 1, "glow": 1},
 	HIGH: {"sharp": 1.0, "floor": 1, "water": 1, "glow": 1},
-	ULTRA: {"sharp": 1.25, "floor": 2, "water": 2, "glow": 1},
+	ULTRA: {"sharp": 1.25, "floor": 2, "water": 2, "glow": 2},
 }
 ## Những thứ chỉnh riêng được và số nấc của từng thứ.
-const PARTS: Dictionary[String, int] = {"sharp": 5, "floor": 3, "water": 3, "glow": 2, "rate": 2}
+const PARTS: Dictionary[String, int] = {"sharp": 5, "floor": 3, "water": 3, "glow": 3, "rate": 2}
 const SHARPS: Array[float] = [0.45, 0.6, 0.75, 1.0, 1.25]
 ## Màn hình nét hơn mức này thì mắt khó thấy khác, mà máy phải vẽ gấp bội. Mức cao nhất thì cho nét hơn.
 const TALLEST: Array[float] = [1080.0, 1080.0, 1440.0]

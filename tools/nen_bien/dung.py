@@ -3,7 +3,7 @@
     python tools/nen_bien/dung.py
 
 - game/art/water/ground.png: bốn bản đồ xếp chồng từ trên xuống, mỗi cái 960 × 540.
-  Dòng nước (flow), đất loại một (cát, rạn, rừng tảo), đất loại hai (hang, nước mở, máng nước), vũng và lối đi.
+  Dòng nước (flow), đất loại một (cát, rạn, rừng tảo), đất loại hai (hang, nước mở, máng nước), vũng và lối đi (kênh lam là bề cao đã làm mượt).
   Lớp cuối tính từ chỗ đứng và lối nối trong zone_1.json: vũng và lối thì sáng, vách đá quanh đó thì tối.
 - game/art/water/dust.png: đỏ là bụi biển, lục là gợn cát.
 """
@@ -38,7 +38,11 @@ def glades():
 ground = Image.new("RGB", (WIDE, HIGH * 4))
 for i, name in enumerate(("flow.png", "terrain_a.webp", "terrain_b.webp")):
     ground.paste(Image.open(HERE / name).convert("RGB"), (0, HIGH * i))
-ground.paste(Image.merge("RGB", [glades()] * 3), (0, HIGH * 3))
+# Bề cao đã làm mượt: mức đồ họa Rất cao dùng để cả tảng đá cùng ngả khi lia máy, không bị xé theo từng cành
+high = Image.open(GAME / "art" / "zone_1" / "floor_shape.webp").convert("RGB").getchannel(2).resize((WIDE, HIGH), Image.LANCZOS)
+smooth = high.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(9))
+light = glades()
+ground.paste(Image.merge("RGB", (light, light, smooth)), (0, HIGH * 3))
 ground.save(GAME / "art" / "water" / "ground.png")
 
 dust = Image.open(HERE / "dust.png").convert("L")
