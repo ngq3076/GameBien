@@ -45,7 +45,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not awake:
 		return
-	# Bấm nhanh để tua thì nhạc vẫn đi đúng nhịp của nó
+	# Mùa chạy nhanh thì nhạc vẫn đi đúng nhịp của nó
 	step(delta / maxf(Engine.time_scale, 0.01))
 
 

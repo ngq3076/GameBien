@@ -418,6 +418,7 @@ func perform(report: Array[Dictionary]) -> void:
 		if not drifts.is_empty():
 			await _show_drift(drifts)
 			drifts = []
+		Tempo.heed(one)
 		await _show(one)
 		told.emit(one)
 	if not drifts.is_empty():

@@ -229,7 +229,8 @@ func hides_kept(box: Control) -> bool:
 
 ## Khung chỉ có chú thích, không có lời dẫn, thì không tính là một giọng.
 func _speak(delta: float) -> void:
-	voices.step(delta)
+	# Mùa có chạy nhanh thì lời vẫn đứng đủ lâu để đọc
+	voices.step(delta / maxf(Engine.time_scale, 0.01))
 	_voice.text = voices.said[Voices.FLOCK]
 	_voice.modulate.a = voices.shown[Voices.FLOCK]
 	_log.text = voices.said[Voices.MACHINE]

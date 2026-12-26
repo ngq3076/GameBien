@@ -7,7 +7,6 @@ extends Node2D
 signal ready_for_input
 signal read_on
 
-const FAST := 2.6
 ## Lùi lại mấy lần trong một thế cờ thì mới gợi ý.
 const HINT_AFTER := 3
 ## Mở thẳng màn này để thử thì coi như chặng một về được chừng này con.
@@ -38,12 +37,12 @@ var card: CheerCard
 var naming: NameCard
 var tour: MapTour
 var follow_mouse: bool = not scripted
-## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
+## Hết bận thì về nhịp gốc, dù bận vì chuyện gì.
 var busy: bool = true:
 	set(value):
 		busy = value
 		if not value:
-			Engine.time_scale = 1.0
+			Tempo.close()
 
 var _hud := Hud.new()
 var _panel := TripPanel.new()
@@ -90,6 +89,7 @@ func _ready() -> void:
 	# Đủ cả ba rồi thì biển phía sau bảng là của chuyến cuối
 	turn = trips.turn_for(body if body != "" else Trips.ORDER[-1])
 	turn.kins.only = roster.want
+	_menu.with_tempo = true
 	_menu.can_quit_trip = roster.want != ""
 	state = trips.set_out(roster, turn.board.data.body, turn)
 	if resumed:
@@ -297,7 +297,6 @@ func press(area: String) -> void:
 	if stage.over or _asking() or _reading:
 		return
 	if busy:
-		Engine.time_scale = FAST
 		return
 	if not _in_reach(area):
 		return
@@ -325,8 +324,9 @@ func _live(area: String) -> void:
 	var report := turn.play(state, area)
 	_bitten = report.any(func(one: Dictionary) -> bool: return one.type == "attack" and not one.blocked)
 	guide.note(turn, state, report)
+	Tempo.open()
 	await stage.perform(report)
-	Engine.time_scale = 1.0
+	Tempo.close()
 	if state.reached_nest:
 		_finish()
 	elif state.lost:
@@ -442,7 +442,7 @@ func _asking() -> bool:
 
 func _show_card(one: CheerCard) -> String:
 	card = one
-	Engine.time_scale = 1.0
+	Tempo.close()
 	_hud.voices.hushed = true
 	if scripted and one.stay == 0.0:
 		one.stay = 6.0
@@ -499,7 +499,7 @@ func _christen() -> void:
 		turn.leaders.ideas(state.named + others, state.name_seed), others)
 	naming.stay = 6.0 if scripted else 0.0
 	_put_on(naming, picture, "")
-	Engine.time_scale = 1.0
+	Tempo.close()
 	_hud.voices.hushed = true
 	add_child(naming)
 	stage.sound.play("nest", 0.7)
@@ -824,5 +824,5 @@ func _wait(seconds: float) -> Signal:
 
 
 func _exit_tree() -> void:
-	Engine.time_scale = 1.0
+	Tempo.close()
 	Tidy.sweep(self)

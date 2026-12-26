@@ -9,7 +9,6 @@ signal ready_for_input
 signal read_on
 
 const IDLE_SECONDS := 8.0
-const FAST := 2.6
 
 var turn := Turn.new()
 var state: RunState
@@ -24,12 +23,12 @@ var scripted: bool = false
 var _hud := Hud.new()
 var _menu := PauseMenu.new()
 var _waiting: bool = true
-## Hết bận thì thôi tua nhanh, dù bận vì chuyện gì.
+## Hết bận thì về nhịp gốc, dù bận vì chuyện gì.
 var _busy: bool = true:
 	set(value):
 		_busy = value
 		if not value:
-			Engine.time_scale = 1.0
+			Tempo.close()
 var _hover: String = ""
 var _touched: String = ""
 var _idle: float = 0.0
@@ -156,6 +155,7 @@ func _carry_on() -> void:
 
 func _resume(data: Dictionary) -> void:
 	_waiting = false
+	_menu.with_tempo = true
 	state = SaveGame.unpack(data.state, turn.board)
 	guide.eaten = data.eaten
 	guide.stalled = data.stalled
@@ -212,6 +212,7 @@ func begin() -> void:
 	if not _waiting:
 		return
 	_waiting = false
+	_menu.with_tempo = true
 	Journey.start()
 	await _dive()
 	await _wait(1.8)
@@ -287,10 +288,9 @@ func _set_goal() -> void:
 	_hud.objective = Words.of("goal", "first") % [state.group_size, turn.board.distance(state.group_at, nest)]
 
 
-## Bấm vào một ô. Đang diễn dở một mùa thì cú bấm chỉ làm nó nhanh lên.
+## Bấm vào một ô. Đang diễn dở một mùa thì bỏ qua cú bấm.
 func press(area: String) -> void:
 	if _busy:
-		Engine.time_scale = FAST
 		return
 	if stage.over or area == "":
 		return
@@ -310,9 +310,10 @@ func press(area: String) -> void:
 	var report := turn.play(state, area)
 	_hud.season = state.season
 	guide.note(state, report)
+	Tempo.open()
 	await stage.perform(report)
+	Tempo.close()
 	stage.aim = Vector2.INF
-	Engine.time_scale = 1.0
 	_hud.cells = state.group_size
 	_hud.food = state.food
 	if state.reached_nest:
@@ -329,7 +330,6 @@ func _arrive() -> void:
 	_ask.visible = false
 	_hud.objective = Words.of("goal", "home").format({"n": state.group_size})
 	await stage.door_shut()
-	Engine.time_scale = 1.0
 	_hud.objective = Words.of("goal", "boss")
 	for n: int in [1, 2, 3]:
 		await _read_line(Words.of("door", "line_%d" % n), Words.by_hand("door", "next", _by_touch).format({"n": n}))
@@ -475,5 +475,5 @@ func _wait(seconds: float) -> Signal:
 
 
 func _exit_tree() -> void:
-	Engine.time_scale = 1.0
+	Tempo.close()
 	Tidy.sweep(self)

@@ -17,6 +17,11 @@ const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 
 ## Đặt trước khi vào cây: đang ở chuyến nuôi thêm thì có thêm nút bỏ chuyến.
 var can_quit_trip: bool = false
+## Màn đi từng mùa thì có thêm nút tốc độ cạnh nút Hướng dẫn, phím V.
+var with_tempo: bool = false:
+	set(value):
+		with_tempo = value
+		_tempo.visible = value and _gear.visible
 var guide: bool = true
 ## Từ 0 là tắt tới 3 là to.
 var music: int = 3
@@ -33,6 +38,7 @@ var _box := VBoxContainer.new()
 var _dim := ColorRect.new()
 var _gear := Button.new()
 var _help := Button.new()
+var _tempo := Button.new()
 var _book := HowTo.new()
 var _art := GraphicsSheet.new()
 var _buttons: Dictionary[String, Button] = {}
@@ -75,6 +81,8 @@ func _ready() -> void:
 	_box.add_child(_line(Words.of("screen", "keys"), 14, Color(0.66, 0.80, 0.82)))
 	_corner(_gear, "II", 50.0, 22.0, toggle)
 	_corner(_help, Words.of("how_to", "button"), 134.0, 78.0, open_book)
+	_corner(_tempo, Tempo.label(), 64.0, 216.0, change_tempo)
+	_tempo.tooltip_text = Words.of("screen", "tempo")
 	add_child(_book)
 	_book.closed.connect(func() -> void: get_tree().paused = _box.visible)
 	add_child(_art)
@@ -114,6 +122,12 @@ func open_book() -> void:
 	_book.open()
 
 
+func change_tempo() -> void:
+	Tempo.next()
+	_tempo.text = Tempo.label()
+	_save()
+
+
 func toggle() -> void:
 	_show(not _box.visible)
 	get_tree().paused = _box.visible
@@ -132,6 +146,7 @@ func _show(on: bool) -> void:
 	_dim.visible = on
 	_gear.visible = not on
 	_help.visible = not on
+	_tempo.visible = with_tempo and not on
 
 
 func _line(text: String, size: int, color: Color) -> Label:
@@ -157,6 +172,7 @@ func _toggle(key: String) -> void:
 		_show(false)
 		_gear.visible = false
 		_help.visible = false
+		_tempo.visible = false
 		_art.open()
 		return
 	if get(key) is int:
@@ -188,6 +204,7 @@ func _load() -> void:
 				kept = 3 if kept else 0
 				music = kept
 			set(key, clampi(kept, 0, Looks.CUSTOM if key == "clarity" else 3) if get(key) is int else kept)
+		Tempo.level = clampi(int(file.get_value("lua_chon", "tempo", 0)), 0, Tempo.STEPS.size() - 1)
 		for part in Looks.PARTS:
 			Lens.pace.parts[part] = clampi(int(file.get_value("do_hoa", part, Lens.pace.parts[part])), 0, Looks.PARTS[part] - 1)
 	var forced := Lens.forced()
@@ -205,6 +222,7 @@ func _save() -> void:
 	var file := ConfigFile.new()
 	for key in KEYS:
 		file.set_value("lua_chon", key, get(key))
+	file.set_value("lua_chon", "tempo", Tempo.level)
 	for part in Looks.PARTS:
 		file.set_value("do_hoa", part, Lens.pace.parts[part])
 	file.save(file_path)
@@ -218,4 +236,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_art.close()
 		else:
 			toggle()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V and _tempo.visible and not get_tree().paused:
+		change_tempo()
 		get_viewport().set_input_as_handled()

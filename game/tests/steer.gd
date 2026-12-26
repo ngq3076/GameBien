@@ -151,11 +151,11 @@ func _edges() -> void:
 	_ok(not _run.helm.moving(), "chuột rời cửa sổ mà bản đồ vẫn trôi")
 	# Tua nhanh thì tay lia vẫn như thường
 	await _center()
-	Engine.time_scale = TripScreen.FAST
+	Engine.time_scale = Tempo.STEPS[-1]
 	Hand.move(self, RIGHT)
 	await _wait(0.4)
 	speeds = await _speeds(0.2)
-	_ok(absf(speeds[-1].x - Helm.SPEED) < Helm.SPEED * 0.05 or absf(speeds[-1].x * TripScreen.FAST - Helm.SPEED) < 40.0, "tua nhanh thì tay lia chạy %.0f" % speeds[-1].x)
+	_ok(absf(speeds[-1].x - Helm.SPEED) < Helm.SPEED * 0.05 or absf(speeds[-1].x * Tempo.STEPS[-1] - Helm.SPEED) < 40.0, "tua nhanh thì tay lia chạy %.0f" % speeds[-1].x)
 	Engine.time_scale = 1.0
 	# Máy khựng nửa giây
 	var before := _sea.camera.position
