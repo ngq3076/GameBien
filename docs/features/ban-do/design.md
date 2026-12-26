@@ -1,6 +1,6 @@
 # Bản đồ
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Hành tinh không có đất liền, nên bản đồ là một mặt cắt dọc đại dương. Người chơi đi từ vùng nước ấm gần mặt biển xuống tới đáy rãnh.
 
@@ -81,9 +81,11 @@ Muốn mở rộng game thì thêm vùng mới nối vào một cửa có sẵn,
 - 3 loài quái nhỏ, 1 trùm, 1 quần xã đối thủ
 - 1 đoạn truyện và 1 hiện trường cũ
 - 4 bài "hiểu luật thì qua", dạy một luật mới, xem [Câu đố](../cau-do/design.md)
+- 1 bảng [sáu chỉ số](../thu-linh/design.md#làm-map-mới-thì-điền-bảng-này) điền đủ, và 1 màn hướng dẫn đầu map nói chỉ số ảnh hưởng đường đi ra sao (D-067)
 
 ## History
 
+- 2026-12-26: công thức thêm vùng có thêm bảng sáu chỉ số (D-067).
 - 2026-12-25: ba chuyến nuôi có ba file riêng, Khe Đá hiện là Tổ. Bản 5.2.
 - 2026-12-24: Vùng 1 có đủ 16 ô, có hình thật và chơi được.
 - 2026-12-24: mỗi ô có hướng nước chảy, công thức thêm vùng có thêm câu đố, thêm luật đi lại.

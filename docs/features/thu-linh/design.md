@@ -14,6 +14,29 @@
 - Đầu đàn chết được ghi lại tên, ô và mùa. Hết chặng thì hiện ở màn kết và cất vào file tiến độ, để dành cho lúc biển nhớ ở Bản 6.
 - Con đứng đầu nhóm của người chơi là thủ lĩnh. Di huấn, hào quang và linh trí tính theo điểm nằm trong [Kho](../../kho.md).
 
+## Sáu chỉ số của mỗi nhóm
+
+Người thiết kế đặt luật này ngày 26/12/2026 (D-067). Con số và cách tính trong trận đang chờ duyệt, chưa vào game.
+
+- Nhóm nào cũng có đủ sáu chỉ số: **Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản**. Giỏi thứ này thì phải kém thứ kia.
+- Chỉ số có việc ở hai nơi: trong trận với trùm (làm trước), và trên đường làm nhiệm vụ rồi trở về ở bản đồ (làm từ map thứ hai).
+- Trên đường, chỉ số quyết định theo **tỉ lệ**, không cấm hẳn. Ví dụ Mai Đá Thủ cao nhưng Tốc độ kém: chặng xa thì có khả năng không tới nơi và kẹt lại giữa đường. Nhóm khác cũng có một điểm kém kiểu đó.
+- Tỉ lệ phải hiện ra trước khi bấm đi. Người chơi không bao giờ bị kẹt vì một con số giấu kín.
+- Map tân thủ (Vùng 1) không bật phần đường đi.
+- Vừa sang map mới thì có màn hướng dẫn riêng nói phần này, trước mùa đầu tiên.
+
+### Làm map mới thì điền bảng này
+
+| Câu phải trả lời | Vì sao |
+| --- | --- |
+| Mỗi chỉ số trong sáu cái có việc gì ở map này | Chỉ số không có việc thì chỉ là chữ trên thẻ |
+| Mỗi thân có ít nhất một chặng nó giỏi và một chặng nó kém không | Không thì thân nào cũng như nhau |
+| Chặng nào là chặng xa, tỉ lệ của từng nhóm là bao nhiêu | Người chơi phải tính được |
+| Kẹt giữa đường thì chuyện gì xảy ra, thoát ra bằng cách nào | Kẹt mà hết đường là lỗi, không phải thử thách |
+| Nhóm yếu nhất còn đường nào về được tổ không | Cấm ngõ cụt |
+| Màn hướng dẫn đầu map nói những gì | Người thiết kế dặn phải nói rõ khi đổi map |
+| Phép thử nào giữ những điều trên | Để map sau không quên |
+
 ## Tám chỉ số
 
 Mỗi loài và mỗi thủ lĩnh có 8 chỉ số. Bốn chỉ số thân thể quyết định đánh khỏe tới đâu, bốn chỉ số tinh thần quyết định đánh trúng và biến hóa tới đâu.
@@ -118,6 +141,7 @@ Linh trí là thanh tiến độ chung của quần xã, từ 0 tới 100, khôn
 
 ## History
 
+- 2026-12-26: mỗi nhóm có đủ sáu chỉ số, có việc cả trong trận lẫn trên đường, map mới phải điền bảng (D-067). Con số chờ duyệt.
 - 2026-12-25: đầu đàn là con rời tổ đi trước, tên của nó có mặt ở mọi màn. Bản 5.2.
 - 2026-12-24: nhóm mất trắng được nhóm đông nhất gây lại, xem [Nuôi đàn](../nuoi-dan/design.md).
 - 2026-12-24: đầu đàn có tên, có dáng, chết và có kế thừa đã chạy trong lượt hai. Chiêu nằm ở mốc 2.3. Con số 4 là do Claude đặt, chưa chơi thử với người.

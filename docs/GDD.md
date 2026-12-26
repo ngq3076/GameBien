@@ -233,6 +233,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-064 | 2026-12-26 | Thế cờ chơi bằng bất kỳ dạng nào đã nuôi ra được, dạng chưa có thì khóa | Luôn chỉ có Mũi Lao và Rễ Xương | Dạng mình nuôi mà không thấy ở đó thì vô lý. Thế 3 phải đổi chỗ bắt đầu thì cả năm mới giải được | [cau-do](features/cau-do/design.md) |
 | D-065 | 2026-12-26 | Mỗi chiêu một tờ mô tả có cảnh mẫu tự chạy, dùng chung ở mọi chỗ có chiêu | Mỗi màn một câu riêng | Người thiết kế nói cơ chế và mô tả chiêu chưa rõ. Nhìn cảnh thì hiểu nhanh hơn đọc | [phai-he](features/phai-he/design.md) |
 | D-066 | 2026-12-26 | Cảnh mẫu của chiêu là ba khung đứng yên, mỗi khung một bước. Sửa D-065 | Một cảnh diễn đi diễn lại qua ba chỗ trên biển. Một cảnh rộng không có khung | Ba vòng tròn nối bằng mũi tên trông như ba bước, mà ô giữa lại là chỗ nước trống, lâu lâu nháy lên. Người thiết kế không biết đó là gì, đã duyệt hình mới | [phai-he](features/phai-he/design.md) |
+| D-067 | 2026-12-26 | Mỗi nhóm có đủ sáu chỉ số: Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản. Có việc trong trận trùm, và từ map thứ hai thì cả trên đường đi, theo tỉ lệ và báo trước. Map mới nào cũng phải điền bảng chỉ số mới được coi là xong | Chỉ số chỉ dùng trong trận. Bật luôn phần đường đi ở map tân thủ | Người thiết kế đặt luật và dặn đừng để sót khi làm map mới | [thu-linh](features/thu-linh/design.md) |
 
 ## Chờ duyệt
 
@@ -272,6 +273,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.5.3 (2026-12-26):** luật sáu chỉ số cho mọi nhóm và mọi map mới. D-067.
 
 **0.5.2 (2026-12-26):** cảnh mẫu của chiêu thành ba khung. D-066, sửa D-065.
 

@@ -15,6 +15,10 @@ Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình c
 
 Trong lúc đợi thì làm việc khác không đụng tới hình. Sửa lỗi mà hình trở lại đúng như bản đã duyệt thì không phải hỏi.
 
+## Làm map mới thì sáu chỉ số phải có việc
+
+Người thiết kế dặn ngày 26/12/2026 (D-067). Nhóm nào cũng có đủ Công, Thủ, Né, Tốc độ, Lý trí, Sinh sản. Từ map thứ hai trở đi, chỉ số ảnh hưởng cả đường đi và đường về, không chỉ trận đánh. **Map chưa trả lời đủ bảng ở [Sáu chỉ số của mỗi nhóm](docs/features/thu-linh/design.md#sáu-chỉ-số-của-mỗi-nhóm) thì chưa được coi là xong.** Map tân thủ (Vùng 1) thì không bật phần đường đi.
+
 ## Mỗi thứ một nhà
 
 | Cần tìm hoặc sửa | Nhà của nó |
