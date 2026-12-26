@@ -54,7 +54,7 @@ func setup(from: Board) -> void:
 	floor_rect.size = size - floor_rect.position * 2.0
 	floor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_skin.shader = FLOOR
-	for name_: String in ["floor_light", "floor_color", "floor_shape", "terrain_a", "terrain_b"]:
+	for name_: String in ["floor_light", "floor_color", "floor_shape", "terrain_a", "terrain_b", "sand_ripple"]:
 		_skin.set_shader_parameter(name_, load("res://art/zone_1/%s.webp" % name_))
 	_skin.set_shader_parameter("noise_tex", noise)
 	_skin.set_shader_parameter("caustics_tex", preload("res://art/water/caustics.png"))
@@ -84,7 +84,7 @@ func _place_water() -> void:
 		if board.areas[id].terrain == "stream" and to != "":
 			var way := (board.position(to) - at).normalized()
 			streams.append(Vector4(at.x, at.y, way.x, way.y))
-		elif board.areas[id].terrain == "open_water" and to == "":
+		elif board.areas[id].terrain == "whirl":
 			_skin.set_shader_parameter("whirl", Vector4(at.x, at.y, float(board.areas[id].radius), 0.0))
 	while streams.size() < 4:
 		streams.append(Vector4(-9999.0, -9999.0, 1.0, 0.0))

@@ -693,7 +693,10 @@
   "reef": "rạn",
   "kelp": "rừng tảo",
   "open_water": "nước mở",
-  "stream": "máng nước",
+  "whirl": "nước xoáy",
+  "stream": "lối qua",
+  "gap": "lối qua",
+  "pass": "lối qua",
   "dark": "vực tối",
   "nest": "không ai vào được",
   "dash": "lao tới được"

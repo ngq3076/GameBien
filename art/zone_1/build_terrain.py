@@ -25,8 +25,9 @@ edge = np.clip((40 - near.min(0)) / 130, 0, 1)
 edge = edge * edge * (3 - 2 * edge)
 layers = {k: np.zeros((H, W)) for k in kinds}
 for i, a in enumerate(zone["areas"]):
-    if a["terrain"] in layers:
-        layers[a["terrain"]] += np.where(who == i, edge, 0)
+    kind = {"whirl": "", "gap": "", "pass": ""}.get(a["terrain"], a["terrain"])
+    if kind in layers:
+        layers[kind] += np.where(who == i, edge, 0)
 for name, group in {"terrain_a": kinds[:3], "terrain_b": kinds[3:]}.items():
     out = np.stack([ndimage.gaussian_filter(layers[k], 3) for k in group], -1)
     path = ROOT / f"game/art/zone_1/{name}.webp"

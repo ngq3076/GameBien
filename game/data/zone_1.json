@@ -42,7 +42,7 @@
    "name": "Khe Hẹp",
    "at": [1560, 965],
    "radius": 125,
-   "terrain": "pass",
+   "terrain": "gap",
    "flows_to": "lower_run",
    "prey": 0,
    "links": ["before_gap", "lower_run", "open_sky"]
@@ -52,7 +52,7 @@
    "name": "Máng Dưới",
    "at": [1840, 1570],
    "radius": 175,
-   "terrain": "pass",
+   "terrain": "stream",
    "flows_to": "whirl_pit",
    "prey": 0,
    "links": ["before_gap", "narrow_gap", "whirl_pit"]
@@ -102,7 +102,7 @@
    "name": "Khe Thứ Hai",
    "at": [3060, 935],
    "radius": 125,
-   "terrain": "pass",
+   "terrain": "gap",
    "flows_to": "blind_hollow",
    "prey": 0,
    "links": ["blind_hollow", "stone_door", "rock_cleft"]
@@ -152,7 +152,7 @@
    "name": "Máng Sâu",
    "at": [2560, 1330],
    "radius": 165,
-   "terrain": "pass",
+   "terrain": "stream",
    "flows_to": "blind_hollow",
    "prey": 0,
    "links": ["moss_shelf", "blind_hollow"]

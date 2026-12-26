@@ -192,8 +192,8 @@ func _ring(at: Vector2) -> void:
 func _halo(at: Vector2, wide: float) -> void:
 	var breath := 1.0 + 0.02 * sin(_clock * 1.4 + at.x)
 	for i in 4:
-		draw_arc(at, wide * (0.80 + 0.07 * i) * breath, 0.0, TAU, 72, Color(HOME, 0.15 - 0.03 * i), wide * 0.09, true)
-	draw_arc(at, wide * 0.80 * breath, 0.0, TAU, 72, Color(HOME, 0.40), 2.4, true)
+		draw_arc(at, wide * (0.80 + 0.07 * i) * breath, 0.0, TAU, 72, Color(HOME, 0.018 - 0.004 * i), wide * 0.09, true)
+	draw_arc(at, wide * 0.80 * breath, 0.0, TAU, 72, Color(HOME, 0.55), 2.4, true)
 
 
 func _flow_in(one: Dictionary) -> void:

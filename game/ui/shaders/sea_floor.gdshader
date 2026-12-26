@@ -7,6 +7,7 @@ uniform sampler2D floor_color : source_color, filter_linear;
 uniform sampler2D floor_shape : filter_linear;
 uniform sampler2D terrain_a : filter_linear;   // cát, rạn, rừng tảo
 uniform sampler2D terrain_b : filter_linear;   // hang, nước mở, máng nước
+uniform sampler2D sand_ripple : filter_linear_mipmap, repeat_enable;   // gợn cát thật, quét từ bãi biển (Poly Haven, CC0)
 uniform float terrain = 1.0;                   // 0 là như bản cũ
 uniform vec4 whirl;                            // chỗ nước xoáy: x, y, tầm
 uniform vec4 streams[4];                       // máng nước: x, y, hướng chảy
@@ -65,22 +66,39 @@ void fragment() {
 		// Cát chỉ được vàng ở đồng cát. Nơi khác cũng có cát lót đáy thì ngả xanh lạnh, kẻo nhìn đâu cũng tưởng là cát
 		base = mix(base, gray * vec3(0.86, 1.02, 1.12), bare * (1.0 - ta.r) * 0.75 * terrain);
 		if (ta.r > 0.0) {
-			vec2 bendy = texture(noise_tex, at / 900.0).rg - 0.5;
-			float wave = at.x * 0.115 + at.y * 0.03 + bendy.x * 26.0;
-			float ridge = 0.5 + 0.5 * sin(wave + 0.7 * sin(wave));
-			float grain = texture(noise_tex, at / 46.0).r;
-			float on = ta.r * mix(0.85, 1.0, bare);
-			vec3 gold = (clamp(gray, 0.17, 0.42) * 0.72 + 0.055) * vec3(1.92, 1.20, 0.54) * (0.70 + 0.46 * ridge * ridge + 0.34 * (grain - 0.5));
-			base = mix(base, gold, on * 0.88);
-			albedo = mix(albedo, vec3(0.74, 0.56, 0.32) * (0.75 + 0.35 * ridge), on * 0.8);
+			// Cát: gợn thật ở hai cỡ, sống gợn trắng kem, rãnh nâu ấm. Màu nhạt chứ không vàng gắt, để không ngả bùn
+			vec2 bendy = vec2(0.035 * sin(at.y / 170.0 + 1.3), 0.030 * sin(at.x / 210.0) + 0.018 * sin(at.x / 83.0 + at.y / 140.0));
+			vec2 lie = vec2(at.x * 0.94 + at.y * 0.34, at.y * 0.94 - at.x * 0.34);
+			float small = texture(sand_ripple, lie / 1700.0 + bendy).r;
+			float fine_ = texture(sand_ripple, lie / 520.0 + bendy + 0.4).r;
+			float broad = texture(noise_tex, at / 1500.0 + 0.15).r;
+			float glint = pow(texture(noise_tex, at / 60.0).r, 12.0) * 9.0;
+			// Giữa vũng sáng ấm, ra mép tối dần
+			float heart = smoothstep(0.15, 1.0, ta.r);
+			float lit_ = (mix(0.34, clamp(gray, 0.16, 0.44), 0.35) + 0.10 * (broad - 0.5)) * (0.16 + 1.18 * small + 0.20 * fine_) * mix(0.60, 1.06, heart);
+			vec3 warm = mix(vec3(0.200, 0.160, 0.122), vec3(0.58, 0.515, 0.405), smoothstep(0.08, 0.30, lit_));
+			warm = mix(warm, vec3(0.93, 0.885, 0.775), smoothstep(0.24, 0.50, lit_));
+			warm += vec3(0.30, 0.27, 0.21) * glint * smoothstep(0.30, 0.45, lit_);
+			float on = ta.r * mix(0.90, 1.0, bare);
+			base = mix(base, warm * 0.60 / vec3(0.63, 0.87, 1.02), on);
+			albedo = mix(albedo, vec3(0.74, 0.66, 0.52) * (0.6 + 0.6 * small), on * 0.8);
 		}
 		if (ta.g > 0.0) {
 			// Rạn: san hô rõ màu hơn, và những chùm nhỏ mọc bám trên đáy
-			float tuft = smoothstep(0.52, 0.66, texture(noise_tex, at / 330.0 + 0.2).g);
-			float bud = dust(at + 60.0, 250.0) * tuft;
-			float pick = texture(noise_tex, at / 900.0 + 0.6).r;
-			base += (albedo - dot(albedo, vec3(0.333))) * vec3(1.00, 0.42, 0.34) * ta.g * (1.0 - bare);
-			base += mix(vec3(0.62, 0.20, 0.17), vec3(0.42, 0.20, 0.50), smoothstep(0.45, 0.55, pick)) * bud * 0.45 * ta.g;
+			// Rạn: nhiều nắng nên sáng hơn chỗ khác. San hô thật phát quang, mỗi đốm một màu, lấp lánh lệch nhịp nhau
+			vec3 own = albedo - dot(albedo, vec3(0.333));
+			base = base * (1.0 + 0.50 * ta.g) + own * 0.10 * ta.g * (1.0 - bare);
+			vec2 cell = floor(at / 15.0);
+			vec4 die = texture(noise_tex, cell * vec2(0.1371, 0.0933));
+			float roll = fract(die.r * 91.7 + die.g * 37.3);
+			if (roll > 0.72) {
+				vec2 spot = (cell + 0.5 + (vec2(fract(roll * 57.0), fract(roll * 131.0)) - 0.5) * 0.7) * 15.0;
+				float near_ = length(at - spot);
+				float hue = fract(roll * 23.0);
+				vec3 glow = hue < 0.25 ? vec3(1.0, 0.42, 0.72) : hue < 0.5 ? vec3(0.62, 0.48, 1.0) : hue < 0.75 ? vec3(0.30, 0.82, 1.0) : vec3(1.0, 0.70, 0.50);
+				float wink = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(clock * (0.8 + hue) + roll * 80.0), 3.0);
+				base += glow * wink * ta.g * (smoothstep(3.8, 0.5, near_) * 1.0 + smoothstep(12.0, 0.0, near_) * 0.10);
+			}
 		}
 		if (ta.b > 0.0) {
 			float sway = texture(noise_tex, vec2(at.x / 150.0 + 0.10 * sin(clock * 0.5 + at.y * 0.006), at.y / 700.0)).r;

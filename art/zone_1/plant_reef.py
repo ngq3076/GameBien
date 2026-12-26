@@ -34,25 +34,28 @@ for i, box in enumerate(ndimage.find_objects(label), 1):
         found.append((i, box, full))
 print("cụm tìm được", len(found))
 rng = np.random.default_rng(5)
+# Hồng, tím, ngọc lam, cam đào, xanh dương, hồng tím. Tránh đỏ máu, vàng của đàn và bạc hà của mồi
+HUES = [(2.10, 0.86, 1.20), (1.15, 0.80, 1.75), (0.50, 1.30, 1.45), (2.10, 1.20, 0.74), (0.60, 0.95, 1.75), (1.85, 0.70, 1.50)]
 new = [light.copy(), color.copy(), shape.copy()]
 taken = [(a["at"][0] / K, a["at"][1] / K, 0) for a in []]
 for a in zone["areas"]:
-    if a["terrain"] != "reef":
+    if not a["terrain"] in ["reef", "nest"]:
         continue
+    reef = a["terrain"] == "reef"
     lanes = [np.array([b["at"][0] - a["at"][0], b["at"][1] - a["at"][1]]) for b in zone["areas"] if b["id"] in a["links"]]
     lanes = [np.arctan2(v[1], v[0]) for v in lanes]
     put, tries = 0, 0
-    while put < round(a["radius"] / 11) and tries < 900:
+    while put < round(a["radius"] / (5.2 if reef else 11)) and tries < 6000:
         tries += 1
         turn = rng.uniform(-np.pi, np.pi)
-        out = a["radius"] * rng.uniform(0.52, 1.04)
+        out = a["radius"] * (np.sqrt(rng.uniform(0.02, 1.15)) if reef else rng.uniform(0.52, 1.04))
         # Đừng mọc chắn ngay lối bơi sang ô kề
-        if min(abs((turn - l + np.pi) % (2 * np.pi) - np.pi) for l in lanes) < 0.30:
+        if min(abs((turn - l + np.pi) % (2 * np.pi) - np.pi) for l in lanes) < (0.10 if reef else 0.30) and out > a["radius"] * 0.6:
             continue
         x, y = (a["at"][0] + np.cos(turn) * out) / K, (a["at"][1] + np.sin(turn) * out) / K
         i, box, full = found[rng.integers(len(found))]
         size = max(box[0].stop - box[0].start, box[1].stop - box[1].start) / 2
-        if any(np.hypot(x - u, y - v) < (size + r) * 0.86 for u, v, r in taken):
+        if any(np.hypot(x - u, y - v) < (size + r) * (0.80 if reef else 0.86) for u, v, r in taken):
             continue
         pad = 8
         ys, xs = slice(box[0].start - pad, box[0].stop + pad), slice(box[1].start - pad, box[1].stop + pad)
@@ -67,6 +70,11 @@ for a in zone["areas"]:
             hole = (slice(top * scale, (top + h) * scale), slice(left * scale, (left + w) * scale))
             piece = [light, color, shape][n][ys.start * scale:ys.stop * scale, xs.start * scale:xs.stop * scale]
             ground = new[n][hole]
+            if reef and n < 2:
+                # Mỗi cụm một màu riêng, giữ nguyên sáng tối của ảnh gốc
+                tone = np.array(HUES[put % len(HUES)], np.float32)
+                deep = piece @ np.array([0.3, 0.5, 0.2], np.float32)
+                piece = np.clip(piece * 0.34 + deep[..., None] * tone * 0.50, 0, 255)
             if n == 0:
                 ground = ground * (1 - big(shade)[..., None])
             m = big(cut)[..., None]
