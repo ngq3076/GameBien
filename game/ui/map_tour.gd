@@ -6,9 +6,13 @@ signal closed
 
 const SPOT := preload("res://ui/shaders/spotlight.gdshader")
 const PAGES: Array[String] = ["all", "crawler", "dome", "glider", "flow"]
-const WIDE := 420.0
-## Trang nói về một thân thì thẻ hẹp lại, để không đè lên chỗ nào đang sáng.
-const THIN := 338.0
+const WIDE := 440.0
+const NARROW := 412.0
+## Chỗ đặt thẻ của từng trang, để thẻ không đè lên chỗ nào đang nói tới.
+const SPOTS := {"all": Vector2(20.0, 20.0), "crawler": Vector2(352.0, 40.0), "dome": Vector2(60.0, 40.0),
+	"glider": Vector2(824.0, 40.0), "flow": Vector2(20.0, 20.0)}
+## Lối qua thì chỉ có tên, viết mờ. Chỗ ở có thêm một dòng nhỏ nói kiểu đáy, mờ hơn tên.
+const PASSAGES: Array[String] = ["stream", "gap", "pass"]
 
 var page: int = -1
 var _stage: Stage
@@ -49,8 +53,8 @@ func turn_to(index: int) -> void:
 	skin.bg_color = Color(0.01, 0.045, 0.065, 0.96)
 	skin.set_content_margin_all(18)
 	_card.add_theme_stylebox_override("panel", skin)
-	_card.position = Vector2(20.0, 20.0)
-	_card.custom_minimum_size.x = THIN if what in _kins.rules.bodies else WIDE
+	_card.position = SPOTS[what]
+	_card.custom_minimum_size.x = WIDE if what in _kins.rules.bodies else NARROW
 	add_child(_card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -62,7 +66,7 @@ func turn_to(index: int) -> void:
 				box.add_child(_text("all_%d" % (n + 1)))
 		"flow":
 			box.add_child(Buttons.words(Words.of("map_tour", "title_flow"), 23, Water.GOLD))
-			for n in 3:
+			for n in 2:
 				box.add_child(_text("flow_%d" % (n + 1)))
 			box.add_child(Buttons.words(Words.of("map_tour", "again"), 15, Water.PALE))
 		_:
@@ -100,31 +104,33 @@ func _fill_body(box: VBoxContainer, body: String) -> void:
 	box.add_child(head)
 	box.add_child(_say(Words.of("map_tour", "body_do").format({"n": int(_kins.rules.bodies[body].seasons)})))
 	for kind: String in _kins.rules.bodies[body].home:
-		box.add_child(_kind_row(kind))
-	box.add_child(_say(Words.of("map_tour", "body_for").format({"body": name_, "blow": Words.of("blow", Trips.blow(body))}), Water.PALE))
+		box.add_child(_place_row(kind))
+	box.add_child(_say(Words.of("map_tour", body + "_for"), Water.PALE))
 
 
-## Một kiểu đáy biển: mẫu nhìn thấy trên bản đồ, tên, nhận ra bằng gì.
-func _kind_row(kind: String) -> HBoxContainer:
+## Một chỗ phải sống: mẫu đáy nhìn thấy trên bản đồ, tên chỗ, và vì sao sống ở đó thì ra dạng đó.
+func _place_row(kind: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.add_child(swatch(kind, 58.0))
-	if kind == "open_water":
-		row.add_child(swatch("whirl", 58.0))
+	row.add_theme_constant_override("separation", 12)
+	var picture := swatch(kind, 74.0)
+	picture.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(picture)
 	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", 0)
-	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	side.add_theme_constant_override("separation", 2)
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(Buttons.words(_big(Words.of("terrain", kind)), 17, Water.GOLD.lightened(0.2)))
-	var look := Buttons.words(Words.of("map_tour", kind + "_look"), 15, TripPanel.BRIGHT)
-	look.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	side.add_child(look)
+	side.add_child(Buttons.words(Words.of("map_tour", "place").format({"place": place_of(_stage.turn.board, kind), "terrain": Words.of("terrain", kind)}), 18, Water.GOLD.lightened(0.2)))
+	var why := Buttons.words(Words.of("map_tour", kind + "_why"), 16, TripPanel.BRIGHT)
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(why)
 	row.add_child(side)
 	return row
 
 
-static func _big(text: String) -> String:
-	return text.left(1).to_upper() + text.substr(1)
+static func place_of(board: Board, kind: String) -> String:
+	for id in board.areas:
+		if board.areas[id].terrain == kind:
+			return board.areas[id].name
+	return ""
 
 
 static func swatch(kind: String, wide: float) -> TextureRect:
@@ -143,7 +149,7 @@ func _text(key: String) -> Label:
 func _say(text: String, tone: Color = TripPanel.BRIGHT) -> Label:
 	var label := Buttons.words(text, 17, tone)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = (THIN if PAGES[page] in _kins.rules.bodies else WIDE) - 40.0
+	label.custom_minimum_size.x = (WIDE if PAGES[page] in _kins.rules.bodies else NARROW) - 40.0
 	return label
 
 
@@ -187,6 +193,9 @@ func _draw_marks() -> void:
 			var wide := float(board.areas[id].radius) * _stage.sea.camera.zoom.x * (1.06 + 0.02 * sin(_clock * 2.0))
 			_marks.draw_arc(at, wide, 0.0, TAU, 72, Color(PreviewView.HOME, 0.85), 2.2, true)
 	else:
+		for id in _lit:
+			if _kins.home_of(board.areas[id].terrain) != "" and id != board.data.nest:
+				_marks.draw_arc(_on_screen(board.position(id)), float(board.areas[id].radius) * _stage.sea.camera.zoom.x * 1.02, 0.0, TAU, 72, Color(PreviewView.HOME, 0.75), 2.0, true)
 		var home := _on_screen(board.position(board.data.nest))
 		_marks.draw_arc(home, 78.0, 0.0, TAU, 72, Color(Water.GOLD, 0.9), 2.4, true)
 
@@ -212,19 +221,21 @@ func _name(id: String, what: String) -> void:
 		return
 	var at := _on_screen(board.position(id))
 	var nest: bool = id == board.data.nest
-	_put(at + Vector2(0.0, -4.0 if what == "all" else 6.0), board.areas[id].name, 18, Water.GOLD if nest else Color(0.93, 0.98, 1.0))
-	if what == "all" and not nest:
-		_put(at + Vector2(0.0, 16.0), Words.of("terrain", board.areas[id].terrain), 15, Water.PALE)
+	var passage: bool = board.areas[id].terrain in PASSAGES
+	_put(at + Vector2(0.0, 6.0 if passage or nest or what == "flow" else -4.0), board.areas[id].name, 16 if passage else 18,
+		Water.GOLD if nest else Color(0.93, 0.98, 1.0, 0.62 if passage else 1.0))
+	if what != "flow" and not nest and not passage:
+		_put(at + Vector2(0.0, 15.0), Words.of("terrain", board.areas[id].terrain), 14, Color(Water.PALE, 0.62))
 
 
 func _put(at: Vector2, text: String, size: int, tone: Color) -> void:
 	var font := Buttons.PLAIN
 	var left := at - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5, 0.0)
-	_marks.draw_string_outline(font, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0.0, 0.02, 0.03, 0.85))
+	_marks.draw_string_outline(font, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 6, Color(0.0, 0.02, 0.03, 0.85 * tone.a))
 	_marks.draw_string(font, left, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, tone)
 
 
-## Chú thích lúc xem toàn cảnh: kiểu đáy nào thì mọc ra thân nào. Luôn ở đó, không ai phải nhớ.
+## Chú thích lúc xem toàn cảnh: sống ở hai chỗ nào thì mọc ra thân nào. Luôn ở đó, không ai phải nhớ.
 static func legend(board: Board) -> CanvasLayer:
 	var kins := Kins.new()
 	var sheet := CanvasLayer.new()
@@ -239,15 +250,15 @@ static func legend(board: Board) -> CanvasLayer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
+	box.add_child(Buttons.words(Words.of("map_tour", "legend"), 16, Water.GOLD))
 	for body: String in kins.rules.bodies:
 		var mine: bool = board.data.get("body", "") == body
+		var home: Array = kins.rules.bodies[body].home
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		for kind: String in kins.rules.bodies[body].home:
-			row.add_child(swatch(kind, 38.0))
-			var name_ := Buttons.words(_big(Words.of("terrain", kind)), 15, TripPanel.BRIGHT)
-			name_.custom_minimum_size.x = 82.0
-			row.add_child(name_)
-		row.add_child(Buttons.words(Words.of("map_tour", "grows").format({"body": kins.rules.bodies[body].name}), 16, PreviewView.HOME if mine else Water.GOLD.lightened(0.2)))
+		row.add_theme_constant_override("separation", 6)
+		for kind: String in home:
+			row.add_child(swatch(kind, 32.0))
+		row.add_child(Buttons.words(" " + Words.of("map_tour", "legend_row").format({"body": kins.rules.bodies[body].name,
+			"a": place_of(board, home[0]), "b": place_of(board, home[1])}), 15, PreviewView.HOME if mine else TripPanel.BRIGHT))
 		box.add_child(row)
 	return sheet

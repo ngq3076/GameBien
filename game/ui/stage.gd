@@ -939,10 +939,12 @@ func _write_names() -> void:
 			continue
 		var near: bool = id in reach or id == state.groups[lead].at
 		if near or id == nest_id or far or (many() and int(state.prey.get(id, 0)) > 0):
-			preview.places[id] = 1.0 if near or id == nest_id else 0.62
+			preview.places[id] = 1.0 if near or id == nest_id else (0.62 if board.areas[id].terrain in MapTour.PASSAGES else 0.88)
 			if many() and id != nest_id:
 				var dash := id in reach and turn.dash_via(state, lead, id) != ""
-				preview.notes[id] = Words.of("terrain", "dash" if dash else str(board.areas[id].terrain))
+				var kind := str(board.areas[id].terrain)
+				if dash or kind not in MapTour.PASSAGES:
+					preview.notes[id] = Words.of("terrain", "dash" if dash else kind)
 
 
 ## Khung cuối của cảnh Kẻ Nuốt chắn cửa: gọi tên ba thứ người chơi đang nhìn.

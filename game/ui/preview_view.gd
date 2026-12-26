@@ -235,7 +235,7 @@ func _words(at: Vector2, text: String, tone: Color, alpha: float, note: String =
 	captions.draw_set_transform(at, 0.0, Vector2.ONE / zoom)
 	_line(Vector2(-wide * 0.5, 0.0), text, size, tone, alpha)
 	if note != "":
-		_line(Vector2(-under * 0.5, small + 5.0), note, small, tone.lerp(Color(0.72, 0.86, 0.88), 0.5), alpha * 0.92)
+		_line(Vector2(-under * 0.5, small + 5.0), note, small, tone.lerp(Color(0.72, 0.86, 0.88), 0.5), alpha * 0.72)
 	captions.draw_set_transform(Vector2.ZERO)
 
 

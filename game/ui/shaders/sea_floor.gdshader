@@ -77,10 +77,10 @@ void fragment() {
 			float heart = smoothstep(0.15, 1.0, ta.r);
 			float lit_ = (mix(0.34, clamp(gray, 0.16, 0.44), 0.35) + 0.10 * (broad - 0.5)) * (0.16 + 1.18 * small + 0.20 * fine_) * mix(0.60, 1.06, heart);
 			vec3 warm = mix(vec3(0.200, 0.160, 0.122), vec3(0.58, 0.515, 0.405), smoothstep(0.08, 0.30, lit_));
-			warm = mix(warm, vec3(0.93, 0.885, 0.775), smoothstep(0.24, 0.50, lit_));
+			warm = mix(warm, vec3(0.96, 0.92, 0.83), smoothstep(0.24, 0.50, lit_));
 			warm += vec3(0.30, 0.27, 0.21) * glint * smoothstep(0.30, 0.45, lit_);
 			float on = ta.r * mix(0.90, 1.0, bare);
-			base = mix(base, warm * 0.60 / vec3(0.63, 0.87, 1.02), on);
+			base = mix(base, warm * 0.54 / vec3(0.63, 0.87, 1.02), on);
 			albedo = mix(albedo, vec3(0.74, 0.66, 0.52) * (0.6 + 0.6 * small), on * 0.8);
 		}
 		if (ta.g > 0.0) {

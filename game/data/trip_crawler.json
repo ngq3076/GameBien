@@ -1,23 +1,38 @@
 {
  "_source": "docs/features/nuoi-dan/design.md",
  "body": "crawler",
- "frame": [2785, 1145, 0.50],
+ "frame": [
+  2785,
+  1145,
+  0.5
+ ],
  "need": 4,
  "regrow": 3,
  "start": "rock_cleft",
- "names": {"rock_cleft": "Tổ"},
+ "names": {
+  "rock_cleft": "Tổ"
+ },
  "prey": {
-  "warm_pool": 0,
-  "open_sky": 0,
-  "sun_step": 0,
-  "moss_shelf": 0,
-  "blind_hollow": 4
+  "warm_pool": 3,
+  "blind_hollow": 2,
+  "sun_step": 2,
+  "moss_shelf": 2,
+  "open_sky": 2,
+  "whirl_pit": 3
  },
  "hunters": [
   {
+   "id": "pack_a",
+   "kind": "leech_pack",
+   "home": "narrow_gap",
+   "size": 4,
+   "awake": 3,
+   "nap": 3
+  },
+  {
    "id": "pack_b",
    "kind": "leech_pack",
-   "home": "deep_run",
+   "home": "second_gap",
    "size": 6,
    "awake": 3,
    "nap": 3
