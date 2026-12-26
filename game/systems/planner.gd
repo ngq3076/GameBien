@@ -3,12 +3,14 @@ extends RefCounted
 ## Tìm nước đi để gợi ý cho một nhóm: thử trước nhiều mùa bằng đúng luật thật, rồi trả về đường về tổ mà không bị cắn.
 ##
 ## Thế nào trông gần xong nhất thì thử tiếp từ đó trước, nên thường chỉ phải thử vài trăm thế.
-## Vừa có chiêu mới thì mời dùng chiêu đó trước, dù chậm hơn một mùa.
+## Vừa có chiêu mới thì mời dùng chiêu đó trước, dù chậm hơn vài mùa.
 ## Tính từng chút mỗi khung hình bằng work(), để game không bị khựng.
 
 const FARTHEST := 44
 ## Thử chừng này thế mà chưa ra thì thôi, lấy đường tới thế khá nhất đã thấy.
 const MOST := 60000
+## Mời dùng chiêu mới thì được chậm hơn đường nhanh nhất nhiều nhất chừng này mùa.
+const SLOWER := 3
 ## Khi không còn đường nào yên thì một lần bị cắn nặng bằng chừng này mùa.
 const BITE := 8.0
 ## Trong chuyến nuôi, đứng yên mà không ăn, không được việc gì, thì coi như mất thêm một mùa. Bơi đi rồi quay về tay
@@ -74,7 +76,7 @@ func work(budget: int) -> bool:
 func _try_next() -> void:
 	while _at < SHELF and _shelf[_at].is_empty():
 		_at += 1
-	var late := not _plain.is_empty() and _at > (_plain.size() + 1) * NOTCHES
+	var late := not _plain.is_empty() and _at > (_plain.size() + SLOWER) * NOTCHES
 	if _at >= SHELF or late or _seen.size() > MOST:
 		_run_out()
 		return
@@ -101,7 +103,7 @@ func _run_out() -> void:
 
 func _found(path: Array[String]) -> void:
 	if not _plain.is_empty():
-		steps = path if path.size() <= _plain.size() + 1 else _plain
+		steps = path if path.size() <= _plain.size() + SLOWER else _plain
 		done = true
 		return
 	var skill := _new_skill()

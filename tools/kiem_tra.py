@@ -206,8 +206,8 @@ def wild_faults(log):
 
 # Ba chuyến nuôi đi bằng những cách nào, và cách đó phải kết ở đâu
 TRIPS = ((("touch=yes",), "ra Cửa Vực"),
-         (("steps=tip", "aims=sand_maw,venom_bloom,lance_fin", "flock=3"), "ra Cửa Vực"),
-         (("trips=1", "lesson=yes"), "vào buổi tập crawler"),
+         (("steps=tip", "aims=venom_bloom,lance_fin,sand_maw", "flock=3"), "ra Cửa Vực"),
+         (("trips=1", "lesson=yes"), "vào buổi tập dome"),
          (("steps=random:40:3",), "chuyến nuôi, random:40:3"),
          (("steps=random:40:8", "touch=yes"), "chuyến nuôi, random:40:8"))
 
@@ -237,7 +237,7 @@ def check_godot():
         # Tắt rồi mở lại giữa từng chặng
         runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "board", "trip2:5", "lesson:2", "battle:4", "battle:99")]
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
-        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "board", "trip1:2", "trip2:5", "others2:4", "team:3", "battle:3")]
+        wild = [("--fixed-fps", "24", "--script", "res://tests/monkey.gd", "--", "from=" + place, "seed=1", "steps=120") for place in ("start", "tour", "trip1:2", "trip2:10", "others3:12", "team:3", "battle:3")]
         wild += [("--fixed-fps", "24", "--script", "res://tests/every_button.gd", "--", "only=" + place) for place in ("points", "naming", "fork", "fallen")]
         # Người mới chỉ làm điều màn hình đang mời, từ màn đầu tới lúc hạ Kẻ Nuốt. Người thứ hai vụng tay nên thua rồi nuôi lại
         wild += [("--fixed-fps", "24", "--script", "res://tests/newcomer.gd", "--", *how) for how in (("seed=1",), ("seed=3", "sure=0.1"))]

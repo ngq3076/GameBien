@@ -1,6 +1,6 @@
 # Chiến đấu
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Quân tự đánh theo từng nhịp. Người chơi xếp đội hình trước trận, rồi ra một lệnh mỗi nhịp. Trận ngang sức thường chỉ dài khoảng 3 nhịp, nên mỗi lệnh đều nặng. Phái nào đánh kiểu gì, khắc ai, hợp lúc nào thì xem [Phái hệ](../phai-he/design.md).
 
@@ -41,6 +41,28 @@ Người thiết kế muốn đội hình có nhiều hình dạng tùy đối t
 - Trùm mới chỉ cần ghi mỗi đòn thuộc kiểu cắn, quét hay lao. Đội hình nào hợp thì máy tự tính ra.
 
 Số ở `game/data/formations.json`, luật ở `game/systems/formations.gd`.
+
+### Đứng chỗ nào hứng đòn đó
+
+> Đã duyệt (D-073), chưa vào game. Làm ở mốc 5.2.7. Ở bản 5.2.5 thì đáp đúng là thắng, xếp kiểu nào cũng vậy.
+
+- **Mũi** hứng cú nuốt, hợp với Trườn. **Giữa** che cú quét, hợp với Vòm. **Đuôi** hứng cú lao, hợp với Lướt.
+- **Đứng sai chỗ** thì nhóm đỡ đòn phải bơi tới, nên chỉ chặn được một phần. Phần đó tính bằng Tốc độ của nhóm và quãng bơi của đội hình.
+- **Thiếu hẳn một nhóm** thì nhóm khác gượng đỡ, kém hơn nhiều: Lướt đỡ cú nuốt, Trườn đỡ cú quét, Vòm đỡ cú lao.
+- Đội hình đổi quãng bơi và đổi ai hứng đòn nào: Vành trăng có hai sừng chia nhau cú nuốt, Vòng tròn thì ai cũng tới kịp nhưng ai cũng dính.
+- Màn xếp quân ghi sẵn từng đòn ai đỡ, chặn được bao nhiêu phần trăm, và chỉ số của ba nhóm cạnh chỉ số Kẻ Nuốt.
+- Có bài học xếp quân ba bước trước trận đầu: xem ba đòn, đổi chỗ, đọc lại phần trăm.
+
+### Chờ chốt: chọn quân ra trận
+
+> Người thiết kế chỉ ra lỗ hổng: không đánh Kẻ Nuốt mà nuôi lại cho đủ năm dạng thì sao. Đây là cách giải đang chờ chốt, chưa vào game.
+
+- Tổ giữ tới **năm nhóm, mỗi dạng một nhóm**. Đủ ba nhóm rồi thì bảng đội cho nuôi thêm dạng còn lại của Trườn và của Vòm.
+- Ra trận **nhiều nhất 3 nhóm, mỗi nhóm 4 tới 5 con**, tức nhiều nhất 15 con. Cửa Vực hẹp nên nuôi thêm không làm đội đông hơn, chỉ có thêm lựa chọn và quân thay.
+- Góc trái màn xếp quân ghi "3/3 nhóm, 13/15 con" và từng dạng: ra trận mấy con, giữ tổ mấy con. Nhóm dưới 4 con thì mờ đi, ghi còn thiếu mấy.
+- Bấm nhóm ở tổ rồi bấm nhóm ngoài sân là đổi. Được mang hai nhóm cùng thân, và phần trăm của ba đòn cho thấy ngay là đang thiếu gì.
+- Chỉ con ra trận mới bị cắn. Kẻ ở tổ còn nguyên, trận sau ra thay được. Con dư của chính nhóm đó bù vào chỗ đã mất.
+- Còn đủ ba nhóm 4 con thì đánh lại ngay, không bắt nuôi lại đúng nhóm vừa mất.
 
 ### Kẻ Nuốt
 
@@ -237,6 +259,7 @@ Màn `battle.tscn`.
 
 ## History
 
+- 2026-12-26: chỗ đứng quyết định đỡ được bao nhiêu (D-073), đã duyệt, chưa vào game. Chọn quân ra trận và Kẻ Nuốt mạnh hơn chờ chốt.
 - 2026-12-25: mỗi lệnh thuộc về một nhóm, đội hình hợp nhất chọn sẵn, buổi tập ngắn sau mỗi chuyến nuôi. Bản 5.2.
 - 2026-12-25: Hàm Cát và Hoa Nọc ra trận, bốn đội được cân lại, Bản 5.1.
 - 2026-12-24: năm đội hình, trận thật không chờ, buổi tập riêng, ra trận bằng đúng những con đã nuôi. Bỏ chuyện tổ đẻ bù và đổi phái trước trận. Máu 430 lên 800 vì đánh giỏi từng thắng sau 5 nhịp.

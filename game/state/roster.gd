@@ -21,6 +21,8 @@ var named: Array[String] = []
 var name_seed: int = 0
 ## Tên người chơi đã đặt cho đầu đàn của từng thân. Có ở đây rồi thì không hỏi lại.
 var given: Dictionary = {}
+## Đã được dạy đọc bản đồ của vùng này chưa. Chỉ dạy một lần, xem lại thì có nút.
+var shown_map: bool = false
 
 
 func _init() -> void:
@@ -31,7 +33,7 @@ func _init() -> void:
 func pack() -> Dictionary:
 	return {"flock": flock, "slots": slots.duplicate(true), "packed": packed, "armor": armor, "brood": brood,
 		"recall": recall, "learnt": learnt.duplicate(), "named": named.duplicate(), "name_seed": name_seed,
-		"given": given.duplicate()}
+		"given": given.duplicate(), "shown_map": shown_map}
 
 
 ## Dựng lại từ thứ đã gói. Thiếu mục nào thì mục đó như lúc đầu. Trả về null nếu sai kiểu, hay có phái không còn trong game.

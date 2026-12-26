@@ -353,7 +353,7 @@ func _short_cuts() -> void:
 	await _wait(1.0)
 	Hand.key(KEY_F)
 	await _wait(1.4)
-	_ok(_run.stage.sees_lead(), "bấm F mà không thấy lại đàn")
+	_ok(_sees(_run.stage.cells.center), "bấm F mà không thấy lại đàn")
 
 
 func _sees(at: Vector2) -> bool:

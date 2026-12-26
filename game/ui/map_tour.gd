@@ -1,11 +1,12 @@
 class_name MapTour
 extends CanvasLayer
-## Đọc bản đồ: một lần sau khi về Tổ lần đầu. Năm trang, mỗi trang chỉ sáng lên những chỗ đang nói tới.
+## Đọc bản đồ: hiện một lần sau cảnh Kẻ Nuốt chắn cửa, trước bảng đội. Năm trang, mỗi trang chỉ sáng lên những chỗ đang nói tới.
+## Xem lại bằng nút trong bảng Điều kiện tiến hóa ở góc nhìn Toàn cảnh.
 
 signal closed
 
 const SPOT := preload("res://ui/shaders/spotlight.gdshader")
-const PAGES: Array[String] = ["all", "crawler", "dome", "glider", "flow"]
+const PAGES: Array[String] = ["all", "dome", "glider", "crawler", "flow"]
 const WIDE := 440.0
 const NARROW := 412.0
 ## Chỗ đặt thẻ của từng trang, để thẻ không đè lên chỗ nào đang nói tới.
@@ -15,6 +16,8 @@ const SPOTS := {"all": Vector2(20.0, 20.0), "crawler": Vector2(352.0, 40.0), "do
 const PASSAGES: Array[String] = ["stream", "gap", "pass"]
 
 var page: int = -1
+## Nút lật trang, cũng là nút chính.
+var go: Button
 var _stage: Stage
 var _kins := Kins.new()
 var _shade := ColorRect.new()
@@ -36,6 +39,8 @@ func setup(stage: Stage) -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	add_child(_marks)
+	turn_to(0)
+	Buttons.shield(self)
 
 
 func turn_to(index: int) -> void:
@@ -74,16 +79,12 @@ func turn_to(index: int) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	var last := page == PAGES.size() - 1
-	var on := Buttons.make_main(Words.of("map_tour", "done" if last else "next"), Vector2(190.0 if last or what == "all" else 140.0, 48.0))
-	on.pressed.connect(func() -> void:
-		if last:
-			closed.emit()
-		else:
-			turn_to(page + 1))
-	row.add_child(on)
+	go = Buttons.make_main(Words.of("map_tour", "done" if last else "next"), Vector2(190.0 if last or what == "all" else 140.0, 48.0))
+	go.pressed.connect(_go_on)
+	row.add_child(go)
 	if not last:
 		var out := Buttons.make(Words.of("map_tour", "skip"), Vector2(84.0, 48.0), 16)
-		out.pressed.connect(closed.emit)
+		out.pressed.connect(_leave)
 		row.add_child(out)
 	var count := Buttons.words("%d/%d" % [page + 1, PAGES.size()], 16, TripPanel.DIM)
 	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -91,6 +92,25 @@ func turn_to(index: int) -> void:
 	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(count)
 	box.add_child(row)
+
+
+func _go_on() -> void:
+	if page == PAGES.size() - 1:
+		_leave()
+	else:
+		turn_to(page + 1)
+
+
+## Bấm dồn thì chỉ cú đầu được tính.
+func _leave() -> void:
+	Buttons.lock(self)
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and _clock > Buttons.SHIELD_TIME and not go.disabled:
+		get_viewport().set_input_as_handled()
+		_go_on()
 
 
 func _fill_body(box: VBoxContainer, body: String) -> void:
@@ -254,22 +274,20 @@ func _put(at: Vector2, text: String, size: int, tone: Color) -> void:
 
 
 ## Chú thích lúc xem toàn cảnh: sống ở hai chỗ nào thì mọc ra thân nào. Luôn ở đó, không ai phải nhớ.
-static func legend(board: Board) -> CanvasLayer:
+static func legend(board: Board, read_again: Callable) -> PanelContainer:
 	var kins := Kins.new()
-	var sheet := CanvasLayer.new()
-	sheet.layer = 61
 	var card := PanelContainer.new()
 	var skin := Buttons.sheet(Color(Water.PALE, 0.30), 1)
 	skin.bg_color = Color(0.01, 0.045, 0.065, 0.90)
 	skin.set_content_margin_all(12)
 	card.add_theme_stylebox_override("panel", skin)
 	card.position = Vector2(20.0, 246.0)
-	sheet.add_child(card)
+	card.visible = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
 	card.add_child(box)
 	box.add_child(Buttons.words(Words.of("map_tour", "legend"), 16, Water.GOLD))
-	for body: String in kins.rules.bodies:
+	for body in Trips.ORDER:
 		var mine: bool = board.data.get("body", "") == body
 		var home: Array = kins.rules.bodies[body].home
 		var row := HBoxContainer.new()
@@ -279,4 +297,12 @@ static func legend(board: Board) -> CanvasLayer:
 		row.add_child(Buttons.words(" " + Words.of("map_tour", "legend_row").format({"body": kins.rules.bodies[body].name,
 			"a": place_of(board, home[0]), "b": place_of(board, home[1])}), 15, PreviewView.HOME if mine else TripPanel.BRIGHT))
 		box.add_child(row)
-	return sheet
+	# Bảng chỉ để đọc, bấm lên nó vẫn là bấm xuống biển
+	for one: Control in [card, box] + box.find_children("*", "Control", true, false):
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var again := Buttons.make(Words.of("map_tour", "open"), Vector2(170.0, 38.0), 15)
+	again.focus_mode = Control.FOCUS_NONE
+	again.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	again.pressed.connect(read_again)
+	box.add_child(again)
+	return card

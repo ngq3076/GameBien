@@ -5,7 +5,7 @@ class_name SaveGame
 ## Cất bản cũ sang một bên rồi mới ghi, nên mất điện giữa lúc ghi cũng chỉ lùi một bước.
 
 ## Đổi cách lưu mà bản cũ không tự hiểu được nữa thì tăng số này, rồi thêm một bước vào _upgrade().
-const VERSION := 3
+const VERSION := 4
 ## Chặng một, bảng đội, giữa một chuyến nuôi, buổi tập ngắn sau chuyến đó, và trận Kẻ Nuốt.
 const FIRST := "first"
 const HOME := "home"
@@ -92,7 +92,14 @@ static func _upgrade(data: Dictionary, from: int) -> Dictionary:
 	if data.get("stage", "") == FIRST or from >= VERSION:
 		return data
 	# Bản 4.2 trở về trước chưa có thân và chưa phải nuôi đủ đàn, nên từ chặng hai là không nối tiếp được
-	return _to_trips(data) if from == 2 else {}
+	if from < 2:
+		return {}
+	if from == 2:
+		return _to_trips(data)
+	# Bản 5.2.6 đổi đáy biển, nên chuyến đang dở đi lại từ tổ. Ở bảng đội, buổi tập hay trong trận thì không đụng tới
+	if data.get("stage", "") == TRIP:
+		return {"stage": HOME, "moved": "map", "played": data.get("played", -1), "roster": data.get("roster")}
+	return data
 
 
 ## Bản 5.1 nuôi ba nhóm cùng lúc, giờ là ba chuyến. Nhóm nào đã có phái thì vào chỗ của nó trên bảng đội, thiếu con thì
@@ -101,7 +108,7 @@ static func _to_trips(old: Dictionary) -> Dictionary:
 	var trips := Trips.new()
 	var flock: Dictionary = old.get("base", old.get("state", {}))
 	var roster := trips.begin(int(old.get("flock", 0)), int(flock.get("name_seed", old.get("played", 0))))
-	var data := {"stage": HOME, "moved": true, "played": old.get("played", -1)}
+	var data := {"stage": HOME, "moved": "trips", "played": old.get("played", -1)}
 	if not flock.is_empty():
 		trips.pack_bags(roster, {"armor": flock.get("armor", 0), "recall": flock.get("recall", 0)})
 		trips.adopt(roster, flock.get("groups", []), flock.get("named", []))

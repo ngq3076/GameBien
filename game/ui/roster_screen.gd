@@ -25,8 +25,8 @@ var _glow: Control
 var _age: float = 0.0
 
 
-## moved là vừa đổi từ ván của bản cũ sang, nên phải nói vì sao màn hình khác.
-func setup(trips: Trips, roster: Roster, moved: bool = false) -> void:
+## moved là vừa đổi từ ván của bản cũ sang ("trips" hay "map"), nên phải nói vì sao màn hình khác.
+func setup(trips: Trips, roster: Roster, moved: String = "") -> void:
 	layer = 64
 	_trips = trips
 	_roster = roster
@@ -64,9 +64,9 @@ func _name_of(body: String) -> String:
 
 
 ## Dòng dưới tên bảng: đang tới đâu, và vì sao phải làm việc kế tiếp.
-func _line(moved: bool) -> String:
-	if moved:
-		return Words.of("board", "sub_moved")
+func _line(moved: String) -> String:
+	if moved != "":
+		return Words.of("board", "sub_moved_" + moved)
 	var short := Trips.ORDER.filter(func(body: String) -> bool: return kinds[body] == Trips.SHORT)
 	if not short.is_empty():
 		var each := short.map(func(body: String) -> String:

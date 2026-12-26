@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2: thấy Kẻ Nuốt trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Mốc kế tiếp là 5.3 Rừng Tảo Trôi, nhưng nên chờ người thiết kế chơi 5.2 và nói đã biết mình đang làm gì chưa rồi mới bắt đầu.**
+**Vừa xong 5.2: thấy Kẻ Nuốt trước, rồi nuôi từng nhóm để đỡ từng đòn của nó. Kế tiếp là 5.2.6 (map mới) và 5.2.7 (xếp quân, chỉ số). Người thiết kế dặn chưa sửa game cho tới khi chốt nốt bảng số và góc chọn quân.**
 
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
@@ -55,9 +55,10 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.2 Dòng nước mờ và thưa | 79 | Vài đường mảnh hiện rồi tan, thay cho vệt sáng chạy khắp biển | `ban-5.2.2` |
 | ✓ | 5.2.3 Dòng nước thành chùm | 80 | Chùm sáu sợi mảnh, đúng kiểu người thiết kế đã duyệt | `ban-5.2.3` |
 | ✓ | 5.2.4 Đặt tên và mô tả chiêu | 81 | Tự đặt tên đầu đàn, thế cờ đủ năm dạng, mỗi chiêu một tờ mô tả có cảnh mẫu | `ban-5.2.4` |
-| `ban-5.2.5` | Cảnh mẫu của chiêu thành ba khung | [6bb50ce](https://github.com/ngq3076/GameBien/tree/6bb50cee7e04cb52c80e56da369428ccc3e620ff) |
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
-| ▶ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu | |
+| ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
+| ▶ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-074) | |
+| ○ | 5.3 Rừng Tảo Trôi | nháp 12 | Vùng 2, chia việc nhỏ khi bắt đầu. Bắt buộc: phiếu tối giản trước (D-070), sáu chỉ số ảnh hưởng đường đi, có màn hướng dẫn đầu map (D-067) | |
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Lưỡi Hái, cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
@@ -100,6 +101,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.2` | Dòng nước mờ và thưa, luật duyệt hình trước | [b1cf5c8](https://github.com/ngq3076/GameBien/tree/b1cf5c8b694544b46b4c38b0b6e727eeb990ded9) |
 | `ban-5.2.3` | Dòng nước thành chùm | [5e2432f](https://github.com/ngq3076/GameBien/tree/5e2432fc73f13083ee45302bc4df0b4d5ef507ae) |
 | `ban-5.2.4` | Đặt tên đầu đàn, thế cờ đủ năm dạng, tờ mô tả chiêu | [fe96241](https://github.com/ngq3076/GameBien/tree/fe962416b6574b85b25662c42cdd63cc35ad8a1d) |
+| `ban-5.2.5` | Cảnh mẫu của chiêu thành ba khung | [6bb50ce](https://github.com/ngq3076/GameBien/tree/6bb50cee7e04cb52c80e56da369428ccc3e620ff) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
@@ -117,6 +119,8 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `phu/dong-nuoc` | Vẽ hướng nước chảy lên biển | `ban-5.2` | Đã nhập vào `main` ở mốc 5.2.1, 5.2.2 và 5.2.3 |
 | `phu/dat-ten-the-co` | Đặt tên đầu đàn, thế cờ đủ dạng, tờ mô tả chiêu. Bản vẽ thử ở `thu/ten-the-co-chieu` | `ban-5.2.3` | Đã nhập vào `main` ở mốc 5.2.4 |
 | `phu/canh-mau-chieu` | Cảnh mẫu của chiêu thành ba khung. Bản vẽ thử ở `thu/canh-mau-chieu` | `ban-5.2.4` | Đã nhập vào `main` ở mốc 5.2.5 |
+| `thu/luat-ban-do` | Map mới, địa hình, lời mới | `ban-5.2.5` | Đã nhập vào `main` ở mốc 5.2.6 |
+| `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Đã duyệt (D-074), đang làm thật |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

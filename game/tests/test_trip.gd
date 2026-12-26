@@ -4,16 +4,21 @@ extends TestCase
 const TRIPS := {"crawler": [Kins.ROOT, Kins.MAW], "dome": [Kins.SHELL, Kins.BLOOM], "glider": [Kins.LANCE]}
 ## Năm đường mẫu trong docs/features/nuoi-dan/design.md, đi từ một con.
 const ROADS := {
-	Kins.ROOT: "second_gap,blind_hollow,blind_hollow,blind_hollow,clean,second_gap,rock_cleft",
-	Kins.MAW: "second_gap,blind_hollow,blind_hollow,blind_hollow,trap,second_gap,rock_cleft",
-	Kins.SHELL: "second_gap,stone_door,sun_step,stone_door,stone_door,stone_door,stone_door,seal,second_gap,rock_cleft",
-	Kins.BLOOM: "second_gap,stone_door,slant,slant,stone_door,stone_door,venom,second_gap,rock_cleft",
-	Kins.LANCE: "second_gap,blind_hollow,deep_run,deep_run,deep_run,moss_shelf,slant,stone_door,rock_cleft",
+	Kins.ROOT: "second_gap,blind_hollow,second_gap,stone_door,slant,open_sky,narrow_gap,before_gap,gravel_flat,warm_pool,warm_pool,gravel_flat,before_gap,narrow_gap,open_sky,clean,slant,stone_door,second_gap,rock_cleft",
+	Kins.MAW: "second_gap,blind_hollow,second_gap,stone_door,slant,open_sky,narrow_gap,before_gap,gravel_flat,warm_pool,warm_pool,warm_pool,trap,gravel_flat,before_gap,lower_run,narrow_gap,open_sky,trap,slant,stone_door,second_gap,rock_cleft",
+	Kins.SHELL: "second_gap,stone_door,sun_step,open_sky,open_sky,slant,moss_shelf,moss_shelf,moss_shelf,moss_shelf,seal,slant,stone_door,second_gap,rock_cleft",
+	Kins.BLOOM: "second_gap,stone_door,sun_step,open_sky,open_sky,slant,moss_shelf,slant,stone_door,second_gap,blind_hollow,venom,deep_run,blind_hollow,second_gap,rock_cleft",
+	Kins.LANCE: "second_gap,stone_door,sun_step,open_sky,narrow_gap,lower_run,whirl_pit,lower_run,narrow_gap,open_sky,moss_shelf,slant,stone_door,rock_cleft",
 }
 
 
 static func trip(body: String) -> Turn:
 	return Turn.new("zone_1", "trip_" + body)
+
+
+## Bầy nằm ngay ngoài cửa tổ, ở Khe Thứ Hai.
+static func gate(state: RunState) -> Dictionary:
+	return state.hunters.filter(func(one: Dictionary) -> bool: return one.id == "pack_b")[0]
 
 
 ## Đi năm đường mẫu: mọc thân đúng thân của chuyến, chọn ngả, lên phái, dùng chiêu, không ai bị cắn, về đủ bốn con.
@@ -31,7 +36,7 @@ func test_the_five_sample_roads() -> bool:
 				if state.groups[0].body != "" and state.groups[0].aim == "":
 					equal(state.groups[0].body, body, "Chuyến này chỉ mọc được thân")
 					ok(turn.kins.choose(state.groups[0], aim), "Có thân rồi thì chọn được ngả %s" % aim)
-			equal([state.groups[0].kin, state.reached_nest, state.total()], [aim, true, 4], "Đi hết đường mẫu của %s" % aim)
+			equal([state.groups[0].kin, state.reached_nest, state.total()], [aim, true, 5 if aim == Kins.MAW else 4], "Đi hết đường mẫu của %s" % aim)
 	return true
 
 
@@ -39,15 +44,22 @@ func test_the_five_sample_roads() -> bool:
 func test_good_seasons_are_told() -> bool:
 	var turn := trip("crawler")
 	var state := turn.start()
-	equal(_gains(turn.play(state, "second_gap")), [Kins.BODY], "Mùa đầu ở đúng nhà báo là")
-	equal(_gains(turn.play(state, "blind_hollow")), [Kins.BODY], "Mùa mọc thân báo là")
+	equal(_gains(turn.play(state, "second_gap")), [], "Lối qua thì không nắn được gì")
+	equal(_gains(turn.play(state, "blind_hollow")), [Kins.BODY], "Mùa đầu ở vùng sống thứ nhất báo là")
+	equal(_gains(turn.play(state, "blind_hollow")), [], "Vùng này sống đủ rồi thì ở thêm không báo gì")
+	state.groups[0].lived["sand"] = 1
+	turn.play(state, "blind_hollow")
+	equal(state.groups[0].body, "crawler", "Đủ cả hai vùng thì thân")
 	turn.kins.choose(state.groups[0], Kins.ROOT)
+	state.blood["blind_hollow"] = 3
 	equal(_gains(turn.play(state, "blind_hollow")), [Kins.ROOT], "Mùa đúng việc của ngả báo là")
 	turn.kins.choose(state.groups[0], Kins.MAW)
 	equal(_gains(turn.play(state, "second_gap")), [Kins.BROKEN], "Bỏ dở việc phải làm liền thì cũng báo là")
 	equal(_gains(turn.play(state, "rock_cleft")), [], "Nằm trong tổ thì không có gì để báo")
 	var fresh := trip("dome")
-	equal(_gains(fresh.play(fresh.start(), "second_gap")), [], "Ở nhà của thân khác thì không có gì để báo")
+	var other := fresh.start()
+	fresh.play(other, "second_gap")
+	equal(_gains(fresh.play(other, "blind_hollow")), [], "Ở vùng sống của thân khác thì không có gì để báo")
 	return true
 
 
@@ -74,19 +86,30 @@ func test_choosing_a_path() -> bool:
 	return true
 
 
-## Sống hai mùa ở nhà của thân thì có thân. Nhà của thân khác, và trong tổ, thì không đếm.
-func test_bodies_come_from_places() -> bool:
-	var places := {"warm_pool": "crawler", "blind_hollow": "crawler", "slant": "dome", "moss_shelf": "dome", "whirl_pit": "glider", "deep_run": "glider", "rock_cleft": ""}
+## Mỗi thân đúng hai vùng sống, phải ở mỗi vùng một mùa. Ở lì một vùng, ở vùng của thân khác, hay nằm trong tổ đều không ra gì.
+func test_bodies_need_both_places() -> bool:
+	var pairs := {"crawler": ["warm_pool", "blind_hollow"], "dome": ["sun_step", "moss_shelf"], "glider": ["open_sky", "whirl_pit"], "": ["slant", "rock_cleft"]}
 	for body: String in TRIPS:
 		var turn := trip(body)
-		for area: String in places:
-			var state := turn.start()
-			state.hunters.clear()
-			state.group_at = area
-			for season in 2:
-				equal(state.groups[0].body, "", "Chưa đủ mùa, thân")
-				turn.play(state, area)
-			equal(state.groups[0].body, body if places[area] == body else "", "Chuyến %s, hai mùa ở %s thì thân" % [body, area])
+		for owner: String in pairs:
+			for order: Array in [pairs[owner], [pairs[owner][1], pairs[owner][0]]]:
+				var state := turn.start()
+				state.hunters.clear()
+				for area: String in order:
+					for season in 3:
+						state.group_at = area
+						equal(state.groups[0].body, "" if area == order[0] or season == 0 or owner != body else body, "Chuyến %s, đang ở %s mùa %d, thân" % [body, area, season])
+						turn.play(state, area)
+				equal(state.groups[0].body, body if owner == body else "", "Chuyến %s, sống đủ ở %s thì thân" % [body, order])
+	return true
+
+
+## Mồi chỉ có ở sáu vùng sống. Lối qua thì trơ trọi, nên đứng một chỗ mà nuôi là không được.
+func test_food_grows_only_in_living_places() -> bool:
+	for body: String in TRIPS:
+		var turn := trip(body)
+		for area: String in turn.board.areas:
+			equal(int(turn.board.areas[area].prey) > 0, turn.kins.home_of(turn.board.areas[area].terrain) != "", "Chuyến %s: %s có mồi" % [body, area])
 	return true
 
 
@@ -105,15 +128,15 @@ func test_home_feeds_better() -> bool:
 func test_a_sleeping_pack_harms_nobody() -> bool:
 	for body: String in TRIPS:
 		var turn := trip(body)
-		var state := turn.start()
-		var pack := state.hunters[0]
-		equal(state.hunters.size(), 1, "Mỗi chuyến một bầy, số bầy")
-		equal(pack.size, 6, "Bầy có mấy con")
-		state.group_at = pack.at
-		for season in 12:
-			state.blood[pack.at] = 6
-			ok(not _bitten(turn.play(state, pack.at)), "Bầy đang ngủ mà vẫn cắn")
-		equal([pack.mood, pack.at], ["fed", pack.home], "Bầy vẫn ngủ ở")
+		equal(turn.start().hunters.map(func(one: Dictionary) -> Array: return [one.at, one.size]), [["narrow_gap", 4], ["second_gap", 6]], "Hai bầy nằm chắn hai khe")
+		for i in 2:
+			var state := turn.start()
+			var pack := state.hunters[i]
+			state.group_at = pack.at
+			for season in 12:
+				state.blood[pack.at] = 6
+				ok(not _bitten(turn.play(state, pack.at)), "Bầy đang ngủ mà vẫn cắn")
+			equal([pack.mood, pack.at], ["fed", pack.home], "Bầy vẫn ngủ ở")
 	return true
 
 
@@ -127,7 +150,8 @@ func test_shedding_wakes_the_pack() -> bool:
 	var types := report.map(func(one: Dictionary) -> String: return one.type)
 	ok(types.find("kin") >= 0 and types.find("rouse") > types.find("kin"), "Lên phái rồi bầy mới tỉnh: %s" % [types])
 	equal(int(state.blood.get("slant", 0)), 3, "Máu ở chỗ lột xác")
-	equal([state.hunters[0].mood, state.hunters[0].at], ["guard", "second_gap"], "Bầy vừa tỉnh")
+	for pack in state.hunters:
+		equal([pack.mood, pack.at], ["guard", pack.home], "Bầy vừa tỉnh")
 	return true
 
 
@@ -135,7 +159,7 @@ func test_shedding_wakes_the_pack() -> bool:
 func test_the_pack_naps_again() -> bool:
 	var turn := trip("crawler")
 	var state := turn.start()
-	var pack := state.hunters[0]
+	var pack := gate(state)
 	turn.hunters.rouse(state)
 	for season in 2:
 		turn.play(state, "rock_cleft")
@@ -156,11 +180,11 @@ func test_the_pack_never_enters_the_nest() -> bool:
 		var nest: String = turn.board.data.nest
 		var state := turn.start()
 		turn.hunters.rouse(state)
-		state.hunters[0].at = "second_gap"
+		gate(state).at = "second_gap"
 		for season in 10:
 			state.blood[nest] = 6
 			ok(not _bitten(turn.play(state, nest)), "Đang ở trong tổ mà bị cắn")
-			ok(state.hunters[0].at != nest, "Chuyến %s, mùa %d: bầy vào tận tổ" % [body, state.season])
+			ok(gate(state).at != nest, "Chuyến %s, mùa %d: bầy vào tận tổ" % [body, state.season])
 	return true
 
 
@@ -169,12 +193,12 @@ func test_shedding_inside_the_nest_is_safe() -> bool:
 	var turn := trip("crawler")
 	var state := turn.start()
 	state.groups[0].merge({"body": "crawler", "aim": Kins.ROOT, "in_blood": 2, "done": [Kins.ROOT]}, true)
-	state.hunters[0].at = "second_gap"
+	gate(state).at = "second_gap"
 	turn.play(state, turn.board.data.nest)
 	equal([state.groups[0].kin, int(state.blood.get(turn.board.data.nest, 0))], [Kins.ROOT, 3], "Lột xác trong tổ")
 	for season in 5:
 		ok(not _bitten(turn.play(state, turn.board.data.nest)), "Lột xác trong tổ rồi bị cắn")
-		ok(state.hunters[0].at != turn.board.data.nest, "Bầy theo máu vào tận tổ")
+		ok(gate(state).at != turn.board.data.nest, "Bầy theo máu vào tận tổ")
 	return true
 
 
@@ -209,7 +233,7 @@ func test_losing_everyone_ends_the_trip() -> bool:
 	var state := turn.start()
 	state.group_at = "blind_hollow"
 	turn.hunters.rouse(state)
-	state.hunters[0].at = "deep_run"
+	gate(state).at = "deep_run"
 	state.blood["blind_hollow"] = 5
 	var report := turn.play(state, "blind_hollow")
 	ok(_bitten(report) and state.total() == 0, "Một con mà gặp bầy đói thì mất")
@@ -225,9 +249,9 @@ func test_raising_again_after_a_lost_battle() -> bool:
 	equal([state.group_size, state.groups[0].leader], [2, "Trôi"], "Nhóm đi nuôi lại")
 	equal(turn.refusal(state, Turn.SEAL), "", "Chiêu dùng được ngay từ đầu, lý do")
 	for season in 3:
-		ok(not Hunters.hungry(state.hunters[0]), "Bầy đang ngủ nốt giấc")
+		ok(not Hunters.hungry(gate(state)), "Bầy đang ngủ nốt giấc")
 		turn.play(state, "rock_cleft")
-	ok(Hunters.hungry(state.hunters[0]), "Ngủ ba mùa thì tỉnh")
+	ok(Hunters.hungry(gate(state)), "Ngủ ba mùa thì tỉnh")
 	return true
 
 
@@ -278,7 +302,7 @@ func test_lance_fin() -> bool:
 	var state := turn.start({"kin": Kins.LANCE, "body": "glider", "size": 3})
 	state.group_at = "stone_door"
 	turn.hunters.rouse(state)
-	equal(state.hunters[0].at, "second_gap", "Bầy đang đói đứng ở")
+	equal(gate(state).at, "second_gap", "Bầy đang đói đứng ở")
 	equal(turn.refusal(state, "second_gap"), "hunter", "Bơi thẳng vào bầy đói thì không được, lý do")
 	ok("rock_cleft" in turn.reach(state, 0), "Từ Cửa Đá phải lao được qua đầu bầy vào tổ")
 	var report := turn.play(state, "rock_cleft")
@@ -310,12 +334,13 @@ func test_stone_shell() -> bool:
 	var turn := trip("dome")
 	var state := turn.start({"kin": Kins.SHELL, "body": "dome", "size": 3})
 	state.group_at = "stone_door"
+	state.prey["stone_door"] = 2
 	turn.hunters.rouse(state)
 	var plain := state.copy()
 	ok(_bitten(turn.play(plain, "stone_door")), "Bầy đói sát bên mà ăn thường thì phải bị cắn")
 	var report := turn.play(state, Turn.SEAL)
 	ok(not _bitten(report) and report.any(func(one: Dictionary) -> bool: return one.type == "dazed"), "Bầy đâm vào mai đá thì choáng: %s" % [report])
-	equal([state.hunters[0].mood, state.hunters[0].at, state.hunters[0].rest], ["held", "second_gap", 2], "Bầy choáng tại chỗ")
+	equal([gate(state).mood, gate(state).at, gate(state).rest], ["held", "second_gap", 2], "Bầy choáng tại chỗ")
 	equal(int(state.blood.get("second_gap", 0)), 0, "Khép tổ thì máu không trôi ra, máu ở khe")
 	ok(int(state.blood.get("stone_door", 0)) > 0, "Máu dồn lại trong ô")
 	equal(turn.refusal(state, "second_gap"), "", "Bơi ngang qua bầy đang choáng thì được, lý do")
@@ -329,7 +354,7 @@ func test_sand_maw() -> bool:
 	var state := turn.start({"kin": Kins.MAW, "body": "crawler", "size": 3})
 	state.group_at = "blind_hollow"
 	turn.hunters.rouse(state)
-	var pack := state.hunters[0]
+	var pack := gate(state)
 	var report := turn.play(state, Turn.TRAP)
 	ok(not _bitten(report) and report.any(func(one: Dictionary) -> bool: return one.type == "caught"), "Bẫy phải giữ được bầy săn: %s" % [report])
 	equal([pack.at, pack.mood, state.group_size], ["blind_hollow", "held", 4], "Bầy mắc bẫy nằm ở")
@@ -347,8 +372,9 @@ func test_sand_maw() -> bool:
 func test_venom_bloom() -> bool:
 	var turn := trip("dome")
 	var state := turn.start({"kin": Kins.BLOOM, "body": "dome", "size": 3})
-	var pack := state.hunters[0]
+	var pack := gate(state)
 	state.group_at = "stone_door"
+	state.prey["stone_door"] = 2
 	turn.hunters.rouse(state)
 	turn.play(state, Turn.VENOM)
 	equal(int(state.venom.get("second_gap", 0)), 2, "Nọc trôi xuống khe, còn")
@@ -368,7 +394,7 @@ func test_venom_bloom() -> bool:
 	turn.hunters.rouse(boxed)
 	boxed.venom = {"second_gap": 3, "stone_door": 3, "blind_hollow": 3}
 	var report := turn.play(boxed, "rock_cleft")
-	equal(boxed.hunters[0].at, "second_gap", "Bị nọc vây thì nằm im ở")
+	equal(gate(boxed).at, "second_gap", "Bị nọc vây thì nằm im ở")
 	ok(not _bitten(report), "Đang trúng nọc mà vẫn cắn được")
 	return true
 
@@ -378,11 +404,12 @@ func test_deeds_are_counted_for_both_paths() -> bool:
 	var turn := trip("dome")
 	var state := turn.start()
 	var group := state.groups[0]
-	group.merge({"body": "dome", "at": "stone_door"}, true)
+	gate(state).at = "stone_door"
+	group.merge({"body": "dome", "at": "sun_step"}, true)
 	for season in 2:
-		turn.play(state, "stone_door")
+		turn.play(state, "sun_step")
 	equal([turn.kins.deed_left(group, Kins.SHELL), turn.kins.deed_left(group, Kins.BLOOM)], [1, 0], "Nằm yên sát bầy đang ngủ hai mùa, còn thiếu")
-	turn.play(state, "slant")
+	turn.play(state, "open_sky")
 	equal([turn.kins.deed_left(group, Kins.SHELL), turn.kins.deed_left(group, Kins.BLOOM)], [3, 0], "Bơi đi thì việc nằm yên đếm lại, việc đã đủ thì còn nguyên")
 	return true
 

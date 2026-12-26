@@ -3,7 +3,7 @@ extends TestCase
 
 const Trip := preload("res://tests/test_trip.gd")
 ## Đường ngắn nhất đi từ một con, theo bảng "Ba chuyến" trong docs/features/nuoi-dan/design.md.
-const SHORTEST := {Kins.ROOT: 7, Kins.MAW: 7, Kins.SHELL: 10, Kins.BLOOM: 9, Kins.LANCE: 9}
+const SHORTEST := {Kins.ROOT: 20, Kins.MAW: 21, Kins.SHELL: 14, Kins.BLOOM: 15, Kins.LANCE: 14}
 
 
 func test_tip_finishes_the_old_runs() -> bool:
@@ -15,14 +15,14 @@ func test_tip_finishes_the_old_runs() -> bool:
 	return true
 
 
-## Cả năm ngả, đi với một, hai hay ba con. Mời dùng chiêu mới trước thì chỉ được chậm thêm một mùa.
+## Cả năm ngả, đi với một, hai hay ba con. Mời dùng chiêu mới trước thì chỉ được chậm thêm hai mùa.
 func test_tip_finishes_every_trip() -> bool:
 	for body: String in Trip.TRIPS:
 		for aim: String in Trip.TRIPS[body]:
 			for size: int in [1, 2, 3]:
 				var turn := Trip.trip(body)
 				var spent := _follow(turn, turn.start({"size": size}, size), aim, "%s đi %d con" % [aim, size])
-				ok(spent <= SHORTEST[aim] + 1, "%s đi %d con theo gợi ý mất %d mùa, đường ngắn nhất từ một con là %d" % [aim, size, spent, SHORTEST[aim]])
+				ok(spent <= SHORTEST[aim] + 2, "%s đi %d con theo gợi ý mất %d mùa, đường ngắn nhất từ một con là %d" % [aim, size, spent, SHORTEST[aim]])
 	return true
 
 
@@ -55,7 +55,7 @@ func test_tip_raises_a_lost_group_again() -> bool:
 				var turn := Trip.trip(body)
 				var state := turn.start({"size": size, "body": body, "kin": kin, "aim": kin, "leader": "Dạt"})
 				var spent := _follow(turn, state, kin, "nuôi lại %s từ %d con" % [kin, size])
-				ok(spent <= 9, "Nuôi lại %s từ %d con mất %d mùa" % [kin, size, spent])
+				ok(spent <= 10, "Nuôi lại %s từ %d con mất %d mùa" % [kin, size, spent])
 	return true
 
 
@@ -78,7 +78,7 @@ func test_tip_works_midway() -> bool:
 	return true
 
 
-## Vừa lên phái xong thì mời dùng ngay chiêu mới, dù có đường khác bằng hoặc ngắn hơn một mùa.
+## Vừa lên phái xong thì mời dùng ngay chiêu mới, dù có đường khác ngắn hơn một chút.
 func test_tip_invites_the_new_skill() -> bool:
 	for body: String in Trip.TRIPS:
 		for aim: String in Trip.TRIPS[body]:

@@ -8,7 +8,7 @@ extends SceneTree
 ## touch=yes          chạm vào nút thay vì gọi thẳng
 ## rise=1             thắng thì cho nhóm ở chỗ này hóa hình, đếm từ 0
 ## lesson=dome        buổi tập ngắn sau chuyến nuôi thân này, chỉ có những nhóm đã nuôi tới lúc đó
-## crew=5,4,5         số con của ba nhóm đã nuôi: Trườn, Vòm, Lướt
+## crew=5,4,5         số con của ba nhóm đã nuôi: Vòm, Lướt, Trườn
 ## others=yes         Trườn đã thành Hàm Cát và Vòm đã thành Hoa Nọc, thay cho Rễ Xương và Mai Đá
 ## door=yes          thắng thì bơi tiếp qua Cửa Vực tới màn hỏi cuối
 ## big=yes           bật chữ to
@@ -48,6 +48,7 @@ func _drilled() -> bool:
 ## Đội vừa nuôi xong. Buổi tập ngắn thì mới nuôi tới thân đang tập.
 func _team() -> Roster:
 	var roster := Trips.new().begin(4, 5)
+	roster.shown_map = true
 	var kins: Dictionary = DataFiles.read("kins").bodies
 	for i in Trips.ORDER.size():
 		var body := Trips.ORDER[i]

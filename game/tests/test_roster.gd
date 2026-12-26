@@ -33,11 +33,11 @@ func _full(sizes: Array[int]) -> Roster:
 	return roster
 
 
-## Vừa thấy Kẻ Nuốt xong: ba chỗ trống, chuyến đầu là Trườn, điểm theo số con và đã chia sẵn.
+## Vừa thấy Kẻ Nuốt xong: ba chỗ trống, chuyến đầu là Vòm, điểm theo số con và đã chia sẵn.
 func test_a_fresh_roster() -> bool:
 	var roster := trips.begin(4, 11)
 	equal(_kinds(roster), [Trips.DUE, Trips.EMPTY, Trips.EMPTY], "Bảng lúc chưa nuôi nhóm nào")
-	equal([trips.next(roster), roster.packed, trips.points(roster)], ["crawler", false, 4], "Chuyến kế, đã xếp đồ chưa, mấy điểm")
+	equal([trips.next(roster), roster.packed, trips.points(roster)], ["dome", false, 4], "Chuyến kế, đã xếp đồ chưa, mấy điểm")
 	var wanted := {3: [1, 1, 1], 4: [2, 1, 1], 5: [2, 2, 1], 9: [2, 2, 1]}
 	for size: int in wanted:
 		var split := trips.split(trips.points(trips.begin(size, 0)))
@@ -57,7 +57,7 @@ func test_brood_falls_on_each_trip_in_turn() -> bool:
 		var roster := trips.begin(5, 0)
 		trips.pack_bags(roster, {"brood": points})
 		equal(Trips.ORDER.map(func(body: String) -> int: return trips.size_for(roster, body)), wanted[points], "%d điểm Sinh sản thì mỗi chuyến đi với" % points)
-		equal(trips.set_out(roster, "dome", trips.turn_for("dome")).group_size, wanted[points][1], "Chuyến Vòm lên đường với")
+		equal(trips.set_out(roster, "glider", trips.turn_for("glider")).group_size, wanted[points][1], "Chuyến Lướt lên đường với")
 	return true
 
 
@@ -97,27 +97,27 @@ func test_a_lost_battle_only_costs_cells() -> bool:
 	var roster := _full([7, 4, 5])
 	roster.armor = 1
 	var crew := trips.crew(roster)
-	equal(crew.map(func(one: Dictionary) -> Array: return [one.body, one.name, one.size, one.home]), [["crawler", "Dạt", 5, 2], ["dome", "Trôi", 4, 0], ["glider", "Khách", 5, 0]], "Đội ra trận")
-	trips.after_battle(roster, {"crawler": 1, "dome": 4, "glider": 0})
+	equal(crew.map(func(one: Dictionary) -> Array: return [one.body, one.name, one.size, one.home]), [["dome", "Dạt", 5, 2], ["glider", "Trôi", 4, 0], ["crawler", "Khách", 5, 0]], "Đội ra trận")
+	trips.after_battle(roster, {"dome": 1, "glider": 4, "crawler": 0})
 	equal(Trips.ORDER.map(func(body: String) -> int: return roster.slots[body].size), [3, 4, 1], "Còn lại")
 	equal(_kinds(roster), [Trips.SHORT, Trips.READY, Trips.SHORT], "Bảng sau khi thua")
-	equal([trips.next(roster), roster.slots.crawler.kin, roster.slots.crawler.leader, roster.armor], ["crawler", Kins.ROOT, "Dạt", 1], "Nuôi lại nhóm nào trước, phái, tên, Giáp")
+	equal([trips.next(roster), roster.slots.dome.kin, roster.slots.dome.leader, roster.armor], ["dome", Kins.SHELL, "Dạt", 1], "Nuôi lại nhóm nào trước, phái, tên, Giáp")
 	return true
 
 
 ## Nuôi lại: đi với số con còn sống, đúng tên, đúng phái, chiêu dùng được ngay, bầy chỉ ngủ một giấc ba mùa.
 func test_raising_a_group_again() -> bool:
-	var roster := _full([2, 4, 1])
+	var roster := _full([4, 1, 2])
 	var turn := trips.turn_for("crawler")
 	var state := trips.set_out(roster, "crawler", turn)
 	var group := state.groups[0]
-	equal([group.size, group.leader, group.kin, group.body], [2, "Dạt", Kins.ROOT, "crawler"], "Nhóm đi nuôi lại")
+	equal([group.size, group.leader, group.kin, group.body], [2, "Khách", Kins.ROOT, "crawler"], "Nhóm đi nuôi lại")
 	equal([turn.refusal(state, Turn.CLEAN), state.hunters[0].rest], ["", 3], "Chiêu bấm được không, bầy ngủ mấy mùa")
-	for step in "second_gap,blind_hollow,blind_hollow,second_gap,rock_cleft".split(","):
+	for step in "second_gap,blind_hollow,deep_run,moss_shelf,clean,slant,stone_door,second_gap,rock_cleft".split(","):
 		turn.play(state, step)
 	ok(state.reached_nest, "Đủ bốn con thì về là xong")
 	trips.bring_home(roster, "crawler", state)
-	equal([_kinds(roster), trips.next(roster)], [[Trips.READY, Trips.READY, Trips.SHORT], "glider"], "Bảng sau khi nuôi lại Trườn")
+	equal([_kinds(roster), trips.next(roster)], [[Trips.READY, Trips.SHORT, Trips.READY], "glider"], "Bảng sau khi nuôi lại Trườn")
 	return true
 
 
@@ -129,7 +129,7 @@ func test_the_roster_packs() -> bool:
 	var again := Roster.unpack(roster.pack())
 	equal(again.pack(), roster.pack(), "Đội sau khi mở lại")
 	again.slots.dome.size = 1
-	equal(roster.slots.dome.size, 2, "Hai bản không dính nhau, số con Vòm")
+	equal(roster.slots.dome.size, 4, "Hai bản không dính nhau, số con Vòm")
 	var bad := roster.pack()
 	bad.slots.dome.kin = "khong_co"
 	ok(Roster.unpack(bad) == null, "Phái lạ mà vẫn đọc")
@@ -140,5 +140,5 @@ func test_the_roster_packs() -> bool:
 
 ## Mỗi thân đỡ đúng một đòn, khớp với boss.json: bảng đội, thẻ ngả và mục tiêu đều lấy tên đòn từ đây.
 func test_each_body_answers_one_blow() -> bool:
-	equal(Trips.ORDER.map(Trips.blow), ["gulp", "sweep", "lunge"], "Trườn, Vòm, Lướt lần lượt đỡ")
+	equal(Trips.ORDER.map(Trips.blow), ["sweep", "lunge", "gulp"], "Vòm, Lướt, Trườn lần lượt đỡ")
 	return true

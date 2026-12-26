@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --headless --path game --fixed-fps 24 --script res://tests/every_button.gd -- part=1/4
 
-const PLACES: Array[String] = ["start", "first:5", "door", "board", "points", "trip1:0", "naming", "fork", "trip2:7", "others2:6", "team:1", "lesson:1", "lesson:3", "team:3", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "none", "puzzle", "puzzle:23", "question"]
+const PLACES: Array[String] = ["start", "first:5", "door", "tour", "board", "points", "trip1:0", "naming", "fork", "trip2:10", "others3:12", "team:1", "lesson:1", "lesson:3", "team:3", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "none", "puzzle", "puzzle:23", "question"]
 const AFTER := 72
 const REPLAYS := 10
 ## Đợi quá chừng này hình mà chưa có gì để bấm thì thôi, khỏi treo máy.
@@ -64,7 +64,7 @@ func _place(where: String) -> void:
 
 ## Bấm một nút rồi bấm luôn nút kế bên, cách nhau một hình: phải tới đúng nơi của nút đầu tiên.
 func _pairs(where: String) -> void:
-	if not where in ["start", "board", "team:1", "naming", "fork", "lost", "won", "fallen", "home", "puzzles"]:
+	if not where in ["start", "tour", "board", "team:1", "naming", "fork", "lost", "won", "fallen", "home", "puzzles"]:
 		return
 	await _open(where, false)
 	var names := Watch.pressable(self).filter(func(one: Button) -> bool: return _menu() == null or not _menu().is_ancestor_of(one)).map(Watch.name_of)

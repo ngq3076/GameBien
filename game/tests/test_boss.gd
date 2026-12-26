@@ -146,8 +146,8 @@ func test_a_lost_group_takes_its_order_along() -> bool:
 ## Ba buổi tập ngắn: đòn ra đúng thứ tự, đáp sai hay chậm thì làm lại đòn đó, chỉ nhóm đã nuôi mới ra sân, không để lại gì.
 func test_the_three_lessons() -> bool:
 	battle.practice = true
-	var teams := {"crawler": ["", "", BONE], "dome": [SHELL, "", BONE], "glider": [SHELL, LANCE, BONE]}
-	var scripts := {"crawler": ["gulp", "gulp"], "dome": ["sweep", "gulp", "sweep"], "glider": ["lunge", "sweep", "lunge", "gulp"]}
+	var teams := {"dome": [SHELL, "", ""], "glider": [SHELL, LANCE, ""], "crawler": [SHELL, LANCE, BONE]}
+	var scripts := {"dome": ["sweep", "sweep"], "glider": ["lunge", "sweep", "lunge"], "crawler": ["gulp", "sweep", "gulp", "lunge"]}
 	for body: String in teams:
 		var lineages: Array[String] = []
 		var sizes: Array[int] = []

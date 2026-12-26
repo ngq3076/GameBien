@@ -1,6 +1,6 @@
 # Góc nhìn
 
-**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
 
 Người thiết kế góp ý khi chơi bản 4.6: góc nhìn cứ giật và đi không theo ý, muốn lia được như bản đồ của Liên Minh Huyền Thoại.
 
@@ -16,16 +16,17 @@ Người chơi chạm vào góc nhìn lúc game đang mượn (trừ cảnh truy
 
 ## Khung của một chuyến nuôi (5.2)
 
-- Mở chuyến thì máy đặt **một khung vừa đủ thấy Tổ, mọi ô có mồi và chỗ Bầy Mút ngủ**, rồi đứng yên tới hết chuyến. Nhìn một cái là thấy hết chuyện của chuyến đó, không phải lia đi tìm.
-- Người chơi lia và phóng đi đâu cũng được, máy không giật lại. Bấm F là về khung này.
-- Khung ghi trong file của từng chuyến. Đã dựng thử bằng hình của bản 5.1 trên màn 1280 × 720, đặt cả bảng việc, khung lời dẫn và nút lên, thì ba khung này thấy đủ mọi thứ cần thấy và không con mồi nào bị che:
+- Mở chuyến thì máy đặt **một khung vừa đủ thấy Tổ, mọi vùng sống phải tới, chỗ Bầy Mút ngủ và mọi ô nằm trên đường mẫu**, rồi đứng yên tới hết chuyến. Nhìn một cái là thấy hết chuyện của chuyến đó, không phải lia đi tìm.
+- Người chơi lia và phóng đi đâu cũng được, máy không giật lại. Bấm F là về khung này. Lúc đó đàn đang ở ngoài khung thì lùi ra thấy cả vùng.
+- Khung ghi trong file của từng chuyến. Khung của map 5.2.6, xem trên màn 1280 × 720 với đủ bảng việc, khung lời dẫn và nút:
 
 | Chuyến | Giữa khung | Độ phóng |
 | --- | --- | --- |
-| 1 | 2785, 1160 | 0,55 |
-| 2 | 2600, 690 | 0,55 |
-| 3 | 2155, 950 | 0,43 |
+| 1, nhóm Vòm | 2250, 920 | 0,48 |
+| 2, nhóm Lướt | cả vùng biển | 0,334 |
+| 3, nhóm Trườn | cả vùng biển | 0,334 |
 
+- Dòng tên chuyến ở đỉnh màn hình tự mờ đi khi nó nằm đè lên đàn hay lên chỗ đang chờ bấm.
 - Màn hình to nhỏ khác nhau thì tính lại theo ba điểm đó, miễn là vẫn thấy đủ.
 - Phao luôn chỉ về Kẻ Nuốt ở Cửa Vực, để lúc nào cũng nhớ mình nuôi để làm gì.
 - Phím 1 2 3, bấm tên nhóm và mục Tự lia tới nhóm kế tiếp chỉ hiện khi có từ hai nhóm trên bàn, tức là từ Vùng 2.

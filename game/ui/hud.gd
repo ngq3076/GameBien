@@ -9,6 +9,7 @@ const MACHINE := preload("res://art/fonts/JetBrainsMono.ttf")
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phao dò chỗ trống dọc mép màn hình, mỗi bước chừng này.
 const RIM_STEP := 12.0
+const KEPT := 58.0
 ## Dòng máy gõ ra mỗi giây chừng này chữ.
 const TYPING := 38.0
 const BAR := 62.0
@@ -25,6 +26,8 @@ var objective: String = "":
 		_goal_box.reset_size()
 ## Mọi thứ có phao khi nằm ngoài khung: {at (chỗ trong biển), spot (chỗ trên màn hình), name, tone, loud}.
 var beacons: Array[Dictionary] = []
+## Chỗ trên màn hình đang chờ một cú bấm. Phao đậu đè lên thì bấm chỗ đó thành bấm phao (L-025).
+var kept: Array[Vector2] = []
 ## Những bảng mà phao phải tránh.
 var crowded: Array[Control] = []
 var voices := Voices.new()
@@ -213,9 +216,15 @@ func quiet() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_speak(delta)
-	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" else 0.0, delta * 3.0)
+	_goal_box.modulate.a = move_toward(_goal_box.modulate.a, 1.0 if objective != "" and not hides_kept(_goal_box) else 0.0, delta * 3.0)
 	_float_beacons()
 	_marks.queue_redraw()
+
+
+## Dòng tên chuyến không được nằm đè lên đàn hay lên chỗ đang chờ bấm.
+func hides_kept(box: Control) -> bool:
+	var room := box.get_global_rect().grow_individual(30.0, 0.0, 30.0, 30.0)
+	return kept.any(func(at: Vector2) -> bool: return room.has_point(at))
 
 
 ## Khung chỉ có chú thích, không có lời dẫn, thì không tính là một giọng.
@@ -261,6 +270,8 @@ func _float_beacons() -> void:
 	var seen := walls()
 	for wall in seen:
 		shut.append(wall.grow(34.0))
+	for spot in kept:
+		shut.append(Rect2(spot, Vector2.ZERO).grow(KEPT))
 	for one in beacons:
 		if not needs_buoy(one.spot, one.loud, view, seen):
 			continue
