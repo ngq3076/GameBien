@@ -103,7 +103,7 @@ Map, luật mới và đường qua màn của Rừng Tảo Trôi nằm ở tran
 
 ## Luật cho mọi map từ Vùng 2
 
-Người thiết kế duyệt ngày 26/12/2026 (D-087). **Cả mười đều phải đạt.** Luật 5 tới 10 máy kiểm trên phiếu: `node tools/mo_hinh_map/dan_kiem.js map-2-dan`. Luật 1 tới 4 thì mắt người canh lúc duyệt hình.
+Người thiết kế duyệt ngày 26/12/2026 (D-087). **Cả mười đều phải đạt.** Luật 5 tới 10 máy kiểm trên phiếu: `node tools/mo_hinh_map/dan_kiem.js map-2-dan`. Riêng luật 9 máy chỉ in số mùa của từng lối, người phải đọc và phán. Luật 1 tới 4 thì mắt người canh lúc duyệt hình.
 
 Hai luật kéo ngược nhau thì sửa map cho tới khi đạt cả hai. Trong lúc sửa, lo theo thứ tự này:
 
@@ -156,10 +156,10 @@ Từng map trong vùng làm theo [thứ tự làm một map](#thứ-tự-làm-m�
 
 Mỗi vùng cần đúng chừng này:
 
-- 1 bảng màu và bộ nền riêng, vẽ đủ [mọi mức đồ họa](../do-hoa/design.md#luật-cho-mọi-map-và-mọi-hiệu-ứng-mới), đưa duyệt cả bốn mức cạnh nhau (D-079)
+- 1 bảng màu và bộ nền riêng, vẽ đủ [mọi mức đồ họa](../do-hoa/design.md#luật-cho-mọi-map-và-mọi-hiệu-ứng-mới), đưa duyệt mọi mức cạnh nhau (D-079)
 - 1 phiếu tối giản đã đi thử
 - Đủ [mười luật map](#luật-cho-mọi-map-từ-vùng-2), từ Vùng 2 trở đi
-- Ít nhất ba tầng, tầng sau lớn hơn tầng trước, dùng 2–4 địa hình trong chín loại, mỗi ô một hướng nước, chia rõ [chỗ ở và lối qua](#chỗ-ở-và-lối-qua)
+- Ít nhất ba tầng, tầng sau lớn hơn tầng trước, đủ đất cho ít nhất hai thân (luật 5), mỗi ô một hướng nước, chia rõ [chỗ ở và lối qua](#chỗ-ở-và-lối-qua)
 - 2–3 nơi cư trú hoặc di tích
 - 3 loài quái nhỏ, 1 trùm, 1 quần xã đối thủ
 - 1 đoạn truyện và 1 hiện trường cũ
