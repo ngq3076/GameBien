@@ -11,7 +11,15 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
-## Vừa xong: 5.2.7, xếp quân và sáu chỉ số
+## Vừa xong: 5.2.8, hết màng xanh và tông tối
+
+Nguyên văn: "sao cái map của tôi trông như bị lóe xanh vậy", "tôi cần nó có cảm giác là một vùng nước nhỏ sâu dưới biển hơn". D-078, L-029.
+
+- Shader nào cũng chỉ được dùng nhiều nhất bảy ảnh. Card thật thường có 16 chỗ, Godot giữ riêng mấy chỗ, thừa thì ảnh vẽ sai mà không báo gì.
+- Ảnh nhỏ của đáy biển gộp trong `art/water/ground.png` và `art/water/dust.png`. Nguồn và cách gộp ở `tools/nen_bien/dung.py`. Đổi ô hay lối trong `zone_1.json` thì chạy lại nó.
+- Thử trình duyệt luôn ép về 16 chỗ và đo độ sáng.
+
+## 5.2.7, xếp quân và sáu chỉ số
 
 Nguyên văn: "mỗi dạng tiến hóa sẽ có cách đối phó khác nhau với Kẻ Nuốt, nhưng khi đánh thật phải xếp đầy đủ quân, sẽ có lỗ hỏng logic". D-072 tới D-075.
 

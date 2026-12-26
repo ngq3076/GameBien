@@ -244,6 +244,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-075 | 2026-12-26 | Một lệnh gọi ba nhịp liền thì Kẻ Nuốt đoán ra, chỉ còn đỡ được 0,35. Máu của nó 800 lên 1.800. Claude tự đặt, người thiết kế cho phép tự tối ưu | Để nguyên, hoặc bắt nhóm nghỉ một nhịp | Đo thấy năm con mỗi nhóm mà bấm mãi Dồn thắng 72 tới 93 trận trên 100. Đọc đúng đòn thì không bao giờ gặp luật này | [chien-dau](features/chien-dau/design.md) |
 | D-076 | 2026-12-26 | Vùng 2 đi theo bảy bước: ba chuyến dời tổ, ba chuyến lên bậc hai, trận Lưỡi Hái. Chỉ số trên đường dùng chung phép tính của trận, cộng dồn từng mùa và báo trước. Vẫn từng nhóm một. Claude quyết, người thiết kế giao toàn quyền | Tung xúc xắc xem có kẹt không. Ba nhóm cùng lúc ngay ở Vùng 2 | Game luôn cho thấy trước mùa sau, may rủi thì không tính được. Vùng này đã có ba luật mới | [vung-2](features/ban-do/vung-2.md) |
 | D-077 | 2026-12-26 | Map mới phải được phép tính nói "chắc chắn đi được" cho mọi dạng, và đủ rối: không ô cụt, không chỗ thắt, từ mười vòng lối trở lên. Số của trùm mới cũng chọn bằng phép tính trước, đo bằng trận thật sau. Claude tự tìm cách, người thiết kế giao | Chơi thử nhiều lần. Chỉ dựa vào máy đi thử hết mọi cách | Người thiết kế muốn đỡ phải test. Tránh được mùi thì quái chỉ còn là lịch biết trước, nên chứng minh được | [toan-map](features/ban-do/toan-map.md) |
+| D-078 | 2026-12-26 | Map lấy tông của bản 5.2.5 làm gốc: một vũng nhỏ giữa đáy sâu. Vũng và lối đi giữ ánh sáng, vách đá quanh đó chìm vào nước xanh đen, cát dịu và bớt vàng, không chỗ nào chói. Người thiết kế xem hai kiểu và chọn kiểu B | Sáng đều như bản cũ | Người thiết kế cần sự u tối của bản cũ và cảm giác một vùng nước nhỏ sâu dưới biển. Chỗ đi được sáng hơn chỗ không đi được nên nhìn là biết lối | [ban-do](features/ban-do/design.md) |
 
 ## Chờ duyệt
 
@@ -285,6 +286,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
+**0.7 (2026-12-26):** tông tối của map, vũng nhỏ giữa đáy sâu. D-078. Vào game ở 5.2.8.
 **0.6 (2026-12-26):** người thiết kế duyệt map mới, địa hình, giọng lời, phiếu map tối giản, chỉ số bằng số và cách xếp quân. D-068 tới D-074. Map mới, địa hình, giọng lời vào game ở 5.2.6, chỉ số và xếp quân ở 5.2.7.
 **0.5.3 (2026-12-26):** luật sáu chỉ số cho mọi nhóm và mọi map mới. D-067.
 

@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2.7: chỗ đứng có nghĩa, sáu chỉ số, chọn ba nhóm trong năm dạng. Kế tiếp là 5.3 Rừng Tảo Trôi, phiếu và đường qua màn đã có ở [Vùng 2](features/ban-do/vung-2.md), chờ người thiết kế đi thử.**
+**Vừa xong 5.2.8: hết màng xanh phủ map, tông tối như bản cũ. Kế tiếp là 5.3 Rừng Tảo Trôi, phiếu và đường qua màn đã có ở [Vùng 2](features/ban-do/vung-2.md), chờ người thiết kế đi thử.**
 
 - **5.2.1:** người thiết kế chơi 5.2 rồi góp ý thiếu hướng nước chảy. Biển có vệt mờ cho biết nước chảy đi đâu, xem [Vết trong nước](features/vet-nuoc/design.md).
 - **5.2.2:** vệt của 5.2.1 quá sáng, dày và đều, như con vật bơi. Giờ mỗi ô chỉ một đường mảnh, hiện rồi tan.
@@ -13,6 +13,7 @@
 - **5.2.5:** cảnh mẫu của chiêu thành ba khung đứng yên, mỗi khung một bước. Bản trước có ô trống nhấp nháy, không ai hiểu (D-066, L-023).
 - **5.2.6:** map mới, mỗi thân hai vùng sống bắt buộc, địa hình nhìn ra được, màn hướng dẫn bản đồ, lời theo giọng mới (D-068 tới D-071).
 - **5.2.7:** đứng chỗ nào hứng đòn đó, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, tổ giữ năm dạng, có bài học xếp quân (D-072 tới D-075).
+- **5.2.8:** map hết bị phủ màng xanh trên card thật (L-029), tông u tối như bản 5.2.5, vũng sáng giữa vách đá chìm (D-078).
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
 - Cổng Bản 3 và cổng Bản 4 vẫn mở, cả hai cần người thật. Giờ là lúc mời người lạ chơi thử được rồi.
@@ -60,6 +61,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.5 Cảnh mẫu ba khung | 82 | Cảnh mẫu của mỗi chiêu là ba khung như truyện tranh, lúc nào cũng đọc được từ đầu tới cuối | `ban-5.2.5` |
 | ✓ | 5.2.6 Map mới, địa hình, giọng lời | 83 | Sáu vùng sống, mỗi thân hai chỗ, đất nhìn ra được, có màn hướng dẫn bản đồ, chữ theo giọng mới, nuôi Vòm, Lướt, Trườn (D-068, D-069, D-071, D-074) | `ban-5.2.6` |
 | ✓ | 5.2.7 Xếp quân và sáu chỉ số | 84 | Chỗ đứng có nghĩa, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, chọn quân ra trận từ năm dạng (D-072 tới D-075) | `ban-5.2.7` |
+| ✓ | 5.2.8 Tông tối, hết màng xanh | 85 | Nền biển chỉ còn bảy ảnh, vũng nhỏ giữa đáy sâu (D-078, L-029) | `ban-5.2.8` |
 | ▶ | 5.3.0 Phiếu và đường qua màn Vùng 2 | nháp 12 | Bảy bước, sáu chỉ số trên đường (D-076). Bản hai của map: 25 ô, 14 vòng, chứng minh được bằng [phép tính](features/ban-do/toan-map.md) (D-077). Chờ người thiết kế đi thử | |
 | ○ | 5.3.1 Hình Vùng 2 | nháp 12 | Vẽ thử cả vùng và năm dạng bậc hai, duyệt rồi mới dựng (D-062). Nén file html trước | |
 | ○ | 5.3.2 Dời tổ | nháp 12 | Ba chuyến ngắn, luật chỉ số vào game, so với mô hình lệch 0 | |
@@ -110,6 +112,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.5` | Cảnh mẫu của chiêu thành ba khung | [6bb50ce](https://github.com/ngq3076/GameBien/tree/6bb50cee7e04cb52c80e56da369428ccc3e620ff) |
 | `ban-5.2.6` | Map mới, địa hình, giọng lời, màn hướng dẫn bản đồ | [8c22d82](https://github.com/ngq3076/GameBien/tree/8c22d82a7eb4ae9b3e9ae1527d06c54c83fbec27) |
 | `ban-5.2.7` | Xếp quân có nghĩa, sáu chỉ số bằng số nhỏ, chọn ba nhóm trong năm dạng, Kẻ Nuốt mạnh hơn | [5bac190](https://github.com/ngq3076/GameBien/tree/5bac19075898dc1b569dc7165c232e38795efd30) |
+| `ban-5.2.8` | Hết màng xanh, map u tối, vũng nhỏ giữa đáy sâu | MAMOC |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
@@ -128,7 +131,8 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `phu/dat-ten-the-co` | Đặt tên đầu đàn, thế cờ đủ dạng, tờ mô tả chiêu. Bản vẽ thử ở `thu/ten-the-co-chieu` | `ban-5.2.3` | Đã nhập vào `main` ở mốc 5.2.4 |
 | `phu/canh-mau-chieu` | Cảnh mẫu của chiêu thành ba khung. Bản vẽ thử ở `thu/canh-mau-chieu` | `ban-5.2.4` | Đã nhập vào `main` ở mốc 5.2.5 |
 | `thu/luat-ban-do` | Map mới, địa hình, lời mới | `ban-5.2.5` | Đã nhập vào `main` ở mốc 5.2.6 |
-| `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Đã duyệt (D-074), đang làm thật |
+| `thu/xep-quan` | Xếp quân, chỉ số bằng số, góc chọn quân. Bản vẽ thử của 5.2.7 | `thu/luat-ban-do` | Đã nhập vào `main` ở mốc 5.2.7 |
+| `thu/toi` | Tông tối của map, gộp ảnh nền | `ban-5.2.7` | Đã nhập vào `main` ở mốc 5.2.8 |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

@@ -44,6 +44,7 @@ Mỗi ô là một trong hai loại, và người chơi nhìn là phân biệt �
 ## Nhìn ra địa hình
 
 - Cát vàng trắng, ấm mà tối, thấy gợn cát. Rạn sáng hơn, lấp lánh nhiều màu. Xoáy thấy được hướng nước quay. Cả map vẫn tối, không chỗ nào sáng tới mức phá bố cục.
+- **Vũng nhỏ giữa đáy sâu** (D-078). Vũng và lối đi giữ ánh sáng, vách đá quanh đó chìm vào nước xanh đen. Map mới cũng theo tông này. Độ chìm là `deep` trong `game/ui/shaders/sea_floor.gdshader`, chỗ nào sáng thì `tools/nen_bien/dung.py` tính từ các ô và lối nối.
 - Dưới tên khu vực có tên loại đất, chữ mờ hơn tên.
 - Sau bài về Tổ có màn hướng dẫn bản đồ, chỉ từng loại đất, chỗ ở, lối qua, nước chảy và Bầy Mút. Mỗi map mới có màn này của riêng nó.
 - Thẻ ghi **Điều kiện tiến hóa**, và nói rõ vì sao đủ điều kiện đó thì ra dạng đó.
@@ -121,6 +122,7 @@ Mỗi vùng cần đúng chừng này:
 
 - 2026-12-26: phiếu và đường qua màn của Vùng 2 (D-076), chưa vào game.
 - 2026-12-26: tách chỗ ở và lối qua (D-068), địa hình nhìn ra được và màn hướng dẫn bản đồ (D-069), map nào cũng bắt đầu bằng phiếu tối giản (D-070). Bản 5.2.6.
+- 2026-12-26: tông tối, vũng nhỏ giữa đáy sâu (D-078). Bản 5.2.8.
 - 2026-12-26: công thức thêm vùng có thêm bảng sáu chỉ số (D-067).
 - 2026-12-25: ba chuyến nuôi có ba file riêng, Khe Đá hiện là Tổ. Bản 5.2.
 - 2026-12-24: Vùng 1 có đủ 16 ô, có hình thật và chơi được.
