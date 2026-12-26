@@ -61,6 +61,7 @@ func test_each_flock_has_its_own_name() -> bool:
 	var state := trips.set_out(roster, "crawler", turn)
 	_grow(state)
 	trips.christen(roster, "crawler", state, "Bống")
+	state.groups[0].kin = Kins.ROOT
 	trips.bring_home(roster, "crawler", state)
 	equal(trips.set_out(roster, "dome", trips.turn_for("dome")).groups[0].leader, Leaders.nobody(), "con đi đầu của chuyến sau")
 	equal(trips.taken(roster, "dome"), ["Bống"], "tên nhóm khác đang mang")

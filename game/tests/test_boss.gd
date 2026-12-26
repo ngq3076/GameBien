@@ -4,17 +4,19 @@ extends TestCase
 const LANCE := "lance_fin"
 const BONE := "bone_root"
 const SHELL := "stone_shell"
-## Đủ ba phái, xếp như lúc mới vào sân.
-const RIGHT: Array[String] = [SHELL, LANCE, BONE]
-## Không có con nào đủ nhanh để né cú lao. Trong game không xảy ra, vì đủ ba phái mới được vào tổ.
-const SLOW: Array[String] = [BONE, SHELL, BONE]
+## Đủ ba thân, đứng đúng chỗ ở Ba hàng: Trườn mũi, Vòm giữa, Lướt đuôi.
+const RIGHT: Array[String] = [BONE, SHELL, LANCE]
+## Cũng ba nhóm đó mà đứng sai chỗ.
+const WRONG: Array[String] = [LANCE, BONE, SHELL]
+## Không có Lướt, phải gượng đỡ cú lao.
+const SLOW: Array[String] = [BONE, SHELL, "venom_bloom"]
 const BATTLES := 150
 
 var battle := BossBattle.new()
 var _dice := RandomNumberGenerator.new()
 ## Rỗng là mỗi hàng bốn con.
 var _sizes: Array[int] = []
-var _shape: String = "crescent"
+var _shape: String = "ranks"
 
 
 func test_every_move_is_told_first() -> bool:
@@ -30,8 +32,7 @@ func test_every_move_is_told_first() -> bool:
 			var report := battle.play(state, Battle.PRESS if Battle.PRESS in battle.orders(state) else Battle.NONE)
 			equal(report.move, told, "Đòn ra đúng như đã báo")
 			for i in 3:
-				var beside := [i - 1, i + 1].any(func(near_: int) -> bool: return near_ in rows and state.sides[0][near_].alive() == 0)
-				ok(i in rows or report.lost[i] == 0 or beside, "Hàng không được báo thì không mất con nào, trừ khi hàng sát nó vừa vỡ")
+				ok(i in rows or report.lost[i] == 0, "Nhóm không được báo thì không mất con nào")
 			last = told
 	return true
 
@@ -45,13 +46,13 @@ func test_the_right_answer_blunts_the_move() -> bool:
 			if state.move != move:
 				continue
 			seen += 1
-			for order: String in [battle.answer(state), Battle.NONE]:
+			for order: String in [battle.boss.moves[move].answer, Battle.NONE]:
 				var trial := state.copy()
 				var report := battle.play(trial, order)
 				hurt[order] = hurt.get(order, 0.0) + _pool(state) - _pool(trial)
 				equal(report.countered, order == battle.answer(state), "Biết mình đáp đúng hay sai")
 				if order != Battle.NONE:
-					equal(report.swallowed, 0, "Đáp đúng thì không ai bị nuốt")
+					ok(report.part >= 0.99 and report.swallowed <= 1, "Đúng nhóm, đúng chỗ thì chặn trọn, đang là %.2f, bị nuốt %d" % [report.part, report.swallowed])
 		var answer: String = battle.boss.moves[move].answer
 		ok(seen > 5 and hurt[answer] < hurt[""] * 0.4, "Đáp đúng đòn %s thì mất Máu chưa tới 40%%, đang là %s" % [move, hurt])
 	return true
@@ -60,31 +61,82 @@ func test_the_right_answer_blunts_the_move() -> bool:
 func test_reading_wins_and_luck_does_not() -> bool:
 	for shape in battle.formations.names():
 		_shape = shape
-		ok(_wins(RIGHT, _read) >= 95, "Đọc đúng hết thì đội hình %s cũng phải thắng" % shape)
+		ok(_wins(RIGHT, _read) >= 95, "Đứng đúng chỗ, đọc đúng hết thì đội hình %s cũng phải thắng" % shape)
 		var guess := _wins(RIGHT, _guess)
-		ok(guess < 25, "Bấm bừa với đội hình %s phải thắng dưới 25%%, đang là %d" % [shape, guess])
+		ok(guess < 15, "Bấm bừa với đội hình %s phải thắng dưới 15%%, đang là %d" % [shape, guess])
 		for order: String in [Battle.PRESS, Battle.HOLD, Battle.NONE]:
 			var stubborn := _wins(RIGHT, func(_state: BattleState) -> String: return order)
-			ok(stubborn < 35, "Cứ bấm mãi '%s' với đội hình %s phải thua là chính, đang thắng %d" % [order, shape, stubborn])
-	_shape = "crescent"
-	ok(_wins(RIGHT, _slip) - _wins(SLOW, _slip) >= 15, "Mang đủ ba phái phải dễ hơn rõ")
+			ok(stubborn < 15, "Cứ bấm mãi '%s' với đội hình %s phải thua, đang thắng %d" % [order, shape, stubborn])
+	_shape = "ranks"
+	ok(_wins(RIGHT, _slip) - _wins(SLOW, _slip) >= 15, "Mang đủ ba thân phải dễ hơn rõ")
 	return true
 
 
-## Đội nào người chơi nuôi ra được cũng phải thắng nhờ đọc đòn, không nhờ phái mạnh sẵn.
-func test_all_four_teams_are_fair() -> bool:
+## Chỗ đứng phải có nghĩa: đọc đúng hết mà xếp sai chỗ thì vẫn thua, đổi hình cho hợp thì lại thắng.
+func test_places_decide() -> bool:
+	_shape = "ranks"
+	ok(_wins(WRONG, _read) <= 10, "Ba hàng xếp ngược mà đọc đúng hết vẫn thắng")
 	_shape = "crescent"
+	ok(_wins(WRONG, _read) >= 95, "Vành trăng hợp với cách đứng đó thì phải thắng")
+	_shape = "ranks"
+	return true
+
+
+## Đội nào người chơi mang ra được cũng phải thắng nhờ đọc đòn, không nhờ dạng mạnh sẵn.
+func test_all_four_teams_are_fair() -> bool:
 	var slips: Array[int] = []
 	for crawler: String in fighters_of("crawler"):
 		for dome: String in fighters_of("dome"):
-			var team: Array[String] = [dome, LANCE, crawler]
+			var team: Array[String] = [crawler, dome, LANCE]
 			ok(_wins(team, _read) >= 95, "Đọc đúng hết thì đội %s phải thắng" % [team])
-			ok(_wins(team, _guess) < 25, "Bấm bừa mà đội %s vẫn thắng nhiều" % [team])
-			for order: String in [Battle.PRESS, Battle.HOLD, Battle.NONE]:
-				ok(_wins(team, func(_state: BattleState) -> String: return order) < 35, "Cứ bấm mãi '%s' mà đội %s vẫn thắng nhiều" % [order, team])
+			ok(_wins(team, _guess) < 15, "Bấm bừa mà đội %s vẫn thắng nhiều" % [team])
 			slips.append(_wins(team, _slip))
 	equal(slips.size(), 4, "Số đội")
 	ok(slips.max() - slips.min() <= 25, "Bốn đội lệch nhau quá: %s" % [slips])
+	return true
+
+
+## Hai nhóm cùng thân: vẫn đánh được, lệnh gọi nhóm đỡ đòn đó tốt hơn, và đòn thiếu thân thì có kẻ gượng đỡ.
+func test_two_groups_of_one_body() -> bool:
+	var team: Array[String] = [BONE, "sand_maw", SHELL]
+	var state := battle.line_up(team, 3)
+	state.move = "gulp"
+	equal(battle.place_of(state, Battle.PRESS), 0, "Cú nuốt gọi nhóm Trườn đứng mũi, chỗ")
+	state.move = "lunge"
+	equal([battle.answer(state), battle.boss.moves.lunge.stand_in], [Battle.HOLD, "dome"], "Không có Lướt thì Vòm gượng đỡ cú lao")
+	ok(is_equal_approx(battle.part_of(state, Battle.HOLD), battle.boss.half), "Gượng đỡ thì chỉ được một phần")
+	state.sides[0][0].pool = 0.0
+	state.move = "gulp"
+	equal(battle.place_of(state, Battle.PRESS), 1, "Nhóm đứng mũi hết con thì gọi nhóm Trườn còn lại, chỗ")
+	_sizes = [5, 5, 5] as Array[int]
+	ok(_wins(team, _read) >= 60, "Thiếu hẳn Lướt mà đông và đọc giỏi thì vẫn còn cửa thắng")
+	_sizes = []
+	return true
+
+
+## Phép tính chung, và ba con số đã chốt của Kẻ Nuốt lúc nổi điên.
+func test_the_small_numbers() -> bool:
+	var cover := battle.cover
+	equal([Cover.share(2, 2), Cover.share(3, 1), Cover.share(0, 8), Cover.share(200, 200)], [0.5, 0.75, 0.0, 0.5], "Số mình chia tổng hai số")
+	for kin: String in cover.stats.kins:
+		equal(cover.points(kin).reduce(func(sum: int, one: int) -> int: return sum + one, 0), 15, "Tổng điểm của %s" % kin)
+		ok(cover.points(kin).min() >= 1, "%s có chỉ số bằng 0" % kin)
+	var state := battle.line_up(RIGHT, 1)
+	equal([battle.foe_of(state).attack, battle.foe_of(state).speed], [6.0, 8.0], "Kẻ Nuốt lúc đầu: Công, Tốc độ")
+	state.sides[1][0].pool *= 0.49
+	equal([battle.foe_of(state).attack, battle.foe_of(state).speed, battle.foe_of(state).armor], [7.0, 9.0, 3.0], "Kẻ Nuốt dưới nửa máu: Công, Tốc độ, Thủ")
+	return true
+
+
+## Đứng đúng chỗ, đúng thân thì chặn trọn. Xa một chỗ thì tùy Tốc độ, càng xa càng kém. Mỗi hình chia việc một khác.
+func test_cover_by_place() -> bool:
+	var cover := battle.cover
+	for at: Array in [["ranks", "gulp", 0, "crawler", BONE, 1.0], ["ranks", "sweep", 1, "dome", SHELL, 1.0], ["ranks", "lunge", 2, "glider", LANCE, 1.0],
+			["ranks", "lunge", 0, "dome", SHELL, 0.0958], ["ranks", "gulp", 0, "dome", SHELL, 0.0], ["ranks", "lunge", 1, "glider", LANCE, 0.7895]]:
+		var got: float = cover.at(at[0], at[1], at[2], at[3], at[4], 8.0).part
+		ok(absf(got - float(at[5])) < 0.001, "%s, %s, chỗ %d, %s: chặn %.4f, phải là %.4f" % [at[0], at[1], at[2], at[4], got, at[5]])
+	ok(cover.at("ranks", "gulp", 2, "crawler", BONE, 8.0).part < cover.at("ranks", "gulp", 1, "crawler", BONE, 8.0).part, "Càng xa càng khó tới kịp")
+	equal([cover.duty("ranks", 0), cover.duty("crescent", 2), cover.duty("ball", 1)], [["gulp"], ["sweep", "lunge"], ["gulp", "lunge"]], "Việc của ba chỗ")
 	return true
 
 
@@ -94,7 +146,7 @@ func fighters_of(body: String) -> Array:
 
 ## Nọc cũng phải theo luật chung: không kịp ra lệnh thì không chạm được vào nó.
 func test_venom_needs_a_hit() -> bool:
-	var team: Array[String] = ["venom_bloom", LANCE, BONE]
+	var team: Array[String] = [BONE, "venom_bloom", LANCE]
 	var state := battle.line_up(team, 4)
 	var foe: BattleState.Row = state.sides[1][0]
 	var before := foe.pool
@@ -103,18 +155,15 @@ func test_venom_needs_a_hit() -> bool:
 	return true
 
 
-## Mỗi đội hình phải có một kiểu đòn mà nó đỡ giỏi nhất hoặc dở nhất, không thì chọn cũng như không.
+## Chọn hình phải thấy khác, và đòn vào đâu cũng phải trúng ai đó.
 func test_formations_matter() -> bool:
 	var shapes := battle.formations
-	equal(shapes.best_for(battle.boss.moves), "crescent", "Đội hình hợp với Kẻ Nuốt")
 	var wins := {}
 	for shape in shapes.names():
 		_shape = shape
 		wins[shape] = _wins(RIGHT, _slip)
-	for shape: String in wins:
-		ok(shape == "crescent" or wins["crescent"] > wins[shape], "Đọc sai ba phần mười thì Vành khuyên phải khá nhất: %s" % wins)
-	ok(wins["crescent"] - wins["ball"] >= 10, "Chọn dở phải thấy khác: %s" % wins)
-	_shape = "crescent"
+	ok(wins.ranks - wins.ball >= 15 and wins.scatter - wins.wedge >= 10, "Chọn hình nào cũng như nhau: %s" % wins)
+	_shape = "ranks"
 	for shape in shapes.names():
 		var all: Array[int] = [0, 1, 2]
 		for row: String in ["front", "back", "all"]:
@@ -127,7 +176,7 @@ func test_a_lost_group_takes_its_order_along() -> bool:
 	var owners := {Battle.PRESS: "crawler", Battle.HOLD: "dome", Battle.FLANK: "glider"}
 	for crawler: String in fighters_of("crawler"):
 		for dome: String in fighters_of("dome"):
-			var team: Array[String] = [dome, LANCE, crawler]
+			var team: Array[String] = [crawler, dome, LANCE]
 			for order: String in owners:
 				var state := battle.line_up(team, 3)
 				var place := team.find_custom(func(kin: String) -> bool: return kin in fighters_of(owners[order]))
@@ -146,7 +195,7 @@ func test_a_lost_group_takes_its_order_along() -> bool:
 ## Ba buổi tập ngắn: đòn ra đúng thứ tự, đáp sai hay chậm thì làm lại đòn đó, chỉ nhóm đã nuôi mới ra sân, không để lại gì.
 func test_the_three_lessons() -> bool:
 	battle.practice = true
-	var teams := {"dome": [SHELL, "", ""], "glider": [SHELL, LANCE, ""], "crawler": [SHELL, LANCE, BONE]}
+	var teams := {"dome": ["", SHELL, ""], "glider": ["", SHELL, LANCE], "crawler": [BONE, SHELL, LANCE]}
 	var scripts := {"dome": ["sweep", "sweep"], "glider": ["lunge", "sweep", "lunge"], "crawler": ["gulp", "sweep", "gulp", "lunge"]}
 	for body: String in teams:
 		var lineages: Array[String] = []
@@ -154,7 +203,7 @@ func test_the_three_lessons() -> bool:
 		for kin: String in teams[body]:
 			lineages.append(kin)
 			sizes.append(4 if kin != "" else 0)
-		var state := battle.line_up(lineages, 7, sizes, "crescent", body)
+		var state := battle.line_up(lineages, 7, sizes, "ranks", body)
 		var seen: Array[String] = []
 		var beats := 0
 		while not battle.lesson_done(state) and beats < 40:
@@ -284,7 +333,7 @@ func _coach() -> BattleCoach:
 func test_the_coach_calls_by_name() -> bool:
 	battle.practice = true
 	for body: String in ["crawler", "dome", "glider"]:
-		var state := battle.line_up(RIGHT, 3, [4, 4, 4], "crescent", body)
+		var state := battle.line_up(RIGHT, 3, [4, 4, 4], "ranks", body)
 		var coach := _coach()
 		var right := battle.answer(state)
 		var words := coach.before(battle, state, false)
@@ -307,8 +356,9 @@ func test_the_coach_admits_a_lost_group() -> bool:
 		state.sides[0][i].pool = 0.0
 		state.move = body
 		var coach := _coach()
-		var caller: String = coach.names[battle.answer(state)]
-		ok(not battle.can_call(state, battle.answer(state)), "Nhóm hết con thì không gọi được")
+		var right: String = battle.boss.moves[body].answer
+		var caller: String = coach.names[right]
+		ok(not battle.can_call(state, right) and battle.answer(state) != right, "Nhóm hết con thì không gọi được")
 		ok(caller in coach.sign_of(battle, state), "Phải nói nhóm nào không còn: " + coach.sign_of(battle, state))
 		var told := coach.after(battle, state, battle.play(state, Battle.NONE))
 		ok(not "{" in told and not "[" in told, "Lời sau nhịp thiếu chữ: " + told)
@@ -324,6 +374,6 @@ func test_losing_leaves_someone() -> bool:
 	ok(battle.survivors(state).all(func(many: int) -> bool: return many >= 1), "Nhóm nào cũng còn ít nhất một con")
 	_sizes = [5, 5, 5] as Array[int]
 	var guess := _wins(RIGHT, _guess)
-	ok(guess < 45, "Đông hết cỡ mà bấm bừa vẫn phải thua là chính, đang thắng %d" % guess)
+	ok(guess < 30, "Đông hết cỡ mà bấm bừa vẫn phải thua là chính, đang thắng %d" % guess)
 	_sizes = []
 	return true

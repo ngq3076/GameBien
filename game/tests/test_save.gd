@@ -59,7 +59,7 @@ func test_every_stage_reads_back() -> bool:
 			{"stage": SaveGame.HOME, "roster": trips.begin(3, 1).pack()},
 			_trip(_roster([4]), "glider", trips.set_out(_roster([4]), "glider", trips.turn_for("glider"))),
 			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "dome"},
-			{"stage": SaveGame.BATTLE, "roster": full.pack(), "places": ["dome", "glider", "crawler"], "shape": "crescent", "seed": 3, "orders": ["press"]}]:
+			{"stage": SaveGame.BATTLE, "roster": full.pack(), "places": [Kins.SHELL, Kins.LANCE, Kins.ROOT], "shape": "crescent", "seed": 3, "orders": ["press"]}]:
 		SaveGame.write(sheet.duplicate(true))
 		var found := SaveGame.read()
 		equal(found.how, SaveGame.FINE, "Mở lại được chặng %s" % sheet.stage)
@@ -67,7 +67,9 @@ func test_every_stage_reads_back() -> bool:
 		equal(found.data, sheet, "Chặng %s đọc lại" % sheet.stage)
 	# Đội chưa đủ mà ghi là đang đánh, tập với nhóm chưa có: không mở được
 	for sheet: Dictionary in [
-			{"stage": SaveGame.BATTLE, "roster": _roster([4]).pack(), "places": ["dome", "glider", "crawler"], "seed": 3, "orders": []},
+			{"stage": SaveGame.BATTLE, "roster": _roster([4]).pack(), "places": [Kins.SHELL, Kins.LANCE, Kins.ROOT], "seed": 3, "orders": []},
+			{"stage": SaveGame.BATTLE, "roster": full.pack(), "places": [Kins.SHELL, Kins.LANCE, Kins.MAW], "seed": 3, "orders": []},
+			{"stage": SaveGame.BATTLE, "roster": full.pack(), "places": [Kins.SHELL, Kins.LANCE, Kins.LANCE], "seed": 3, "orders": []},
 			{"stage": SaveGame.LESSON, "roster": _roster([4]).pack(), "body": "crawler"},
 			{"stage": SaveGame.HOME}]:
 		SaveGame.clear()
@@ -235,7 +237,13 @@ func test_an_old_battle_starts_over_full() -> bool:
 	_write_as(2, sheet)
 	found = SaveGame.read()
 	equal([found.how, found.data.stage, found.data.places, found.data.shape, found.data.seed, found.data.orders, found.data.rewarded],
-		[SaveGame.FINE, SaveGame.BATTLE, ["crawler", "dome", "glider"], "ball", 8, ["press", "hold"], true], "Trận đã thắng")
+		[SaveGame.FINE, SaveGame.BATTLE, [Kins.ROOT, Kins.SHELL, Kins.LANCE], "ball", 8, [], true], "Trận đã thắng")
+	# Bản 5.2 ghi chỗ đứng bằng tên thân. Đánh dở thì về trước trận, đã thắng thì chỗ đứng thành tên dạng
+	for won: bool in [false, true]:
+		_write_as(4, {"stage": "battle", "roster": _roster([4, 5, 4]).pack(), "places": ["dome", "glider", "crawler"], "shape": "wedge", "seed": 8, "orders": ["press"], "rewarded": won, "played": 9})
+		found = SaveGame.read()
+		equal([found.how, found.data.stage, found.data.get("moved", ""), found.data.get("places", [])],
+			[SaveGame.FINE, SaveGame.BATTLE, "", [Kins.SHELL, Kins.LANCE, Kins.ROOT]] if won else [SaveGame.FINE, SaveGame.HOME, "battle", []], "Trận của bản 5.2, đã thắng: %s" % won)
 	SaveGame.clear()
 	return true
 

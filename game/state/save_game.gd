@@ -152,7 +152,7 @@ static func _usable(data: Dictionary) -> bool:
 			var places: Array = data.get("places", [])
 			var have := Trips.new().stock(roster).map(func(one: Dictionary) -> String: return one.kin)
 			return Trips.new().next(roster) == "" and places.size() == Trips.ORDER.size() and data.has_all(["seed", "orders"]) \
-				and places.all(func(kin: String) -> bool: return kin in have)
+				and places.all(func(kin: String) -> bool: return kin in have and places.count(kin) == 1)
 	return false
 
 

@@ -98,7 +98,7 @@ func test_a_lost_battle_only_costs_cells() -> bool:
 	roster.armor = 1
 	var crew := trips.crew(roster)
 	equal(crew.map(func(one: Dictionary) -> Array: return [one.body, one.name, one.size, one.home]), [["dome", "Dạt", 5, 2], ["glider", "Trôi", 4, 0], ["crawler", "Khách", 5, 0]], "Đội ra trận")
-	trips.after_battle(roster, {"dome": 1, "glider": 4, "crawler": 0})
+	trips.after_battle(roster, {Kins.SHELL: 1, Kins.LANCE: 4, Kins.ROOT: 0})
 	equal(Trips.ORDER.map(func(body: String) -> int: return roster.slots[body].size), [3, 4, 1], "Còn lại")
 	equal(_kinds(roster), [Trips.SHORT, Trips.READY, Trips.SHORT], "Bảng sau khi thua")
 	equal([trips.next(roster), roster.slots.dome.kin, roster.slots.dome.leader, roster.armor], ["dome", Kins.SHELL, "Dạt", 1], "Nuôi lại nhóm nào trước, phái, tên, Giáp")
@@ -118,6 +118,55 @@ func test_raising_a_group_again() -> bool:
 	ok(state.reached_nest, "Đủ bốn con thì về là xong")
 	trips.bring_home(roster, "crawler", state)
 	equal([_kinds(roster), trips.next(roster)], [[Trips.READY, Trips.SHORT, Trips.READY], "glider"], "Bảng sau khi nuôi lại Trườn")
+	return true
+
+
+func _two_domes() -> Roster:
+	var roster := _full([4, 4, 5])
+	roster.given.dome = "Dạt"
+	trips.seek(roster, Kins.BLOOM)
+	roster.slots.dome = {"kin": Kins.BLOOM, "leader": "Lặng", "size": 4}
+	roster.want = ""
+	return roster
+
+
+## Đủ ba nhóm rồi thì được nuôi thêm dạng còn lại. Nhóm cũ nằm chờ ở tổ, giữ tên, và bỏ giữa chừng thì về lại chỗ.
+func test_raising_a_fourth_form() -> bool:
+	var roster := _full([4, 4, 3])
+	equal([trips.open_kins(roster), trips.seek(roster, Kins.BLOOM)], [[], false], "Chưa đủ nhóm ra trận thì chưa nuôi thêm")
+	roster = _full([4, 4, 5])
+	roster.given.dome = "Dạt"
+	equal(trips.open_kins(roster), [Kins.BLOOM, Kins.MAW], "Những dạng nuôi thêm được")
+	ok(trips.seek(roster, Kins.BLOOM), "Đi nuôi Hoa Nọc")
+	equal([trips.next(roster), roster.slots.dome.kin, roster.spare.dome.kin, roster.given.has("dome")], ["dome", "", Kins.SHELL, false], "Chỗ Vòm nhường cho nhóm mới")
+	equal(trips.taken(roster, "dome"), ["Dạt", "Trôi", "Khách"], "Tên của nhóm nằm chờ vẫn không ai được trùng")
+	var again := Roster.unpack(roster.pack())
+	equal(again.pack(), roster.pack(), "Đội đang nuôi thêm, mở lại")
+	trips.give_up(roster)
+	equal([roster.want, roster.slots.dome, roster.given.dome, roster.spare, trips.next(roster)],
+		["", {"kin": Kins.SHELL, "leader": "Dạt", "size": 4}, "Dạt", {}, ""], "Bỏ chuyến thì đội như cũ")
+	var turn := trips.turn_for("dome")
+	turn.kins.only = Kins.BLOOM
+	equal([turn.kins.first_path("dome"), turn.kins.paths({"body": "dome"}), turn.kins.first_path("glider")], [Kins.BLOOM, [Kins.BLOOM], Kins.LANCE], "Chuyến nuôi thêm chỉ nhắm đúng dạng đang thiếu")
+	return true
+
+
+## Tổ có bốn, năm dạng thì chọn ba. Dạng đã chọn mà không còn đủ con thì nhóm cùng thân thay, rồi mới tới thân khác.
+func test_choosing_three_of_five() -> bool:
+	var roster := _two_domes()
+	var kins := func(wanted: Array) -> Array: return trips.crew(roster, wanted).map(func(one: Dictionary) -> String: return one.kin)
+	equal(trips.stock(roster).size(), 4, "Số nhóm ở tổ")
+	equal(kins.call([Kins.ROOT, Kins.SHELL, Kins.LANCE]), [Kins.ROOT, Kins.SHELL, Kins.LANCE], "Đúng ba dạng đã chọn, đúng chỗ")
+	equal(kins.call([Kins.ROOT, Kins.SHELL, Kins.BLOOM]), [Kins.ROOT, Kins.SHELL, Kins.BLOOM], "Được mang hai nhóm cùng thân")
+	equal(kins.call([Kins.MAW, Kins.SHELL, Kins.LANCE]), [Kins.ROOT, Kins.SHELL, Kins.LANCE], "Hàm Cát chưa có thì Rễ Xương thay")
+	trips.after_battle(roster, {Kins.ROOT: 2, Kins.SHELL: 1, Kins.LANCE: 4})
+	equal(trips.stock(roster).map(func(one: Dictionary) -> int: return one.size), [4, 1, 4, 2], "Kẻ giữ tổ không bị cắn, số con từng nhóm")
+	equal([trips.next(roster), trips.fit(roster).size()], ["crawler", 2], "Còn hai nhóm đủ con thì đi nuôi thân đang thiếu")
+	roster.slots.crawler.size = 4
+	equal([trips.next(roster), kins.call([Kins.ROOT, Kins.SHELL, Kins.LANCE])], ["", [Kins.ROOT, Kins.BLOOM, Kins.LANCE]], "Hoa Nọc thế chỗ Mai Đá, đánh lại được ngay")
+	equal(trips.open_kins(roster), [Kins.SHELL, Kins.MAW], "Nhóm thiếu con cũng nuôi lại được")
+	trips.seek(roster, Kins.SHELL)
+	equal([roster.slots.dome.kin, roster.slots.dome.size, roster.spare.dome.kin, trips.size_for(roster, "dome")], [Kins.SHELL, 1, Kins.BLOOM, 1], "Nuôi lại nhóm đang nằm chờ")
 	return true
 
 
