@@ -208,6 +208,7 @@ def wild_faults(log):
 TRIPS = ((("touch=yes",), "ra Cửa Vực"),
          (("steps=tip", "aims=venom_bloom,lance_fin,sand_maw", "flock=3"), "ra Cửa Vực"),
          (("trips=1", "lesson=yes"), "vào buổi tập dome"),
+         (("extra=venom_bloom,sand_maw",), "ra Cửa Vực"),
          (("steps=random:40:3",), "chuyến nuôi, random:40:3"),
          (("steps=random:40:8", "touch=yes"), "chuyến nuôi, random:40:8"))
 
@@ -233,7 +234,8 @@ def check_godot():
         # Đánh Kẻ Nuốt bằng nút trên màn hình: đáp đúng thì thắng, không bấm gì thì thua rồi về nuôi tiếp, và buổi tập
         runs += [film("film_battle", *how) for how in (("orders=read", "touch=yes", "door=yes", "others=yes"), ("orders=late", "shape=ball"),
                  ("orders=guess", "seed=8", "shape=scatter", "swap=0,2"), ("drill=yes", "shape=wedge", "touch=yes"),
-                 ("lesson=crawler",), ("lesson=glider", "touch=yes"))]
+                 ("lesson=crawler",), ("lesson=glider", "touch=yes"),
+                 ("learn=yes", "orders=slip"), ("nest=yes", "orders=read", "touch=yes"))]
         # Tắt rồi mở lại giữa từng chặng
         runs += [("--fixed-fps", "20", "--script", "res://tests/film_save.gd", "--", "at=" + at) for at in ("first:6", "board", "trip2:5", "lesson:2", "battle:4", "battle:99")]
         # Người chơi quậy, mỗi chỗ một ít cho nhanh. Bấm kỹ thì có tools/kiem_sau.py
@@ -251,7 +253,7 @@ def check_godot():
         out, code = "\n".join(log_ for _, log_ in done[:PARTS]), any(code_ for code_, _ in done[:PARTS])
         play, *logs = [log_ for _, log_ in done[PARTS:]]
         blind, touch, logs = logs[:3], logs[3], logs[4:]
-        trips, fights, saves = logs[:len(TRIPS) + 3], logs[len(TRIPS) + 3:len(TRIPS) + 9], logs[len(TRIPS) + 9:-len(wild)]
+        trips, fights, saves = logs[:len(TRIPS) + 3], logs[len(TRIPS) + 3:len(TRIPS) + 11], logs[len(TRIPS) + 11:-len(wild)]
     except subprocess.TimeoutExpired as stuck:
         return "treo", ["Godot chạy quá 100 giây, có thể một test đang đợi mãi. Lệnh: " + " ".join(stuck.cmd[4:])]
     bad = crashed + [line[5:].strip() for line in out.splitlines() if line.startswith("HỎNG")]
@@ -271,7 +273,7 @@ def check_godot():
         bad += ["Nuôi đàn: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Nuôi đàn hoặc thế cờ không chạy tới cuối")
-    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong: thua", "trận xong", "buổi tập xong", "buổi tập ngắn xong", "buổi tập ngắn xong")):
+    for chunk, wanted in zip(fights, ("trận xong: thắng", "trận xong: thua", "trận xong", "buổi tập xong", "buổi tập ngắn xong", "buổi tập ngắn xong", "trận xong", "trận xong: thắng")):
         bad += ["Trận Kẻ Nuốt: " + line for line in chunk.splitlines() if line.startswith(("LỆCH", "SCRIPT ERROR"))][:3]
         if wanted not in chunk:
             bad.append("Trận Kẻ Nuốt không ra kết quả đáng ra phải có")

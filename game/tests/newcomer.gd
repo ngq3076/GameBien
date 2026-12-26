@@ -130,6 +130,9 @@ func _step(scene: Node) -> void:
 			_note("đọc xong, bấm để đi tiếp")
 			await _press(Vector2(640.0, 300.0))
 		return
+	if scene is BattleScreen and (scene as BattleScreen).state == null:
+		await _line_up(scene as BattleScreen)
+		return
 	if scene is BattleScreen:
 		var won := scene as BattleScreen
 		if won.arena.offered.size() > 0:
@@ -193,6 +196,25 @@ func _goal(stage: Stage) -> Vector2:
 	if stage.point_at == Guide.EAT:
 		return stage.cells.center
 	return stage.turn.board.position(stage.point_at) if stage.point_at != stage.state.groups[stage.lead].at else stage.cells.center
+
+
+## Bài học xếp quân: đọc, rồi bấm hai nhóm đang sáng để đổi chỗ.
+func _line_up(screen: BattleScreen) -> void:
+	if screen._busy or screen._step < 0 or screen._step == 3:
+		return
+	await _read_all()
+	if not is_instance_valid(screen) or screen._busy:
+		return
+	if screen._step == 0:
+		_note("đọc xong ba đòn, bấm để đi tiếp")
+		await _press(Vector2(640.0, 300.0))
+		return
+	var row: int = screen.arena.offered[1 if screen._held == screen.arena.offered[0] else 0]
+	_note("xếp quân, bấm nhóm ở chỗ %d: %s" % [row, screen._hud._task])
+	var before := [screen._step, screen._held]
+	await _press(screen.arena.get_canvas_transform() * screen.arena.spot(row))
+	if [screen._step, screen._held] == before:
+		_guess("bấm vào nhóm đang sáng mà không có gì xảy ra")
 
 
 ## Trong trận: nhìn dáng rồi gọi nhóm. Buổi tập thì lúc nào cũng gọi đúng, vì nó đứng đợi.

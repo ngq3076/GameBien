@@ -226,7 +226,8 @@ static func _choose(trips: Trips, roster: Roster, turn: Turn, state: RunState, a
 static func _save_battle(aims: Array[String], many: int) -> void:
 	_save_trip(aims, 3, 99, SaveGame.HOME)
 	var roster := Roster.unpack(SaveGame.read().data.roster)
-	var places: Array[String] = BattleScreen.PLACES.duplicate()
+	roster.drilled = true
+	var places := BattleScreen.PLACES
 	var crew := Trips.new().crew(roster)
 	crew.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return places.find(a.body) < places.find(b.body))
 	var kins: Array[String] = []
@@ -234,7 +235,7 @@ static func _save_battle(aims: Array[String], many: int) -> void:
 	var sizes: Array[int] = []
 	sizes.assign(crew.map(func(one: Dictionary) -> int: return one.size))
 	var battle := BossBattle.new()
-	var state := battle.line_up(kins, 3, sizes, "crescent")
+	var state := battle.line_up(kins, 3, sizes, "ranks")
 	var orders: Array[String] = []
 	var given := 0
 	while given < many and not state.over:
@@ -243,4 +244,4 @@ static func _save_battle(aims: Array[String], many: int) -> void:
 		orders.append(BattleCoach.best(battle, state))
 		battle.play(state, orders[-1])
 		given += 1
-	SaveGame.write({"stage": SaveGame.BATTLE, "roster": roster.pack(), "places": places, "shape": "crescent", "seed": 3, "orders": orders})
+	SaveGame.write({"stage": SaveGame.BATTLE, "roster": roster.pack(), "places": kins, "shape": "ranks", "seed": 3, "orders": orders})

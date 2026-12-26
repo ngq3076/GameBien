@@ -438,7 +438,8 @@
   "sub_all_again": "Còn đủ ba nhóm ra trận. Ra Cửa Vực, hoặc nuôi thêm trước.",
   "sub_moved_battle": "Kẻ Nuốt đã khác: mỗi chỗ đứng hứng một đòn. Trận đang dở dừng lại trước cửa. Không mất con nào.",
   "stay": "Thôi, ở lại tổ",
-  "sub_want": "Nuôi thêm {kin}. Đường đi như chuyến {n}. Nhóm đang có vẫn nằm yên ở tổ."
+  "sub_want": "Nuôi thêm {kin}. Đường đi như chuyến {n}. Nhóm đang có vẫn nằm yên ở tổ.",
+  "go_want": "Lên đường: nuôi {kin}"
  },
  "tip": {
   "button": "Gợi ý (H)",
@@ -522,12 +523,14 @@
   "page_6": "Mỗi chuyến nuôi một thân. Mỗi thân đỡ một đòn.\n\nVòm: Bậc Nắng và Thềm Rêu. Có mũ che, đỡ cú quét.\nLướt: Khoảng Trời và Hố Xoáy. Có vây rộng, né cú lao.\nTrườn: Vũng Ấm và Hốc Cụt. Bám đáy, đỡ cú nuốt.\n\nVùng sống của chuyến đang đi có quầng sáng xanh. Đi vùng nào trước cũng được. Muốn biết vì sao nơi đó nắn ra thân đó thì mở Toàn cảnh, bấm Đọc lại bản đồ.\n\nMọc thân rồi thì ăn ở vùng sống được gấp đôi: một con mồi thêm một con. Lúc đó con đi đầu thành đầu đàn. Tên của nó chỉ được đặt một lần.",
   "page_7_title": "Lột xác: từ thân thành dạng",
   "page_7": "Mọc thân xong thì chọn một dạng. Chưa lột xác thì còn đổi được.\n\nMai Đá: nằm yên ở vùng sống 3 mùa liền. Khép tổ, Bầy Mút đâm vào là choáng.\nHoa Nọc: ở sát Bầy Mút 2 mùa. Gieo nọc, Bầy Mút phải dạt đi.\nMũi Lao: bơi 3 mùa liền. Đột kích, lao một lúc hai chặng.\nRễ Xương: đứng giữa máu 2 mùa. Rút xương, hút sạch máu quanh nhóm.\nHàm Cát: nằm yên ở vùng sống 2 mùa liền. Giăng bẫy, giữ Bầy Mút 2 mùa.\n\nLột xác thì máu loang, và Bầy Mút tỉnh dậy. Dùng ngay chiêu vừa có để thoát, rồi về tổ. Dùng xong phải nghỉ 2 mùa. Muốn xem lại cách dùng thì rê chuột vào nút chiêu, hoặc chạm một lần.",
-  "page_8_title": "Chọn đội hình",
-  "page_8": "Trước trận, bấm một trong năm đội hình. Bấm hai nhóm để đổi chỗ cho nhau.\n\nBa hàng: đỡ đòn nào cũng tạm.\nMũi nhọn: đánh mạnh nhất, dễ bị nuốt.\nVành trăng: đỡ cú nuốt rất tốt.\nVòng tròn: đỡ cú lao rất tốt, dễ bị nuốt.\nTản rộng: đỡ cú quét rất tốt.\n\nXem đối thủ hay ra đòn gì rồi hãy chọn. Kẻ Nuốt đúng như tên nó: nuốt nhiều gấp đôi hai đòn kia.",
-  "page_9_title": "Đánh Kẻ Nuốt",
-  "page_9": "Nó luôn vào dáng trước khi ra đòn. Thấy dáng là gọi ngay nhóm đỡ được đòn đó. Vạch xanh cạn thì cả đàn khựng lại chịu đòn.\n\nHá miệng: Dồn, gọi nhóm Trườn.\nVung đuôi: Giữ, gọi nhóm Vòm.\nThu mình: Vòng sườn, gọi nhóm Lướt.\n\nNhóm nào hết con thì nút của nhóm đó tắt. Gặp đòn đó chỉ còn cách chịu.\n\nĐỡ đúng rồi thì bấm được Dốc sức, đòn đúng kế tiếp mạnh gấp rưỡi. Mỗi trận một lần.\n\nThua thì những con còn sống chạy về tổ. Nuôi lại cho đủ là ra đánh tiếp. Dưới bảng đội có nút tập lại từng đòn.",
-  "page_10_title": "Bí thì làm gì",
-  "page_10": "Bấm Gợi ý ở góc dưới bên phải. Gợi ý tính trước nhiều mùa, rồi nói mục đích là gì và bước này đi đâu.\n\nĐi sai thì bấm Lùi một mùa. Số lượt lùi là số điểm Lý trí đã mang theo.\n\nNhìn quanh: đẩy chuột ra mép, kéo bản đồ, lăn chuột, hoặc bấm bản đồ nhỏ. F về khung cũ, Tab nhìn toàn cảnh.\n\nPhím tắt lúc bơi: H gợi ý, Q dùng chiêu, phím cách là ở lại một mùa.\nPhím tắt lúc đánh: 1 tới 5 ra lệnh.\nEsc tạm dừng. Trong đó có Trận đánh thong thả, cho gần gấp đôi thì giờ."
+  "page_8_title": "Xếp quân ra trận",
+  "page_8": "Cửa Vực hẹp. Ra trận nhiều nhất ba nhóm, mỗi nhóm 4 tới 5 con. Muốn đổi quân thì bấm một dạng đang giữ tổ ở góc trái, rồi bấm nhóm phải nhường chỗ.\n\nMỗi đòn rơi xuống một chỗ:\nCú nuốt: kẻ đứng mũi. Đặt Trườn ở đó.\nCú quét: cả đàn. Đặt Vòm ở giữa mà che.\nCú lao: kẻ đứng cuối. Đặt Lướt ở đó.\n\nĐứng sai chỗ thì phải bơi từ xa tới, chỉ chặn được một phần. Thiếu hẳn một thân thì nhóm khác gượng đỡ, chặn được rất ít.\n\nĐổi đội hình là đổi chỗ hứng đòn. Nhìn ba số phần trăm ở góc phải mà chọn.",
+  "page_9_title": "Sáu con số",
+  "page_9": "Dạng nào cũng mang sáu con số, đem đọ với số của Kẻ Nuốt. Phần mình được là số mình chia cho tổng hai số: 2 đọ với 2 là một nửa.\n\nCông: cắn nó đau hơn.\nThủ: bị đánh trúng thì mất ít máu hơn.\nNé: khó trúng đòn, khó bị nuốt hơn.\nTốc độ: đứng sai chỗ vẫn bơi tới kịp.\nLý trí: thấy đồng loại chết mà bớt hoảng.\nSinh sản: giữa trận vẫn nở bù con đã mất.\n\nKhông dạng nào giỏi cả sáu. Đủ ba nhóm rồi vẫn nuôi thêm được, tới đủ năm dạng. Càng nhiều dạng, càng nhiều cách xếp.",
+  "page_10_title": "Đánh Kẻ Nuốt",
+  "page_10": "Nó luôn vào dáng trước khi ra đòn. Thấy dáng là gọi ngay nhóm đỡ được đòn đó. Vạch xanh cạn thì cả đàn khựng lại chịu đòn.\n\nHá miệng: Dồn, gọi nhóm Trườn.\nVung đuôi: Giữ, gọi nhóm Vòm.\nThu mình: Vòng sườn, gọi nhóm Lướt.\n\nNhóm nào hết con thì nút của nhóm đó tắt. Gặp đòn đó, gọi nhóm khác gượng đỡ.\n\nMáu nó còn dưới nửa thì nó nổi điên: cắn đau hơn, ra đòn dồn hơn.\n\nĐỡ đúng rồi thì bấm được Dốc sức, đòn đúng kế tiếp mạnh gấp rưỡi. Mỗi trận một lần.\n\nThua thì những con còn sống chạy về tổ. Ở tổ còn đủ ba nhóm thì đánh lại được ngay, thiếu thì nuôi lại. Dưới bảng đội có nút tập lại từng đòn.",
+  "page_11_title": "Bí thì làm gì",
+  "page_11": "Bấm Gợi ý ở góc dưới bên phải. Gợi ý tính trước nhiều mùa, rồi nói mục đích là gì và bước này đi đâu.\n\nĐi sai thì bấm Lùi một mùa. Số lượt lùi là số điểm Lý trí đã mang theo.\n\nNhìn quanh: đẩy chuột ra mép, kéo bản đồ, lăn chuột, hoặc bấm bản đồ nhỏ. F về khung cũ, Tab nhìn toàn cảnh.\n\nPhím tắt lúc bơi: H gợi ý, Q dùng chiêu, phím cách là ở lại một mùa.\nPhím tắt lúc đánh: 1 tới 5 ra lệnh.\nEsc tạm dừng. Trong đó có Trận đánh thong thả, cho gần gấp đôi thì giờ."
  },
  "battle": {
   "door": "Tập đánh Kẻ Nuốt",

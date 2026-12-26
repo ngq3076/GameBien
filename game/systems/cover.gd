@@ -37,6 +37,8 @@ func foe(name_: String = "swallower", raging: bool = false) -> Dictionary:
 		for key: String in rage:
 			if found.has(key):
 				found[key] = rage[key]
+	for key: String in found:
+		found[key] = int(found[key])
 	return found
 
 

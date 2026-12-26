@@ -13,7 +13,6 @@
  "blunt": 0.85,
  "half": 0.35,
  "own": 0.35,
- "stroke": 6,
  "pounce": 1.2,
  "sting": [2, 6],
  "birth": 18,

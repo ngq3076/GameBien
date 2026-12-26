@@ -213,7 +213,9 @@ func _dots(have: int, all: int) -> Pips:
 func _foot() -> HBoxContainer:
 	var key := "fight" if _due == "" else ("pack" if not _roster.packed else "go")
 	var text := "go_fight" if key == "fight" else ("go_pack" if key == "pack" else ("go_again" if kinds[_due] == Trips.SHORT else "go_out"))
-	main = Buttons.make_main(Words.of("board", text).format({"body": _name_of(_due) if _due != "" else ""}))
+	if key == "go" and _roster.want != "":
+		text = "go_want"
+	main = Buttons.make_main(Words.of("board", text).format({"body": _name_of(_due) if _due != "" else "", "kin": _kins[_roster.want].name if _roster.want != "" else ""}))
 	main.set_meta("key", key)
 	main.pressed.connect(choose.bind(key))
 	var row := HBoxContainer.new()

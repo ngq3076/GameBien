@@ -47,7 +47,7 @@ func _go(stage: String) -> void:
 	elif stage == SaveGame.BATTLE:
 		var battle := current_scene as BattleScreen
 		_same("số nhịp", battle.state.beat, saved.orders.filter(func(order: String) -> bool: return order != BossBattle.FIRE).size())
-		_same("tên đầu đàn", battle.crew[0].name, saved.roster.slots[saved.places[0]].leader)
+		_same("ba dạng ra trận", battle.crew.map(func(one: Dictionary) -> String: return one.kin), saved.places)
 		for i in 3:
 			if not battle.state.over:
 				_same("số con hàng %d" % i, battle.arena.rows[i].cells.size(), battle.state.sides[0][i].alive())

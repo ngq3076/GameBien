@@ -74,7 +74,9 @@ func paths(group: Dictionary) -> Array[String]:
 	var found: Array[String] = []
 	if group.body != "":
 		found.assign(rules.bodies[group.body].kins)
-	return [only] if only in found else found
+	if only in found:
+		found.assign([only])
+	return found
 
 
 ## Chọn ngả cho một nhóm vừa mọc thân. Đổi được tới lúc lên phái. Trả về có chọn được không.

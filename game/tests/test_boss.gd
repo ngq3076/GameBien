@@ -122,9 +122,9 @@ func test_the_small_numbers() -> bool:
 		equal(cover.points(kin).reduce(func(sum: int, one: int) -> int: return sum + one, 0), 15, "Tổng điểm của %s" % kin)
 		ok(cover.points(kin).min() >= 1, "%s có chỉ số bằng 0" % kin)
 	var state := battle.line_up(RIGHT, 1)
-	equal([battle.foe_of(state).attack, battle.foe_of(state).speed], [6.0, 8.0], "Kẻ Nuốt lúc đầu: Công, Tốc độ")
+	equal([battle.foe_of(state).attack, battle.foe_of(state).speed], [6, 8], "Kẻ Nuốt lúc đầu: Công, Tốc độ")
 	state.sides[1][0].pool *= 0.49
-	equal([battle.foe_of(state).attack, battle.foe_of(state).speed, battle.foe_of(state).armor], [7.0, 9.0, 3.0], "Kẻ Nuốt dưới nửa máu: Công, Tốc độ, Thủ")
+	equal([battle.foe_of(state).attack, battle.foe_of(state).speed, battle.foe_of(state).armor], [7, 9, 3], "Kẻ Nuốt dưới nửa máu: Công, Tốc độ, Thủ")
 	return true
 
 

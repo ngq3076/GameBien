@@ -7,6 +7,7 @@ extends "res://tests/film.gd"
 ## touch=yes          mọi thứ bằng ngón tay
 ## flock=4            về tới tổ mấy con, nên có mấy điểm
 ## trips=1            đi mấy chuyến thì dừng, 0 là đi cho đủ rồi ra Cửa Vực
+## extra=venom_bloom,sand_maw  tổ đã đủ ba nhóm: bấm Nuôi thêm từng dạng này, chuyến đầu bỏ giữa chừng một lần rồi đi lại
 ## lesson=yes         về tổ thì bấm Thử luôn, không thì bấm Để sau
 ## level=puzzle_1 kin=lance_fin  chơi thế cờ bằng đáp án
 
@@ -19,10 +20,12 @@ var _road: Array[String] = []
 var _done: int = 0
 var _played: int = 0
 var _undone: int = 0
+var _extra: Array[String] = []
+var _quit_once: bool = false
 
 
 func _initialize() -> void:
-	_args.merge({"aims": "bone_root,stone_shell,lance_fin", "flock": "4", "trips": "3", "lesson": "", "level": "", "kin": ""}, true)
+	_args.merge({"aims": "bone_root,stone_shell,lance_fin", "flock": "4", "trips": "3", "lesson": "", "level": "", "kin": "", "extra": ""}, true)
 	_args.steps = "road"
 	_read_args()
 	Progress.file = "user://tien-do-thu.cfg"
@@ -34,8 +37,23 @@ func _initialize() -> void:
 	TripScreen.kin = _args.kin
 	if _args.level == "":
 		Journey.roster = Trips.new().begin(int(_args.flock), _rng.randi() if _blind() else 7)
+	if _args.extra != "":
+		_extra.assign(Array((_args.extra as String).split(",")))
+		_args.trips = "0"
+		_full()
 	_open()
 	_play()
+
+
+## Tổ đã đủ ba nhóm, như lúc vừa xong ba chuyến.
+func _full() -> void:
+	var roster := Journey.roster
+	var trips := Trips.new()
+	trips.pack_bags(roster, trips.split(trips.points(roster)))
+	roster.shown_map = true
+	for body in Trips.ORDER:
+		roster.slots[body] = {"kin": Kins.new().rules.bodies[body].kins[0], "leader": "Dạt " + body, "size": 4}
+		roster.learnt.append(body)
 
 
 func _open() -> void:
@@ -77,6 +95,13 @@ func _turn_page() -> bool:
 		if _run.trips.next(_run.roster) != "" and int(_args.trips) > 0 and _done >= int(_args.trips):
 			return false
 		print("%6.1f giây  bảng đội: %s" % [_time, _run.board.main.text])
+		if not _extra.is_empty() and _run.roster.want == "":
+			await create_timer(Buttons.SHIELD_TIME + 0.3).timeout
+			_run.board.choose(RosterScreen.RAISE + _extra[0])
+			await create_timer(1.5).timeout
+			return true
+		if _extra.is_empty() and _args.extra != "":
+			_same("số dạng ở tổ", _run.trips.stock(_run.roster).size(), 3 + (_args.extra as String).get_slice_count(","))
 		await _push(_run.board.main)
 	elif _run.fork != null:
 		await create_timer(Buttons.SHIELD_TIME + 0.2).timeout
@@ -90,6 +115,13 @@ func _turn_page() -> bool:
 		return true
 	elif _run.stage.over:
 		return await _after_all()
+	elif not _extra.is_empty() and not _quit_once and _run.state.season == 2:
+		_quit_once = true
+		var before := _run.trips.stock(_run.roster).size()
+		_run._menu.gave_up.emit()
+		await create_timer(2.0).timeout
+		_same("bỏ chuyến thì số nhóm ở tổ", (current_scene as TripScreen).trips.stock((current_scene as TripScreen).roster).size(), before)
+		_same("bỏ chuyến mà vẫn còn đang nuôi thêm", int((current_scene as TripScreen).roster.want != ""), 0)
 	else:
 		await _season()
 	return not (_blind() and _played >= int((_args.steps as String).get_slice(":", 1)))
@@ -152,7 +184,7 @@ func _next_on_road() -> String:
 		if _args.level != "":
 			_road.assign(Array(Puzzles.ANSWERS[_args.level][_args.kin].split(",")))
 		else:
-			for one: String in (_args.aims as String).split(","):
+			for one: String in (_args.aims as String).split(",") if _run.roster.want == "" else PackedStringArray([_run.roster.want]):
 				if one in _run.turn.kins.rules.bodies[_run.body].kins:
 					_road.assign(Array(Roads.ROADS[one].split(",")))
 	return _road.pop_front() if not _road.is_empty() else ""
@@ -178,6 +210,7 @@ func _order(area: String) -> void:
 		await process_frame
 	if _run.state.reached_nest:
 		_done += 1
+		_extra.erase(_run.turn.kins.only)
 		print("%6.1f giây  chuyến %s: cả nhóm về tổ, còn %d con" % [_time, _run.body, _run.state.total()])
 
 

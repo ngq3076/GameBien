@@ -4,7 +4,7 @@ extends CanvasLayer
 
 signal closed
 
-const PAGES := 10
+const PAGES := 11
 const PICTURE := "res://art/how_to/page_%d.webp"
 
 var page: int = 0

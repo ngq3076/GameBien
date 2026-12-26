@@ -2,8 +2,10 @@ extends SceneTree
 ## Tự đánh Kẻ Nuốt bằng chính các nút trên màn hình, và chụp ảnh nếu có out=.
 ##
 ## orders=read        đáp đúng từng đòn (read, slip là đúng bảy phần mười, guess, press, hold, late là không bấm gì)
-## shape=crescent     bấm nút đội hình này trước khi vào trận
+## shape=ranks        bấm nút đội hình này trước khi vào trận
 ## swap=0,2           đổi chỗ hai nhóm trước khi vào trận
+## learn=yes          trận đầu tiên: phải qua bài học xếp quân bằng cách bấm hai nhóm đang sáng
+## nest=yes           tổ có đủ năm dạng, và thay một nhóm ở góc chọn quân trước khi vào trận
 ## drill=yes          buổi tập thay vì trận thật
 ## touch=yes          chạm vào nút thay vì gọi thẳng
 ## rise=1             thắng thì cho nhóm ở chỗ này hóa hình, đếm từ 0
@@ -14,7 +16,7 @@ extends SceneTree
 ## big=yes           bật chữ to
 ## out=<thư mục> every=0.5 until=60 seed=3
 
-var _args := {"orders": "read", "shape": "crescent", "swap": "", "drill": "", "lesson": "", "touch": "", "big": "", "rise": "1", "crew": "5,4,5", "others": "", "door": "", "out": "", "every": "0.5", "until": "120", "seed": "3"}
+var _args := {"orders": "read", "shape": "ranks", "swap": "", "learn": "", "nest": "", "drill": "", "lesson": "", "touch": "", "big": "", "rise": "1", "crew": "5,4,5", "others": "", "door": "", "out": "", "every": "0.5", "until": "120", "seed": "3"}
 var _screen: BattleScreen
 var _time: float = 0.0
 var _next: float = 0.0
@@ -55,6 +57,9 @@ func _team() -> Roster:
 		roster.slots[body] = {"kin": kins[body].kins[-1 if _args.others != "" else 0], "leader": ["Tro Nguội", "Vảy Lạnh", "Đáy Vắng"][i], "size": int((_args.crew as String).get_slice(",", i))}
 		if body == _args.lesson:
 			break
+	roster.drilled = _args.learn == ""
+	if _args.nest != "":
+		roster.spare = {"dome": {"kin": kins.dome.kins[1], "leader": "Muối Đen", "size": 5}, "crawler": {"kin": kins.crawler.kins[1], "leader": "Hàm Lặng", "size": 3}}
 	return roster
 
 
@@ -104,15 +109,66 @@ func _play() -> void:
 
 
 func _line_up() -> void:
-	await _press(_screen.panel._shapes[_args.shape])
+	if _args.learn != "":
+		await _learn()
+	if _args.nest != "":
+		await _choose()
+	if _args.learn == "":
+		await _press(_screen.panel._shapes[_args.shape])
 	if _args.swap != "":
 		for place in (_args.swap as String).split(","):
 			_screen.swap(int(place))
 			await create_timer(0.6).timeout
 	await create_timer(1.5).timeout
-	if _screen.shape != _args.shape:
+	if _args.learn == "" and _screen.shape != _args.shape:
 		print("LỆCH: bấm đội hình %s mà đang là %s" % [_args.shape, _screen.shape])
 	await _press(_screen.panel._start)
+
+
+## Bài học xếp quân: bấm đúng hai nhóm đang sáng, hai lần, thì ba nhóm phải đứng đúng chỗ.
+func _learn() -> void:
+	await create_timer(1.0).timeout
+	await _tap(Vector2(640.0, 300.0))
+	while _screen._step in [1, 2]:
+		var step := _screen._step
+		for row: int in _screen.arena.offered.duplicate():
+			await _tap(_screen.arena.get_canvas_transform() * _screen.arena.spot(row))
+			await create_timer(1.0).timeout
+		if _screen._step == step:
+			print("LỆCH: bấm hai nhóm đang sáng mà bài học không sang bước mới")
+			return
+	var here := _screen.crew.map(func(one: Dictionary) -> String: return one.body)
+	if here != Array(BattleScreen.PLACES):
+		print("LỆCH: học xếp quân xong mà ba nhóm đứng ", here)
+
+
+## Bấm một dạng đang giữ tổ rồi bấm nhóm trên sân: hai bên đổi cho nhau. Dạng thiếu con thì không nhấc lên được.
+func _choose() -> void:
+	for at in _screen.sheet.stock.size():
+		var one := _screen.sheet.stock[at]
+		if _screen.crew.any(func(other: Dictionary) -> bool: return other.kin == one.kin):
+			continue
+		await _tap(_screen.sheet._line(at).get_center())
+		if (_screen.sheet.lifted == one.kin) != (int(one.size) >= 4):
+			print("LỆCH: %s có %d con mà nhấc lên được là %s" % [one.kin, one.size, _screen.sheet.lifted == one.kin])
+		if _screen.sheet.lifted == "":
+			continue
+		var row := _screen.crew.find_custom(func(other: Dictionary) -> bool: return other.body == one.body)
+		await create_timer(0.8).timeout
+		await _tap(_screen.arena.get_canvas_transform() * _screen.arena.spot(row))
+		if _screen.crew[row].kin != one.kin:
+			print("LỆCH: thay %s vào mà trên sân vẫn là %s" % [one.kin, _screen.crew[row].kin])
+
+
+func _tap(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = root.get_final_transform() * at
+		event.global_position = event.position
+		Input.parse_input_event(event)
+		await create_timer(0.15).timeout
 
 
 func _wrap_up() -> void:
@@ -151,9 +207,9 @@ func _wrap_up() -> void:
 ## Thua thì về bảng đội: số con của từng nhóm phải đúng bằng số con chạy thoát cộng số con đã để ở nhà.
 func _go_back() -> void:
 	var left := _screen.battle.survivors(_screen.state)
-	var by_body := {}
+	var by_kin := {}
 	for i in _screen.crew.size():
-		by_body[_screen.crew[i].body] = left[i] + int(_screen.crew[i].home)
+		by_kin[_screen.crew[i].kin] = maxi(1, left[i]) + int(_screen.crew[i].home)
 	var over := [_screen.state.won, _screen.state.beat]
 	current_scene = _screen
 	_screen._hud.chosen.emit("back")
@@ -162,9 +218,9 @@ func _go_back() -> void:
 	if home == null or home.board == null:
 		print("LỆCH: thua xong bấm về nuôi tiếp mà không về")
 	else:
-		for body in Trips.ORDER:
-			if home.roster.slots[body].size != by_body[body]:
-				print("LỆCH: nhóm %s về còn %d con, phải là %d" % [body, home.roster.slots[body].size, by_body[body]])
+		for one in Trips.new().stock(home.roster):
+			if by_kin.has(one.kin) and one.size != by_kin[one.kin]:
+				print("LỆCH: nhóm %s về còn %d con, phải là %d" % [one.kin, one.size, by_kin[one.kin]])
 		await create_timer(3.0).timeout
 	print("trận xong: thua sau %d nhịp" % over[1])
 	quit()
