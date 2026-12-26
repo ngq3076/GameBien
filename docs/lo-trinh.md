@@ -87,6 +87,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.1` | Hàm Cát và Hoa Nọc | [68a3fee](https://github.com/ngq3076/GameBien/tree/68a3feef8ed494c831df161f3f65d0c8dce81664) |
 | `ban-5.2` | Luồng chơi cho rõ, nuôi từng nhóm để đỡ từng đòn | [570f38a](https://github.com/ngq3076/GameBien/tree/570f38a497e996e4481bea3918c447528584216c) |
 | `ban-5.2.1` | Thấy dòng nước | [2113dda](https://github.com/ngq3076/GameBien/tree/2113dda541d8a4d582043d40c0b6f4fc4c893210) |
+| `ban-5.2.2` | Dòng nước mờ và thưa, luật duyệt hình trước | [3ad0f79](https://github.com/ngq3076/GameBien/tree/3ad0f79fa2d36fde0cfa2da1a719def33b08cd6c) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
