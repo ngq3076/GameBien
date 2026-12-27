@@ -184,12 +184,12 @@ func show_state(turn: Turn, state: RunState, tip: Tip, can_recall: bool, wide: b
 	if group.kin != "":
 		var how := "skill" if turn.kins.ready(group, group.kin) else ("skill_lost" if group.leader == "" else "skill_tired")
 		skill.disabled = how != "skill"
-		skill.text = Words.by_hand("trip", how, by_touch).format({"skill": Words.of("skill", group.kin), "n": int(group.tired)}) + "\n" + Words.of("skill_card", str(group.kin) + "_short")
+		skill.text = Words.fill(Words.by_hand("trip", how, by_touch), {"skill": Words.of("skill", group.kin), "n": int(group.tired)}) + "\n" + Words.of("skill_card", str(group.kin) + "_short")
 	if switch != null:
 		switch.visible = group.aim != "" and group.kin == "" and turn.kins.paths(group).size() > 1
 	_recall.visible = state.recall > 0
 	_recall.disabled = not can_recall
-	_recall.text = Words.of("trip", "recall_free") if turn.board.is_puzzle() else Words.of("trip", "recall").format({"n": state.recall})
+	_recall.text = Words.of("trip", "recall_free") if turn.board.is_puzzle() else Words.fill(Words.of("trip", "recall"), {"n": state.recall})
 	_wide.text = Words.by_hand("trip", "near" if wide else "wide", by_touch)
 
 
@@ -202,7 +202,7 @@ func fill(turn: Turn, state: RunState, tip: Tip) -> void:
 		_name.text = Words.of("trip", "no_leader")
 	_name.add_theme_color_override("font_color", Water.GOLD if group.leader != "" else DIM)
 	_flock.show_count(group.size + half, maxi(int(turn.board.data.need), group.size))
-	_count.text = Words.of("trip", "size").format({"n": int(group.size)})
+	_count.text = Words.fill(Words.of("trip", "size"), {"n": int(group.size)})
 	if not _rows.is_empty():
 		var tasks := TripGuide.tasks(turn, state, tip)
 		for i in _rows.size():
@@ -211,11 +211,11 @@ func fill(turn: Turn, state: RunState, tip: Tip) -> void:
 			_rows[i].text.add_theme_color_override("font_color", BRIGHT if tasks[i].now else DIM)
 			_rows[i].pips.show_count(tasks[i].have, 0 if tasks[i].done else tasks[i].all)
 			_rows[i].mark.queue_redraw()
-	_foot.text = Words.of("trip", "season").format({"n": state.season + 1})
+	_foot.text = Words.fill(Words.of("trip", "season"), {"n": state.season + 1})
 	if turn.board.is_puzzle():
-		_foot.text = Words.of("trip", "left").format({"n": int(turn.board.data.limit) - state.season})
+		_foot.text = Words.fill(Words.of("trip", "left"), {"n": int(turn.board.data.limit) - state.season})
 	if state.armor > 0:
-		_foot.text += "  ·  " + Words.of("trip", "armor").format({"n": state.armor})
+		_foot.text += "  ·  " + Words.fill(Words.of("trip", "armor"), {"n": state.armor})
 	list.reset_size()
 
 

@@ -82,7 +82,7 @@ func _say(key: String) -> void:
 
 ## Cả bản báo lỗi, viết cho người đọc.
 func report() -> String:
-	var lines: Array[String] = ["Báo lỗi Game Biển, bản %s" % version(), "Đang ở: " + _where(),
+	var lines: Array[String] = ["Báo lỗi The Abyss, bản %s, tiếng %s" % [version(), Tongue.now()], "Đang ở: " + _where(),
 		"Máy: %s, %s, cửa sổ %s, %d hình/giây" % [OS.get_name(), RenderingServer.get_video_adapter_name(), get_window().size, roundi(Lens.pace.rate())]]
 	lines.append("Lỗi: " + ("không có" if _ears.heard.is_empty() else ""))
 	lines.append_array(_ears.heard)

@@ -312,6 +312,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Chấm và nét vẽ nhẹ | `soft` |
 | Chữ gắn vào chỗ trong biển | `captions` |
 | Hàm của Hàm Cát, tua của Hoa Nọc | `maw, bloom` |
+| Màn vừa tải xong | `boot` |
+| Tiếng đang dùng, Việt hay Anh | `tongue` |
 | Lối đi giữa các màn | `passage` |
 | Lớp che một nhịp khi lựa chọn vừa hiện | `shield` |
 | Dọn thứ chưa kịp gắn vào màn | `tidy` |

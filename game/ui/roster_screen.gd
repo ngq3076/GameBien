@@ -69,16 +69,16 @@ func _line(moved: String) -> String:
 	if moved != "":
 		return Words.of("board", "sub_moved_" + moved)
 	if _roster.want != "":
-		return Words.of("board", "sub_want").format({"kin": _kins[_roster.want].name, "n": Trips.number(_due)})
+		return Words.fill(Words.of("board", "sub_want"), {"kin": _kins[_roster.want].name, "n": Trips.number(_due)})
 	if _due == "":
 		return Words.of("board", "sub_all" if kinds.values().count(Trips.READY) == kinds.size() else "sub_all_again")
 	var short := Trips.ORDER.filter(func(body: String) -> bool: return kinds[body] == Trips.SHORT)
 	if not short.is_empty():
 		var each := short.map(func(body: String) -> String:
-			return Words.of("board", "sub_short_one").format({"name": _roster.slots[body].leader, "n": int(_roster.slots[body].size)}))
-		return Words.of("board", "sub_short").format({"short": ", ".join(each), "need": Trips.need(short[0])})
+			return Words.fill(Words.of("board", "sub_short_one"), {"name": _roster.slots[body].leader, "n": int(_roster.slots[body].size)}))
+		return Words.fill(Words.of("board", "sub_short"), {"short": ", ".join(each), "need": Trips.need(short[0])})
 	var have := kinds.values().count(Trips.READY)
-	return Words.of("board", "sub_%d" % have).format({"body": _name_of(_due), "how": Words.of("board", _due + "_how")})
+	return Words.fill(Words.of("board", "sub_%d" % have), {"body": _name_of(_due), "how": Words.of("board", _due + "_how")})
 
 
 func _column(body: String) -> PanelContainer:
@@ -139,7 +139,7 @@ func _other(body: String) -> HBoxContainer:
 			have = one.size
 	row.add_child(Portrait.of_flock(Vector2(56.0, 44.0), Trips.number(body), body, kin, 1, 0.36))
 	var key := "other_yet" if have == 0 else ("other_have" if have >= Trips.need(body) else "other_short")
-	var words := Buttons.words(Words.of("board", key).format({"kin": _kins[kin].name, "n": have, "need": Trips.need(body)}), 16,
+	var words := Buttons.words(Words.fill(Words.of("board", key), {"kin": _kins[kin].name, "n": have, "need": Trips.need(body)}), 16,
 		TripPanel.BRIGHT if have > 0 else TripPanel.DIM)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
@@ -182,7 +182,7 @@ func _slot(body: String) -> PanelContainer:
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if slot.kin == "":
 		words.add_child(Buttons.words(Words.of("board", kind), 20, tone.lightened(0.15) if due else TripPanel.DIM))
-		words.add_child(Buttons.words(Words.of("board", "trip").format({"n": Trips.number(body)}), 16, TripPanel.BRIGHT if due else TripPanel.DIM))
+		words.add_child(Buttons.words(Words.fill(Words.of("board", "trip"), {"n": Trips.number(body)}), 16, TripPanel.BRIGHT if due else TripPanel.DIM))
 		if due:
 			words.add_child(_dots(0, Trips.need(body)))
 			words.add_child(Buttons.words(Words.of("board", "nobody"), 15, TripPanel.DIM))
@@ -190,13 +190,13 @@ func _slot(body: String) -> PanelContainer:
 		return card
 	row.add_child(Portrait.of_flock(FACE, Trips.number(body), body, slot.kin, 1, 0.62))
 	words.add_child(Buttons.words(slot.leader, 20, Water.GOLD))
-	words.add_child(Buttons.words(Words.of("board", "crew").format({"kin": _kins[slot.kin].name, "n": int(slot.size)}), 16, TripPanel.BRIGHT))
+	words.add_child(Buttons.words(Words.fill(Words.of("board", "crew"), {"kin": _kins[slot.kin].name, "n": int(slot.size)}), 16, TripPanel.BRIGHT))
 	words.add_child(_dots(int(slot.size), maxi(Trips.need(body), int(slot.size))))
 	var end := HBoxContainer.new()
 	end.add_theme_constant_override("separation", 7)
 	if kind == Trips.READY:
 		end.add_child(Buttons.tick(Water.MINT))
-	end.add_child(Buttons.words(Words.of("board", kind).format({"n": int(slot.size), "need": Trips.need(body)}), 17, tone.lightened(0.15)))
+	end.add_child(Buttons.words(Words.fill(Words.of("board", kind), {"n": int(slot.size), "need": Trips.need(body)}), 17, tone.lightened(0.15)))
 	words.add_child(end)
 	row.add_child(words)
 	return card
@@ -215,7 +215,7 @@ func _foot() -> HBoxContainer:
 	var text := "go_fight" if key == "fight" else ("go_pack" if key == "pack" else ("go_again" if kinds[_due] == Trips.SHORT else "go_out"))
 	if key == "go" and _roster.want != "":
 		text = "go_want"
-	main = Buttons.make_main(Words.of("board", text).format({"body": _name_of(_due) if _due != "" else "", "kin": _kins[_roster.want].name if _roster.want != "" else ""}))
+	main = Buttons.make_main(Words.fill(Words.of("board", text), {"body": _name_of(_due) if _due != "" else "", "kin": _kins[_roster.want].name if _roster.want != "" else ""}))
 	main.set_meta("key", key)
 	main.pressed.connect(choose.bind(key))
 	var row := HBoxContainer.new()
@@ -231,7 +231,7 @@ func _foot() -> HBoxContainer:
 	for body in Trips.ORDER:
 		if _roster.slots[body].kin != "":
 			var word := "practise" if body in _roster.learnt else "try"
-			var small := Buttons.make(Words.of("board", word).format({"blow": Words.of("blow", Trips.blow(body))}), Vector2(150.0, 42.0), 16)
+			var small := Buttons.make(Words.fill(Words.of("board", word), {"blow": Words.of("blow", Trips.blow(body))}), Vector2(150.0, 42.0), 16)
 			small.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			small.pressed.connect(choose.bind(body))
 			row.add_child(small)

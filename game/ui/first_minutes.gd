@@ -74,7 +74,12 @@ func _ready() -> void:
 	_menu.replay.connect(func() -> void:
 		Journey.anew = true
 		_restart())
-	_menu.left.connect(_restart)
+	# Đang ở màn này thì "về màn đầu" là về màn vừa tải xong, chỗ đổi ngôn ngữ
+	_menu.left.connect(func() -> void:
+		if _waiting:
+			Passage.go(get_tree(), "res://boot.tscn")
+		else:
+			_restart())
 	add_child(_menu)
 	_add_ask()
 	if Journey.anew:
@@ -138,7 +143,7 @@ static func where(data: Dictionary) -> String:
 		key = "at_points" if data.get("open", "") == "points" else ("at_home_ready" if body == "" else key)
 	if body != "":
 		words.merge({"n": Trips.number(body), "body": str(Kins.new().rules.bodies[body].name), "blow": Words.of("blow", Trips.blow(body))})
-	return Words.of("save", key).format(words)
+	return Words.fill(Words.of("save", key), words)
 
 
 ## Mở lại ván đang dở, ở đúng màn của nó.
@@ -262,7 +267,7 @@ func _advise() -> void:
 	if now.is_empty():
 		_hud.tell("", "")
 	else:
-		_hud.tell(Words.by_hand("guide", now.line, _by_touch).format({"size": state.group_size}), _task(now.task, now.at))
+		_hud.tell(Words.fill(Words.by_hand("guide", now.line, _by_touch), {"size": state.group_size}), _task(now.task, now.at))
 
 
 ## Việc cần làm phải gọi đúng tên chỗ mũi tên đang chỉ. Không chỉ chỗ nào thì dùng câu có đuôi _free.
@@ -329,11 +334,11 @@ func press(area: String) -> void:
 func _arrive() -> void:
 	_busy = true
 	_ask.visible = false
-	_hud.objective = Words.of("goal", "home").format({"n": state.group_size})
+	_hud.objective = Words.fill(Words.of("goal", "home"), {"n": state.group_size})
 	await stage.door_shut()
 	_hud.objective = Words.of("goal", "boss")
 	for n: int in [1, 2, 3]:
-		await _read_line(Words.of("door", "line_%d" % n), Words.by_hand("door", "next", _by_touch).format({"n": n}))
+		await _read_line(Words.of("door", "line_%d" % n), Words.fill(Words.by_hand("door", "next", _by_touch), {"n": n}))
 	Progress.earn(Reward.points(state.group_size))
 	Journey.roster = Trips.new().begin(state.group_size, randi())
 	SaveGame.write({"stage": SaveGame.HOME, "roster": Journey.roster.pack()})

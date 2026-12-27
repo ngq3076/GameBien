@@ -67,7 +67,7 @@
   "resume": "Chơi tiếp",
   "keys": "Bấm để đi, ăn hoặc chờ. Đẩy chuột ra mép hoặc kéo để lia bản đồ, lăn chuột để phóng. Esc để tạm dừng.",
   "tempo": "Tốc độ diễn một mùa, phím V",
-  "start_title": "Game Biển",
+  "start_title": "The Abyss",
   "start": "Bắt đầu chơi",
   "about": "Nuôi một con vi khuẩn thành đàn, đủ lớn để hạ Kẻ Nuốt, thứ khổng lồ đang chắn lối xuống biển sâu.",
   "guide": "Lời dẫn và mũi tên",
@@ -944,5 +944,17 @@
   "step_kin_touch": "{kin} đang chọn. Chạm hàng muốn đưa vào.",
   "step_short": "{kin} mới có {n} con. Đủ {need} con mới ra trận được.",
   "step_none": "{kin} chưa có con nào. Nuôi đủ {need} con mới ra trận được."
+ },
+ "boot": {
+  "title": "The Abyss",
+  "tagline": "Chiến thuật theo lượt dưới đáy biển",
+  "about_1": "Một con vi khuẩn vừa nở dưới đáy biển. Quanh nó là nước tối, mồi trôi, và những thứ lần theo mùi máu.",
+  "about_2": "Nuôi nó thành đàn. Sống ở đâu, thân đổi theo đó: mọc chân, xòe mũ, dang vây. Mỗi bước đi là một mùa, và biển luôn cho thấy trước mùa sau.",
+  "about_3": "Sâu hơn nữa, Kẻ Nuốt nằm chắn lối xuống vực. Sớm muộn, máu của đàn cũng trôi tới nó.",
+  "start": "Khởi động",
+  "settings": "Cài đặt",
+  "settings_done": "Xong",
+  "settings_tempo": "Tốc độ một mùa",
+  "opening": "Đang mở nước"
  }
 }

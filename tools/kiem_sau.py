@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from kiem_tra import ROOT, find_godot, run_godot, text, wild_faults
 
-PLACES = ("start", "first:4", "first:9", "door", "tour", "board", "points", "trip1:0", "trip1:7", "trip2:10", "trip3:15", "others1:11", "others3:12", "team:2", "team:3", "lesson:1", "lesson:3", "battle:0", "battle:3", "rivals:0", "rivals:3", "battle:99", "puzzles", "puzzle", "drill")
+PLACES = ("boot", "start", "first:4", "first:9", "door", "tour", "board", "points", "trip1:0", "trip1:7", "trip2:10", "trip3:15", "others1:11", "others3:12", "team:2", "team:3", "lesson:1", "lesson:3", "battle:0", "battle:3", "rivals:0", "rivals:3", "battle:99", "puzzles", "puzzle", "drill")
 
 
 def in_browser(godot):
@@ -51,8 +51,8 @@ def main():
     parts = len(re.search(r"PLACES: Array\[String\] = \[(.+)\]", text(ROOT / "game/tests/every_button.gd"))[1].split(","))
     today = int(datetime.date.today().strftime("%y%m%d")) * 100
     fast = ("--fixed-fps", "24", "--script")
-    buttons = [(*fast, "res://tests/every_button.gd", "--", f"part={i}/{parts}") for i in range(1, parts + 1)]
-    wild = [(*fast, "res://tests/monkey.gd", "--", "from=" + place, f"seed={today + i}", "steps=300") for i in range(seeds) for place in PLACES]
+    buttons = [(*fast, "res://tests/every_button.gd", "--", f"part={i}/{parts}", f"lang={tongue}") for tongue in ("vi", "en") for i in range(1, parts + 1)]
+    wild = [(*fast, "res://tests/monkey.gd", "--", "from=" + place, f"seed={today + i}", "steps=300", "lang=" + ("en" if i % 2 else "vi")) for i in range(seeds) for place in PLACES]
 
     def one(args):
         try:
@@ -64,8 +64,8 @@ def main():
         logs = list(pool.map(one, buttons + wild))
     tried = sum(int(n) for n in re.findall(r"bấm thử (\d+) lần", "\n".join(logs)))
     total = 0
-    for name, size, bad in (("Từng nút", f"{tried} lần bấm dồn", [f for log in logs[:parts] for f in wild_faults(log)]),
-                            ("Người quậy", f"{len(wild)} ván bấm bừa", [f for log in logs[parts:] for f in wild_faults(log)]),
+    for name, size, bad in (("Từng nút", f"{tried} lần bấm dồn", [f for log in logs[:2 * parts] for f in wild_faults(log)]),
+                            ("Người quậy", f"{len(wild)} ván bấm bừa", [f for log in logs[2 * parts:] for f in wild_faults(log)]),
                             ("Trình duyệt", *in_browser(godot))):
         total += len(bad)
         print(f"{name:12} {size:32} {'ổn' if not bad else str(len(bad)) + ' hỏng'}")

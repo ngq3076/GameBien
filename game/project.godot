@@ -3,9 +3,12 @@ config_version=5
 
 [application]
 
-config/version="5.2.12"
-config/name="Game Biển"
-run/main_scene="res://main.tscn"
+config/version="5.2.13"
+config/name="The Abyss"
+; Giữ chỗ lưu của hồi game còn tên Game Biển, để người đang chơi dở không mất ván
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/Game Biển"
+run/main_scene="res://boot.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 

@@ -1,6 +1,6 @@
-# Game Biển (tên tạm)
+# The Abyss
 
-Nuôi một con vi khuẩn thành quần xã có linh trí, rồi quyết định số phận của chúng.
+Game chiến thuật theo lượt dưới đáy biển, chơi bằng tiếng Việt hoặc tiếng Anh. Nuôi một con vi khuẩn thành quần xã có linh trí, rồi quyết định số phận của chúng.
 
 ## Chơi
 

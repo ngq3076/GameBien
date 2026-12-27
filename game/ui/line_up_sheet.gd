@@ -116,8 +116,8 @@ func _draw_band(box: Rect2) -> void:
 	var from := box.position + Vector2(14.0, 26.0)
 	if up.row >= 0:
 		draw_rect(box, Water.GOLD, false, 2.0)
-	_say(from, Words.of("line_up", "band_pick").format({"place": short_of(up.row)}) if up.row >= 0 else Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
-	_say(from + Vector2(0.0, 25.0), Words.of("line_up", "band_count").format({"n": groups, "rows": int(cover.boss.rows), "m": heads, "most": int(cover.boss.rows) * most}), INK, 17)
+	_say(from, Words.fill(Words.of("line_up", "band_pick"), {"place": short_of(up.row)}) if up.row >= 0 else Words.of("line_up", "band"), Water.GOLD.lightened(0.35), 18)
+	_say(from + Vector2(0.0, 25.0), Words.fill(Words.of("line_up", "band_count"), {"n": groups, "rows": int(cover.boss.rows), "m": heads, "most": int(cover.boss.rows) * most}), INK, 17)
 	for i in stock.size():
 		var one := stock[i]
 		var row := _line(i)
@@ -136,9 +136,9 @@ func _draw_band(box: Rect2) -> void:
 			key = "band_in" if int(one.size) <= most else "band_more"
 		elif short:
 			key = "band_short" if int(one.size) > 0 else "band_none"
-		_say(text + Vector2(0.0, 20.0), Words.of("line_up", key).format({"n": mini(one.size, most) if at >= 0 else int(one.size),
+		_say(text + Vector2(0.0, 20.0), Words.fill(Words.of("line_up", key), {"n": mini(one.size, most) if at >= 0 else int(one.size),
 			"home": int(one.size) - most, "less": few - int(one.size), "place": short_of(at) if at >= 0 else ""}), Water.RED.lightened(0.4) if short and int(one.size) > 0 else DIM, 14)
-	_say(Vector2(from.x, box.end.y - 29.0), Words.of("line_up", "band_rule").format({"few": few, "many": most}), DIM, 13)
+	_say(Vector2(from.x, box.end.y - 29.0), Words.fill(Words.of("line_up", "band_rule"), {"few": few, "many": most}), DIM, 13)
 	_say(Vector2(from.x, box.end.y - 11.0), Words.of("line_up", "band_home"), DIM, 13)
 
 
@@ -162,7 +162,7 @@ func _who(move: String, got: Dictionary) -> String:
 		key = "near"
 	if not got.whole and crew.any(func(one: Dictionary) -> bool: return one.kin != "" and one.body == cover.right_body(move)):
 		key = move + "_weak"
-	return Words.of("line_up", key).format({"kin": kins[crew[got.row].kin].name})
+	return Words.fill(Words.of("line_up", key), {"kin": kins[crew[got.row].kin].name})
 
 
 func _draw_stats(box: Rect2) -> void:
@@ -191,7 +191,7 @@ func _draw_stats(box: Rect2) -> void:
 	var foe := box.position + Vector2(wide * 3.0 + 20.0, 28.0)
 	draw_rect(Rect2(foe.x - 20.0, box.position.y + 1.0, wide - 1.0, box.size.y - 2.0), Color(Water.RED, 0.10))
 	_say(foe, Words.of("line_up", "foe"), Water.RED.lightened(0.45), 18)
-	_say(foe + Vector2(82.0, 0.0), Words.of("line_up", "foe_rage").format(cover.foe("swallower", true)), DIM, 13)
+	_say(foe + Vector2(_long(Words.of("line_up", "foe"), 18) + 12.0, 0.0), Words.fill(Words.of("line_up", "foe_rage"), cover.foe("swallower", true)), DIM, 13)
 	var order: Array = cover.stats.order
 	for j in order.size():
 		var one := int(cover.foe()[order[j]])

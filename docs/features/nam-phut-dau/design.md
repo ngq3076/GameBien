@@ -6,6 +6,14 @@
 
 Bản chơi thật đầu tiên của game. Nó phải trả lời một câu trước khi làm tiếp bất cứ thứ gì: **đọc dòng máu để lừa bầy săn có vui không, và nhìn có đẹp không.**
 
+## Màn vừa tải xong
+
+Từ 5.2.13 (D-102). Nền tối gần như trống, không dạy gì. Có tên The Abyss, ba câu mô tả, nút **Khởi động**, nút **Cài đặt** và hai nút chọn tiếng.
+
+- Cài đặt ở đây gồm lời dẫn, nhạc, tiếng động, rung, chữ to, trận thong thả, lia bằng mép, đồ họa, tốc độ một mùa. Cùng một chỗ lưu với phần Tạm dừng.
+- Lần đầu mở thì theo tiếng của máy: máy tiếng Việt ra tiếng Việt, máy khác ra tiếng Anh. Người đã chơi bản cũ thì giữ tiếng Việt. Đã bấm chọn thì theo lựa chọn đó mãi.
+- Bấm Khởi động thì sang màn đầu có Bắt đầu chơi, Tập đánh, Hướng dẫn chơi. Từ màn đó mở Tạm dừng, chọn Về màn đầu, thì quay lại đây để đổi tiếng.
+
 ## Người chơi trải qua gì
 
 | Nhịp | Chuyện xảy ra | Học được | Nói cho biết bằng |
@@ -97,6 +105,16 @@ Nền dựng bằng Blender ở `art/zone_1/`, sinh vật vẽ bằng shader tro
 
 Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
 
+Màn `boot.tscn`.
+
+| Người chơi làm | Game làm |
+|---|---|
+| Bấm dồn vào Khởi động | Cú đầu được tính, hiện "Đang mở nước", các cú sau bị bỏ qua |
+| Đổi tiếng rồi đóng game | Lần sau mở lại đúng tiếng đó, cả lời của trang web lúc đang tải |
+| Trình duyệt chặn ghi nhớ | Vẫn đổi được tiếng trong lần chơi này, lần sau hỏi lại theo máy |
+| Đang có ván lưu bằng tiếng Việt mà đổi sang tiếng Anh | Ván vẫn mở được. Tên người chơi tự đặt giữ nguyên, con chưa đặt tên thì gọi theo tiếng mới |
+| Mở Cài đặt rồi bấm Esc hoặc Xong | Về lại đúng màn này, chưa vào ván |
+
 Màn `main.tscn`.
 
 | Người chơi làm | Game làm |
@@ -110,6 +128,7 @@ Màn `main.tscn`.
 
 ## History
 
+- 2026-12-27: thêm màn vừa tải xong, tên The Abyss, chọn tiếng (D-102, D-103). Bản 5.2.13.
 - 2026-12-27: nói vì sao đàn dừng ở 5 con dù mồi vẫn mọc (D-095). Bản 5.2.11.
 - 2026-12-25: Kẻ Nuốt chắn cửa chứ không đánh tan đàn, và sáu chỗ chỉnh cho rõ. Bản 5.2.
 - 2026-12-24: phải có 3 con mới vào được Khe Đá, để chặng sau có đàn thật mà nuôi.

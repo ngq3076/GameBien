@@ -26,6 +26,11 @@ static func nobody() -> String:
 	return DataFiles.read("names").nobody
 
 
+## Ván lưu lúc chơi bằng tiếng khác thì con dẫn nhóm mang chữ của tiếng đó, vẫn phải nhận ra là chưa có tên.
+static func unnamed(leader: String) -> bool:
+	return leader in DataFiles.in_every_tongue("names", "nobody")
+
+
 ## Tên người chơi gõ, sửa cho gọn: bỏ dấu cách thừa và những dấu mà câu chữ trong game dùng để ghép tên. Rỗng là chưa đặt được.
 static func tidy(typed: String) -> String:
 	var kept := ""

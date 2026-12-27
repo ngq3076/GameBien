@@ -1,0 +1,168 @@
+{
+ "_source": "docs/features/giong-ke/design.md",
+ "zone_1": {
+  "name": "Warm Basin",
+  "areas": {
+   "warm_pool": {
+    "name": "Warm Pool"
+   },
+   "gravel_flat": {
+    "name": "Gravel Flat"
+   },
+   "before_gap": {
+    "name": "Gap's Edge"
+   },
+   "narrow_gap": {
+    "name": "Narrow Gap"
+   },
+   "lower_run": {
+    "name": "Lower Trough"
+   },
+   "whirl_pit": {
+    "name": "Whirl Pit"
+   },
+   "open_sky": {
+    "name": "Open Sky"
+   },
+   "sun_step": {
+    "name": "Sunlit Step"
+   },
+   "stone_door": {
+    "name": "Stone Door"
+   },
+   "second_gap": {
+    "name": "Second Gap"
+   },
+   "blind_hollow": {
+    "name": "Blind Hollow"
+   },
+   "rock_cleft": {
+    "name": "Rock Cleft"
+   },
+   "slant": {
+    "name": "Leaning Slope"
+   },
+   "moss_shelf": {
+    "name": "Moss Shelf"
+   },
+   "deep_run": {
+    "name": "Deep Trough"
+   },
+   "abyss_door": {
+    "name": "Abyss Gate"
+   }
+  }
+ },
+ "trip_crawler": {
+  "names": {
+   "rock_cleft": "The Nest"
+  }
+ },
+ "trip_dome": {
+  "names": {
+   "rock_cleft": "The Nest"
+  }
+ },
+ "trip_glider": {
+  "names": {
+   "rock_cleft": "The Nest"
+  }
+ },
+ "creatures": {
+  "drifter": {
+   "name": "Drifting Grain"
+  },
+  "leech_pack": {
+   "name": "Leech Pack"
+  },
+  "first_cell": {
+   "name": "Bacterium"
+  }
+ },
+ "kins": {
+  "bodies": {
+   "crawler": {
+    "name": "Crawler"
+   },
+   "dome": {
+    "name": "Dome"
+   },
+   "glider": {
+    "name": "Glider"
+   }
+  },
+  "lance_fin": {
+   "name": "Lance Fin"
+  },
+  "bone_root": {
+   "name": "Bone Root"
+  },
+  "stone_shell": {
+   "name": "Stone Shell"
+  },
+  "sand_maw": {
+   "name": "Sand Maw"
+  },
+  "venom_bloom": {
+   "name": "Venom Bloom"
+  }
+ },
+ "names": {
+  "nobody": "Firstling",
+  "wave": [
+   "Black Foam",
+   "Torn Fin",
+   "Rock Cling",
+   "Leaning Rock",
+   "Grey Back",
+   "Undertow",
+   "Drift Moss",
+   "Cold Scale",
+   "Settled Ash",
+   "Split Husk",
+   "Clouded Eye"
+  ],
+  "alone": [
+   "Last Spark",
+   "Lone Shade",
+   "Stub Tail",
+   "Half Current",
+   "Odd Fin",
+   "Night's End",
+   "Strange Call",
+   "Empty Floor",
+   "Small Bone",
+   "Last Grain",
+   "Dim Trace",
+   "Cold Ash"
+  ],
+  "blood": [
+   "Chipped Fang",
+   "Stone Biter",
+   "Red Mark",
+   "Long Scar",
+   "Iron Scent",
+   "Rust Jaw",
+   "Blood Fin",
+   "Black Tooth",
+   "Red Eye",
+   "Rust Thorn",
+   "Scored Back",
+   "Raw Scale"
+  ],
+  "grown": [
+   "Clear Eye",
+   "Early Grown",
+   "Long Fin",
+   "Bright Belly",
+   "Thick Back",
+   "Sleek Husk",
+   "Thick Tail",
+   "First Light",
+   "Dark Seed",
+   "Long Whisker",
+   "Young Thorn",
+   "Wide Gill"
+  ]
+ }
+}

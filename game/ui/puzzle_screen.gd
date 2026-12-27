@@ -74,7 +74,7 @@ func _tile(kin: String) -> PanelContainer:
 	if not known:
 		note = Words.of("forms", "locked")
 	elif _open[kin] != "":
-		note = Words.of("forms", "led").format({"name": _open[kin]})
+		note = Words.fill(Words.of("forms", "led"), {"name": _open[kin]})
 	box.add_child(Buttons.words(note, 15, Water.PALE if known else TripPanel.DIM.darkened(0.35), true))
 	return tile
 
@@ -128,10 +128,10 @@ func _level(level: String, kin: String) -> Button:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
 	words.add_child(Buttons.words(Words.of("puzzle", level + "_name"), 21, TripPanel.BRIGHT))
-	words.add_child(Buttons.words(Words.of("forms", "rule").format({"need": int(rules.need), "n": int(rules.limit)}), 16, Color(0.72, 0.86, 0.88)))
+	words.add_child(Buttons.words(Words.fill(Words.of("forms", "rule"), {"need": int(rules.need), "n": int(rules.limit)}), 16, Color(0.72, 0.86, 0.88)))
 	var many := _open.keys().filter(func(one: String) -> bool: return "%s:%s" % [level, one] in Progress.solved()).size()
 	if many > 0:
-		var note := Buttons.words(Words.of("forms", "solved").format({"n": many, "all": _open.size()}), 15, Water.GOLD)
+		var note := Buttons.words(Words.fill(Words.of("forms", "solved"), {"n": many, "all": _open.size()}), 15, Water.GOLD)
 		note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(note)
 	if "%s:%s" % [level, kin] in Progress.solved():

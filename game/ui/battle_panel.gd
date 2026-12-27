@@ -104,7 +104,7 @@ func show_orders(open: Array[String], notes: Dictionary, on: bool) -> void:
 		var word := "skip" if lesson and order == Battle.RETREAT else order
 		var head := Words.of("battle", word)
 		if callers.has(order):
-			head = Words.of("battle", "caller").format({"order": head, "name": callers[order]})
+			head = Words.fill(Words.of("battle", "caller"), {"order": head, "name": callers[order]})
 		button.text = "%d. %s\n%s" % [ORDERS.find(order) + 1, head, notes.get(order, Words.of("battle", word + "_note"))]
 	for one in _shapes:
 		_shapes[one].visible = not fighting and not lesson

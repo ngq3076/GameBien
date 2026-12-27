@@ -127,7 +127,7 @@ func _stage(turn: Turn, state: RunState, tip: Tip, now: Dictionary) -> String:
 
 ## Phải đợi thì dùng luôn câu của Gợi ý, vì nó đã nói rõ đợi cái gì và mấy mùa.
 func _wait(now: Dictionary) -> String:
-	var line := Words.of("tip", "step_" + str(now.key)).format(now.words)
+	var line := Words.fill(Words.of("tip", "step_" + str(now.key)), now.words)
 	return line.left(1).to_upper() + line.substr(1)
 
 
@@ -175,14 +175,14 @@ static func tasks(turn: Turn, state: RunState, tip: Tip = null) -> Array[Diction
 		{"text": Words.of("trip_guide", "task_feed"), "done": group.size >= need, "have": 0, "all": 0},
 		{"text": Words.of("trip_guide", "task_home"), "done": state.reached_nest, "have": 0, "all": 0}]
 	if group.kin != "":
-		found[1].text = Words.of("trip_guide", "task_kin_done").replace("{kin}", kins.rules[group.kin].name)
+		found[1].text = Words.fill(Words.of("trip_guide", "task_kin_done"), {"kin": kins.rules[group.kin].name})
 	elif group.aim != "":
 		found[1].merge({"text": Words.of("trip_guide", "task_kin_" + str(group.aim)), "all": kins.deed_all(group.aim),
 			"have": kins.deed_all(group.aim) - kins.deed_left(group, group.aim)}, true)
 	var lit := -1
 	for i in found.size():
 		found[i].now = false
-		found[i].text = found[i].text.replace("{body}", kins.rules.bodies[body].name).replace("{need}", str(need)).replace("{place}", turn.board.areas[turn.board.data.nest].name)
+		found[i].text = Words.fill(found[i].text, {"body": kins.rules.bodies[body].name, "need": need, "place": turn.board.areas[turn.board.data.nest].name})
 		if lit < 0 and not found[i].done:
 			lit = i
 	if lit == 1 and not found[2].done and tip != null and tip.purpose() == "feed":
@@ -193,4 +193,4 @@ static func tasks(turn: Turn, state: RunState, tip: Tip = null) -> Array[Diction
 
 
 func _say(key: String, words: Dictionary) -> String:
-	return Words.by_hand("trip_guide", key, by_touch).format(words)
+	return Words.fill(Words.by_hand("trip_guide", key, by_touch), words)

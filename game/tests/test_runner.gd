@@ -7,6 +7,9 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	# Phép thử so với chữ tiếng Việt, trừ khi gọi thêm lang=en
+	if not OS.get_cmdline_user_args().has("lang=en"):
+		Tongue.speak(Tongue.HOME)
 	var passed := 0
 	var failed := 0
 	var part := [1, 1]

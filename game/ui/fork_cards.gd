@@ -28,8 +28,8 @@ func setup(rules: Kins, group: Dictionary, blow: String) -> void:
 	var words := {"name": group.leader, "blow": blow, "body": rules.rules.bodies[group.body].name,
 		"kin": rules.rules[group.aim if group.aim != "" else kins[0]].name}
 	var ask := "_again" if group.aim != "" else ("_one" if kins.size() == 1 else "")
-	box.add_child(Buttons.words(Words.of("fork", "title" + ask).format(words), 32, TripPanel.BRIGHT, true))
-	box.add_child(Buttons.words(Words.of("fork", "line" + ask).format(words), 18, Color(0.80, 0.90, 0.92), true))
+	box.add_child(Buttons.words(Words.fill(Words.of("fork", "title" + ask), words), 32, TripPanel.BRIGHT, true))
+	box.add_child(Buttons.words(Words.fill(Words.of("fork", "line" + ask), words), 18, Color(0.80, 0.90, 0.92), true))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 26)
@@ -58,7 +58,7 @@ func _card(index: int, rules: Kins, group: Dictionary) -> PanelContainer:
 	name_.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_.add_theme_constant_override("separation", 12)
 	name_.add_child(Buttons.words(rules.rules[kin].name, 26, Water.GOLD))
-	var skill := Buttons.words(Words.of("fork", "has").format({"skill": Words.of("skill", kin)}), 17, Water.PALE)
+	var skill := Buttons.words(Words.fill(Words.of("fork", "has"), {"skill": Words.of("skill", kin)}), 17, Water.PALE)
 	skill.size_flags_vertical = Control.SIZE_SHRINK_END
 	name_.add_child(skill)
 	box.add_child(name_)
@@ -66,7 +66,7 @@ func _card(index: int, rules: Kins, group: Dictionary) -> PanelContainer:
 	var sheet := SkillCard.new()
 	sheet.setup(kin, WIDE - 36.0, 124.0, ["does", "when", "battle"] as Array[String])
 	box.add_child(sheet)
-	box.add_child(_row("deed", Words.of("fork", kin + "_deed").format(numbers)))
+	box.add_child(_row("deed", Words.fill(Words.of("fork", kin + "_deed"), numbers)))
 	var why := Buttons.words(Words.of("fork", kin + "_why"), 15, Water.PALE)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	why.custom_minimum_size.x = WIDE - 40.0
@@ -74,7 +74,7 @@ func _card(index: int, rules: Kins, group: Dictionary) -> PanelContainer:
 	pips.show_count(rules.deed_all(kin) - rules.deed_left(group, kin), rules.deed_all(kin))
 	box.get_child(-1).add_child(pips)
 	box.add_child(why)
-	var push := Buttons.make(Words.of("fork", "keep" if group.aim == kin else "pick").format({"kin": rules.rules[kin].name}), Vector2(WIDE - 40.0, 46.0), 19)
+	var push := Buttons.make(Words.fill(Words.of("fork", "keep" if group.aim == kin else "pick"), {"kin": rules.rules[kin].name}), Vector2(WIDE - 40.0, 46.0), 19)
 	push.focus_mode = Control.FOCUS_NONE
 	push.pressed.connect(_pick.bind(kin))
 	push.mouse_entered.connect(_light.bind(index, true))

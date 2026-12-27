@@ -26,6 +26,18 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
 
+## 5.2.13, The Abyss, hai thứ tiếng
+
+Nguyên văn: "tên game là The Abyss", "màn hình giao diện game lúc vừa tải xong, sẽ có màn hình trống và 1 nút Khởi động", "phần tiếng anh dịch sao cho hay sát với concept game". Người thiết kế miễn duyệt riêng lần này. D-102, D-103.
+
+- `systems/tongue.gd` giữ tiếng đang dùng. Chữ đọc qua `Words`, tên riêng thì `DataFiles.read` đắp `names_en.json` lên trên dữ liệu gốc. **Đừng so tên trong code**, so mã.
+- Câu có chỗ điền thì dùng `Words.fill`, đừng dùng `.format`: chỉ `fill` mới biết số ít số nhiều và chữ "the" giữa câu.
+- Bảng tên trong `names_en.json` phải dài bằng bản tiếng Việt, để cùng seed ra cùng một ván.
+- Đổi tên game mà vẫn đọc được ván cũ là nhờ `config/custom_user_dir_name` trong `project.godot` trỏ về thư mục tên cũ. **Đừng xóa dòng đó.**
+- Thử tiếng Anh trên máy: thêm `lang=en` sau `--`. Trên bản Godot thường, không chọn gì thì luôn là tiếng Việt.
+- Hình hướng dẫn tiếng Anh ở `art/how_to/page_N_en.webp`. Trang 6 không có chữ nên dùng chung. Đổi giao diện thì chụp lại cả hai tiếng.
+- File chơi còn chừng 24,7 MB trên mức 25. Vùng 2 phải nén bớt trước.
+
 ## 5.2.12, nọc, lao, hù dọa
 
 Nguyên văn: "t cần độ ưu tiên của nọc lên trên", "chỗ góc cua khúc khuỷu không thể lướt liên tiếp 2 ô", "mỗi con boss có mỗi kiểu hù dọa khác nhau", "bản con cá ban đầu ở góc từ trên xuống và khi bị cắn lật ngang". Duyệt một lần ngày 27/12/2026. D-097 tới D-100, L-033, L-034.

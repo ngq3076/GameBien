@@ -66,6 +66,8 @@ const faults = [];
   };
   const click = (x, y, many = 1) => page.mouse.click(x / 2, y / 2, { clickCount: many });
   const wait = (ms) => page.waitForTimeout(ms);
+  // Màn vừa tải xong cố ý để trống nên không soi độ sáng. Phím cách là Khởi động, rồi đợi vùng biển dựng xong
+  const enter = async () => { await page.keyboard.press('Space'); await wait(9000); };
   const seen = [];
   if (levels.length) {
     for (const level of levels) {
@@ -73,6 +75,7 @@ const faults = [];
       await page.goto('file://' + path.resolve(file) + '#dohoa=' + level);
       await page.waitForFunction(() => !document.getElementById('wait'), null, { timeout: 90000 });
       await wait(3000);
+      await enter();
       await page.keyboard.press('Space'); await wait(7000);
       seen.push('mức ' + level + ' ' + await look('muc-' + level));
     }
@@ -98,7 +101,9 @@ const faults = [];
   }
   await page.goto('file://' + path.resolve(file));
   await page.waitForFunction(() => !document.getElementById('wait'), null, { timeout: 90000 });
-  await wait(6000);
+  await wait(3000);
+  if (out) await page.screenshot({ path: path.join(out, 'vua-tai-xong.png') });
+  await enter();
   seen.push(await look('mo-dau'));
   await page.keyboard.press('Space'); await wait(12000);
   seen.push(await look('choi'));

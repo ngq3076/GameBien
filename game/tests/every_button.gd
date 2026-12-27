@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## godot --headless --path game --fixed-fps 24 --script res://tests/every_button.gd -- part=1/4
 
-const PLACES: Array[String] = ["start", "first:5", "door", "tour", "board", "points", "trip1:0", "naming", "fork", "trip2:10", "others3:12", "team:1", "lesson:1", "lesson:3", "team:3", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "none", "puzzle", "puzzle:23", "question"]
+const PLACES: Array[String] = ["boot", "start", "first:5", "door", "tour", "board", "points", "trip1:0", "naming", "fork", "trip2:10", "others3:12", "team:1", "lesson:1", "lesson:3", "team:3", "battle:0", "battle:4", "battle:99", "lost", "won", "fallen", "home", "drill", "puzzles", "none", "puzzle", "puzzle:23", "question"]
 const AFTER := 72
 const REPLAYS := 10
 ## Đợi quá chừng này hình mà chưa có gì để bấm thì thôi, khỏi treo máy.
@@ -19,9 +19,7 @@ var _bad: Dictionary[String, bool] = {}
 func _initialize() -> void:
 	for one in OS.get_cmdline_user_args():
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
-	Progress.file = "user://tien-do-nut.cfg"
-	SaveGame.file = "user://luu-nut.json"
-	PauseMenu.file_path = "user://lua-chon-nut.cfg"
+	Situations.own_files("nut-" + _args.part.replace("/", "-"))
 	Lens.pace.filming = true
 	_go()
 
@@ -37,6 +35,7 @@ func _go() -> void:
 	if mine == 0:
 		await _replays()
 	print("bấm thử %d lần: %d lỗi" % [_tried, _bad.size()])
+	Situations.drop_files()
 	quit(1 if not _bad.is_empty() else 0)
 
 
@@ -64,7 +63,7 @@ func _place(where: String) -> void:
 
 ## Bấm một nút rồi bấm luôn nút kế bên, cách nhau một hình: phải tới đúng nơi của nút đầu tiên.
 func _pairs(where: String) -> void:
-	if not where in ["start", "tour", "board", "team:1", "naming", "fork", "lost", "won", "fallen", "home", "puzzles"]:
+	if not where in ["boot", "start", "tour", "board", "team:1", "naming", "fork", "lost", "won", "fallen", "home", "puzzles"]:
 		return
 	await _open(where, false)
 	var names := Watch.pressable(self).filter(func(one: Button) -> bool: return _menu() == null or not _menu().is_ancestor_of(one)).map(Watch.name_of)

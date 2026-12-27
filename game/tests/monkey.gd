@@ -27,9 +27,7 @@ func _initialize() -> void:
 	for one in OS.get_cmdline_user_args():
 		_args[one.get_slice("=", 0)] = one.get_slice("=", 1)
 	_dice.seed = hash(_args.seed + _args.from)
-	Progress.file = "user://tien-do-khi.cfg"
-	SaveGame.file = "user://luu-khi.json"
-	PauseMenu.file_path = "user://lua-chon-khi.cfg"
+	Situations.own_files("khi-%s-%s" % [_args.from.replace(":", "-"), _args.seed])
 	Lens.pace.filming = true
 	SaveGame.clear()
 	_go()
@@ -38,7 +36,7 @@ func _initialize() -> void:
 func _go() -> void:
 	Situations.open(self, _args.from)
 	await _rest(12)
-	if not _args.from.get_slice(":", 0) in ["start", "puzzles", "none", "puzzle", "drill"] and current_scene is FirstMinutes:
+	if not _args.from.get_slice(":", 0) in ["boot", "start", "puzzles", "none", "puzzle", "drill"] and current_scene is FirstMinutes:
 		(current_scene as FirstMinutes)._hud.chosen.emit("resume")
 	for i in int(_args.steps):
 		_act()
@@ -48,6 +46,7 @@ func _go() -> void:
 			_check(1.0 / 24.0 * Engine.time_scale)
 	print("quậy xong %s seed %s: %d lỗi, đã qua %s" % [_args.from, _args.seed, _found.size(), _seen_places])
 	print("NÚT %s" % "|".join(_pressed.keys()))
+	Situations.drop_files()
 	quit(1 if not _found.is_empty() else 0)
 
 

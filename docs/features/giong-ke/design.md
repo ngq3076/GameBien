@@ -56,6 +56,29 @@ Bốn trang còn lại (một mùa, xem trước, máu và Bầy Mút, đội h�
 
 Vào game ở bản 5.2.6: 349 trên 734 câu đã viết lại. Câu mẫu nằm ở [Từng màn](../nuoi-dan/man-hinh.md#câu-mẫu).
 
+## Tiếng Anh
+
+Từ 5.2.13 (D-103). Cùng một kẻ đang nhìn xuống, cùng luật viết, nhưng là câu viết lại chứ không phải câu dịch từng chữ.
+
+- Câu ngắn, không "you", không "please", không dấu chấm than. Lệnh là động từ trần: "Lead the brood to the Nest."
+- Mỗi thứ một tên. Bảng dưới là bộ từ, đừng đổi tên cho hay.
+- Đếm thì phải đúng số ít số nhiều. Trong file chữ viết `{n:season|seasons}`, máy tự chọn.
+- Câu tiếng Anh hay dài hơn. Tràn khung thì cắt chữ, không thu nhỏ chữ.
+
+| Tiếng Việt | Tiếng Anh | | Tiếng Việt | Tiếng Anh |
+| --- | --- | --- | --- | --- |
+| đàn | swarm | | Kẻ Nuốt | the Swallower |
+| nhóm | brood | | Bầy Mút | Leech Pack |
+| đầu đàn | leader | | Tổ, Khe Đá | the Nest, Rock Cleft |
+| con | kin | | Cửa Vực | Abyss Gate |
+| thân, dạng | body, form | | Trườn, Vòm, Lướt | Crawler, Dome, Glider |
+| lột xác | molt | | Rễ Xương, Hàm Cát | Bone Root, Sand Maw |
+| mùa | season | | Mai Đá, Hoa Nọc | Stone Shell, Venom Bloom |
+| chuyến nuôi | journey | | Mũi Lao | Lance Fin |
+| mồi | food, morsel | | lý trí của đàn | nerve |
+
+Chữ nằm ở `game/data/text_en.json`, tên riêng ở `game/data/names_en.json`. Thêm hay sửa câu nào thì sửa cả hai tiếng, `game/tests/test_tongue.gd` bắt nếu thiếu.
+
 ## Đàn nói bằng giác quan của mình
 
 Cho tới bậc 3, đàn chưa có giác quan riêng nên chỉ nói được vài chữ. Chọn giác quan nào thì từ đó cả lời kể, báo cáo mùa và tên nút đổi theo.
@@ -153,6 +176,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 
 ## History
 
+- 2026-12-27: có tiếng Anh, bộ từ và luật viết riêng (D-103). Bản 5.2.13.
 - 2026-12-26: một giọng u tối biển sâu cho mọi chữ, thay cho giọng người ngồi cạnh nói chuyện (D-071). Chưa vào game.
 - 2026-12-27: dòng máy cho lúc đàn đủ 5 con. Bản 5.2.11.
 - 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2.

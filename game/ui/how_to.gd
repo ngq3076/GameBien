@@ -65,6 +65,12 @@ func _ready() -> void:
 	foot.add_child(leave)
 
 
+## Hình chụp trong game nên có chữ. Tiếng khác có hình riêng thì lấy hình đó, hình không chữ thì dùng chung.
+static func picture_of(number: int) -> String:
+	var own := (PICTURE % number).replace(".webp", "_%s.webp" % Tongue.now())
+	return own if ResourceLoader.exists(own) else PICTURE % number
+
+
 func open() -> void:
 	page = 0
 	visible = true
@@ -86,7 +92,7 @@ func _show() -> void:
 	var name_ := "page_%d" % (page + 1)
 	_title.text = Words.of("how_to", name_ + "_title")
 	_lines.text = Words.of("how_to", name_)
-	_picture.texture = load(PICTURE % (page + 1)) if ResourceLoader.exists(PICTURE % (page + 1)) else null
+	_picture.texture = load(picture_of(page + 1))
 	_count.text = "%d / %d" % [page + 1, PAGES]
 	_back.disabled = page == 0
 	_next.disabled = page == PAGES - 1
