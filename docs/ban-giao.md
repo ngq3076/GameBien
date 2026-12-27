@@ -2,7 +2,7 @@
 
 Đang ở mốc nào thì xem [Lộ trình](lo-trinh.md). Trang này ghi việc đang dở, lý do và chỗ dễ vấp.
 
-**Cập nhật ngày 26/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
+**Cập nhật ngày 27/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
 
 **Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới nằm ở https://github.com/ngq3076/GameBien, hoặc trong `GameBien.zip` cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
 
@@ -21,6 +21,14 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Ba chỗ [còn hở](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game): lối quay về của đội trinh sát hơi yếu, mô hình chưa có trận trùm, chưa có bước lên bậc 4. Thêm một chỗ của truyện: Lưỡi Hái nằm sẵn ở I1 chứ không lần tới cửa tổ nữa.
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
+
+## 5.2.11, vì sao đàn dừng ở 5 con
+
+Nguyên văn: "thuật toán sinh chỗ này k cần sửa mà cần 1 lời dẫn tại sao vùng nước này chỉ sinh ra tối đa 5 con". Duyệt cả hai lần ngày 27/12/2026. D-095.
+
+- Lời ở `guide.full`, `guide.full_eat`, `machine.full`. Luật nói ở `ui/guide.gd`, hàm `_why_full`, câu nào nói rồi thì nhớ trong `told` và lưu theo ván.
+- Đừng viết "vùng nước này chỉ nuôi được 5 con": về tổ xong, ba nhóm cùng lớn ngay trong Vùng 1. Lý do đúng là cùng một thân thì tranh cùng một thứ mồi.
+- "M7" trong dòng máy ghi là tên cố định, không phải số mùa.
 
 ## 5.2.10, bốn chỗ sau khi chơi thử 5.2.9
 

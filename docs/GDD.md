@@ -307,7 +307,7 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.14 (2026-12-27):** lý do đàn dừng ở 5 con và lời dẫn cho nó ở năm phút đầu. D-095. Thuật toán mồi không đổi.
+**0.14 (2026-12-27):** lý do đàn dừng ở 5 con và lời dẫn cho nó ở năm phút đầu. D-095. Thuật toán mồi không đổi. Duyệt cả hai lần, vào game ở 5.2.11.
 
 **0.13 (2026-12-27):** luật đủ 5 con thì ngừng sinh mồi chỉ áp cho Vùng 1. D-094. Game không đổi.
 

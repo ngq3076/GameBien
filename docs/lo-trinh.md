@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2.10: mồi theo số quân còn thiếu, cách xếp quân mới, nút tốc độ, Kẻ Nuốt trồi lên rồi mắc kẹt. Luật [Cả đàn qua tầng](features/ca-dan/design.md) và phiếu bản bốn của [Vùng 2](features/ban-do/vung-2.md) đã duyệt cả hai lần (D-088). Đang DỪNG theo lời người thiết kế: chưa vẽ Vùng 2. Kế tiếp là 5.3.1, chỉ bắt đầu khi người thiết kế bảo đi tiếp.**
+**Vừa xong 5.2.11: lời dẫn vì sao đàn dừng ở 5 con ở năm phút đầu. Luật [Cả đàn qua tầng](features/ca-dan/design.md) và phiếu bản bốn của [Vùng 2](features/ban-do/vung-2.md) đã duyệt cả hai lần (D-088). Đang DỪNG theo lời người thiết kế: chưa vẽ Vùng 2. Kế tiếp là 5.3.1, chỉ bắt đầu khi người thiết kế bảo đi tiếp.**
 
 Làm gì cũng đọc [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) trước.
 
@@ -17,6 +17,7 @@ Làm gì cũng đọc [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) 
 - **5.2.7:** đứng chỗ nào hứng đòn đó, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, tổ giữ năm dạng, có bài học xếp quân (D-072 tới D-075).
 - **5.2.8:** map hết bị phủ màng xanh trên card thật (L-029), tông u tối như bản 5.2.5, vũng sáng giữa vách đá chìm (D-078).
 - **5.2.9:** năm mức đồ họa cộng Theo máy và Tự chọn, mức Rất cao đẹp hẳn lên. Từ đây map nào cũng phải thiết kế đủ mọi mức, xem [Mức đồ họa](features/do-hoa/design.md) (D-079).
+- **5.2.11:** năm phút đầu nói vì sao đàn dừng ở 5 con dù mồi vẫn mọc, kèm một dòng máy ghi (D-095). Thuật toán mồi không đổi.
 - **5.2.10:** bốn chỗ sau khi người thiết kế chơi thử 5.2.9. Nhóm dừng ở 5 con và biển ngừng sinh mồi, bấm hàng rồi bấm quân, nút x1 tới x3, Kẻ Nuốt mắc bụng ở miệng hố (D-090 tới D-093, L-030 tới L-032).
 - Luồng chơi ở [Nuôi đàn](features/nuoi-dan/design.md) và [Từng màn](features/nuoi-dan/man-hinh.md), năm quyết định D-056 tới D-060 trong [GDD](GDD.md#quyết-định-decisions).
 - Máy đóng vai người mới chơi hết chừng 13 phút mà không phải đoán chỗ nào. Đó là máy, chưa phải người. Người chơi có hiểu và thấy vui không thì chỉ người lạ mới trả lời được.
@@ -70,6 +71,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.3.0 Phiếu bản ba và đường qua màn Vùng 2 | nháp 12 | Bản ba của map: ba tầng, 86 ô, cửa riêng bắt phải dùng chiêu, 71 tới 80 mùa một nhóm, ít nhất bốn cách giải mỗi tầng, đều do [phép tính](features/ban-do/toan-map.md) chứng minh (D-080). Người thiết kế góp ý: cả đàn phải đi cùng, xem 5.3.0b | |
 | ✓ | 5.3.0b Luật cả đàn và phiếu bản bốn | nháp 12 | Luật [Cả đàn qua tầng](features/ca-dan/design.md), ba tầng 26, 34, 41 ô, trang đi thử, máy soát. Duyệt cả hai lần (D-082 tới D-088), xếp [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) (D-089). Chưa đụng tới game nên không có tag | |
 | ✓ | 5.2.10 Bốn chỗ sau chơi thử | 87 | Mồi theo số còn thiếu, cách xếp quân, nút tốc độ, Kẻ Nuốt mắc kẹt (D-090 tới D-093). Chỉ đụng bốn chỗ này | `ban-5.2.10` |
+| ✓ | 5.2.11 Vì sao dừng ở 5 con | 88 | Hai câu dẫn và một dòng máy ghi ở năm phút đầu (D-095). Không đụng thuật toán mồi | `ban-5.2.11` |
 | ○ | 5.3.1 Hình Vùng 2, **đợi người thiết kế bảo đi tiếp** | nháp 12 | Nén file html trước. Vẽ thử cả vùng và năm dạng bậc 4, đủ mọi mức đồ họa, duyệt rồi mới dựng (D-062, D-079) | |
 | ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Trước đó phải giải [chỗ hở của đội trinh sát](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game). Cả đàn, trinh sát, mẫu gen, cửa riêng, chỉ số trên đường vào game, so với mô hình lệch 0, `dan_kiem.js` vào `kiem_tra.py` | |
 | ○ | 5.3.3 Tầng 3 và bậc 4 | nháp 12 | Chỗ nấp cạnh trùm, bước lên bậc 4 (vào mô hình trước), bảng số bậc 4 | |
@@ -144,6 +146,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `thu/toi` | Tông tối của map, gộp ảnh nền | `ban-5.2.7` | Đã nhập vào `main` ở mốc 5.2.8 |
 | `thu/may-yeu` | Năm mức đồ họa, bảng chỉnh, mức Rất cao | `ban-5.2.8` | Đã nhập vào `main` ở mốc 5.2.9 |
 | `thu/bon-cho` | Bốn chỗ của 5.2.10, bản gần thật để duyệt lần hai | `ban-5.2.9` | Đã nhập vào `main` ở mốc 5.2.10 |
+| `thu/du-nam-con` | Lời dẫn vì sao đàn dừng ở 5 con, bản gần thật để duyệt lần hai | `ban-5.2.10` | Đã nhập vào `main` ở mốc 5.2.11 |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết

@@ -1,6 +1,6 @@
 # Năm phút đầu
 
-**Status:** implemented · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** implemented · **Updated:** 2026-12-27 · [GDD](../../GDD.md)
 
 > Bản 5.2 đổi cảnh cuối và sáu chỗ cho rõ. Vì sao đổi thì xem [Nuôi đàn](../nuoi-dan/design.md).
 
@@ -110,6 +110,7 @@ Màn `main.tscn`.
 
 ## History
 
+- 2026-12-27: nói vì sao đàn dừng ở 5 con dù mồi vẫn mọc (D-095). Bản 5.2.11.
 - 2026-12-25: Kẻ Nuốt chắn cửa chứ không đánh tan đàn, và sáu chỗ chỉnh cho rõ. Bản 5.2.
 - 2026-12-24: phải có 3 con mới vào được Khe Đá, để chặng sau có đàn thật mà nuôi.
 - 2026-12-24: thêm người dẫn đường. Trước đó lời nhắc chữ nhỏ, đứng yên 8 giây mới hiện, và rê chuột là không hiện nữa.

@@ -1,6 +1,6 @@
 # Giọng kể và nhật ký máy
 
-**Status:** in progress · **Updated:** 2026-12-26 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-27 · [GDD](../../GDD.md)
 
 Game có bốn giọng, và người chơi phân biệt được ngay ai đang nói:
 
@@ -154,6 +154,7 @@ Bản 1 có giọng "chưa có giác quan" và năm dòng máy. Bản 6 viết �
 ## History
 
 - 2026-12-26: một giọng u tối biển sâu cho mọi chữ, thay cho giọng người ngồi cạnh nói chuyện (D-071). Chưa vào game.
+- 2026-12-27: dòng máy cho lúc đàn đủ 5 con. Bản 5.2.11.
 - 2026-12-25: mỗi lúc một giọng, mục tiêu nói kèm lý do, Gợi ý nói định làm gì trước. Bản 5.2.
 - 2026-12-24: Gợi ý biết nuôi đàn, hướng dẫn chơi thêm trang về thân, phái và đội hình.
 - 2026-12-24: thêm người dẫn đường, vì người thiết kế chơi thử và lúc đầu không biết nên làm gì.
