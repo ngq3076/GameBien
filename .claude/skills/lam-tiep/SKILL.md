@@ -33,7 +33,7 @@ Nói một câu cho người thiết kế biết việc này sẽ ra cái gì.
 - Phần Chờ duyệt trong `docs/GDD.md`. Mục nào việc này đụng tới mà chưa chốt thì hỏi chốt luôn.
 - Phần code trong `game/` mà việc này đụng vào.
 
-Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được duyệt thì ghi vào `design.md`, làm bản thử, đợi duyệt lần hai rồi mới viết code.
+Sổ thiết kế thiếu số hay thiếu luật thì đề xuất một phương án kèm lý do, hỏi gọn trong một lần. Được duyệt thì ghi vào `design.md` rồi viết code luôn tới lúc giao, không xin duyệt thêm (D-096).
 
 ## 3. Nhận việc
 

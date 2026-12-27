@@ -82,7 +82,7 @@ Hai việc lặt vặt không chặn đường chính: cài công cụ trên má
 
 ## Mỗi khi xong một mốc
 
-0. Mốc có đổi hình thì hình đã được người thiết kế duyệt từ trước (D-062).
+0. Đề xuất đã được duyệt một lần, có đổi hình thì duyệt kèm ảnh tĩnh (D-062, D-096).
 1. `python tools/kiem_tra.py` báo 0 hỏng. Có phần nhìn thấy được thì qua `soi-game` và `python tools/dong_goi.py`.
 2. Ở trang này: đổi dấu của mốc vừa xong, dời ▶, sửa mục Đang ở đây. Cập nhật [Bàn giao](ban-giao.md).
 3. Commit, tên bắt đầu bằng tên mốc, rồi `git tag -a <dấu mốc> -m "<ra được gì>"`.

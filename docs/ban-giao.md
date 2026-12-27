@@ -11,6 +11,10 @@ Expand-Archive ..\GameBien.zip .. -Force
 python tools\don_dep.py
 ```
 
+## Quy trình duyệt mới, từ 27/12/2026
+
+Mỗi việc duyệt **một lần** rồi làm tới lúc giao. Không quay phim, không dựng trang duyệt riêng (D-096). Chi tiết ở [Bậc 1](../CLAUDE.md#bậc-1-tự-tìm-cách-nêu-duyệt-một-lần-rồi-làm-tới-lúc-giao).
+
 ## Đang dừng: xong 5.3.0b, chưa bắt đầu 5.3.1
 
 Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sửa, cũng chưa phác thảo gì thêm**. Vì vậy chưa vẽ Vùng 2. Đợi người thiết kế bảo đi tiếp rồi mới mở 5.3.1.

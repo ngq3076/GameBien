@@ -12,8 +12,8 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 
 | Bậc | Khi | Phải | Nhà của luật |
 |---|---|---|---|
-| **1** | Mọi việc | **Tự tìm cách, nêu, bàn, duyệt lần một, ghi quy tắc, thiết kế, duyệt lần hai, rồi mới sửa** (D-081) | [Bậc 1](#bậc-1-tự-tìm-cách-nêu-bàn-duyệt-rồi-mới-sửa) |
-| **2** | Đổi thứ nhìn thấy trên màn hình | Đưa hình xem, được gật đầu rồi mới làm (D-062) | [Bậc 2](#bậc-2-hình-thì-duyệt-trước-làm-sau) |
+| **1** | Mọi việc | **Tự tìm cách, nêu, duyệt một lần, rồi làm thẳng tới lúc giao** (D-096, thay phần hai lần duyệt của D-081) | [Bậc 1](#bậc-1-tự-tìm-cách-nêu-duyệt-một-lần-rồi-làm-tới-lúc-giao) |
+| **2** | Đổi thứ nhìn thấy trên màn hình | Đưa **ảnh tĩnh** xem ngay trong lần duyệt đó, được gật đầu rồi mới làm (D-062, D-096) | [Bậc 2](#bậc-2-hình-thì-duyệt-trước-làm-sau) |
 | **3** | Đụng tới điều đã chốt | Không làm trái một quyết định đã chốt mà chưa hỏi | [GDD](docs/GDD.md#quyết-định-decisions) |
 | **4** | Map từ Vùng 2, hay việc nào có nhiều nhóm cùng đi | Đủ luật **cả đàn qua tầng**: đi chung, giúp nhau tốn lượt, mẫu gen, nuôi lại, trinh sát, mùi nước, chỗ nấp cạnh trùm (D-082 tới D-086, D-088). Vùng 1 giữ nguyên | [ca-dan](docs/features/ca-dan/design.md) |
 | **5** | Làm map hay màn mới | Theo đúng [thứ tự làm một map](docs/features/ban-do/design.md#thứ-tự-làm-một-map): **phiếu tối giản** trước (D-070), tách chỗ ở và lối qua (D-068), đủ **mười luật map** (D-087), **sáu chỉ số** đều có việc trên đường đi (D-067) | [ban-do](docs/features/ban-do/design.md#luật-cho-mọi-map-từ-vùng-2), [thu-linh](docs/features/thu-linh/design.md#làm-map-mới-thì-điền-bảng-này) |
@@ -23,31 +23,34 @@ Game nuôi quần xã dưới biển, chơi theo lượt, nhìn từ trên. Godo
 
 Bậc 4 tới 8 xếp theo thứ tự làm: sai ở bậc trên thì mọi thứ ở bậc dưới phải làm lại. Thêm luật mới thì đặt nó vào đúng một bậc ở bảng này, luật chi tiết ghi ở nhà của nó.
 
-## Bậc 1: tự tìm cách, nêu, bàn, duyệt, rồi mới sửa
+## Bậc 1: tự tìm cách, nêu, duyệt một lần, rồi làm tới lúc giao
 
-Người thiết kế khóa quy trình này ngày 26/12/2026 (D-081). Áp cho **mọi việc**: luật chơi, map, hình, lời, code.
+Người thiết kế khóa quy trình ngày 26/12/2026 (D-081), rồi bảo rút gọn ngày 27/12/2026 vì duyệt hai lần mất thời gian và quay phim tốn token (D-096). Áp cho **mọi việc**: luật chơi, map, hình, lời, code.
 
-1. **Tự tìm cách.** Tự soi hết lỗ hổng, câu hỏi mâu thuẫn, tình huống xấu, rồi tự nghĩ cách tối ưu. Thử được bằng máy thì thử. Không đẩy câu hỏi sang người thiết kế khi mình tự nghĩ được.
-2. **Nêu.** Gửi bản phân tích: hiểu ý người thiết kế ra sao, lỗ nào, cách lấp nào, chỗ nào mình muốn sửa khác đi và vì sao.
-3. **Bàn.** Người thiết kế góp ý thì sửa bản phân tích rồi gửi lại. Chưa sửa gì trong thiết kế hay game.
-4. **Duyệt lần một, rồi cập nhật quy tắc.** Được duyệt mới ghi vào `docs/`.
-5. **Thiết kế, rồi đợi duyệt lần hai.** Làm phiếu, bản vẽ, bản thử theo quy tắc vừa ghi, đưa xem.
-6. **Duyệt lần hai mới sửa game.**
+1. **Tự tìm cách.** Tự soi hết lỗ hổng, câu hỏi mâu thuẫn, tình huống xấu, rồi tự nghĩ cách tối ưu. Thử được bằng máy thì thử. Không đẩy câu hỏi sang người thiết kế khi mình tự nghĩ được. **Lời hay luật mới thì đối chiếu với các chặng sau ngay ở bước này**, để làm rồi khỏi phải đổi.
+2. **Nêu, đủ để duyệt một lần là xong.** Gửi thẳng trong tin nhắn: đổi gì, vì sao, câu chữ thật hay con số thật, việc có hình thì kèm ảnh. Có nhiều cách thì nói nên chọn cách nào.
+3. **Duyệt một lần.** Người thiết kế góp ý thì sửa đề xuất rồi gửi lại. Chưa duyệt thì chưa sửa thiết kế hay game. Im lặng không phải là duyệt.
+4. **Làm thẳng tới lúc giao:** ghi quy tắc vào `docs/`, làm, thử, kiểm, giao. Không dừng lại xin duyệt nữa.
+5. **Báo khi giao:** có gì mới, và chỗ nào khác với đề xuất đã duyệt.
 
-Im lặng không phải là duyệt. Trong lúc đợi thì được phân tích, tính thử, vẽ nháp ở chỗ riêng, trừ khi người thiết kế bảo dừng hẳn. Lời giao "tự làm đi" ngày trước không thay được hai lần duyệt này. Sửa lỗi cho game chạy lại đúng như bản đã duyệt thì không phải hỏi.
+**Chỉ hỏi lại giữa chừng khi** làm rồi mới thấy phải đổi luật, đổi con số, đổi hình hẳn khác với điều đã duyệt, hoặc bước đó không lùi lại được. Đổi vài chữ mà ý không đổi thì cứ làm rồi báo lúc giao.
+
+**Không cần duyệt:** sửa lỗi cho game chạy đúng như bản đã duyệt, lỗi chính tả, tài liệu, công cụ kiểm, tối ưu mà người chơi không thấy khác.
+
+Người thiết kế đã bảo dừng việc nào thì việc đó vẫn dừng tới khi được bảo đi tiếp.
 
 ## Bậc 2: hình thì duyệt trước, làm sau
 
-Người thiết kế dặn ngày 26/12/2026 (D-062). Áp cả khi được giao "tự làm đi".
+Người thiết kế dặn ngày 26/12/2026 (D-062). Áp cả khi được giao "tự làm đi". Đây là một phần của lần duyệt ở Bậc 1, **không phải thêm một lần nữa**.
 
-Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình cho người thiết kế xem và đợi gật đầu, rồi mới sửa game**. Tính cả màu, ánh sáng, shader, hiệu ứng, chuyển động, sinh vật, bản đồ, bố cục màn, nút, cỡ chữ.
+Việc nào làm đổi thứ nhìn thấy trên màn hình thì **đưa hình cho người thiết kế xem và đợi gật đầu, rồi mới sửa game**. Tính cả màu, ánh sáng, shader, hiệu ứng, chuyển động, sinh vật, bản đồ, bố cục màn, nút, cỡ chữ. Thêm một câu vào khung lời dẫn có sẵn là đổi lời, không phải đổi hình: gửi câu chữ là đủ.
 
-1. Nói một câu: định đổi gì, vì sao.
-2. Vẽ thử ở một nhánh hay bản nháp riêng, đủ để chụp. Chưa sửa bản chính, chưa viết test, chưa chụp lại hình hướng dẫn, chưa đóng gói.
-3. Đưa ảnh cũ và mới cạnh nhau, chụp trong game thật. Có hai ba cách thì đưa cả và nói nên chọn cách nào. Thứ chuyển động thì đưa đoạn phim ngắn hoặc vài ảnh liền nhau.
-4. Người thiết kế duyệt thì mới làm cho xong. Chê thì sửa bản nháp rồi đưa xem lại.
+1. Vẽ thử ở nhánh hay bản nháp riêng, đủ để chụp. Chưa sửa bản chính, chưa viết test, chưa đóng gói.
+2. Đưa **một tới ba ảnh tĩnh**, ảnh cũ và mới cạnh nhau. Gửi thẳng vào tin nhắn, không dựng trang riêng.
+3. Thứ chuyển động thì đưa hai tới bốn ảnh liền nhau. **Không quay phim**, trừ khi người thiết kế xin.
+4. Được duyệt thì làm tới lúc giao theo Bậc 1. Chê thì sửa bản nháp rồi đưa xem lại.
 
-Trong lúc đợi thì làm việc khác không đụng tới hình. Sửa lỗi mà hình trở lại đúng như bản đã duyệt thì không phải hỏi.
+Trong lúc đợi thì làm việc khác không đụng tới hình.
 
 ## Mỗi thứ một nhà
 
@@ -75,7 +78,7 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 2. Đọc `design.md` của tính năng trước khi viết code. Thiếu số hay thiếu luật thì đề xuất rồi đợi duyệt theo Bậc 1, không tự điền.
    Việc có phần nhìn hay nghe thì mở thêm `docs/tai-nguyen.md`, nói cho người thiết kế biết kho có món nào hợp, rồi mới làm.
    Cần bất cứ thứ gì thì tìm nguồn mở trước, trong kho rồi trên mạng. Không có món hợp mới tự làm (người thiết kế dặn 2026-12-24). Lấy món nào thì xem giấy phép và ghi vào bảng Đã lấy ra dùng.
-3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`, vẫn đủ hai lần duyệt.
+3. Đổi luật, đổi số, đổi tên thì đi theo skill `doi-luat`, duyệt một lần như mọi việc.
 4. Chỉ nói "xong" khi đã chạy thật, đã xem ảnh chụp nếu có phần nhìn thấy được, và `python tools/kiem_tra.py` báo 0 hỏng.
    Trước khi giao bản cho người thiết kế thì chạy thêm `python tools/kiem_sau.py`, cũng phải 0 hỏng.
    Gặp lỗi thì đi đủ sáu bước ở `docs/kiem-thu.md`. Màn mới thì viết mục Tình huống xấu trước khi viết code.

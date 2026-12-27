@@ -15,17 +15,16 @@ grep -rn "tên luật hoặc con số" docs game backlog/tasks tools
 
 Nhà là đoạn mô tả luật đó trong `docs/features/<tên>/design.md`. Chỗ dùng gồm file dữ liệu chép từ đó, code, test, tính năng khác có nhắc tới, và việc chưa làm trên bảng.
 
-## 2. Nêu, rồi đợi duyệt lần một
+## 2. Nêu, rồi đợi duyệt
 
-Không quá 5 dòng: đổi gì thành gì, kéo theo những gì, có chỗ nào hại cho game không, trái với dòng nào trong bảng Quyết định, nằm ở bậc nào của mục Thứ tự ưu tiên trong `CLAUDE.md`. Chưa được duyệt thì chưa sửa gì, kể cả sổ thiết kế.
+Không quá 5 dòng: đổi gì thành gì, kéo theo những gì, có chỗ nào hại cho game không, trái với dòng nào trong bảng Quyết định, nằm ở bậc nào của mục Thứ tự ưu tiên trong `CLAUDE.md`. Kèm con số thật hay câu chữ thật, để duyệt một lần là đủ. Chưa được duyệt thì chưa sửa gì, kể cả sổ thiết kế.
 
 ## 3. Sửa theo thứ tự
 
-1. Được duyệt lần một: sửa `design.md` đúng đoạn đó, thêm một dòng vào History.
-2. Làm bản thử hay phiếu theo luật vừa ghi, đưa xem, rồi **dừng đợi duyệt lần hai**.
-3. Được duyệt lần hai mới sửa `game/data/*.json`, rồi code và test. Test đổi vì luật đổi, không phải để cho qua.
-4. Đổi tên thì sửa cột trái của `docs/tu-dien.md` và chữ hiện trên màn hình. Tên trong code giữ nguyên.
-5. Chưa sửa code ngay được thì đổi trạng thái tính năng thành `changed — code pending` ở cả `design.md` và `GDD.md`, rồi tạo việc.
+1. Được duyệt: sửa `design.md` đúng đoạn đó, thêm một dòng vào History.
+2. Sửa `game/data/*.json`, rồi code và test, làm thẳng tới lúc giao. Test đổi vì luật đổi, không phải để cho qua. Chỉ hỏi lại khi phải làm khác hẳn điều đã duyệt.
+3. Đổi tên thì sửa cột trái của `docs/tu-dien.md` và chữ hiện trên màn hình. Tên trong code giữ nguyên.
+4. Chưa sửa code ngay được thì đổi trạng thái tính năng thành `changed — code pending` ở cả `design.md` và `GDD.md`, rồi tạo việc.
 
 ## 4. Ghi quyết định
 

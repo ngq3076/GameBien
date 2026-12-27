@@ -132,15 +132,15 @@ Hai luật kéo ngược nhau thì sửa map cho tới khi đạt cả hai. Tron
 
 ## Thứ tự làm một map
 
-Áp cho mọi map và mọi tầng từ Vùng 2. Xong bước trên mới sang bước dưới. Hai chỗ có chữ **duyệt** thì dừng lại đợi.
+Áp cho mọi map và mọi tầng từ Vùng 2. Xong bước trên mới sang bước dưới. Hai chỗ có chữ **duyệt** thì dừng lại đợi: phiếu và hình là hai thứ khác nhau, mỗi thứ duyệt đúng một lần (D-096). Vẽ map tốn công nhất, nên phiếu phải chốt trước khi vẽ.
 
 1. **Đọc luật** [Cả đàn qua tầng](../ca-dan/design.md) và mười luật ở trên.
 2. **Dựng phiếu tối giản** (D-070): ngay ngắn, tách [chỗ ở và lối qua](#chỗ-ở-và-lối-qua) (D-068), chia khu, cửa riêng, có trùm thì bốc kiểu chỗ nấp. Máy tính đường trước, không vẽ gì ở bước này.
 3. **Máy soát phiếu:** luật 5 tới 10, đường êm cho mọi đội hình dạng, ít nhất bốn cách qua khác nhau, mốc Mùi nước.
 4. **Điền bảng [sáu chỉ số](../thu-linh/design.md#làm-map-mới-thì-điền-bảng-này)** (D-067): chỉ số nào cũng có việc, thân nào cũng có chặng giỏi và chặng kém.
 5. **Trang đi thử, đợi duyệt phiếu.**
-6. **Vẽ thử map thật, đợi duyệt hình** (D-062): hỗn loạn tự nhiên theo luật 1 tới 4, tông tối (D-078), nhìn ra địa hình (D-069), đủ mọi mức đồ họa (D-079).
-7. **Đưa vào game**, cho mô hình và game đi cùng đường, lệch 0 mới xong.
+6. **Vẽ thử map thật, đợi duyệt hình** bằng ảnh tĩnh (D-062): hỗn loạn tự nhiên theo luật 1 tới 4, tông tối (D-078), nhìn ra địa hình (D-069), đủ mọi mức đồ họa (D-079).
+7. **Đưa vào game**, không xin duyệt thêm. Cho mô hình và game đi cùng đường, lệch 0 mới xong.
 8. **Viết lời và màn hướng dẫn đầu map** theo [giọng kể](../giong-ke/design.md) (D-071): chỉ số ảnh hưởng đường đi ra sao, chọn đội trinh sát thế nào.
 9. **Kiểm đủ sáu cửa** ở [Kiểm thử](../../kiem-thu.md) rồi mới giao.
 
