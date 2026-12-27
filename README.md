@@ -1,8 +1,10 @@
-# Game Biển (tên tạm)
+# The Abyss
 
-Nuôi một con vi khuẩn thành quần xã có linh trí, rồi quyết định số phận của chúng.
+Game chiến thuật theo lượt dưới đáy biển, chơi bằng tiếng Việt hoặc tiếng Anh. Nuôi một con vi khuẩn thành quần xã có linh trí, rồi quyết định số phận của chúng.
 
 ## Chơi
+
+Chơi ngay trên trình duyệt: https://gamebien.vercel.app
 
 Bấm đúp `build/NamPhutDau.html`, game mở trong Chrome hoặc Edge. Không cần cài gì, không cần mạng.
 
@@ -18,6 +20,8 @@ Muốn xem lại các bản cũ: bảng dấu mốc trong [Lộ trình](docs/lo-
 2. Gõ: **làm tiếp**
 
 Lần đầu, Claude Code sẽ xem máy còn thiếu gì (Godot 4.8, Node, Python, Git), hỏi bạn rồi cài.
+
+Làm tiếp từ một máy mới, hoặc muốn biết dự án đang ở đâu: đọc [Bàn giao](docs/ban-giao.md). Đổi sang tài khoản Claude khác: đọc [Tài khoản mới](docs/tai-khoan-moi.md).
 
 ## Ba câu hay dùng
 

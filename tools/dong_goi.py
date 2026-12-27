@@ -54,7 +54,8 @@ engine = (WEB / "index.js").read_text(encoding="utf-8").replace("</script", "<\\
 
 page = """<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Năm phút đầu</title>
+<title>The Abyss</title>
+<meta name="description" content="The Abyss: chiến thuật theo lượt dưới đáy biển. Turn-based strategy on the sea floor.">
 <style>
 html,body{margin:0;height:100%;background:#02070b;overflow:hidden;color:#cfe6ea;font:16px/1.5 system-ui,sans-serif}
 canvas{display:block;position:absolute;inset:0;outline:none;touch-action:none}
@@ -64,9 +65,15 @@ canvas{display:block;position:absolute;inset:0;outline:none;touch-action:none}
 #fill{height:100%;width:0;background:#ffc26b;transition:width .25s}
 </style></head><body>
 <canvas id="canvas" tabindex="-1"></canvas>
-<div id="wait"><div id="say">Đang mở nước</div><div id="bar"><div id="fill"></div></div></div>
+<div id="wait"><div id="say"></div><div id="bar"><div id="fill"></div></div></div>
 /*DATA*/<script>/*ENGINE*/</script>
 <script>
+// Cùng thứ tiếng với game: đã chọn thì theo lựa chọn, chưa chọn thì theo trình duyệt
+const tongue = (() => { try { const kept = localStorage.getItem('the-abyss-lang'); if (kept) return kept; } catch (_) { /* trình duyệt chặn ghi nhớ */ } return /^vi/i.test(navigator.language) ? 'vi' : 'en'; })();
+const TOLD = /*TOLD*/;
+const told = TOLD[tongue] || TOLD.en;
+document.documentElement.lang = tongue;
+document.getElementById('say').textContent = told.wait;
 // Che cả màn bằng một lời báo, kèm một nút nếu có việc để làm. Trình duyệt và card hỏng kiểu gì cũng phải nói rõ cách qua.
 function tell(title, more, button, act) {
   const box = document.getElementById('wait') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wait' }));
@@ -80,7 +87,7 @@ const plainAlert = window.alert.bind(window);
 window.alert = (text) => {
   if (!/context lost/i.test(text)) return plainAlert(text);
   const lower = /dohoa=(3|4)/.test(location.hash) ? 4 : 3;   // số của Looks: 3 là Nhẹ, 4 là Rất nhẹ
-  tell('Card đồ họa vừa ngắt giữa chừng', 'Máy hết sức hoặc hết bộ nhớ hình. Game mở lại từ chỗ đã lưu gần nhất, với đồ họa nhẹ hơn. Muốn đổi lại thì vào Tạm dừng, chọn Đồ họa.', 'Mở lại ở mức nhẹ',
+  tell(told.lost, told.lost_more, told.lost_do,
     () => { location.hash = 'dohoa=' + lower; location.reload(); });
 };
 const PACKED = /*FILES*/;   // tên file và số byte sau khi nén
@@ -112,10 +119,10 @@ if (window.AudioWorklet) {
 }
 (async () => {
   try {
-    if (!window.WebGL2RenderingContext || !window.WebAssembly || !window.DecompressionStream) { say('Trình duyệt này cũ quá. Mở bằng Chrome hoặc Edge bản mới nhé.'); return; }
+    if (!window.WebGL2RenderingContext || !window.WebAssembly || !window.DecompressionStream) { say(told.old); return; }
     const probe = document.createElement('canvas').getContext('webgl2');
     if (!probe) {
-      tell('Trình duyệt chưa dùng được card đồ họa', 'Vào Cài đặt của trình duyệt, tìm chữ "đồ họa", bật mục dùng khả năng tăng tốc đồ họa khi có thể, rồi mở lại trình duyệt. Vẫn không được thì cập nhật trình điều khiển của card, hoặc thử Chrome, Edge, Firefox bản mới.');
+      tell(told.card, told.card_more);
       return;
     }
     const drop = probe.getExtension('WEBGL_lose_context'); if (drop) drop.loseContext();
@@ -124,10 +131,24 @@ if (window.AudioWorklet) {
     const engine = new Engine({ args: [], canvasResizePolicy: 2, executable: 'index', experimentalVK: true, fileSizes: SIZES, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
     await engine.startGame({ onProgress: (now, all) => { if (all) fill(0.4 + 0.5 * now / all); } });
     document.getElementById('wait').remove();
-  } catch (error) { say('Không mở được: ' + (error && error.message || error)); console.error(error); }
+  } catch (error) { say(told.failed + ' ' + (error && error.message || error)); console.error(error); }
 })();
 </script></body></html>
 """
+# Lời của trang, hiện trước khi game kịp mở nên không lấy từ data/text_*.json được
+told = {
+    "vi": {"wait": "Đang mở nước", "old": "Trình duyệt này cũ quá. Mở bằng Chrome hoặc Edge bản mới.", "failed": "Không mở được:",
+           "card": "Trình duyệt chưa dùng được card đồ họa",
+           "card_more": 'Vào Cài đặt của trình duyệt, tìm chữ "đồ họa", bật mục dùng khả năng tăng tốc đồ họa khi có thể, rồi mở lại trình duyệt. Vẫn không được thì cập nhật trình điều khiển của card, hoặc thử Chrome, Edge, Firefox bản mới.',
+           "lost": "Card đồ họa vừa ngắt giữa chừng", "lost_do": "Mở lại ở mức nhẹ",
+           "lost_more": "Máy hết sức hoặc hết bộ nhớ hình. Game mở lại từ chỗ đã lưu gần nhất, với đồ họa nhẹ hơn. Muốn đổi lại thì vào Tạm dừng, chọn Đồ họa."},
+    "en": {"wait": "The water is parting", "old": "This browser is too old. Open the game in a recent Chrome or Edge.", "failed": "The game could not open:",
+           "card": "The browser cannot reach the graphics card",
+           "card_more": 'Open the browser settings, search for "graphics", turn on graphics acceleration, then restart the browser. If that fails, update the graphics driver, or try a recent Chrome, Edge or Firefox.',
+           "lost": "The graphics card dropped out", "lost_do": "Reopen with lighter graphics",
+           "lost_more": "The machine ran out of strength or graphics memory. The game reopens from the last save with lighter graphics. To change it back, pause and choose Graphics."},
+}
+page = page.replace("/*TOLD*/", json.dumps(told, ensure_ascii=False))
 out = BUILD / f"{name}.html"
 data = b"".join(b'<script type="text/plain" id="' + n.encode() + b'">' + text + b"</script>\n" for n, (_, text) in files.items())
 page = page.replace("/*FILES*/", json.dumps({n: size for n, (size, _) in files.items()})).replace("/*SIZES*/", json.dumps(sizes)).replace("/*ENGINE*/", engine)

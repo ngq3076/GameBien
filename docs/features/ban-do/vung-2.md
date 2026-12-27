@@ -183,6 +183,16 @@ Chưa bắt đầu việc nào dưới đây. Đợi người thiết kế bảo
 4. Nối lại truyện: mục Vì sao phải rời Tổ cũ kể Lưỡi Hái lần theo mùi tới cửa tổ, còn luật mới thì nó nằm sẵn ở I1. Nêu cách nối rồi đợi duyệt.
 5. Đưa luật vào game, cho mô hình và game đi cùng đường rồi so từng mùa.
 
+## Ảnh phác bố cục
+
+Phác để nói luật "map thật hỗn loạn tự nhiên mà giữ đúng ô nối ô" (D-087). **Không phải hình đã duyệt**, và vẽ từ phiếu cũ 22, 30, 34 ô, trước bản bốn. Chỉ xem cách rải ô, uốn lối, đặt vách.
+
+![Tầng 1, bản tinh gọn và map thật](vung-2-phac-1.jpg)
+
+![Tầng 2 và tầng 3](vung-2-phac-2.jpg)
+
+Làm lại: vào `tools/mo_hinh_map/bo_cuc/`, chạy `python3 bo.py <tầng> <hạt>` rồi `python3 ve.py <tầng> <hạt>`. Cần numpy, scipy, Pillow và font Inter Bold trong máy. `map.json` là phiếu đã đổi sang dạng máy đọc, phải xuất lại từ `map-2-dan/` trước khi vẽ thử thật.
+
 ## Các bản trước
 
 - **Bản một,** 16 ô: quá đơn giản.

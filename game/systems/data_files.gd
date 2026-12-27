@@ -5,6 +5,9 @@ class_name DataFiles
 
 const FOLDER := "res://data"
 
+## Tên riêng ở thứ tiếng khác, đọc một lần cho mỗi thứ tiếng: {tiếng: {tên file: phần đè lên}}.
+static var _renamed: Dictionary[String, Dictionary] = {}
+
 
 ## Đọc một file, ví dụ read("seasons"). Lỗi thì trả về từ điển rỗng và in ra lý do.
 static func read(file_name: String) -> Dictionary:
@@ -12,7 +15,35 @@ static func read(file_name: String) -> Dictionary:
 	if not problem.is_empty():
 		push_error(problem)
 		return {}
-	return _parse(file_name).data
+	var found: Dictionary = _parse(file_name).data
+	_lay_over(found, _names_in(Tongue.now()).get(file_name, {}))
+	return found
+
+
+## Một mục lấy ở mọi thứ tiếng, để nhận ra chữ đã lưu từ lúc chơi bằng tiếng khác.
+static func in_every_tongue(file_name: String, key: String) -> Array:
+	return Tongue.ALL.map(func(tongue: String) -> Variant:
+		return _parse(file_name).data[key] if tongue == Tongue.HOME else _names_in(tongue)[file_name][key])
+
+
+static func _names_in(tongue: String) -> Dictionary:
+	if tongue == Tongue.HOME:
+		return {}
+	if not _renamed.has(tongue):
+		_renamed[tongue] = _parse("names_" + tongue).data
+	return _renamed[tongue]
+
+
+## Đè tên lên dữ liệu gốc. Danh sách có id (các ô của bản đồ) thì tìm theo id, còn lại thì thay cả mục.
+static func _lay_over(under: Dictionary, over: Dictionary) -> void:
+	for key: String in over:
+		if over[key] is Dictionary and under[key] is Dictionary:
+			_lay_over(under[key], over[key])
+		elif over[key] is Dictionary:
+			for one: Dictionary in under[key]:
+				_lay_over(one, over[key].get(one.id, {}))
+		else:
+			under[key] = over[key].duplicate() if over[key] is Array else over[key]
 
 
 static func names() -> PackedStringArray:

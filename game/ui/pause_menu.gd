@@ -7,6 +7,8 @@ signal replay
 signal left
 ## Bỏ chuyến nuôi thêm, về bảng đội.
 signal gave_up
+## Vừa đóng bảng, về lại màn bên dưới.
+signal closed
 
 const PLAIN := preload("res://art/fonts/BeVietnamPro-Regular.ttf")
 ## Phần tự kiểm đổi sang file khác để không đụng vào lựa chọn thật.
@@ -17,6 +19,8 @@ const LEVELS: Array[String] = ["off", "low", "middle", "loud"]
 
 ## Đặt trước khi vào cây: đang ở chuyến nuôi thêm thì có thêm nút bỏ chuyến.
 var can_quit_trip: bool = false
+## Đặt trước khi vào cây: màn vừa tải xong chỉ cần các lựa chọn, chưa có ván nào để tạm dừng.
+var only_settings: bool = false
 ## Màn đi từng mùa thì có thêm nút tốc độ cạnh nút Hướng dẫn, phím V.
 var with_tempo: bool = false:
 	set(value):
@@ -39,6 +43,8 @@ var _dim := ColorRect.new()
 var _gear := Button.new()
 var _help := Button.new()
 var _tempo := Button.new()
+## Nút tốc độ nằm trong bảng, chỉ có khi mở từ màn vừa tải xong.
+var _pace: Button
 var _book := HowTo.new()
 var _art := GraphicsSheet.new()
 var _buttons: Dictionary[String, Button] = {}
@@ -48,7 +54,7 @@ func _ready() -> void:
 	layer = 80
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load()
-	_dim.color = Color(0.0, 0.02, 0.035, 0.84)
+	_dim.color = Color(0.008, 0.027, 0.043, 1.0) if only_settings else Color(0.0, 0.02, 0.035, 0.84)
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim)
 	_box.set_anchors_preset(Control.PRESET_CENTER)
@@ -56,7 +62,7 @@ func _ready() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_box.add_theme_constant_override("separation", 7)
 	add_child(_box)
-	_box.add_child(_line(Words.of("screen", "menu"), 26, Color(0.95, 0.98, 1.0)))
+	_box.add_child(_line(Words.of("boot", "settings") if only_settings else Words.of("screen", "menu"), 26, Color(0.95, 0.98, 1.0)))
 	# Xếp hai cột, một cột thì dài quá màn hình
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -65,20 +71,13 @@ func _ready() -> void:
 	_box.add_child(grid)
 	for key in KEYS:
 		_buttons[key] = _button("", _toggle.bind(key), grid, 350.0)
+	if only_settings:
+		_pace = _button("", change_tempo, _box, 350.0)
 	_box.add_child(HSeparator.new())
-	_button(Words.of("screen", "resume"), toggle)
-	_button(Words.of("how_to", "title"), open_book)
-	_button(Words.of("screen", "again"), func() -> void:
-		toggle()
-		replay.emit())
-	if can_quit_trip:
-		_button(Words.of("screen", "quit_trip"), func() -> void:
-			toggle()
-			gave_up.emit())
-	_button(Words.of("screen", "home"), func() -> void:
-		toggle()
-		left.emit())
-	_box.add_child(_line(Words.of("screen", "keys"), 14, Color(0.66, 0.80, 0.82)))
+	if only_settings:
+		_button(Words.of("boot", "settings_done"), toggle)
+	else:
+		_ways_out()
 	_corner(_gear, "II", 50.0, 22.0, toggle)
 	_corner(_help, Words.of("how_to", "button"), 134.0, 78.0, open_book)
 	_corner(_tempo, Tempo.label(), 64.0, 216.0, change_tempo)
@@ -98,6 +97,22 @@ func _ready() -> void:
 		_buttons["clarity"].grab_focus())
 	_show(false)
 	_refresh()
+
+
+func _ways_out() -> void:
+	_button(Words.of("screen", "resume"), toggle)
+	_button(Words.of("how_to", "title"), open_book)
+	_button(Words.of("screen", "again"), func() -> void:
+		toggle()
+		replay.emit())
+	if can_quit_trip:
+		_button(Words.of("screen", "quit_trip"), func() -> void:
+			toggle()
+			gave_up.emit())
+	_button(Words.of("screen", "home"), func() -> void:
+		toggle()
+		left.emit())
+	_box.add_child(_line(Words.of("screen", "keys"), 14, Color(0.66, 0.80, 0.82)))
 
 
 ## Nút nhỏ ở góc trên bên phải, cách mép phải một khoảng.
@@ -125,6 +140,7 @@ func open_book() -> void:
 func change_tempo() -> void:
 	Tempo.next()
 	_tempo.text = Tempo.label()
+	_refresh()
 	_save()
 
 
@@ -133,6 +149,8 @@ func toggle() -> void:
 	get_tree().paused = _box.visible
 	if _box.visible:
 		_buttons["guide"].grab_focus()
+	else:
+		closed.emit()
 
 
 ## Rời cửa sổ giữa trận thì tự dừng, khỏi bị đánh lúc không nhìn.
@@ -144,8 +162,8 @@ func hold() -> void:
 func _show(on: bool) -> void:
 	_box.visible = on
 	_dim.visible = on
-	_gear.visible = not on
-	_help.visible = not on
+	_gear.visible = not on and not only_settings
+	_help.visible = not on and not only_settings
 	_tempo.visible = with_tempo and not on
 
 
@@ -186,6 +204,8 @@ func _toggle(key: String) -> void:
 func _refresh() -> void:
 	for key in KEYS:
 		_buttons[key].text = "%s: %s" % [Words.of("screen", key), Words.of("graphics", Looks.NAMES[clarity]) if key == "clarity" else Words.of("screen", _state_of(key))]
+	if _pace != null:
+		_pace.text = "%s: %s" % [Words.of("boot", "settings_tempo"), Tempo.label()]
 	Lens.pace.choice = clarity
 	changed.emit()
 

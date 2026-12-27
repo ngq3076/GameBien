@@ -58,6 +58,8 @@ Trong lúc đợi thì làm việc khác không đụng tới hình.
 |---|---|
 | **Đang ở mốc nào, mốc kế là gì, nhánh phụ nào đang mở. Đọc đầu tiên** | `docs/lo-trinh.md` |
 | **Việc đang dở tới đâu, vì sao chọn vậy, chỗ dễ vấp. Đọc thứ hai** | `docs/ban-giao.md` |
+| **Mới tiếp nhận dự án, hay đổi sang tài khoản Claude khác** | `docs/tai-khoan-moi.md` |
+| **Người thiết kế muốn làm việc thế nào, đã chê gì, đã từ chối gì.** Đọc trước khi đề xuất | `docs/nguoi-thiet-ke.md` |
 | Luật chơi và con số | `docs/features/<tên>/design.md`, bản chép cho máy đọc ở `game/data/*.json` |
 | Game là gì, bản đầu gồm gì, trạng thái từng tính năng, quyết định đã chốt | `docs/GDD.md` |
 | Thứ để dành cho chương sau | `docs/kho.md` |
@@ -98,6 +100,7 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 - Thêm skill, addon, thư viện hay công cụ mới.
 - Xóa thứ không phải mình vừa tạo trong phiên này.
 - Đưa code hay hình lên mạng.
+- Cập nhật bản web. Chỉ làm khi người thiết kế bảo, giao bản mới thì không tự đẩy theo (D-101, [cách làm](docs/lo-trinh.md#bản-chơi-trên-web)).
 
 ## Code
 

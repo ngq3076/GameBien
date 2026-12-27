@@ -2,14 +2,52 @@
 
 Đang ở mốc nào thì xem [Lộ trình](lo-trinh.md). Trang này ghi việc đang dở, lý do và chỗ dễ vấp.
 
-**Cập nhật ngày 27/12/2026.** Người thiết kế bảo làm tiếp theo lộ trình, commit sau mỗi mốc lớn, ý mới thì bàn rồi rẽ nhánh phụ.
+**Cập nhật ngày 27/12/2026, ở bản 5.2.13.** Chỉ cần kho GitHub này là làm tiếp được, không cần máy nào khác.
 
-**Không thấy `docs/lo-trinh.md` ở máy mình?** Đó còn là bản cũ. Bản mới nằm ở https://github.com/ngq3076/GameBien, hoặc trong `GameBien.zip` cạnh thư mục. Mở PowerShell ở thư mục dự án, chạy hai lệnh dưới, xong thì `git status` phải sạch:
+Vừa đổi sang tài khoản Claude khác thì đọc [Tài khoản mới](tai-khoan-moi.md) trước, trong đó có câu mở đầu, kết nối cần nối lại và toàn bộ file. Trước khi đề xuất gì thì đọc [Người thiết kế](nguoi-thiet-ke.md).
+
+## Tình trạng trong một phút
+
+| | |
+|---|---|
+| Game | **The Abyss**, chiến thuật theo lượt dưới đáy biển, tiếng Việt và tiếng Anh |
+| Bản mới nhất | **5.2.13**. Chơi ngay ở https://gamebien.vercel.app |
+| Chơi được gì | Trọn Vùng 1: năm phút đầu, ba chuyến nuôi, năm dạng, trận Kẻ Nuốt. Thêm ba thế cờ và buổi tập đánh |
+| Kế tiếp | **5.3.1, hình Vùng 2. Đang dừng**, chỉ làm khi người thiết kế bảo đi tiếp |
+| Đang chờ | Người thiết kế chơi và góp ý từ 5.2.6 tới 5.2.13. Cổng Bản 3 và cổng Bản 4 cần người thật. Câu hỏi ở [Chờ người thiết kế quyết](lo-trinh.md#chờ-người-thiết-kế-quyết) |
+| Số kế tiếp | Quyết định D-104, lỗi L-035, việc 91 |
+
+## Bắt đầu từ GitHub trên một máy mới
+
+1. `git clone https://github.com/ngq3076/GameBien.git`. Bản 5.2.13 nằm ở nhánh `claude/project-thread-94qyou` (PR 2) cho tới khi được nhập vào `main`. PR đó gộp sẵn PR 1. Trước khi làm thì xem PR đã nhập chưa, rồi rẽ nhánh từ `main` mới nhất.
+2. Đọc theo thứ tự: [CLAUDE.md](../CLAUDE.md), [Lộ trình](lo-trinh.md), trang này, [Kiểm thử](kiem-thu.md). Việc đụng tính năng nào thì đọc `design.md` của nó. Không cần quét cả dự án.
+3. Cài Godot 4.8 bản thường và bộ mẫu xuất Web, cả hai ở github.com/godotengine/godot-builds. Đặt `GODOT_BIN` trỏ tới file chạy Godot. Cần thêm Python 3 với Pillow và numpy, Node với Playwright, và `npm i backlog.md`.
+4. Mở dự án một lần cho Godot dựng hình: `$GODOT_BIN --headless --path game --import`.
+5. Chạy ba lệnh dưới. Đúng thì cả hai bộ kiểm báo 0 hỏng, và file chơi nặng chừng 24,7 MB.
 
 ```
-Expand-Archive ..\GameBien.zip .. -Force
-python tools\don_dep.py
+python3 tools/kiem_tra.py                                  # chừng 5 phút, chạy trước mỗi commit
+CHROMIUM=<file chạy Chromium> python3 tools/kiem_sau.py 2  # chừng 10 phút, chạy trước mỗi lần giao
+python3 tools/dong_goi.py                                  # ra build/NamPhutDau.html
 ```
+
+Trên Windows thì gõ khác, xem [Trên laptop cũ](tai-khoan-moi.md#trên-laptop-cũ). Đừng chạy hai bộ kiểm cùng lúc. Làm việc bằng Claude Code thì mở thư mục rồi gõ **làm tiếp**.
+
+## Thứ không nằm trên GitHub
+
+Thiếu những thứ này vẫn chơi, sửa và đóng gói được game.
+
+| Thứ | Đang ở đâu | Lấy lại bằng cách nào |
+|---|---|---|
+| File chơi `build/NamPhutDau.html` | Bản mới nhất ở nhánh `web`, tên `index.html` | Chạy `tools/dong_goi.py`. Bản cũ thì chuyển tới mã trong [bảng dấu mốc](lo-trinh.md#mỗi-khi-xong-một-mốc) rồi đóng lại |
+| Nhãn git (`ban-1` tới `ban-5.2.12`) | Chỉ trong `GameBien.zip` và gói `1-ma-nguon-du-nhan.zip` ở kho file dự án | Dùng bảng dấu mốc, mốc nào cũng có mã |
+| 46 gói tài nguyên mở, chừng 500 MB | Kho file dự án trên Claude cũ. 44 gói đã đóng vào zip mang theo | [Cách lấy ra](tai-nguyen.md#cách-lấy-ra). Trang đó ghi nguồn, giấy phép và mã của từng gói |
+| Tiếng tải từ Freesound, chừng 435 MB | Trên laptop của người thiết kế, thư mục `source` của dự án cũ | [Mười hai file Freesound](tai-nguyen.md#mười-hai-file-freesound). Game chưa dùng tới. Đừng đưa vào git |
+| Ảnh render trung gian của Vùng 1 | Không giữ | Chạy lại các script trong `art/zone_1/`, cần Blender. Hình đã xong thì có đủ trong `game/art/zone_1/` |
+| Ảnh vẽ thử lúc duyệt | Kho file dự án trên Claude, các thư mục `ban-*-nhap/` | Không cần để làm tiếp. Bản được duyệt đã vào game hoặc vào `docs/` |
+| Bản thảo thiết kế đầu tiên (Word) | Kho file dự án trên Claude | Không cần, đã tách vào `docs/features/` và [Kho](kho.md) |
+
+Gói mang theo đã đóng sẵn, xem [Toàn bộ file](tai-khoan-moi.md#toàn-bộ-file). `GameBien.zip` cũ trong kho file dự án còn dừng ở 5.2.12. **Khác nhau thì theo GitHub.**
 
 ## Quy trình duyệt mới, từ 27/12/2026
 
@@ -24,7 +62,21 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Mô hình ở `tools/mo_hinh_map/`: `dan.js` là luật, `dan_toan.js` tính đường, `dan_kiem.js` soát, phiếu ở `map-2-dan/`. Chạy ba tầng cùng lúc cho nhanh.
 - Ba chỗ [còn hở](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game): lối quay về của đội trinh sát hơi yếu, mô hình chưa có trận trùm, chưa có bước lên bậc 4. Thêm một chỗ của truyện: Lưỡi Hái nằm sẵn ở I1 chứ không lần tới cửa tổ nữa.
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
+- Đã từng phác bố cục tự nhiên từ phiếu để nói luật D-087, xem [hai ảnh phác](features/ban-do/vung-2.md#ảnh-phác-bố-cục). Script ở `tools/mo_hinh_map/bo_cuc/`. Đó là phác bố cục, **không phải hình đã duyệt**, và dùng phiếu cũ 22, 30, 34 ô.
+- Khi ô đã có vị trí thật thì thêm dòng `gấp A B C` vào phiếu (D-098) rồi chạy lại `dan_kiem.js`.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
+
+## 5.2.13, The Abyss, hai thứ tiếng
+
+Nguyên văn: "tên game là The Abyss", "màn hình giao diện game lúc vừa tải xong, sẽ có màn hình trống và 1 nút Khởi động", "phần tiếng anh dịch sao cho hay sát với concept game". Người thiết kế miễn duyệt riêng lần này. D-102, D-103.
+
+- `systems/tongue.gd` giữ tiếng đang dùng. Chữ đọc qua `Words`, tên riêng thì `DataFiles.read` đắp `names_en.json` lên trên dữ liệu gốc. **Đừng so tên trong code**, so mã.
+- Câu có chỗ điền thì dùng `Words.fill`, đừng dùng `.format`: chỉ `fill` mới biết số ít số nhiều và chữ "the" giữa câu.
+- Bảng tên trong `names_en.json` phải dài bằng bản tiếng Việt, để cùng seed ra cùng một ván.
+- Đổi tên game mà vẫn đọc được ván cũ là nhờ `config/custom_user_dir_name` trong `project.godot` trỏ về thư mục tên cũ. **Đừng xóa dòng đó.**
+- Thử tiếng Anh trên máy: thêm `lang=en` sau `--`. Trên bản Godot thường, không chọn gì thì luôn là tiếng Việt.
+- Hình hướng dẫn tiếng Anh ở `art/how_to/page_N_en.webp`. Trang 6 không có chữ nên dùng chung. Đổi giao diện thì chụp lại cả hai tiếng.
+- File chơi còn chừng 24,7 MB trên mức 25. Vùng 2 phải nén bớt trước.
 
 ## 5.2.12, nọc, lao, hù dọa
 
@@ -245,7 +297,9 @@ Nguyên văn: "cần tiến hóa nhiều dạng hơn để đánh và phải đ�
 
 ## Còn lại
 
-Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi mới đo được: dài bao lâu, không đoạn nào quá 3 phút mà không có chuyện mới.
+Không có việc nào đang dở. Việc kế là 5.3.1, đang dừng, xem [Đang dừng](#đang-dừng-xong-530b-chưa-bắt-đầu-531).
+
+Cần người thật: cổng Bản 3 (việc 60), hai tiêu chí của việc 61 (chơi hết bao lâu, không đoạn nào quá 3 phút mà không có chuyện mới), cổng Bản 4 với năm người lạ (việc 64). Chưa ai nghe tiếng bằng tai, chưa thử trên điện thoại thật và card đồ họa đời cũ.
 
 ## Mốc 4.4: nhạc từng phái
 
@@ -322,7 +376,8 @@ Cổng Bản 3, việc 60. Việc 61 còn hai tiêu chí phải người chơi m
 
 ## Riêng cho Claude chạy trên mây
 
-- Clone https://github.com/ngq3076/GameBien, hoặc giải nén `GameBien.zip`, rồi làm. Đẩy lên thì chỉ đẩy nhánh, nhãn bị chặn. Gặp lỗi 403 thì thử thêm `-c push.negotiate=false`. Cần Godot 4.8 và bộ mẫu xuất Web, cả hai ở github.com/godotengine/godot-builds. `backlog` cài bằng `npm i backlog.md`.
+- Cài đặt theo [Bắt đầu từ GitHub](#bắt-đầu-từ-github-trên-một-máy-mới). Đẩy lên thì chỉ đẩy nhánh, nhãn bị chặn. Gặp lỗi 403 thì thử thêm `-c push.negotiate=false`.
 - Không có màn hình thì chạy Godot qua `xvfb-run -a -s "-screen 0 1280x720x24"`, khoảng 4 tới 5 hình mỗi giây.
-- Máy người thiết kế: `D:\Myfile\Project\GameBien`, có thể vẫn là commit `5821f5e`. Thư mục `source` ở đó là tiếng Freesound, khoảng 435 MB, đừng đưa vào git.
-- Bản web: https://claude.ai/artifact/TqNZ68VQbFRodzZdKMnZYE
+- **Chỉ khi chạy trên mây:** người thiết kế có laptop bên cạnh thì chép đè đúng một file chơi `build/NamPhutDau.html` vào thư mục dự án ở đó, dưới 25 MB, không đụng file khác. Mã nguồn trên laptop có thể là bản cũ.
+- Bản chơi trên web chỉ cập nhật khi được bảo, cách làm ở [Bản chơi trên web](lo-trinh.md#bản-chơi-trên-web). Máy mây không mở được vercel.app.
+- Trang thiết kế để đọc: https://claude.ai/artifact/TqNZ68VQbFRodzZdKMnZYE

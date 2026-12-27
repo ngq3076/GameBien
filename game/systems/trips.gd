@@ -204,7 +204,7 @@ func christen(roster: Roster, body: String, state: RunState, chosen: String) -> 
 
 ## Lùi về trước lúc đặt tên thì nó vẫn là con đó, vẫn mang tên đó.
 func recognise(roster: Roster, body: String, state: RunState) -> void:
-	if roster.given.has(body) and state.groups[0].leader == Leaders.nobody():
+	if roster.given.has(body) and Leaders.unnamed(state.groups[0].leader):
 		christen(roster, body, state, roster.given[body])
 
 

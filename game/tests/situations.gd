@@ -7,7 +7,23 @@ const TEAM: Array[String] = ["stone_shell", "lance_fin", "bone_root"]
 const OTHER_TEAM: Array[String] = ["venom_bloom", "lance_fin", "sand_maw"]
 
 
-## where: start, tour (đang đọc bản đồ), board (bảng đội lần đầu), points, puzzles (đã nuôi đủ năm dạng), none (chưa nuôi được dạng nào), puzzle, drill.
+## Mỗi ván thử một bộ file riêng. Nhiều ván chạy cùng lúc mà chung file thì ván này xóa mất bản lưu của ván kia, báo lỗi giả.
+static func own_files(mark: String) -> void:
+	var mine := mark + "-" + str(OS.get_process_id())
+	Progress.file = "user://tien-do-%s.cfg" % mine
+	SaveGame.file = "user://luu-%s.json" % mine
+	PauseMenu.file_path = "user://lua-chon-%s.cfg" % mine
+	Tongue.file_path = "user://ngon-ngu-%s.cfg" % mine
+
+
+static func drop_files() -> void:
+	SaveGame.clear()
+	for one: String in [Progress.file, PauseMenu.file_path, Tongue.file_path]:
+		if FileAccess.file_exists(one):
+			DirAccess.remove_absolute(one)
+
+
+## where: boot (màn vừa tải xong), start, tour (đang đọc bản đồ), board (bảng đội lần đầu), points, puzzles (đã nuôi đủ năm dạng), none (chưa nuôi được dạng nào), puzzle, drill.
 ## puzzle:23 là thế 2 với dạng thứ 3, đếm từ 0.
 ## first:4 là chặng một sau bốn mùa, door là vừa tới tổ, đang xem Kẻ Nuốt chắn cửa.
 ## trip1:3, trip2:5, trip3:4 là chuyến đó sau chừng ấy mùa. others1:8, others3:12 như vậy với Hoa Nọc và Hàm Cát.
@@ -39,6 +55,10 @@ static func open(tree: SceneTree, where: String) -> void:
 			SaveGame.write({"stage": SaveGame.HOME, "roster": _fresh().pack()})
 		"points":
 			SaveGame.write({"stage": SaveGame.HOME, "roster": _fresh().pack(), "open": "points"})
+		"boot":
+			Journey.stop()
+			tree.change_scene_to_file("res://boot.tscn")
+			return
 		"puzzles":
 			Progress.meet(Forms.all())
 			tree.change_scene_to_file("res://puzzles.tscn")
@@ -82,7 +102,7 @@ static func arrive(tree: SceneTree, where: String) -> void:
 			break
 		await tree.process_frame
 	await tree.process_frame
-	if not stage in ["start", "puzzles", "none", "puzzle", "drill"]:
+	if not stage in ["boot", "start", "puzzles", "none", "puzzle", "drill"]:
 		(tree.current_scene as FirstMinutes)._hud.chosen.emit("resume")
 		await _calm(tree)
 	elif stage in ["puzzle", "drill"]:

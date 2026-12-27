@@ -4,7 +4,7 @@
 
 ## Đang ở đây
 
-**Vừa xong 5.2.12: nọc đuổi được Bầy Mút đang ngủ, Mũi Lao biết chỗ nào lao được, con cá và Kẻ Nuốt có cảnh mới. Luật [Cả đàn qua tầng](features/ca-dan/design.md) và phiếu bản bốn của [Vùng 2](features/ban-do/vung-2.md) đã duyệt cả hai lần (D-088). Đang DỪNG theo lời người thiết kế: chưa vẽ Vùng 2. Kế tiếp là 5.3.1, chỉ bắt đầu khi người thiết kế bảo đi tiếp.**
+**Vừa xong 5.2.13: tên chính thức The Abyss, màn vừa tải xong, chơi được bằng tiếng Việt và tiếng Anh. Luật [Cả đàn qua tầng](features/ca-dan/design.md) và phiếu bản bốn của [Vùng 2](features/ban-do/vung-2.md) đã duyệt cả hai lần (D-088). Đang DỪNG theo lời người thiết kế: chưa vẽ Vùng 2. Kế tiếp là 5.3.1, chỉ bắt đầu khi người thiết kế bảo đi tiếp.**
 
 Làm gì cũng đọc [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) trước.
 
@@ -17,6 +17,7 @@ Làm gì cũng đọc [Thứ tự ưu tiên](../CLAUDE.md#thứ-tự-ưu-tiên) 
 - **5.2.7:** đứng chỗ nào hứng đòn đó, chỉ số bằng số nhỏ, Kẻ Nuốt mạnh hơn, tổ giữ năm dạng, có bài học xếp quân (D-072 tới D-075).
 - **5.2.8:** map hết bị phủ màng xanh trên card thật (L-029), tông u tối như bản 5.2.5, vũng sáng giữa vách đá chìm (D-078).
 - **5.2.9:** năm mức đồ họa cộng Theo máy và Tự chọn, mức Rất cao đẹp hẳn lên. Từ đây map nào cũng phải thiết kế đủ mọi mức, xem [Mức đồ họa](features/do-hoa/design.md) (D-079).
+- **5.2.13:** game tên The Abyss. Tải xong thì hiện màn mô tả có Khởi động, Cài đặt, chọn tiếng. Toàn bộ chữ có bản tiếng Anh (D-102, D-103).
 - **5.2.12:** năm chỗ người thiết kế góp ý sau 5.2.11: nọc, Mai Đá, Mũi Lao, con cá, Kẻ Nuốt hù dọa, và luật sáu cảnh cho mọi trùm sau (D-097 tới D-100, L-033, L-034).
 - **5.2.11:** năm phút đầu nói vì sao đàn dừng ở 5 con dù mồi vẫn mọc, kèm một dòng máy ghi (D-095). Thuật toán mồi không đổi.
 - **5.2.10:** bốn chỗ sau khi người thiết kế chơi thử 5.2.9. Nhóm dừng ở 5 con và biển ngừng sinh mồi, bấm hàng rồi bấm quân, nút x1 tới x3, Kẻ Nuốt mắc bụng ở miệng hố (D-090 tới D-093, L-030 tới L-032).
@@ -74,6 +75,7 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.10 Bốn chỗ sau chơi thử | 87 | Mồi theo số còn thiếu, cách xếp quân, nút tốc độ, Kẻ Nuốt mắc kẹt (D-090 tới D-093). Chỉ đụng bốn chỗ này | `ban-5.2.10` |
 | ✓ | 5.2.11 Vì sao dừng ở 5 con | 88 | Hai câu dẫn và một dòng máy ghi ở năm phút đầu (D-095). Không đụng thuật toán mồi | `ban-5.2.11` |
 | ✓ | 5.2.12 Nọc, lao, hù dọa | 89 | Nọc đứng trên hết, cua gấp thì không lao, cú đâm vào Mai Đá, con cá nhìn từ trên, Kẻ Nuốt hù dọa (D-097 tới D-100) | `ban-5.2.12` |
+| ✓ | 5.2.13 The Abyss, hai thứ tiếng | 90 | Màn vừa tải xong có tên, mô tả, Khởi động, Cài đặt, chọn tiếng. Tiếng Anh cho mọi màn (D-102, D-103) | `ban-5.2.13` |
 | ○ | 5.3.1 Hình Vùng 2, **đợi người thiết kế bảo đi tiếp** | nháp 12 | Nén file html trước. Vẽ thử cả vùng và năm dạng bậc 4, đủ mọi mức đồ họa, duyệt rồi mới dựng (D-062, D-079) | |
 | ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Trước đó phải giải [chỗ hở của đội trinh sát](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game). Cả đàn, trinh sát, mẫu gen, cửa riêng, chỉ số trên đường vào game, so với mô hình lệch 0, `dan_kiem.js` vào `kiem_tra.py` | |
 | ○ | 5.3.3 Tầng 3 và bậc 4 | nháp 12 | Chỗ nấp cạnh trùm, bước lên bậc 4 (vào mô hình trước), bảng số bậc 4 | |
@@ -81,6 +83,20 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ○ | Phần còn lại của Bản 5, rồi Bản 6, 7 | nháp 12, 13, 14 | Cơ quan, Kỷ Lôi | |
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
+
+## Bản chơi trên web
+
+**Chỉ cập nhật khi người thiết kế bảo (D-101).** Xong mốc hay giao bản mới vào máy thì không đụng tới web, cũng không cần hỏi. Bản web chậm hơn bản trên máy là chuyện bình thường.
+
+Nhánh `web` trên GitHub chỉ chứa file đã đóng gói, tên `index.html`. Dự án `gamebien` trên Vercel không nối tự động với GitHub, nên đẩy code lên nhánh nào thì link chơi cũng đứng yên.
+
+Khi được bảo cập nhật:
+
+1. Lấy đúng file chơi đã giao, đã qua `kiem_sau.py`. Chép đè lên `index.html` ở nhánh `web`, sửa số bản trong `README.md` của nhánh đó, commit, đẩy lên.
+2. Tạo một lần deploy production trên Vercel từ nhánh `web`.
+3. Mở link công khai, xem game vào được màn đầu, rồi mới báo xong.
+
+Đang ở trên web: **5.2.13**, người thiết kế bảo cập nhật ngày 27/12/2026.
 
 ## Mỗi khi xong một mốc
 
@@ -90,6 +106,8 @@ Hai việc lặt vặt không chặn đường chính: cài công cụ trên má
 3. Commit, tên bắt đầu bằng tên mốc, rồi `git tag -a <dấu mốc> -m "<ra được gì>"`.
 
 4. `git push origin main`, rồi thêm một dòng vào bảng dưới.
+
+**Không tự cập nhật bản web khi xong mốc.** Xem [Bản chơi trên web](#bản-chơi-trên-web).
 
 Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý người thiết kế. Bấm vào mã để mở đúng bản đó trên web:
 
@@ -128,6 +146,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.10` | Mồi theo số còn thiếu, xếp quân bằng hai cú bấm, nút tốc độ, Kẻ Nuốt mắc kẹt | [75740b2](https://github.com/ngq3076/GameBien/tree/75740b25bfdbf9d165fcb03fcd6f30b1e010811e) |
 | `ban-5.2.11` | Lời dẫn vì sao đàn dừng ở 5 con | [ae017f5](https://github.com/ngq3076/GameBien/tree/ae017f5977caf001d2af588b509fba274e563983) |
 | `ban-5.2.12` | Nọc đuổi bầy đang ngủ, Mũi Lao tránh cua gấp, cảnh mới cho cá, Mai Đá, Kẻ Nuốt | [e449699](https://github.com/ngq3076/GameBien/tree/e4496992087c6e4dbbf139cbd527813b30d4fbcb) |
+| `ban-5.2.13` | The Abyss, màn vừa tải xong, tiếng Việt và tiếng Anh | [db88dc7](https://github.com/ngq3076/GameBien/tree/db88dc78e81ea375130196d0cb5e199629f3f75c), ở nhánh của PR 2 tới khi nhập vào `main` |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 

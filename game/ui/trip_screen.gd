@@ -464,7 +464,7 @@ func _cheer(one: Dictionary) -> void:
 	var words := {"name": one.name if one.name != "" else Words.of("cheer", "somebody"), "kin": turn.kins.rules[one.kin].name}
 	var picture := Portrait.of_flock(Vector2(280.0, 116.0), Trips.number(body), body, "", 1, 0.70)
 	var shown := CheerCard.new()
-	shown.setup(picture, Words.of("cheer", "kin").format(words), "", {"ok": Words.of("skill_card", "ok")},
+	shown.setup(picture, Words.fill(Words.of("cheer", "kin"), words), "", {"ok": Words.of("skill_card", "ok")},
 		Words.of("skill_card", "rest_line"), _new_skill(one.kin))
 	_put_on(shown, picture, one.kin)
 	await _show_card(shown)
@@ -483,7 +483,7 @@ func _put_on(shown: Node, picture: Portrait, grown: String) -> void:
 func _new_skill(of: String) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	box.add_child(Buttons.words(Words.of("skill_card", "new").format({"skill": Words.of("skill", of)}), 21, Water.PALE, true))
+	box.add_child(Buttons.words(Words.fill(Words.of("skill_card", "new"), {"skill": Words.of("skill", of)}), 21, Water.PALE, true))
 	var sheet := SkillCard.new()
 	sheet.setup(of, 520.0, 142.0)
 	box.add_child(sheet)
@@ -495,7 +495,7 @@ func _christen() -> void:
 	var picture := Portrait.of_flock(NameCard.PICTURE, Trips.number(body), "", "", 1, 1.15)
 	var others := trips.taken(roster, body)
 	naming = NameCard.new()
-	naming.setup(picture, Words.of("naming", "title").format({"name": group.leader, "body": turn.kins.rules.bodies[body].name}),
+	naming.setup(picture, Words.fill(Words.of("naming", "title"), {"name": group.leader, "body": turn.kins.rules.bodies[body].name}),
 		turn.leaders.ideas(state.named + others, state.name_seed), others)
 	naming.stay = 6.0 if scripted else 0.0
 	_put_on(naming, picture, "")
@@ -563,7 +563,7 @@ func _set_goal() -> void:
 		_hud.objective = Words.of("goal", "puzzle") % [int(turn.board.data.need), int(turn.board.data.limit) - state.season]
 		return
 	var again: bool = roster.slots[body].kin != ""
-	_hud.objective = Words.of("trip", "goal_again" if again else "goal").format({"n": Trips.number(body), "need": Trips.need(body),
+	_hud.objective = Words.fill(Words.of("trip", "goal_again" if again else "goal"), {"n": Trips.number(body), "need": Trips.need(body),
 		"body": turn.kins.rules.bodies[body].name, "blow": _blow(body)})
 
 
@@ -592,7 +592,7 @@ func _finish() -> void:
 	var home := "home_again" if again else "home"
 	var shown := CheerCard.new()
 	shown.setup(Portrait.of_flock(Vector2(520.0, 170.0), Trips.number(body), body, group.kin, mini(state.total(), 5), 0.95),
-		Words.of("cheer", home).format(words), Words.of("cheer", home + "_line").format(words),
+		Words.fill(Words.of("cheer", home), words), Words.fill(Words.of("cheer", home + "_line"), words),
 		{"try": Words.of("cheer", "try"), "later": Words.of("cheer", "later")} if fresh else {"later": Words.of("cheer", "board")})
 	if await _show_card(shown) == "try":
 		_leave_for(body)
@@ -622,7 +622,7 @@ func _lose() -> void:
 	Progress.remember(state.fallen)
 	if state.recall > 0:
 		_hud.title([Words.of("trip", "lost"), Words.of("trip", "lost_line")] as Array[String],
-			{"recall": Words.of("trip", "lost_back").format({"n": state.recall}), "again": Words.of("trip", "lost_again")})
+			{"recall": Words.fill(Words.of("trip", "lost_back"), {"n": state.recall}), "again": Words.of("trip", "lost_again")})
 		return
 	SaveGame.write({"stage": SaveGame.HOME, "roster": roster.pack()})
 	_hud.title([Words.of("trip", "lost"), Words.of("trip", "lost_only")] as Array[String], {"again": Words.of("trip", "lost_again")})

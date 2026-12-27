@@ -185,6 +185,8 @@ static func unpack(from: Dictionary, board: Board) -> RunState:
 	state.hunters = state.hunters.duplicate(true)
 	for group in state.groups:
 		group.merge(RunState.new_group("", 0))
+		if Leaders.unnamed(group.leader):
+			group.leader = Leaders.nobody()
 		if not board.areas.has(group.at):
 			return null
 	var known: Array = board.data.hunters.map(func(entry: Dictionary) -> String: return entry.id)

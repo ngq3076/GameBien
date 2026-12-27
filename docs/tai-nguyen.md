@@ -7,7 +7,10 @@ Gọi nhanh: người thiết kế nói "mở kho tài nguyên" là mở trang n
 ## Cách lấy ra
 
 1. Tìm cảnh ở mục Theo cốt truyện, hoặc tìm việc ở bảng Theo từng bản, rồi mở gói tương ứng.
-2. Gói nén nằm ở thư mục chung của project trên Claude: `/mnt/project-files/kho-tai-nguyen/goi/<tên gói>.zip`. Máy không có thư mục đó thì lấy từ repo, đúng commit ghi trong bảng Gói đã cất.
+2. Gói nằm ngoài kho GitHub vì nặng, mỗi gói một file `goi/<tên gói>.zip`. Tìm theo thứ tự này, thấy ở đâu dùng ở đó, và **chỉ đọc, không sửa trong kho gốc**:
+   - Thư mục kho tài nguyên trên máy người thiết kế. Đường dẫn do người thiết kế nói ở câu mở đầu, ghi lại vào `CLAUDE.local.md`, xem [Tài khoản mới](tai-khoan-moi.md#ghi-nhớ-riêng-của-máy).
+   - Dự án Claude cũ trên mây: `/mnt/project-files/kho-tai-nguyen/goi/`.
+   - Không có cả hai thì tải lại từ nguồn, đúng commit ở bảng [Gói đã cất](#gói-đã-cất).
 3. Chỉ lấy đúng file cần, không kéo cả repo hay cả addon vào `game/`. Muốn cài addon, thư viện, công cụ thì hỏi trước, theo `CLAUDE.md`.
 4. Giữ luật màu của [Năm phút đầu](features/nam-phut-dau/design.md): vàng ấm, bạc hà, đỏ, xanh nhạt đã có nghĩa. Đồ lấy về phải đổi màu, không giữ màu gốc.
 5. Font chữ phải thử đủ dấu tiếng Việt ở đúng cỡ sẽ dùng. VT323 nét gọn nhất ở cỡ 16, 32, 48, nhưng dấu ngã nằm sát chữ nên "gõ" dễ đọc lầm thành "gỗ". Câu quan trọng thì dùng IBM Plex Mono.
@@ -150,9 +153,28 @@ Tra theo cảnh trong truyện, không theo loại file. Cột cuối nói rõ l
 
 Đợt ba, ngoài three.js và Blender: 482 trên 501 hiệu ứng của gl-transitions tự đổi được sang Godot 4.8 Compatibility và biên dịch được. Trong gói giữ 480 vì bỏ thêm hai cái mượn mã Shadertoy. Đã vẽ ra và ngắm 12 cái hợp truyện. Bản đổi tự động chỉ mới kiểm là chạy được, tốc độ trên máy yếu chưa đo. Ba mẫu của Smithsonian đã render từ trên bằng Blender 5.3. Bốn shader của NEREID nạp được trong Godot 4.8, phần tiếng chưa chạy. Script hải quỳ và cỏ biển của `ran-blender-reef-tank` đã chạy và ra hình, còn mảng rạn lớn render hơn 8 phút trên máy 4 nhân mà lúc ghi trang này chưa xong. Chưa ai nghe thử file tiếng nào.
 
+## Mười hai file Freesound
+
+Hai gói `tieng-freesound` và `tieng-ran-freesound` không nằm trong zip tài nguyên mang theo. Bản tải gốc ở thư mục `source` của dự án cũ trên laptop. Tổng 12 file dưới đây là 436 MB, khớp với cỡ thư mục đó, nhưng **chưa ai mở ra đối chiếu từng file**. Phiên đầu tiên trên laptop thì so bằng số ở đầu tên file. Thiếu file nào thì tải lại từ link. Tất cả ghi CC0 khi xem ngày 24/12/2026, chưa ai nghe thử, game chưa dùng.
+
+| Số | Tiếng | Nguồn |
+|---|---|---|
+| 366159 | Nền biển lặp | [DCSFX](https://freesound.org/people/DCSFX/sounds/366159/) |
+| 336470 | Rung trầm | [csaszi](https://freesound.org/people/csaszi/sounds/336470/) |
+| 484187 | Vật lướt trong nước | [Tim_Verberne](https://freesound.org/people/Tim_Verberne/sounds/484187/) |
+| 737896 | Băng hồ nứt | [Vrymaa](https://freesound.org/people/Vrymaa/sounds/737896/) |
+| 151854 | Sấm dưới nước | [carroll27](https://freesound.org/people/carroll27/sounds/151854/) |
+| 449013 | Tia điện chạy | [parabolix](https://freesound.org/people/parabolix/sounds/449013/) |
+| 776446 | Hồ quang | [pryanic](https://freesound.org/people/pryanic/sounds/776446/) |
+| 232021 | Thép rên | [Ubehag](https://freesound.org/people/Ubehag/sounds/232021/) |
+| 514306 | Khối nặng chạm đáy | [Lewooz](https://freesound.org/people/Lewooz/sounds/514306/) |
+| 653612 | Cá voi do người làm | [MPooman](https://freesound.org/people/MPooman/sounds/653612/) |
+| 673463 | Cá voi làm từ tiếng cửa | [McDrok](https://freesound.org/people/McDrok_the_RhythmDoc/sounds/673463/) |
+| 630436 | Tiếng rạn lách tách, 223 MB | [Kaleidacoustics](https://freesound.org/people/KaleidacousticsAudio/sounds/630436/) |
+
 ## Nguồn mở bằng link
 
-Chưa tải về vì nặng hoặc phải tự chọn từng món. Từ 24/12/2026 môi trường Claude của dự án đã được mở mạng tới Poly Haven, ambientCG, OpenGameArt, Kenney, godotshaders, Smithsonian, Met, Wikimedia, archive.org, NPS, NOAA, Hugging Face, nên cần món nào thì tải thẳng được. Freesound cần đăng nhập: người thiết kế đã đăng nhập trong trình duyệt của ứng dụng Claude, mỗi file phải tự bấm Lưu. itch.io đang bị kiểm tra chống bot.
+Chưa tải về vì nặng hoặc phải tự chọn từng món. Ở tài khoản cũ, môi trường Claude trên mây đã được mở mạng tới Poly Haven, ambientCG, OpenGameArt, Kenney, godotshaders, Smithsonian, Met, Wikimedia, archive.org, NPS, NOAA, Hugging Face, nên cần món nào thì tải thẳng được. **Tài khoản mới phải mở lại**, còn làm thẳng trên laptop thì không bị chặn. Freesound cần đăng nhập, mỗi file người thiết kế tự bấm Lưu. itch.io đang bị kiểm tra chống bot.
 
 | Nguồn | Lấy gì | Giấy phép |
 |---|---|---|

@@ -34,7 +34,7 @@ func setup(trips: Trips, roster: Roster) -> void:
 	box.add_theme_constant_override("separation", 16)
 	add_child(box)
 	box.add_child(Buttons.words(Words.of("points", "title"), 34, TripPanel.BRIGHT, true))
-	box.add_child(Buttons.words(Words.of("points", "why").format({"n": roster.flock, "points": total}), 18, Color(0.80, 0.90, 0.92), true))
+	box.add_child(Buttons.words(Words.fill(Words.of("points", "why"), {"n": roster.flock, "points": total}), 18, Color(0.80, 0.90, 0.92), true))
 	for key: String in gifts:
 		box.add_child(_row(key))
 	_left = Buttons.words("", 18, Water.GOLD, true)
@@ -92,7 +92,7 @@ func _three_starts() -> HBoxContainer:
 	for body in Trips.ORDER:
 		var one := HBoxContainer.new()
 		one.add_theme_constant_override("separation", 8)
-		one.add_child(Buttons.words(Words.of("points", "brood_trip").format({"n": Trips.number(body)}), 15, TripPanel.DIM))
+		one.add_child(Buttons.words(Words.fill(Words.of("points", "brood_trip"), {"n": Trips.number(body)}), 15, TripPanel.DIM))
 		var pips := Pips.new()
 		_starts.append(pips)
 		one.add_child(pips)
@@ -112,7 +112,7 @@ func change(key: String, by: int) -> void:
 
 
 func _refresh() -> void:
-	_left.text = Words.of("points", "left").format({"n": left()}) if left() > 0 else Words.of("points", "left_none")
+	_left.text = Words.fill(Words.of("points", "left"), {"n": left()}) if left() > 0 else Words.of("points", "left_none")
 	go.text = Words.of("points", "go" if left() == 0 else "go_early")
 	for key in _counts:
 		_counts[key].text = str(gifts[key])

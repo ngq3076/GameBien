@@ -42,7 +42,7 @@ func before(battle: BossBattle, state: BattleState, asked: bool) -> Array[String
 		key = _alone(battle, state)
 	elif order != _right(battle, state.move):
 		key = "far_call"
-	return [_say(key, battle, state), Words.of("battle", "do").format({"order": Words.of("battle", order)}), order]
+	return [_say(key, battle, state), Words.fill(Words.of("battle", "do"), {"order": Words.of("battle", order)}), order]
 
 
 ## Trận thật không mách lệnh, chỉ gọi tên cái dáng đang thấy. Nhóm đỡ đòn đó hết con thì nói thẳng còn ai gượng đỡ.
@@ -64,7 +64,7 @@ func after(battle: BossBattle, state: BattleState, report: Dictionary) -> String
 		if report.part >= 0.8:
 			return Words.of("battle", report.move + "_blocked")
 		_weak += gone
-		words.gone = Words.of("battle", "partial_gone" if gone > 0 else "partial_none").format(words)
+		words.gone = Words.fill(Words.of("battle", "partial_gone" if gone > 0 else "partial_none"), words)
 		words.name = names.get(report.order, "")
 		return _say("partial", battle, state, words)
 	_taken[report.move] = _taken.get(report.move, 0) + gone
@@ -81,13 +81,13 @@ func after(battle: BossBattle, state: BattleState, report: Dictionary) -> String
 ## Một câu nói vì sao thua: đòn nào lấy nhiều quân nhất, và lúc đó nên làm gì. Gọi đúng mà vẫn mất nhiều là tại chỗ đứng.
 func why(battle: BossBattle, state: BattleState) -> String:
 	if _late * 3 >= state.beat:
-		return Words.of("battle", "why_late").format({"n": _late})
+		return Words.fill(Words.of("battle", "why_late"), {"n": _late})
 	var worst := ""
 	for move in _taken:
 		if _taken[move] > 0 and (worst == "" or _taken[move] > _taken[worst]):
 			worst = move
 	if _weak > 0 and (worst == "" or _weak >= _taken[worst]):
-		return Words.of("battle", "why_place").format({"n": _weak})
+		return Words.fill(Words.of("battle", "why_place"), {"n": _weak})
 	if worst == "":
 		return Words.of("battle", "why_soft")
 	var alone := not battle.can_call(state, _right(battle, worst))
@@ -101,8 +101,8 @@ func _say(key: String, battle: BossBattle, state: BattleState, words: Dictionary
 	var order := _right(battle, move)
 	var owner: String = names.get(order, _bodies[battle.boss.orders[order]].name)
 	var other := battle.answer(state)
-	return Words.of("battle", key).format(words).format({"name": names.get(other, "") if key == "far_call" else owner, "right": owner, "other": names.get(other, ""),
-		"order": Words.of("battle", order), "blow": Words.of("blow", move), "look": Words.of("board", move + "_look")})
+	return Words.fill(Words.of("battle", key), words.merged({"name": names.get(other, "") if key == "far_call" else owner, "right": owner, "other": names.get(other, ""),
+		"order": Words.of("battle", order), "blow": Words.of("blow", move), "look": Words.of("board", move + "_look")}))
 
 
 func _sum(lost: Array) -> int:

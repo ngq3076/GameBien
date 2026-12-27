@@ -108,7 +108,7 @@ func plan() -> String:
 		return _plan("heir", words)
 	if group.kin == "":
 		var aim := _turn.kins.next_kin(group)
-		words.merge({"kin": _turn.kins.rules[aim].name, "deed": Words.of("tip", "deed_" + aim).format({"n": _turn.kins.deed_left(group)})})
+		words.merge({"kin": _turn.kins.rules[aim].name, "deed": Words.fill(Words.of("tip", "deed_" + aim), {"n": _turn.kins.deed_left(group)})})
 		return _plan("kin", words)
 	return _plan(_new_skill() if _new_skill() != "" else "home", words)
 
@@ -116,7 +116,7 @@ func plan() -> String:
 ## Bước này làm gì.
 func step() -> String:
 	var now := reading()
-	return Words.of("tip", "step") + " " + Words.of("tip", "step_" + str(now.key)).format(now.words) if not now.is_empty() else ""
+	return Words.of("tip", "step") + " " + Words.fill(Words.of("tip", "step_" + str(now.key)), now.words) if not now.is_empty() else ""
 
 
 ## Trong hai việc còn dở, đường đang đi nhắm tới việc nào trước: "feed" là ăn cho đủ con, "kin" là lên phái.
@@ -247,7 +247,7 @@ func _name(area: String) -> String:
 
 
 func _plan(key: String, words: Dictionary) -> String:
-	return Words.of("tip", "plan") + " " + Words.of("tip", "plan_" + key).format(words)
+	return Words.of("tip", "plan") + " " + Words.fill(Words.of("tip", "plan_" + key), words)
 
 
 func _read(key: String, words: Dictionary) -> Dictionary:

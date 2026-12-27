@@ -1041,7 +1041,7 @@ func _name_the_leaps(board: Board) -> void:
 		var sharp := board.links(group.at).all(func(middle: String) -> bool:
 			return id not in board.links(middle) or board.bend(group.at, middle, id) >= Turn.SHARP)
 		preview.places[id] = 1.0
-		preview.notes[id] = Words.of("terrain", "sharp") if sharp else Words.of("terrain", "breath").format({"n": int(group.tired)})
+		preview.notes[id] = Words.of("terrain", "sharp") if sharp else Words.fill(Words.of("terrain", "breath"), {"n": int(group.tired)})
 
 
 ## Khung cuối của cảnh Kẻ Nuốt chắn cửa: gọi tên ba thứ người chơi đang nhìn.
@@ -1064,17 +1064,17 @@ func pack_state(pack: LeechPackView) -> String:
 		"fed":
 			if trip and int(hunter.rest) > 50 and hunter.mood == "fed":
 				return Words.of("pack", "asleep")
-			return Words.of("pack", ("nap" if trip else "fed_for") if known else ("asleep" if trip else "fed")).format({"n": int(hunter.rest)})
+			return Words.fill(Words.of("pack", ("nap" if trip else "fed_for") if known else ("asleep" if trip else "fed")), {"n": int(hunter.rest)})
 		"held":
 			var how := "held"
 			for group in state.groups:
 				how = {Kins.SHELL: "dazed", Kins.BLOOM: "cowed"}.get(group.kin, how)
-			return Words.of("pack", how + "_for" if known else how).format({"n": int(hunter.rest)})
+			return Words.fill(Words.of("pack", how + "_for" if known else how), {"n": int(hunter.rest)})
 		"guard":
 			var left := int(hunter.get("awake", 0)) - int(hunter.get("up", 0))
 			if not trip:
 				return ""
-			return Words.of("pack", "awake_for" if known and left > 0 and int(hunter.get("nap", 0)) > 0 else "awake").format({"n": left})
+			return Words.fill(Words.of("pack", "awake_for" if known and left > 0 and int(hunter.get("nap", 0)) > 0 else "awake"), {"n": left})
 	return Words.of("pack", pack.mood)
 
 

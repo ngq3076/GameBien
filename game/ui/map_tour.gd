@@ -122,10 +122,10 @@ func _fill_body(box: VBoxContainer, body: String) -> void:
 	title.add_theme_constant_override("separation", 0)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title.add_child(Buttons.words(Words.of("map_tour", "kicker"), 16, Water.PALE))
-	title.add_child(Buttons.words(Words.of("map_tour", "title_body").format({"body": name_}), 25, Water.GOLD))
+	title.add_child(Buttons.words(Words.fill(Words.of("map_tour", "title_body"), {"body": name_}), 25, Water.GOLD))
 	head.add_child(title)
 	box.add_child(head)
-	box.add_child(_say(Words.of("map_tour", "body_do").format({"a": place_of(_stage.turn.board, _kins.rules.bodies[body].home[0]),
+	box.add_child(_say(Words.fill(Words.of("map_tour", "body_do"), {"a": place_of(_stage.turn.board, _kins.rules.bodies[body].home[0]),
 		"b": place_of(_stage.turn.board, _kins.rules.bodies[body].home[1])})))
 	for kind: String in _kins.rules.bodies[body].home:
 		box.add_child(_place_row(kind))
@@ -294,7 +294,7 @@ static func legend(board: Board, read_again: Callable) -> PanelContainer:
 		row.add_theme_constant_override("separation", 6)
 		for kind: String in home:
 			row.add_child(swatch(kind, 32.0))
-		row.add_child(Buttons.words(" " + Words.of("map_tour", "legend_row").format({"body": kins.rules.bodies[body].name,
+		row.add_child(Buttons.words(" " + Words.fill(Words.of("map_tour", "legend_row"), {"body": kins.rules.bodies[body].name,
 			"a": place_of(board, home[0]), "b": place_of(board, home[1])}), 15, PreviewView.HOME if mine else TripPanel.BRIGHT))
 		box.add_child(row)
 	# Bảng chỉ để đọc, bấm lên nó vẫn là bấm xuống biển

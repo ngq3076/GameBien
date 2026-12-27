@@ -225,11 +225,11 @@ func _tell_shape(short: String = "") -> void:
 func _next_step(short: String) -> String:
 	if short != "":
 		var many := int(up.stock.filter(func(one: Dictionary) -> bool: return one.kin == short)[0].size)
-		return Words.of("line_up", "step_short" if many > 0 else "step_none").format({"kin": _kins[short].name, "n": many, "need": Trips.need(_trips.body_of(short))})
+		return Words.fill(Words.of("line_up", "step_short" if many > 0 else "step_none"), {"kin": _kins[short].name, "n": many, "need": Trips.need(_trips.body_of(short))})
 	if up.row >= 0:
-		return Words.by_hand("line_up", "step_row_drill" if drill else "step_row", _by_touch).format({"place": sheet.short_of(up.row)})
+		return Words.fill(Words.by_hand("line_up", "step_row_drill" if drill else "step_row", _by_touch), {"place": sheet.short_of(up.row)})
 	if up.kin != "":
-		return Words.by_hand("line_up", "step_kin", _by_touch).format({"kin": _kins[up.kin].name})
+		return Words.fill(Words.by_hand("line_up", "step_kin", _by_touch), {"kin": _kins[up.kin].name})
 	return Words.by_hand("line_up", "step_drill" if drill else "step", _by_touch)
 
 
@@ -274,7 +274,7 @@ func _advise_line_up(short: String) -> void:
 	else:
 		key = ""
 	var words := {"place": sheet.short_of(todo.row), "kin": _kins[todo.kin].name}
-	_hud.tell(Words.of("line_up", "learn_" + todo.move), Words.by_hand("line_up", key, _by_touch).format(words) if key != "" else sheet.step)
+	_hud.tell(Words.of("line_up", "learn_" + todo.move), Words.fill(Words.by_hand("line_up", key, _by_touch), words) if key != "" else sheet.step)
 
 
 func _stop_learning() -> void:
@@ -364,7 +364,7 @@ func fight() -> void:
 
 func _set_goal() -> void:
 	if lesson != "":
-		_hud.objective = Words.of("battle", "lesson_goal").format({"blow": Words.of("blow", Trips.blow(lesson)), "n": state.step, "all": battle.boss.lessons[lesson].size()})
+		_hud.objective = Words.fill(Words.of("battle", "lesson_goal"), {"blow": Words.of("blow", Trips.blow(lesson)), "n": state.step, "all": battle.boss.lessons[lesson].size()})
 		return
 	if not drill:
 		_hud.objective = Words.of("battle", "goal")
@@ -425,7 +425,7 @@ func _next() -> void:
 	if not battle.practice and not _raged and battle.raging(state):
 		_raged = true
 		arena.sound.play("giant", 0.8, 0.8)
-		_hud.tell(Words.of("battle", "rage").format(battle.foe_of(state)), "")
+		_hud.tell(Words.fill(Words.of("battle", "rage"), battle.foe_of(state)), "")
 		await _wait(2.2)
 	if battle.practice:
 		_advise(false)
@@ -546,7 +546,7 @@ func _process(delta: float) -> void:
 		var many := arena.rows[i].cells.size()
 		# Trận xong thì chỉ còn tên những đầu đàn đang chờ được chọn
 		if many > 0 and crew[i].kin != "" and arena.dark < 0.4 and arena.in_place(i) and (state == null or not state.over or i in arena.offered):
-			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.of("trip", "size").format({"n": many})]]
+			var lines := [crew[i].name, "%s, %s" % [_kins[crew[i].kin].name, Words.fill(Words.of("trip", "size"), {"n": many})]]
 			if state == null:
 				# Đang xếp đội thì nói hàng nào, hứng đòn gì, ai đang đứng
 				var place := sheet.place_of(shape, i)
@@ -574,7 +574,7 @@ func _end_lesson(learnt: bool) -> void:
 	panel.hide_all()
 	_hud.quiet()
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
-	_hud.title([Words.of("battle", "lesson_done").format({"body": _kins.bodies[lesson].name, "blow": Words.of("blow", Trips.blow(lesson))}),
+	_hud.title([Words.fill(Words.of("battle", "lesson_done"), {"body": _kins.bodies[lesson].name, "blow": Words.of("blow", Trips.blow(lesson))}),
 		Words.of("battle", "lesson_line")] as Array[String], {"back": Words.of("battle", "to_board"), "lesson": Words.of("battle", "drill_again")})
 	ready_for_input.emit()
 
@@ -604,9 +604,9 @@ func _finish() -> void:
 		_rewarded = true
 		_save()
 		var left := mini(state.brought(0), state.alive(0) + state.swallowed)
-		lines = [Words.of("battle", "won"), Words.of("battle", "won_line").replace("{beats}", str(state.beat)).replace("{left}", str(left)).replace("{all}", str(state.brought(0)))]
+		lines = [Words.of("battle", "won"), Words.fill(Words.of("battle", "won_line"), {"beats": state.beat, "left": left, "all": state.brought(0)})]
 		if state.swallowed > 0:
-			lines.append(Words.of("battle", "won_freed").replace("{n}", str(state.swallowed)))
+			lines.append(Words.fill(Words.of("battle", "won_freed"), {"n": state.swallowed}))
 		lines.append(told if told != "" else Words.of("battle", "won_next"))
 		choices = {"onward": Words.of("battle", "through")}
 	else:
@@ -614,11 +614,11 @@ func _finish() -> void:
 		await arena.flee()
 		var title := "lost_retreat" if state.retreated else ("lost" if state.morale[0] <= 0.0 or state.alive(0) == 0 else "lost_time")
 		var foe: BattleState.Row = state.sides[1][0]
-		lines = [Words.of("battle", title), Words.of("battle", "lost_line").replace("{beats}", str(state.beat)).replace("{health}", str(ceili(100.0 * foe.pool / foe.full())))]
+		lines = [Words.of("battle", title), Words.fill(Words.of("battle", "lost_line"), {"beats": state.beat, "health": ceili(100.0 * foe.pool / foe.full())})]
 		if state.beat > 0:
 			lines.append(coach.why(battle, state))
 		var able := _trips.next(Journey.roster) == ""
-		lines.append(Words.of("battle", "lost_again" if able else "lost_home").format({"left": left}))
+		lines.append(Words.fill(Words.of("battle", "lost_again" if able else "lost_home"), {"left": left}))
 		choices = {"again": Words.of("battle", "again")} if able else {}
 		choices.merge({"back": Words.of("battle", "back"), "home": Words.of("screen", "home")})
 	create_tween().tween_property(arena, "dark", 0.62, 1.0)
@@ -656,7 +656,7 @@ func _reward() -> String:
 	_hud.say(crew[row].name, 2.6)
 	await _wait(2.8)
 	arena.look_back()
-	return Words.of("battle", "risen").replace("{name}", crew[row].name)
+	return Words.fill(Words.of("battle", "risen"), {"name": crew[row].name})
 
 
 ## Chọn đầu đàn để hóa hình.
@@ -733,7 +733,7 @@ func _show_orders(on: bool) -> void:
 	var notes := {}
 	for order in panel.callers:
 		if not battle.can_call(state, order):
-			notes[order] = Words.of("battle", "caller_gone").format({"name": panel.callers[order]})
+			notes[order] = Words.fill(Words.of("battle", "caller_gone"), {"name": panel.callers[order]})
 		elif battle.guessed(state, battle.boss.orders[order]):
 			notes[order] = Words.of("battle", "caller_guessed")
 	if state.fired_up:
