@@ -16,6 +16,13 @@ var _route: PackedVector2Array
 var _progress: float = 1.0
 var _swimming: Tween
 var _want_alert: float = 0.0
+## Chỗ cả bầy đang xúm vào cắn, hoặc vách đá đang lao tới. off là hướng từ vách ra chỗ bầy.
+var _aim: Vector2
+## Đang diễn động tác gì, rỗng là bơi theo tâm trạng thường ngày.
+var act: String = ""
+var _off: Vector2
+## Còn run bao nhiêu, 1 là run bần bật.
+var fear: float = 0.0
 ## Hướng cả bầy đang bơi.
 var _way: Vector2 = Vector2.RIGHT
 
@@ -42,6 +49,7 @@ func sniff() -> void:
 
 func set_mood(value: String) -> void:
 	mood = value
+	act = ""
 	_want_alert = {"follow": 1.0, "held": 0.7, "search": 0.45, "return": 0.25, "guard": 0.12}.get(value, 0.0)
 
 
@@ -77,6 +85,35 @@ func lunge(at: Vector2) -> void:
 		eel.angle = (at - eel.head).angle()
 
 
+## Xúm quanh con mồi, mỗi con lao vào giật một miếng rồi bật ra.
+func feed(at: Vector2) -> void:
+	act = "feast"
+	_want_alert = 1.0
+	_aim = at
+
+
+## Lấy đà rồi cả bầy lao đầu vào vách. Trả về lúc vừa chạm.
+func ram(edge: Vector2, off: Vector2) -> Signal:
+	_aim = edge
+	_off = off
+	_want_alert = 1.0
+	act = "wind"
+	var tween := create_tween()
+	tween.tween_interval(0.42)
+	tween.tween_callback(func() -> void: act = "ram")
+	tween.tween_interval(0.34)
+	return tween.finished
+
+
+## Bật ngược ra, mỗi con văng một hướng.
+func reel() -> void:
+	act = "reel"
+	_want_alert = 0.2
+	for i in eels.size():
+		eels[i].angle = _off.angle() + (i - (eels.size() - 1) * 0.5) * 0.55
+		eels[i].speed = 700.0
+
+
 func _process(delta: float) -> void:
 	_swim(minf(delta, 0.05))
 	# Bầy ở ngoài khung hình vẫn bơi, chỉ là khỏi dựng thân
@@ -101,13 +138,31 @@ func _swim(delta: float) -> void:
 		var rank := i - (eels.size() - 1) * 0.5
 		var fan := _way.orthogonal() * rank * 44.0 - _way * (absf(rank) * 46.0 + 14.0 * sin(_clock * 5.0 + i * 1.9))
 		var goal := center + (fan if moving else wide)
+		var tight := 0.0
+		match act:
+			"feast":
+				goal = _aim + Vector2.from_angle(i * TAU / eels.size() + _clock * 0.5) * (20.0 + 78.0 * absf(sin(_clock * 5.2 + i * 1.3)))
+				tight = 520.0
+			"wind":
+				goal = _aim + _off * (250.0 + 18.0 * absf(rank)) + _off.orthogonal() * rank * 46.0
+				tight = 520.0
+			"ram":
+				goal = _aim - _off * 60.0 + _off.orthogonal() * rank * 40.0
+				tight = 1250.0
+			"reel":
+				goal = _aim + _off * (170.0 + 36.0 * (i % 3)) + _off.orthogonal() * rank * 92.0
+				tight = 170.0
+		if fear > 0.0:
+			goal = center + Vector2.from_angle(i * TAU / eels.size()) * 34.0 + Vector2(sin(_clock * 61.0 + i * 2.0), cos(_clock * 53.0 + i)) * 22.0 * fear
 		var far := goal.distance_to(eel.head)
 		var fast := 22.0 if mood == "fed" else 62.0 + 34.0 * alert
 		if moving or far > 220.0:
 			fast = clampf(far * 5.5, 150.0, 1500.0)
+		if tight > 0.0:
+			fast = tight
 		eel.alert = alert
 		eel.sway = 0.13 if moving else 0.075
-		eel.steer(goal, fast, 9.0 if moving or far > 160.0 else 2.7, delta)
+		eel.steer(goal, fast, 15.0 if tight > 400.0 else 9.0 if moving or far > 160.0 else 2.7, delta)
 
 
 func _draw() -> void:

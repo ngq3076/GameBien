@@ -21,6 +21,8 @@ var _clock: float = 0.0
 var _wall: float = 0.0
 var _wall_at: Vector2
 var _wall_wide: float = 0.0
+var _crack: float = 0.0
+var _crack_at: Vector2
 var _snare: float = 0.0
 var _snare_at: Vector2
 var _snare_wide: float = 0.0
@@ -108,6 +110,7 @@ func _process(delta: float) -> void:
 	_shown = minf(_shown + delta * 5.0, 1.0)
 	_tap = move_toward(_tap, 0.0, delta * 1.8)
 	_wall = move_toward(_wall, 0.0, delta * 0.7)
+	_crack = move_toward(_crack, 0.0, delta * 0.45)
 	_snare = move_toward(_snare, 0.0, delta * 0.8)
 	_flows = _older(_flows, delta, GATHER)
 	_rises = _older(_rises, delta, RISE)
@@ -150,7 +153,7 @@ func _draw() -> void:
 		match one.type:
 			"drift":
 				_drift_step(one, Color(1.0, 0.36, 0.34))
-			"hunter":
+			"hunter", "scared":
 				_hunter_step(one)
 			"clean":
 				_drain(_board.position(one.at))
@@ -371,6 +374,13 @@ func wall(at: Vector2, wide: float) -> void:
 	_wall = 2.4
 	_wall_at = at
 	_wall_wide = wide
+	_crack = 0.0
+
+
+## Bầy săn vừa đâm vào vòng đá ở chỗ này: mấy phiến gần đó thụt vào, nứt và lóe lên.
+func crack(at: Vector2) -> void:
+	_crack = 1.0
+	_crack_at = at
 
 
 ## Vòng đá quanh ô: máu và kẻ săn không qua được.
@@ -383,7 +393,16 @@ func _stones(at: Vector2, wide: float, power: float) -> void:
 		var thick := 20.0 + 6.0 * sin(i * 2.3)
 		var block := PackedVector2Array([at + Vector2.from_angle(a - half) * (ring - thick), at + Vector2.from_angle(a + half) * (ring - thick),
 			at + Vector2.from_angle(a + half * 0.86) * (ring + thick), at + Vector2.from_angle(a - half * 0.86) * (ring + thick)])
-		draw_colored_polygon(block, Color(0.30, 0.37, 0.40, 0.62 * power))
+		var struck := _crack * smoothstep(0.95, 0.25, absf(angle_difference(a, (_crack_at - at).angle())))
+		var shove := Transform2D(0.30 * struck * (1.0 if i % 2 == 0 else -1.0), Vector2.ZERO)
+		var heart := at + Vector2.from_angle(a) * ring
+		for k in 4:
+			block[k] = heart + shove * (block[k] - heart) - Vector2.from_angle(a) * 24.0 * struck
+		draw_colored_polygon(block, Color(0.30, 0.37, 0.40, 0.62 * power).lerp(Color(0.62, 0.42, 0.34, 0.85), struck))
+		if struck > 0.05:
+			heart -= Vector2.from_angle(a) * 24.0 * struck
+			for k in 3:
+				draw_line(heart, block[k] * 0.9 + heart * 0.1, Color(1.0, 0.86, 0.72, struck), 2.2, true)
 		block.append(block[0])
 		draw_polyline(block, Color(0.80, 0.90, 0.92, 0.85 * power), 2.6, true)
 

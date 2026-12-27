@@ -20,6 +20,8 @@ var spread: float = 0.0
 var twist: float = 0.0
 var wriggle: float = 0.0
 var rim := RimView.new()
+var suck := SuckView.new()
+var _scaring: bool = false
 
 
 func place(middle: Vector2, noise: Texture2D) -> void:
@@ -28,6 +30,9 @@ func place(middle: Vector2, noise: Texture2D) -> void:
 	shape = plug
 	fins.resize(1)
 	rim.setup(middle)
+	suck.z_index = 1
+	suck.way = WAY
+	add_child(suck)
 	# Chưa vào dáng thì chưa vẽ
 	_pose()
 	visible = false
@@ -70,6 +75,7 @@ func _process(delta: float) -> void:
 	rim.wide = plug
 	rim.pushed = out
 	super(delta)
+	suck.position = body.point_at(0.012)
 	var big := lerpf(0.52, 1.0, lift)
 	# Còn dưới đáy thì nhỏ, tối và mờ, lên tới nơi mới rõ
 	scale = Vector2(big, big)
@@ -114,3 +120,24 @@ func rise(knock: Callable) -> void:
 	await get_tree().create_timer(0.75, false).timeout
 	await _to({"gape": 0.0, "out": STUCK.out, "twist": STUCK.twist}, 0.9)
 	rim.dust(_spot(out - 200.0), 5, 0.5)
+
+
+## Hù dọa (D-097): có nhóm tới ô sát cửa thì há miệng hút nước, giãy một chặp rồi nằm im chờ. Chỉ là cảnh, không đổi luật.
+func menace(knock: Callable) -> void:
+	if _scaring:
+		return
+	_scaring = true
+	create_tween().tween_property(suck, "pull", 1.0, 0.5)
+	await _to({"gape": 1.0, "out": STUCK.out + 40.0, "twist": 0.0}, 0.55, Tween.TRANS_BACK, Tween.EASE_OUT)
+	await _to({"twist": -0.06}, 0.6)
+	await _to({"twist": 0.05}, 0.6)
+	create_tween().tween_property(suck, "pull", 0.0, 0.5)
+	create_tween().tween_property(self, "wriggle", 1.0, 0.2)
+	await _to({"gape": 0.35, "out": STUCK.out - 45.0, "twist": 0.12}, 0.4)
+	await _to({"gape": 0.8, "out": STUCK.out + 50.0, "twist": -0.12}, 0.42)
+	knock.call(10.0)
+	rim.hit(1.0)
+	await _to({"gape": 0.2, "out": STUCK.out - 25.0, "twist": 0.08}, 0.42)
+	create_tween().tween_property(self, "wriggle", 0.0, 0.6)
+	await _to({"gape": 0.0, "out": STUCK.out, "twist": STUCK.twist}, 1.0)
+	_scaring = false

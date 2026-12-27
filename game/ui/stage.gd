@@ -468,6 +468,8 @@ func _show(one: Dictionary) -> void:
 			await _show_deed(one)
 		"rouse":
 			await _show_rouse(one)
+		"scared":
+			await _show_scared(one)
 		"dazed":
 			await _show_dazed(one)
 
@@ -605,10 +607,15 @@ func _show_hunter(one: Dictionary) -> void:
 func _show_feast(one: Dictionary) -> void:
 	var pack := packs[one.id]
 	if is_instance_valid(fish):
-		pack.lunge(fish.body.head)
-		await _wait(0.35)
-		sound.play("bite", 0.55, 0.85)
-		fish.vanish()
+		pack.feed(fish.body.spot(0.5, 0.0))
+		await _wait(0.7)
+		for bite: float in [0.34, 0.68, 1.0]:
+			sound.play("bite", 0.55, 0.85)
+			fish.bite(bite)
+			for i in 5:
+				blood.bleed(fish.body.spot(randf_range(0.3, 0.8), randf_range(-26.0, 26.0)))
+			await _wait(0.42)
+		fish.sink()
 	pack.set_mood("fed")
 	await _wait(0.4)
 
@@ -727,18 +734,41 @@ func _show_rouse(one: Dictionary) -> void:
 	await _wait(1.3)
 
 
-## Đâm đầu vào mai đá: cả bầy dội ra rồi nằm choáng.
+## Nọc chạm vào: cả bầy co rúm run lên rồi bỏ chạy.
+func _show_scared(one: Dictionary) -> void:
+	var pack := packs[one.id]
+	await _bring_into_view(pack.center)
+	pack.set_mood("search")
+	pack.fear = 1.0
+	await _wait(0.6)
+	pack.fear = 0.0
+	if (one.path as Array).is_empty():
+		return
+	var way := Water.route(turn.board, [one.from] + (one.path as Array))
+	way[0] = pack.center
+	await pack.travel(way, 0.55 + 0.35 * (one.path as Array).size())
+
+
+## Đâm đầu vào mai đá: lấy đà, đâm sầm, đá nứt, cả bầy văng ra rồi mới nằm choáng.
 func _show_dazed(one: Dictionary) -> void:
 	var pack := packs[one.id]
 	await _bring_into_view(pack.center)
 	if not state.sealed.is_empty():
 		var shut := state.sealed[0]
 		preview.wall(turn.board.position(shut), float(turn.board.areas[shut].radius))
-		pack.lunge(turn.board.position(shut))
-		await _wait(0.35)
+		var middle := turn.board.position(shut)
+		var off := (pack.center - middle).normalized()
+		var edge := middle + off * (float(turn.board.areas[shut].radius) * 0.86 + 30.0)
+		await pack.ram(edge, off)
+		var impact := ImpactView.new()
+		_layer(impact, 8)
+		impact.strike(edge, off)
+		preview.crack(edge)
+		pack.reel()
 	sound.play("bite", 0.6, 0.55)
 	if motion:
 		sea.shake = 0.5
+	await _wait(0.75)
 	pack.set_mood("held")
 	pack.travel(PackedVector2Array([pack.center, den({"at": one.at, "mood": "held"})]), 0.5)
 	await _wait(1.1)
@@ -975,6 +1005,20 @@ func _write_names() -> void:
 				var kind := str(board.areas[id].terrain)
 				if dash or kind not in MapTour.PASSAGES:
 					preview.notes[id] = Words.of("terrain", "dash" if dash else kind)
+	if many() and state.groups[lead].kin == Kins.LANCE:
+		_name_the_leaps(board)
+
+
+## Mũi Lao: chỗ cách hai chặng mà lúc này không lao tới được thì nói luôn vì sao.
+func _name_the_leaps(board: Board) -> void:
+	var group := state.groups[lead]
+	for id: String in board.areas:
+		if board.distance(group.at, id) != 2 or board.is_locked(id) or turn.dash_via(state, lead, id) != "":
+			continue
+		var sharp := board.links(group.at).all(func(middle: String) -> bool:
+			return id not in board.links(middle) or board.bend(group.at, middle, id) >= Turn.SHARP)
+		preview.places[id] = 1.0
+		preview.notes[id] = Words.of("terrain", "sharp") if sharp else Words.of("terrain", "breath").format({"n": int(group.tired)})
 
 
 ## Khung cuối của cảnh Kẻ Nuốt chắn cửa: gọi tên ba thứ người chơi đang nhìn.
@@ -997,7 +1041,9 @@ func pack_state(pack: LeechPackView) -> String:
 				return Words.of("pack", "asleep")
 			return Words.of("pack", ("nap" if trip else "fed_for") if known else ("asleep" if trip else "fed")).format({"n": int(hunter.rest)})
 		"held":
-			var how := "dazed" if state.groups.any(func(group: Dictionary) -> bool: return group.kin == Kins.SHELL) else "held"
+			var how := "held"
+			for group in state.groups:
+				how = {Kins.SHELL: "dazed", Kins.BLOOM: "cowed"}.get(group.kin, how)
 			return Words.of("pack", how + "_for" if known else how).format({"n": int(hunter.rest)})
 		"guard":
 			var left := int(hunter.get("awake", 0)) - int(hunter.get("up", 0))

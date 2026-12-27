@@ -13,13 +13,13 @@ const ANSWERS := {
 		"bone_root": "clean,sun_step,sun_step,sun_step,open_sky,sun_step,clean,stone_door,second_gap,rock_cleft",
 		"sand_maw": "trap,slant,moss_shelf,trap,slant,open_sky,slant,stone_door,second_gap,rock_cleft",
 		"stone_shell": "seal,sun_step,open_sky,sun_step,open_sky,sun_step,sun_step,stone_door,second_gap,rock_cleft",
-		"venom_bloom": "sun_step,venom,open_sky,slant,moss_shelf,moss_shelf,slant,stone_door,second_gap,rock_cleft"},
+		"venom_bloom": "sun_step,sun_step,venom,open_sky,open_sky,sun_step,stone_door,second_gap,rock_cleft"},
 	"puzzle_3": {
 		"lance_fin": "open_sky,narrow_gap,before_gap,warm_pool,gravel_flat,before_gap,open_sky,open_sky,slant,stone_door,rock_cleft",
 		"bone_root": "sun_step,open_sky,clean,sun_step,sun_step,clean,stone_door,second_gap,rock_cleft",
 		"sand_maw": "sun_step,open_sky,trap,sun_step,sun_step,trap,stone_door,second_gap,rock_cleft",
 		"stone_shell": "seal,open_sky,open_sky,sun_step,sun_step,seal,stone_door,second_gap,rock_cleft",
-		"venom_bloom": "open_sky,sun_step,open_sky,slant,venom,moss_shelf,slant,stone_door,venom,second_gap,rock_cleft"},
+		"venom_bloom": "venom,open_sky,narrow_gap,open_sky,sun_step,venom,stone_door,second_gap,rock_cleft"},
 }
 
 

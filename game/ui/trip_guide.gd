@@ -38,11 +38,15 @@ func note(turn: Turn, state: RunState, report: Array[Dictionary]) -> void:
 				_tell("shed", 8)
 			"heir":
 				_tell("heir_" + str(one.why), 7)
-			"clean", "seal", "trap", "venom":
+			"venom":
+				_tell("venom_far", 5)
+			"scared":
+				_tell("venom_cowed" if (one.path as Array).is_empty() else "venom_done", 6)
+			"clean", "seal", "trap":
 				_tell(str(one.type) + ("_done" if _worked(turn, state, report, one.type) else "_far"), 6)
 			"move":
 				if one.via != "":
-					_tell("dash_done" if state.hunters.any(func(hunter: Dictionary) -> bool: return Hunters.hungry(hunter)) else "dash_far", 6)
+					_tell("dash_done" if _was_awake(state, report, one.via) else "dash_far", 6)
 			"split":
 				if one.size == int(turn.board.data.need) and group.kin == "":
 					_tell("enough", 3)
@@ -58,6 +62,12 @@ func _tell(what: String, rank: int) -> void:
 		_rank = rank
 
 
+## Lúc nhóm vọt qua thì ở ô này có bầy đói nằm không. Bầy đi sau đàn, nên nó có thể vừa rời ô đó.
+func _was_awake(state: RunState, report: Array[Dictionary], area: String) -> bool:
+	return Hunters.hungry(state.hunter_in(area)) or report.any(func(one: Dictionary) -> bool:
+		return one.type == "hunter" and one.from == area and not one.path.is_empty())
+
+
 ## Chiêu vừa dùng có cứu đàn khỏi chuyện gì không.
 func _worked(turn: Turn, state: RunState, report: Array[Dictionary], skill: String) -> bool:
 	match skill:
@@ -65,8 +75,6 @@ func _worked(turn: Turn, state: RunState, report: Array[Dictionary], skill: Stri
 			return report.any(func(one: Dictionary) -> bool: return one.type == "caught")
 		Turn.SEAL:
 			return report.any(func(one: Dictionary) -> bool: return one.type == "dazed")
-		Turn.VENOM:
-			return report.any(func(one: Dictionary) -> bool: return one.type == "hunter" and not one.path.is_empty())
 	return state.hunters.any(func(hunter: Dictionary) -> bool: return turn.board.distance(hunter.at, state.group_at) <= 1)
 
 

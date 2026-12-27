@@ -61,8 +61,6 @@ func scent(state: RunState, board: Board, hunter: Dictionary) -> String:
 
 ## Một mùa của một bầy. Trả về đường nó đã đi, rỗng là nằm yên.
 func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
-	if hunter.mood != "held" and state.venom.get(hunter.at, 0) > 0:
-		return _flee(state, board, hunter)
 	if not hungry(hunter):
 		hunter.rest -= 1
 		if hunter.rest <= 0:
@@ -89,18 +87,50 @@ func act(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
 	return _walk(state, board, hunter, hunter.home)
 
 
-## Nọc trôi tới chỗ nằm thì phải sang ô kề, không ô nào trống thì nằm im chịu trận.
-func _flee(state: RunState, board: Board, hunter: Dictionary) -> Array[String]:
-	for step: String in board.links(hunter.at):
-		if board.is_locked(step) or step == board.data.nest or step in state.sealed or state.venom.get(step, 0) > 0 \
-				or _taken(state, hunter, step) or state.group_in(step) >= 0:
+## Nọc đang ở đúng ô của bầy này, mà nó còn cựa quậy được. Choáng hay mắc bẫy thì đành nằm lại.
+static func poisoned(state: RunState, hunter: Dictionary) -> bool:
+	return hunter.mood != "held" and state.venom.get(hunter.at, 0) > 0
+
+
+## Nọc từ ô source chạm tới bầy: run lên rồi chạy ngay hai ô, tránh phía nọc tới (D-097). Ngủ cũng bật dậy, đang lần theo
+## máu cũng bỏ. Hết đường thì co rúm tại chỗ, lượt ngay sau đó không cắn được ai. source rỗng là nọc thả ngay trên đầu nó.
+func scare(state: RunState, board: Board, hunter: Dictionary, source: String) -> Array[String]:
+	var way := _escape(state, board, hunter, source)
+	if way.is_empty():
+		# Nọc trôi tới ở cuối mùa, nên phải co thêm một mùa thì người chơi mới kịp lợi dụng
+		hold(hunter, 1 if source == "" else 2)
+		return way
+	hunter.at = way[way.size() - 1]
+	hunter.mood = "search"
+	hunter.rest = 0
+	hunter.up = 0
+	hunter.patience = int(kinds[hunter.kind].search)
+	return way
+
+
+## Đường chạy dài nhất, tối đa hai ô. Bằng nhau thì chọn chỗ nọc sắp tới không trôi vào, rồi chỗ xa nguồn nọc hơn.
+func _escape(state: RunState, board: Board, hunter: Dictionary, source: String) -> Array[String]:
+	var best: Array[String] = []
+	var worth := -1
+	for first: String in board.links(hunter.at):
+		if first == source or not _open(state, board, hunter, first):
 			continue
-		hunter.at = step
-		if hungry(hunter):
-			hunter.mood = "search"
-			hunter.patience = int(kinds[hunter.kind].search)
-		return [step]
-	return []
+		var ways: Array = [[first]]
+		for second: String in board.links(first):
+			if second != hunter.at and second != source and _open(state, board, hunter, second):
+				ways.append([first, second])
+		for way: Array in ways:
+			var last: String = way[way.size() - 1]
+			var score := way.size() * 100 + (0 if last == board.flows_to(hunter.at) else 10) + (board.distance(source, last) if source != "" else 0)
+			if score > worth:
+				worth = score
+				best.assign(way)
+	return best
+
+
+func _open(state: RunState, board: Board, hunter: Dictionary, step: String) -> bool:
+	return not (board.is_locked(step) or step == board.data.nest or step in state.sealed or state.venom.get(step, 0) > 0 \
+			or _taken(state, hunter, step) or state.group_in(step) >= 0)
 
 
 func _walk(state: RunState, board: Board, hunter: Dictionary, target: String) -> Array[String]:

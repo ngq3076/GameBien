@@ -73,6 +73,13 @@ func point_at(u: float) -> Vector2:
 	return _trail[k].lerp(_trail[k + 1], place - k)
 
 
+## Một chỗ trên thân đang uốn: u dọc thân, across là lệch sang bên bao nhiêu điểm.
+func spot(u: float, across: float) -> Vector2:
+	var along := (point_at(u - 0.04) - point_at(u + 0.04)).normalized()
+	var bend := sin(u * 7.5 - _phase + phase_seed * 6.0) * sway * length * 0.16 * (0.12 + 0.88 * u)
+	return point_at(u) + along.orthogonal() * (bend + across)
+
+
 ## Khúc thân tại u đã ló ra khỏi chỗ tối bao nhiêu, 0 tới 1.
 func shown_at(u: float) -> float:
 	return smoothstep(hidden_until, hidden_until + 420.0, travelled - u * length) if hidden_until > -INF else 1.0

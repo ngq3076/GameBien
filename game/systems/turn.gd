@@ -90,6 +90,10 @@ static func skill_of(kin: String) -> String:
 	return SKILLS.find_key(kin) if SKILLS.values().has(kin) else ""
 
 
+## Khúc cua gấp từ góc vuông trở lên thì cú lao không bẻ kịp.
+const SHARP := 85.0
+
+
 ## Mũi Lao lao tới ô cách hai ô thì đi ngang ô nào. Rỗng là không lao tới đó được.
 ## Có lối vắng thì theo lối vắng, không thì vụt qua ngay trên đầu bầy săn, chúng không kịp cắn.
 func dash_via(state: RunState, index: int, target: String) -> String:
@@ -98,7 +102,7 @@ func dash_via(state: RunState, index: int, target: String) -> String:
 	if target == here or target in board.links(here) or not kins.ready(state.groups[index], Kins.LANCE):
 		return found
 	for middle: String in board.links(here):
-		if target in board.links(middle) and not board.is_locked(middle):
+		if target in board.links(middle) and not board.is_locked(middle) and board.bend(here, middle, target) < SHARP:
 			found = middle
 			if not Hunters.hungry(state.hunter_in(middle)):
 				return middle
@@ -186,6 +190,9 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	for move in traces.drift_venom(state, board):
 		move.type = "venom_drift"
 		report.append(move)
+		for hunter in state.hunters:
+			if move.left > 0 and hunter.at == move.to and Hunters.poisoned(state, hunter):
+				_scare(state, hunter, move.from, report)
 	if board.is_trip():
 		food.grow(state)
 	else:
@@ -309,7 +316,17 @@ func _step_fish(state: RunState, report: Array[Dictionary]) -> void:
 		state.seen["fish_at_" + at] = state.season
 
 
+func _scare(state: RunState, hunter: Dictionary, source: String, report: Array[Dictionary]) -> void:
+	var from: String = hunter.at
+	var was: String = hunter.mood
+	var way := hunters.scare(state, board, hunter, source)
+	report.append({"type": "scared", "id": hunter.id, "from": from, "path": way, "was": was, "mood": hunter.mood})
+
+
 func _hunt(state: RunState, hunter: Dictionary, came_from: Array[String], report: Array[Dictionary]) -> void:
+	if Hunters.poisoned(state, hunter):
+		_scare(state, hunter, "", report)
+		return
 	var from: String = hunter.at
 	var mood: String = hunter.mood
 	var walked := hunters.act(state, board, hunter)
