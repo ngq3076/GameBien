@@ -75,7 +75,6 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 | ✓ | 5.2.10 Bốn chỗ sau chơi thử | 87 | Mồi theo số còn thiếu, cách xếp quân, nút tốc độ, Kẻ Nuốt mắc kẹt (D-090 tới D-093). Chỉ đụng bốn chỗ này | `ban-5.2.10` |
 | ✓ | 5.2.11 Vì sao dừng ở 5 con | 88 | Hai câu dẫn và một dòng máy ghi ở năm phút đầu (D-095). Không đụng thuật toán mồi | `ban-5.2.11` |
 | ✓ | 5.2.12 Nọc, lao, hù dọa | 89 | Nọc đứng trên hết, cua gấp thì không lao, cú đâm vào Mai Đá, con cá nhìn từ trên, Kẻ Nuốt hù dọa (D-097 tới D-100) | `ban-5.2.12` |
-| `ban-5.2.13` | The Abyss, màn vừa tải xong, tiếng Việt và tiếng Anh | Chưa nhập vào `main` |
 | ✓ | 5.2.13 The Abyss, hai thứ tiếng | 90 | Màn vừa tải xong có tên, mô tả, Khởi động, Cài đặt, chọn tiếng. Tiếng Anh cho mọi màn (D-102, D-103) | `ban-5.2.13` |
 | ○ | 5.3.1 Hình Vùng 2, **đợi người thiết kế bảo đi tiếp** | nháp 12 | Nén file html trước. Vẽ thử cả vùng và năm dạng bậc 4, đủ mọi mức đồ họa, duyệt rồi mới dựng (D-062, D-079) | |
 | ○ | 5.3.2 Tầng 1 và 2 | nháp 12 | Trước đó phải giải [chỗ hở của đội trinh sát](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game). Cả đàn, trinh sát, mẫu gen, cửa riêng, chỉ số trên đường vào game, so với mô hình lệch 0, `dan_kiem.js` vào `kiem_tra.py` | |
@@ -147,6 +146,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.10` | Mồi theo số còn thiếu, xếp quân bằng hai cú bấm, nút tốc độ, Kẻ Nuốt mắc kẹt | [75740b2](https://github.com/ngq3076/GameBien/tree/75740b25bfdbf9d165fcb03fcd6f30b1e010811e) |
 | `ban-5.2.11` | Lời dẫn vì sao đàn dừng ở 5 con | [ae017f5](https://github.com/ngq3076/GameBien/tree/ae017f5977caf001d2af588b509fba274e563983) |
 | `ban-5.2.12` | Nọc đuổi bầy đang ngủ, Mũi Lao tránh cua gấp, cảnh mới cho cá, Mai Đá, Kẻ Nuốt | [e449699](https://github.com/ngq3076/GameBien/tree/e4496992087c6e4dbbf139cbd527813b30d4fbcb) |
+| `ban-5.2.13` | The Abyss, màn vừa tải xong, tiếng Việt và tiếng Anh | [db88dc7](https://github.com/ngq3076/GameBien/tree/db88dc78e81ea375130196d0cb5e199629f3f75c), ở nhánh của PR 2 tới khi nhập vào `main` |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 

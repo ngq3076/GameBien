@@ -4,6 +4,8 @@ Game chiến thuật theo lượt dưới đáy biển, chơi bằng tiếng Vi�
 
 ## Chơi
 
+Chơi ngay trên trình duyệt: https://gamebien.vercel.app
+
 Bấm đúp `build/NamPhutDau.html`, game mở trong Chrome hoặc Edge. Không cần cài gì, không cần mạng.
 
 Chuột trái để đi, ăn và chờ. Rê chuột vào một chỗ là thấy trước mùa sau. Esc để tạm dừng, tắt tiếng, tắt rung.
@@ -18,6 +20,8 @@ Muốn xem lại các bản cũ: bảng dấu mốc trong [Lộ trình](docs/lo-
 2. Gõ: **làm tiếp**
 
 Lần đầu, Claude Code sẽ xem máy còn thiếu gì (Godot 4.8, Node, Python, Git), hỏi bạn rồi cài.
+
+Làm tiếp từ một máy mới, hoặc muốn biết dự án đang ở đâu: đọc [Bàn giao](docs/ban-giao.md).
 
 ## Ba câu hay dùng
 
