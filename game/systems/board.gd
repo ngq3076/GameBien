@@ -88,3 +88,8 @@ func _measure(from: String) -> Dictionary:
 				found[link] = found[here] + 1
 				queue.append(link)
 	return found
+
+
+## Đi from, qua middle, tới to thì phải bẻ lái bao nhiêu độ. 0 là thẳng một mạch.
+func bend(from: String, middle: String, to: String) -> float:
+	return absf(rad_to_deg((position(middle) - position(from)).angle_to(position(to) - position(middle))))

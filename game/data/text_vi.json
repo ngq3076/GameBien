@@ -761,7 +761,9 @@
   "pass": "lối qua",
   "dark": "vực tối",
   "nest": "không gì vào được",
-  "dash": "lao tới được"
+  "dash": "lao tới được",
+  "sharp": "cua gấp, không lao được",
+  "breath": "{n} mùa nữa mới lao được"
  },
  "door": {
   "nest_name": "Tổ",
