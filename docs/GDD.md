@@ -271,6 +271,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-098 | 2026-12-27 | Mũi Lao **không lao qua khúc cua gấp**, từ 85 độ trở lên. Ô cách hai chặng luôn ghi lao tới được, cua gấp, hay còn mấy mùa nữa | Lao được mọi ô cách hai chặng (luật cũ), hoặc chỉ lao thẳng | Người thiết kế: đang lao thì không bẻ kịp khúc cua khúc khuỷu, còn cua nhẹ thì vẫn qua. Trước đó lúc được lúc không mà game không nói vì sao | [phai-he](features/phai-he/design.md#khúc-cua-của-mũi-lao) |
 | D-099 | 2026-12-27 | **Trùm nào cũng đủ sáu cảnh:** xuất hiện, nằm chờ, hù dọa, ra đòn, trúng đòn, chết. Mỗi con một kiểu hù dọa riêng. Hù dọa chỉ là cảnh, chỉ diễn khi có nhóm tới gần, không chặn người chơi. Kẻ Nuốt há miệng hút nước rồi vùng vẫy mà không thoát | Trùm nằm im tới lúc vào trận, hoặc hù dọa có gây hại | Người thiết kế muốn thấy con quái chực chờ mồi mà với không tới, và áp cho mọi tầng sau | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#sáu-cảnh-của-một-trùm) |
 | D-100 | 2026-12-27 | Con cá bị thương **nhìn từ trên xuống** như mọi con vật khác, bị cắn miếng đầu thì mới lật ngang lộ sườn, xé ba miếng rồi còn bộ xương | Vẽ nghiêng từ đầu | Game nhìn từ trên. Người thiết kế duyệt đúng cách này | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#con-cá-bị-thương) |
+| D-101 | 2026-12-27 | Có bản chơi trên web qua Vercel, lấy từ nhánh `web`. **Chỉ cập nhật khi người thiết kế bảo**, không theo từng lần giao bản | Mỗi lần giao bản mới thì cập nhật luôn | Người thiết kế: cập nhật nhỏ lẻ hoài tốn thời gian | [lo-trinh](lo-trinh.md#bản-chơi-trên-web) |
 
 ## Chờ duyệt
 
@@ -311,6 +312,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.17 (2026-12-27):** có bản chơi trên web, chỉ cập nhật khi người thiết kế bảo. D-101. Game không đổi.
 
 **0.16 (2026-12-27):** nọc đứng trên hết, Mũi Lao không lao qua cua gấp, trùm nào cũng đủ sáu cảnh, con cá nhìn từ trên. D-097 tới D-100. Vào game ở 5.2.12.
 
