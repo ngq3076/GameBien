@@ -127,6 +127,7 @@ Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý 
 | `ban-5.2.9` | Năm mức đồ họa, tự chọn từng phần, mức Rất cao | [2706374](https://github.com/ngq3076/GameBien/tree/2706374b99ca2777e8bb42fa50d3142778c403ff) |
 | `ban-5.2.10` | Mồi theo số còn thiếu, xếp quân bằng hai cú bấm, nút tốc độ, Kẻ Nuốt mắc kẹt | [75740b2](https://github.com/ngq3076/GameBien/tree/75740b25bfdbf9d165fcb03fcd6f30b1e010811e) |
 | `ban-5.2.11` | Lời dẫn vì sao đàn dừng ở 5 con | [ae017f5](https://github.com/ngq3076/GameBien/tree/ae017f5977caf001d2af588b509fba274e563983) |
+| `ban-5.2.12` | Nọc đuổi bầy đang ngủ, Mũi Lao tránh cua gấp, cảnh mới cho cá, Mai Đá, Kẻ Nuốt | [e449699](https://github.com/ngq3076/GameBien/tree/e4496992087c6e4dbbf139cbd527813b30d4fbcb) |
 
 Claude chạy trên mây đẩy được nhánh nhưng không đẩy được nhãn, nên trên GitHub tìm bản cũ bằng bảng này. Xem lại bản cũ trên máy: `git switch --detach <mã>`. Quay về: `git switch main`. Đừng dùng `git reset` để lùi, vì sẽ mất các bước sau.
 
@@ -150,6 +151,7 @@ Nảy ra ý mới giữa chừng thì không chen vào đường chính:
 | `thu/may-yeu` | Năm mức đồ họa, bảng chỉnh, mức Rất cao | `ban-5.2.8` | Đã nhập vào `main` ở mốc 5.2.9 |
 | `thu/bon-cho` | Bốn chỗ của 5.2.10, bản gần thật để duyệt lần hai | `ban-5.2.9` | Đã nhập vào `main` ở mốc 5.2.10 |
 | `thu/du-nam-con` | Lời dẫn vì sao đàn dừng ở 5 con, bản gần thật để duyệt lần hai | `ban-5.2.10` | Đã nhập vào `main` ở mốc 5.2.11 |
+| `thu/noc-lao-hu-doa` | Bản nháp để chụp ảnh duyệt cho 5.2.12 | `ban-5.2.11` | Đã nhập vào `main` ở mốc 5.2.12 |
 | `thu/cum-nuoc` | Ba kiểu chùm nước để người thiết kế chọn | `ban-5.2.2` | Để đó, chỉ dùng để vẽ thử. Kiểu được duyệt (B2) đã làm lại gọn trong `phu/dong-nuoc` |
 
 ## Chờ người thiết kế quyết
