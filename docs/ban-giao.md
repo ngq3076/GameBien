@@ -31,7 +31,7 @@ CHROMIUM=<file chạy Chromium> python3 tools/kiem_sau.py 2  # chừng 10 phút,
 python3 tools/dong_goi.py                                  # ra build/NamPhutDau.html
 ```
 
-Đừng chạy hai bộ kiểm cùng lúc. Làm việc bằng Claude Code thì mở thư mục rồi gõ **làm tiếp**.
+Trên Windows thì gõ khác, xem [Trên laptop cũ](tai-khoan-moi.md#trên-laptop-cũ). Đừng chạy hai bộ kiểm cùng lúc. Làm việc bằng Claude Code thì mở thư mục rồi gõ **làm tiếp**.
 
 ## Thứ không nằm trên GitHub
 
@@ -41,8 +41,8 @@ Thiếu những thứ này vẫn chơi, sửa và đóng gói được game.
 |---|---|---|
 | File chơi `build/NamPhutDau.html` | Bản mới nhất ở nhánh `web`, tên `index.html` | Chạy `tools/dong_goi.py`. Bản cũ thì chuyển tới mã trong [bảng dấu mốc](lo-trinh.md#mỗi-khi-xong-một-mốc) rồi đóng lại |
 | Nhãn git (`ban-1` tới `ban-5.2.12`) | Chỉ trong `GameBien.zip` và gói `1-ma-nguon-du-nhan.zip` ở kho file dự án | Dùng bảng dấu mốc, mốc nào cũng có mã |
-| 46 gói tài nguyên mở, chừng 500 MB | Kho file dự án trên Claude, `kho-tai-nguyen/goi/` | [Tài nguyên](tai-nguyen.md) ghi nguồn, giấy phép và mã của từng gói |
-| Tiếng tải từ Freesound, chừng 435 MB | Chỉ trên laptop của người thiết kế, thư mục `source` | Game chưa dùng tới. Đừng đưa vào git |
+| 46 gói tài nguyên mở, chừng 500 MB | Kho file dự án trên Claude cũ. 44 gói đã đóng vào zip mang theo | [Cách lấy ra](tai-nguyen.md#cách-lấy-ra). Trang đó ghi nguồn, giấy phép và mã của từng gói |
+| Tiếng tải từ Freesound, chừng 435 MB | Trên laptop của người thiết kế, thư mục `source` của dự án cũ | [Mười hai file Freesound](tai-nguyen.md#mười-hai-file-freesound). Game chưa dùng tới. Đừng đưa vào git |
 | Ảnh render trung gian của Vùng 1 | Không giữ | Chạy lại các script trong `art/zone_1/`, cần Blender. Hình đã xong thì có đủ trong `game/art/zone_1/` |
 | Ảnh vẽ thử lúc duyệt | Kho file dự án trên Claude, các thư mục `ban-*-nhap/` | Không cần để làm tiếp. Bản được duyệt đã vào game hoặc vào `docs/` |
 | Bản thảo thiết kế đầu tiên (Word) | Kho file dự án trên Claude | Không cần, đã tách vào `docs/features/` và [Kho](kho.md) |
@@ -378,6 +378,6 @@ Cần người thật: cổng Bản 3 (việc 60), hai tiêu chí của việc 6
 
 - Cài đặt theo [Bắt đầu từ GitHub](#bắt-đầu-từ-github-trên-một-máy-mới). Đẩy lên thì chỉ đẩy nhánh, nhãn bị chặn. Gặp lỗi 403 thì thử thêm `-c push.negotiate=false`.
 - Không có màn hình thì chạy Godot qua `xvfb-run -a -s "-screen 0 1280x720x24"`, khoảng 4 tới 5 hình mỗi giây.
-- Người thiết kế có laptop bên cạnh thì chép đè đúng một file chơi `build/NamPhutDau.html` vào thư mục dự án ở đó, dưới 25 MB, không đụng file khác. Mã nguồn trên laptop có thể là bản cũ.
+- **Chỉ khi chạy trên mây:** người thiết kế có laptop bên cạnh thì chép đè đúng một file chơi `build/NamPhutDau.html` vào thư mục dự án ở đó, dưới 25 MB, không đụng file khác. Mã nguồn trên laptop có thể là bản cũ.
 - Bản chơi trên web chỉ cập nhật khi được bảo, cách làm ở [Bản chơi trên web](lo-trinh.md#bản-chơi-trên-web). Máy mây không mở được vercel.app.
 - Trang thiết kế để đọc: https://claude.ai/artifact/TqNZ68VQbFRodzZdKMnZYE

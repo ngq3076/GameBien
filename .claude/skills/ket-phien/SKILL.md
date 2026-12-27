@@ -30,7 +30,7 @@ Một việc một commit, ví dụ `git commit -m "Việc 51: ba nhóm trên m�
 
 Xong một mốc thì đổi dấu mốc đó trong `docs/lo-trinh.md`, dời ▶, và gắn tag.
 
-Cập nhật `docs/ban-giao.md`: đang ở đâu, còn lại gì theo thứ tự, vừa chọn gì thay vì gì và vì sao, chỗ nào dễ vấp. Xóa thứ đã cũ. Trang này luôn dưới 1.000 chữ.
+Cập nhật `docs/ban-giao.md`: đang ở đâu, còn lại gì theo thứ tự, vừa chọn gì thay vì gì và vì sao, chỗ nào dễ vấp. Phần đầu trang (từ đầu tới hết mục Đang dừng) thì viết lại cho đúng hiện tại và giữ ngắn. Phần kể từng bản bên dưới là sổ lý do, giữ nguyên, chỉ thêm mục mới lên trên.
 
 ## 6. Nói lại
 

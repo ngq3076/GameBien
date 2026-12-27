@@ -1,4 +1,4 @@
-"""Kiểm sâu, chạy trước mỗi lần giao bản. Mất chừng ba phút.
+"""Kiểm sâu, chạy trước mỗi lần giao bản. Mất chừng mười phút, vì thử cả hai thứ tiếng.
 
 Chạy:  python tools/kiem_sau.py [số seed mỗi chỗ, mặc định 4]
 1. Bấm dồn vào từng nút ở mọi chỗ trong game (every_button.gd), và chơi lại mười lần liền.
