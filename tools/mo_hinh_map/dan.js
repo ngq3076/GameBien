@@ -34,7 +34,7 @@ var Dan = (function (L) {
   // Có ai của mình ở gần thì mới biết quái đang thức hay ngủ. Trườn nghe được ô kề bên dù còn tối.
   const thay = (m, s, o) => s.doan.some(x => x.at === o || (s.ro[o] || (x.sat && x.sat.some(d => thanDang(d) === 'T'))) && (m.o[x.at].loi.includes(o) || m.o[x.at].cua[o]));
   // Lướt đi riêng thì vọt được hai ô
-  function vot(m, s, x, o) { if (o === x.at || m.o[x.at].loi.includes(o) || !(x.sat ? moCua(s, x, 'L') : x.ds.length === 1 && !x.tron && x.ds[0] === 'ML' && san(s, 'ML'))) return ''; return m.o[x.at].loi.find(g => m.o[g].loi.includes(o) && !L.khoa(m, g) && !m.o[g].ram && !(thucO(s, g) && thay(m, s, g))) || ''; }
+  function vot(m, s, x, o) { if (o === x.at || m.o[x.at].loi.includes(o) || !(x.sat ? moCua(s, x, 'L') : x.ds.length === 1 && !x.tron && x.ds[0] === 'ML' && san(s, 'ML'))) return ''; return m.o[x.at].loi.find(g => m.o[g].loi.includes(o) && !L.khoa(m, g) && !m.o[g].ram && !L.gapKhuc(m, x.at, g, o) && !(thucO(s, g) && thay(m, s, g))) || ''; }
 
   // Vì sao không đi được, rỗng là được
   function can(m, s, i, o) {
@@ -105,7 +105,7 @@ var Dan = (function (L) {
     for (const x of s.doan) if (!x.sat) an(m, s, x, r);
     for (const x of s.doan) if (x.tron) lon(m, s, x, r);
     for (const q of s.quai) san_(m, s, q, r);
-    hoc(m, s, r); L.troi(m, s, 'mau'); L.troi(m, s, 'noc');
+    hoc(m, s, r); L.troi(m, s, 'mau'); L.nocTroi(m, s, r);
     for (const [o, mua] of s.anmua) if (s.moi[o] < m.o[o].moi && s.mua - mua >= m.moc) { s.moi[o]++; s.anmua.set(o, s.mua); }
     for (const d in s.nhom) { const n = s.nhom[d]; n.met = Math.max(0, n.met - 1); if (n.ke > 0 && --n.ke === 0) { n.dan = true; r.push(['kethua', d]); } }
     for (const x of s.doan) { if (x.sat) for (const t of TH) x.met[t] = Math.max(0, x.met[t] - 1); if (!L.quaio(s, x.at)) x.yen = x.at; }
@@ -149,6 +149,7 @@ var Dan = (function (L) {
       if ((s.noc.get(q.at) || 0) > 0) { q.long = 'no'; q.nghi = L.SO.choang; return; } if (q.long === 'no') { if (--q.nghi <= 0) { q.long = 'canh'; q.nghi = 0; } return; }
       const x = s.doan.find(z => z.tu === z.at && !L.yen(m, z.at) && !s.bit.includes(z.at) && (z.at === q.at || m.o[q.at].loi.includes(z.at))); if (x) { q.long = 'no'; q.nghi = L.SO.no; cat(m, s, x, q, r); } return;
     }
+    if (L.dinhNoc(s, q)) { const t = q.at; L.hoang(m, s, q, ''); r.push(['hoang', t, q.at]); return; }
     const a = q.at, d = L.quaiDi(m, s, q); if (d.length) r.push(['quai', a, q.at]); const x = s.doan.find(z => z.at === q.at); if (!x || !L.doi(q)) return;
     if (s.bay.includes(q.at)) { q.long = 'ket'; q.nghi = L.SO.bay; r.push(['bay', q.at]); return; }
     q.long = 'no'; q.nghi = L.SO.no; const trong = o => o !== q.at && !L.quaio(s, o); const ve = trong(x.tu) ? x.tu : trong(x.yen) ? x.yen : m.o[q.at].loi.find(trong) || m.tu; cat(m, s, x, q, r); x.at = ve; x.vua = 1; x.go = 0; x.giu = null; dat(s);

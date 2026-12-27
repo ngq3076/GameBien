@@ -119,11 +119,11 @@ var Toan = (function (L) {
     } finally { L.CHISO[dang] = cu; }
   }
   // Dù khéo tới đâu cũng không nhanh hơn số này: coi như không có con quái nào và mồi ăn mãi không hết. Không ra số nào
-  // tức là chắc chắn không đi được. Mũi Lao được tính như lúc nào cũng lao được.
+  // tức là chắc chắn không đi được. Mũi Lao được tính như lúc nào cũng lao được, trừ khúc cua gấp.
   function san(m, dang, y = {}) {
     const c = y.chiso || L.CHISO[dang], lon = L.hai(m), noi = L.THAN[m.than].dat, cu = L.CHISO[dang]; L.CHISO[dang] = c; const bua = L.bua(m, { dang }); L.CHISO[dang] = cu;
     const can = lon ? Math.max(0, m.can - (y.con || m.con)) * bua : 0, ben = {}, cua = {}, thuong = o => m.o[o].loi.filter(k => !L.khoa(m, k)), cam = new Set(y.cam || []);
-    for (const o of m.thu) { const k = new Set(thuong(o)); if (dang === 'ML') for (const g of thuong(o)) if (!m.o[g].ram) for (const x of thuong(g)) if (x !== o) k.add(x); ben[o] = [...k]; cua[o] = y.khongchieu ? [] : cuaCua(m, o).filter(x => !cam.has(o + x) && !cam.has(x + o)); }
+    for (const o of m.thu) { const k = new Set(thuong(o)); if (dang === 'ML') for (const g of thuong(o)) if (!m.o[g].ram) for (const x of thuong(g)) if (x !== o && !L.gapKhuc(m, o, g, x)) k.add(x); ben[o] = [...k]; cua[o] = y.khongchieu ? [] : cuaCua(m, o).filter(x => !cam.has(o + x) && !cam.has(x + o)); }
     let lop = [[m.tu, 99, 0, 0, 0, 0]]; const thay = new Set();
     for (let t = 1; t < 99 && lop.length; t++) {
       const sau = [];

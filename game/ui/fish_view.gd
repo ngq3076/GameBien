@@ -63,7 +63,8 @@ func sink() -> void:
 	body.alert = 0.0
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "position", position + Vector2(6.0, 46.0), 2.2).set_ease(Tween.EASE_IN)
-	tween.tween_property(self, "modulate", Color(0.35, 0.45, 0.5, 0.0), 2.2).set_ease(Tween.EASE_IN)
+	# Chỉ đổi độ trong: màu của các tấm vây là số hiệu để shader biết đang vẽ vây hay mắt, nhân thêm là nhầm
+	tween.tween_property(self, "modulate:a", 0.0, 2.2).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(queue_free)
 
 

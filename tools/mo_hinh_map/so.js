@@ -13,6 +13,7 @@ function phieu(i){ // một map ngẫu nhiên
  const r=['# ngẫu nhiên '+i,'kiểu '+(ki==='dau'?'đầu':ki==='nuoi'?'nuôi '+ch(['Trườn','Vòm','Lướt']):'thế '+(8+Math.floor(ng()*12))+' '+ch(['Rễ Xương','Hàm Cát','Mai Đá','Hoa Nọc','Mũi Lao'])),'cần '+(2+Math.floor(ng()*4)),'mọc '+(2+Math.floor(ng()*3)),'tổ '+id[0],'từ '+(ki==='nuoi'?id[0]:id[1])+' '+(ki==='dau'?1:1+Math.floor(ng()*4))];
  if(ng()<.3)r.push('giáp '+(1+Math.floor(ng()*2)));
  id.forEach((o,k)=>r.push([o,d[k],k&&d[k]!=='khóa'?Math.floor(ng()*4)||'':'',ng()<.8?'>'+id[ch([...loi[k]])]:'',':',...[...loi[k]].map(x=>id[x])].filter(x=>x!=='').join(' ')));
+ const vt=k=>[id[k].charCodeAt(0),+id[k].slice(1)];for(let b=0;b<n;b++)for(const a of loi[b])for(const c of loi[b])if(a<c&&!loi[a].has(c)){const[A,B,C]=[a,b,c].map(vt),u=[B[0]-A[0],B[1]-A[1]],v=[C[0]-B[0],C[1]-B[1]];if(Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))*180/Math.PI>=85)r.push(`gấp ${id[a]} ${id[b]} ${id[c]}`)}
  const xa=id.slice(2).filter((o,k)=>d[k+2]!=='khóa'),qs=new Set();for(let k=0;k<ch([0,1,1,2,2,3]);k++)if(xa.length)qs.add(ch(xa));for(const q of qs)r.push('quái '+q+(ki==='nuoi'||ng()<.4?` ${1+Math.floor(ng()*4)}/${1+Math.floor(ng()*4)}`:''));
  if(ng()<.5)for(let k=0;k<2;k++){const p=[Math.floor(ng()*n)];for(let z=0;z<2;z++)p.push(ch([...loi[p[p.length-1]]]));r.push((ng()<.5?'cá vào '+ch(id):`cá sau ${ch(id)} ${3+Math.floor(ng()*5)}/${4+Math.floor(ng()*5)}`)+' : '+`${id[p[0]]}/3 ${id[p[1]]}/3 ${id[p[2]]}/4`)}
  return r.join('\n')}
