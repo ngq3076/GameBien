@@ -98,6 +98,7 @@ Không chép một luật sang chỗ thứ ba. Cần nhắc tới thì đặt li
 - Thêm skill, addon, thư viện hay công cụ mới.
 - Xóa thứ không phải mình vừa tạo trong phiên này.
 - Đưa code hay hình lên mạng.
+- Cập nhật bản web. Chỉ làm khi người thiết kế bảo, giao bản mới thì không tự đẩy theo (D-101, [cách làm](docs/lo-trinh.md#bản-chơi-trên-web)).
 
 ## Code
 

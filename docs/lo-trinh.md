@@ -85,6 +85,20 @@ Dấu: ✓ xong, ▶ đang ở đây, ○ chưa tới, ⛩ cổng cần người
 
 Hai việc lặt vặt không chặn đường chính: cài công cụ trên máy (1), còn sao lưu lên GitHub (2) đã xong.
 
+## Bản chơi trên web
+
+**Chỉ cập nhật khi người thiết kế bảo (D-101).** Xong mốc hay giao bản mới vào máy thì không đụng tới web, cũng không cần hỏi. Bản web chậm hơn bản trên máy là chuyện bình thường.
+
+Nhánh `web` trên GitHub chỉ chứa file đã đóng gói, tên `index.html`. Dự án `gamebien` trên Vercel không nối tự động với GitHub, nên đẩy code lên nhánh nào thì link chơi cũng đứng yên.
+
+Khi được bảo cập nhật:
+
+1. Lấy đúng file chơi đã giao, đã qua `kiem_sau.py`. Chép đè lên `index.html` ở nhánh `web`, sửa số bản trong `README.md` của nhánh đó, commit, đẩy lên.
+2. Tạo một lần deploy production trên Vercel từ nhánh `web`.
+3. Mở link công khai, xem game vào được màn đầu, rồi mới báo xong.
+
+Đang ở trên web: **5.2.13**, người thiết kế bảo cập nhật ngày 27/12/2026.
+
 ## Mỗi khi xong một mốc
 
 0. Đề xuất đã được duyệt một lần, có đổi hình thì duyệt kèm ảnh tĩnh (D-062, D-096).
@@ -93,6 +107,8 @@ Hai việc lặt vặt không chặn đường chính: cài công cụ trên má
 3. Commit, tên bắt đầu bằng tên mốc, rồi `git tag -a <dấu mốc> -m "<ra được gì>"`.
 
 4. `git push origin main`, rồi thêm một dòng vào bảng dưới.
+
+**Không tự cập nhật bản web khi xong mốc.** Xem [Bản chơi trên web](#bản-chơi-trên-web).
 
 Kho trên GitHub: https://github.com/ngq3076/GameBien, để công khai theo ý người thiết kế. Bấm vào mã để mở đúng bản đó trên web:
 

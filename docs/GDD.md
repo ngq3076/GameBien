@@ -1,6 +1,6 @@
 # The Abyss: sổ thiết kế
 
-**Version:** 0.17 · **Updated:** 2026-12-27 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
+**Version:** 0.18 · **Updated:** 2026-12-27 · [Bản đầu](#bản-đầu) · [Tính năng](#mục-lục-tính-năng-feature-index) · [Quyết định](#quyết-định-decisions) · [Nhật ký](#nhật-ký-change-log)
 
 Tên chính thức là **The Abyss**, giữ nguyên ở mọi thứ tiếng (D-102). Trang này chỉ nói game là gì, bản đầu gồm những gì, và chỉ đường tới từng tính năng. Luật và con số nằm trong `design.md` của tính năng đó. Thứ để dành cho các chương sau nằm trong [Kho](kho.md).
 
@@ -272,6 +272,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-098 | 2026-12-27 | Mũi Lao **không lao qua khúc cua gấp**, từ 85 độ trở lên. Ô cách hai chặng luôn ghi lao tới được, cua gấp, hay còn mấy mùa nữa | Lao được mọi ô cách hai chặng (luật cũ), hoặc chỉ lao thẳng | Người thiết kế: đang lao thì không bẻ kịp khúc cua khúc khuỷu, còn cua nhẹ thì vẫn qua. Trước đó lúc được lúc không mà game không nói vì sao | [phai-he](features/phai-he/design.md#khúc-cua-của-mũi-lao) |
 | D-099 | 2026-12-27 | **Trùm nào cũng đủ sáu cảnh:** xuất hiện, nằm chờ, hù dọa, ra đòn, trúng đòn, chết. Mỗi con một kiểu hù dọa riêng. Hù dọa chỉ là cảnh, chỉ diễn khi có nhóm tới gần, không chặn người chơi. Kẻ Nuốt há miệng hút nước rồi vùng vẫy mà không thoát | Trùm nằm im tới lúc vào trận, hoặc hù dọa có gây hại | Người thiết kế muốn thấy con quái chực chờ mồi mà với không tới, và áp cho mọi tầng sau | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#sáu-cảnh-của-một-trùm) |
 | D-100 | 2026-12-27 | Con cá bị thương **nhìn từ trên xuống** như mọi con vật khác, bị cắn miếng đầu thì mới lật ngang lộ sườn, xé ba miếng rồi còn bộ xương | Vẽ nghiêng từ đầu | Game nhìn từ trên. Người thiết kế duyệt đúng cách này | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#con-cá-bị-thương) |
+| D-101 | 2026-12-27 | Có bản chơi trên web qua Vercel, lấy từ nhánh `web`. **Chỉ cập nhật khi người thiết kế bảo**, không theo từng lần giao bản | Mỗi lần giao bản mới thì cập nhật luôn | Người thiết kế: cập nhật nhỏ lẻ hoài tốn thời gian | [lo-trinh](lo-trinh.md#bản-chơi-trên-web) |
 | D-102 | 2026-12-27 | Tên chính thức là **The Abyss**. Tải xong thì hiện một màn gần như trống: tên, mô tả ngắn, nút Khởi động, Cài đặt, chọn tiếng. Bấm Khởi động mới tới màn đầu cũ, rồi mới tới các màn dạy | Vào thẳng màn đầu như trước, hoặc làm một cảnh truyện mở đầu riêng | Người thiết kế: người chơi vừa tải xong cần biết đây là game gì, chỉnh máy xong rồi mới học chơi | [nam-phut-dau](features/nam-phut-dau/design.md#màn-vừa-tải-xong) |
 | D-103 | 2026-12-27 | Game có **tiếng Việt và tiếng Anh**. Tiếng Anh viết lại theo giọng biển sâu, không dịch từng chữ. Đổi tiếng chỉ ở màn vừa tải xong. Câu nào thêm sau này cũng phải có đủ hai tiếng | Đổi tiếng được ở mọi màn, hoặc chỉ dịch giao diện mà giữ tên riêng tiếng Việt | Người thiết kế muốn tiếng Anh hay và sát concept. Đổi ở một chỗ thì không màn nào phải dựng lại giữa chừng | [giong-ke](features/giong-ke/design.md#tiếng-anh) |
 
@@ -315,7 +316,9 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 
 ## Nhật ký (Change log)
 
-**0.17 (2026-12-27):** tên chính thức The Abyss, màn vừa tải xong, tiếng Việt và tiếng Anh. D-102, D-103. Vào game ở 5.2.13. Số D-101 dành cho quy tắc bản web, đang chờ nhập ở nhánh khác.
+**0.18 (2026-12-27):** tên chính thức The Abyss, màn vừa tải xong, tiếng Việt và tiếng Anh. D-102, D-103. Vào game ở 5.2.13.
+
+**0.17 (2026-12-27):** có bản chơi trên web, chỉ cập nhật khi người thiết kế bảo. D-101. Game không đổi.
 
 **0.16 (2026-12-27):** nọc đứng trên hết, Mũi Lao không lao qua cua gấp, trùm nào cũng đủ sáu cảnh, con cá nhìn từ trên. D-097 tới D-100. Vào game ở 5.2.12.
 
