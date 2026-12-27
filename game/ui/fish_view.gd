@@ -83,7 +83,7 @@ func _draw() -> void:
 	_fin(0.60, 0.80, 0.70, [13.0, 15.0, 10.0, 5.0], 10.0, up)
 	_fin(0.40, 0.48, 0.80, [17.0, 13.0, 8.0], 11.0, up)
 	_tail(up, beat)
-	body.draw_on(get_canvas_item(), 26, _profile)
+	body.draw_on(get_canvas_item(), 44, _profile)
 	_side_fin(up, beat)
 
 
@@ -108,7 +108,7 @@ func _tail(up: float, beat: float) -> void:
 	for i in 9:
 		var k := i / 4.0 - 1.0
 		roots.append(root + side * k * 6.0)
-		tips.append(root + back * (17.0 + 27.0 * absf(k) + beat * 0.4) + side * (k * 31.0 + beat * 0.7))
+		tips.append(root + back * (19.0 + 30.0 * absf(k) + beat * 0.4) + side * (k * 36.0 + beat * 0.7))
 	_sheet(roots, tips)
 
 
@@ -145,11 +145,12 @@ func _draw_bits() -> void:
 		var fade: float = clampf((2.4 - one.age) / 1.2, 0.0, 1.0) * modulate.a
 		var big: float = one.big
 		var shape := PackedVector2Array()
-		for k in 6:
-			shape.append(one.at + Vector2.from_angle(one.turn + k * TAU / 6.0) * big * (1.0 if k % 2 == 0 else 0.55))
-		_bits.draw_colored_polygon(shape, Color(0.72, 0.88, 0.90, 0.85 * fade) if one.scale else Color(0.58, 0.06, 0.07, 0.9 * fade))
+		for k in 9:
+			var a := k * TAU / 9.0
+			shape.append(one.at + (Vector2.from_angle(a) * big * (0.8 + 0.28 * sin(a * 2.0 + one.spin * 3.0) + 0.16 * sin(a * 3.0 + one.spin * 7.0)) * Vector2(1.25, 0.62)).rotated(one.turn))
+		_bits.draw_colored_polygon(shape, Color(0.72, 0.88, 0.90, 0.85 * fade) if one.scale else Color(0.40 + 0.03 * big, 0.045, 0.055, 0.9 * fade))
 
 
 static func _profile(u: float) -> float:
 	# Đầu tù, thân dày nhất ở một phần ba, thót lại ở cuống đuôi
-	return pow(clampf(u / 0.30, 0.0, 1.0), 0.55) * (1.0 - 0.83 * smoothstep(0.32, 0.93, u)) * lerpf(1.0, 0.72, smoothstep(0.93, 1.0, u))
+	return pow(clampf(u / 0.30, 0.0, 1.0), 0.42) * (1.0 - 0.83 * smoothstep(0.32, 0.93, u)) * lerpf(1.0, 0.72, smoothstep(0.93, 1.0, u))

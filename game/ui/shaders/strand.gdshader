@@ -45,13 +45,14 @@ void fragment() {
 	} else if (look == 1 && fin > 0.5) {
 		// Vây cá: màng trong, tia cứng tỏa ra, mép xơ
 		float ray = pow(0.5 + 0.5 * cos(UV.y * 44.0), 2.5);
-		float hem = smoothstep(1.02, 0.72, u + (texture(noise_tex, vec2(UV.y * 1.7, u * 0.4 + 0.2)).a - 0.4) * 0.55);
-		col = mix(vec3(0.10, 0.20, 0.22), vec3(0.52, 0.62, 0.56), ray) * (1.0 - 0.45 * u) + vec3(0.42, 0.13, 0.08) * (1.0 - u) * 0.5;
-		a = mix(0.90, 0.30, u) * (0.55 + 0.45 * ray) * hem * (1.0 - smoothstep(0.35, 0.8, eaten));
+		float hem = smoothstep(1.02, 0.86, u + (texture(noise_tex, vec2(UV.y * 1.7, u * 0.4 + 0.2)).a - 0.5) * 0.30);
+		col = mix(vec3(0.16, 0.25, 0.26), vec3(0.62, 0.66, 0.56), ray) * (1.0 - 0.35 * u) + vec3(0.44, 0.13, 0.07) * (1.0 - u) * 0.55 + vec3(0.30, 0.12, 0.05) * smoothstep(0.7, 0.95, u);
+		a = mix(0.95, 0.62, u) * (0.72 + 0.28 * ray) * hem * (1.0 - smoothstep(0.35, 0.8, eaten));
 		col *= a; edge = 1.0;
 	} else if (look == 1) {
 		// Cá nằm nghiêng nên thấy cả một bên sườn: v âm là sống lưng, v dương là bụng
 		vec2 p = vec2(u * body.x, v * body.y);
+		float py = p.y * pow(clamp(u / 0.30, 0.0, 1.0), 0.42);
 		float grain = texture(noise_tex, vec2(u * 2.0, v * 0.35 + 0.1)).a;
 		float pale = smoothstep(-0.75, 0.55, v + (grain - 0.5) * 0.25);
 		col = mix(vec3(0.030, 0.085, 0.110), vec3(0.50, 0.62, 0.62), pale);
@@ -71,9 +72,15 @@ void fragment() {
 		col *= 1.0 - 0.75 * smoothstep(0.014, 0.0, abs(gill));
 		col += vec3(0.55, 0.06, 0.05) * smoothstep(0.030, 0.006, gill) * smoothstep(-0.002, 0.004, gill) * smoothstep(0.9, 0.5, abs(v));
 		col += vec3(0.40, 0.55, 0.55) * smoothstep(0.016, 0.004, abs(gill + 0.022)) * 0.35;
-		float slit = abs(v - 0.10 - u * 3.2) * body.y;
-		col *= 1.0 - 0.85 * smoothstep(2.2, 0.6, slit) * smoothstep(0.075, 0.055, u);
-		vec2 eye = vec2((u - 0.130) * body.x, (v + 0.24) * body.y);
+		// Xương nắp mang và má: tấm gồ ghề, lốm đốm
+		float face = smoothstep(0.24, 0.20, u + 0.075 * v * v);
+		col = mix(col, col * (0.45 + 1.0 * grain) * vec3(1.0, 0.94, 0.84), face);
+		col *= 1.0 - 0.45 * face * smoothstep(1.6, 0.4, abs(length(vec2((u - 0.10) * body.x, py + 1.0)) - 15.0));
+		col *= 1.0 - 0.55 * face * smoothstep(-2.0, -15.0, py);
+		float slit = abs(py - 4.0 - 0.05 * p.x * p.x * 0.6);
+		col *= 1.0 - 0.92 * smoothstep(1.9, 0.7, slit) * smoothstep(12.5, 10.5, p.x);
+		col += vec3(0.42, 0.30, 0.26) * smoothstep(1.4, 0.4, abs(slit - 2.4)) * smoothstep(12.0, 9.0, p.x) * 0.5;
+		vec2 eye = vec2((u - 0.118) * body.x, py + 6.0);
 		float far = length(eye);
 		col = mix(col, vec3(0.80, 0.66, 0.30), smoothstep(6.6, 5.6, far));
 		col = mix(col, vec3(0.010, 0.014, 0.018), smoothstep(4.0, 3.0, far) + 0.8 * smoothstep(1.0, 0.0, abs(far - 6.4)));
@@ -92,8 +99,14 @@ void fragment() {
 		// Bị xé: thịt mất dần từ vết cắn ra hai đầu, còn lại bộ xương
 		float tear = texture(noise_tex, p * 0.016 + 0.3).a * 0.55 + texture(noise_tex, p * 0.05).a * 0.25 + 0.55 * length((vec2(u, v * 0.3) - vec2(0.54, 0.05)) * vec2(1.7, 1.0));
 		float gone = smoothstep(0.015, -0.015, tear - eaten * 1.35 + 0.02) * step(0.001, eaten) * smoothstep(0.15, 0.27, u);
-		float lip = smoothstep(0.16, 0.0, tear - eaten * 1.35) * step(0.001, eaten) * smoothstep(0.12, 0.25, u);
+		float lip = smoothstep(0.16, 0.0, tear - eaten * 1.35) * step(0.001, eaten) * smoothstep(0.20, 0.27, u);
 		col = mix(col, vec3(0.55, 0.035, 0.04), lip);
+		// Đầu trơ thành sọ, hốc mắt đen
+		float skull = smoothstep(0.55, 1.0, eaten) * smoothstep(0.27, 0.22, u);
+		vec3 dry = mix(vec3(0.34, 0.22, 0.17), vec3(0.80, 0.72, 0.58), smoothstep(0.25, 0.7, grain)) * (0.45 + 0.55 * round_);
+		dry *= 1.0 - 0.95 * smoothstep(7.2, 5.6, far);
+		dry *= 1.0 - 0.9 * smoothstep(2.2, 0.8, slit) * smoothstep(15.0, 11.0, p.x);
+		col = mix(col, dry, skull);
 		float spine = smoothstep(3.0, 1.8, abs(p.y + 2.0) - 0.9 * step(0.5, fract(p.x / 7.0)));
 		float ribs = smoothstep(1.9, 0.8, abs(mod(p.x + abs(v) * 11.0, 8.5) - 4.25)) * smoothstep(0.92, 0.80, abs(v)) * smoothstep(0.90, 0.62, u);
 		float bone = max(spine, ribs);
