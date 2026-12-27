@@ -160,6 +160,7 @@ func _resume(data: Dictionary) -> void:
 	guide.eaten = data.eaten
 	guide.stalled = data.stalled
 	guide.been.assign(data.been)
+	guide.told.assign(data.get("told", []))
 	stage.eaten = data.eaten
 	stage.resync(state)
 	_hud.season = state.season
@@ -187,7 +188,7 @@ func _dive() -> void:
 
 
 func _save() -> void:
-	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been})
+	SaveGame.write({"stage": SaveGame.FIRST, "state": SaveGame.pack(state), "eaten": guide.eaten, "stalled": guide.stalled, "been": guide.been, "told": guide.told})
 
 
 func _restart() -> void:
@@ -261,7 +262,7 @@ func _advise() -> void:
 	if now.is_empty():
 		_hud.tell("", "")
 	else:
-		_hud.tell(Words.by_hand("guide", now.line, _by_touch), _task(now.task, now.at))
+		_hud.tell(Words.by_hand("guide", now.line, _by_touch).format({"size": state.group_size}), _task(now.task, now.at))
 
 
 ## Việc cần làm phải gọi đúng tên chỗ mũi tên đang chỉ. Không chỉ chỗ nào thì dùng câu có đuôi _free.

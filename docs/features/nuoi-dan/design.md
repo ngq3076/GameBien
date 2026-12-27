@@ -126,7 +126,7 @@ Năm dạng đều theo một nhịp đó: lột xác, mùa sau dùng chiêu, r�
 
 **Chỉ áp cho Vùng 1**, map tân thủ, trước khi hạ Kẻ Nuốt (D-094). Từ Vùng 2 thì theo [Vùng 2](../ban-do/vung-2.md).
 
-- Hai phần ăn đẻ một con. Mỗi nhóm nhiều nhất **5 con**, đúng bằng số con một hàng ra trận được (D-090).
+- Hai phần ăn đẻ một con. Mỗi nhóm nhiều nhất **5 con**, đúng bằng số con một hàng ra trận được (D-090). Lý do trong truyện ở [Năm phút đầu](../nam-phut-dau/design.md#đủ-5-con-mà-mồi-vẫn-còn) (D-095).
 - Mỗi mùa biển đếm: nhóm còn thiếu mấy phần ăn, ngoài kia còn mấy con mồi. **Còn đủ để lớn thì không sinh thêm.** Thiếu thì mỗi mùa mọc một con.
 - Mồi mọc ở một ô **ngẫu nhiên** trong các ô đủ điều kiện: là vùng sống của một thân nào đó, chưa đầy (nhiều nhất 2 con), đàn không đứng ở đó, không có Bầy Mút, không có nọc. Đầu chuyến cũng rải ngẫu nhiên, dư 2 con để có đường mà chọn.
 - Hai điều giữ cho chuyến nào cũng đi được: đầu chuyến mỗi loại đất nhà của thân đang nuôi có ít nhất 1 con, và nhà mà hết mồi thì con kế tiếp mọc ở nhà. Chưa lột xác thì biển luôn chừa 2 con, vì Rễ Xương cần máu.

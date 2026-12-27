@@ -95,6 +95,7 @@ Quần xã có nhiều loài thì giọng theo giác quan của loài thủ lĩn
 | --- | --- |
 | Ăn lần đầu | M7. Hấp thụ lần đầu. Trong khoảng dự kiến. |
 | Tách đôi | M7. Số cá thể: 2. Tiếp tục. |
+| Đàn đủ 5 con | M7. Số cá thể: 5 trên 5. |
 | Suýt chết hết | M7. Suýt kết thúc sớm. Không can thiệp. |
 | Chọn thủ lĩnh | Cá thể đầu đàn được chỉ định. Nguồn chỉ định: bên ngoài. |
 | Có phái đầu tiên | Vào khuôn 7. Còn 8 khuôn. |

@@ -265,6 +265,7 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-092 | 2026-12-26 | Có nút tốc độ qua mùa: x1, x1.5, x2, x3. Chuyện lớn thì tự về x1. Trận trùm và cảnh truyện giữ nhịp gốc | Bấm thêm lần nữa lúc đang diễn để tua, không ai biết | Người thiết kế yêu cầu. Chơi quen rồi thì đợi hết mùa là lâu | [nuoi-dan](features/nuoi-dan/man-hinh.md#nút-tốc-độ) |
 | D-093 | 2026-12-26 | Kẻ Nuốt chui từ đáy hố lên, mắc bụng ở miệng hố, giãy không thoát rồi nằm chắn. Nửa thân sau vẫn ở dưới | Nó trượt từ mép bản đồ lên rồi nằm yên | Phải nhìn ra là nó bị kẹt, vì đó là lý do nó chắn cửa mà không đuổi theo đàn | [nuoi-dan](features/nuoi-dan/man-hinh.md#thấy-kẻ-nuốt) |
 | D-094 | 2026-12-27 | D-090 **chỉ áp cho Vùng 1**, map tân thủ, trước khi hạ Kẻ Nuốt. Từ Vùng 2 không có mức 5 con và biển không ngừng sinh mồi, mồi theo số "mọc" trong phiếu của tầng | Áp cho mọi map | Người thiết kế xác nhận chỉ cần như thế | [nuoi-dan](features/nuoi-dan/design.md#ăn-và-về-tổ) |
+| D-095 | 2026-12-27 | Đàn dừng ở 5 con vì **mồi chia ra chỉ vừa đủ sống**, không vì hết mồi. Năm phút đầu nói lý do đó đúng hai lần, mỗi lần một câu, và máy ghi một dòng. Thuật toán mồi giữ nguyên | Để im, hoặc nói nước đặc mùi nên không tách nữa | Đủ 5 con mà mồi vẫn mọc, người thiết kế không hiểu vì sao ăn mãi không thêm con. Mùi thì bơi sang chỗ khác phải tan, lý do không đứng vững | [nam-phut-dau](features/nam-phut-dau/design.md#đủ-5-con-mà-mồi-vẫn-còn) |
 
 ## Chờ duyệt
 
@@ -305,6 +306,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.14 (2026-12-27):** lý do đàn dừng ở 5 con và lời dẫn cho nó ở năm phút đầu. D-095. Thuật toán mồi không đổi.
 
 **0.13 (2026-12-27):** luật đủ 5 con thì ngừng sinh mồi chỉ áp cho Vùng 1. D-094. Game không đổi.
 

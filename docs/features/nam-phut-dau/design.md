@@ -24,6 +24,22 @@ Bài ở nhịp 5 có hơn một lời giải: ăn ở Thềm Rêu cho máu trô
 
 Hai câu mở đầu nói mình là ai và đích ở đâu, bấm để đọc tiếp. Sau đó lúc nào cũng có một câu dẫn, một việc cần làm và một mũi tên, trong khung ở đáy màn hình. Tới Khe Thứ Hai thì chỉ nói cái đích. Loanh quanh 2 mùa thì nhắc máu trôi theo nước, 5 mùa thì chỉ thẳng Thềm Rêu. Bị cắn thì nói vì sao. Mũi tên không bao giờ chỉ vào chỗ bước tới là bị cắn, có phép thử giữ điều này. Code ở `game/ui/guide.gd`, chữ ở nhóm `guide` và `task`.
 
+## Đủ 5 con mà mồi vẫn còn
+
+Ở chặng này mồi nằm sẵn theo ô và mọc lại, để bài dụ Bầy Mút lúc nào cũng giải được. Vì vậy đàn đủ 5 con rồi mồi vẫn trôi tới, ăn thì chỉ thêm máu chứ không thêm con. Không ai nói thì người chơi tưởng game hỏng (D-095).
+
+**Lý do trong truyện:** mồi có hạn. Chia cho năm con thì con nào cũng vừa đủ sống, không con nào dư sức mà tách. Cả năm cùng một thân nên tranh cùng một thứ mồi. Sau khi về tổ, mỗi nhóm mọc một thân khác, ăn ở vùng sống khác, nên cùng vùng nước đó nuôi được thêm nhóm nữa, mỗi nhóm cũng dừng ở 5.
+
+| Khi nào | Ai nói | Câu |
+| --- | --- | --- |
+| Con thứ năm vừa tách ra | Người dẫn đường | Đã 5 con. Mồi vẫn trôi tới, nhưng chia ra thì con nào cũng chỉ vừa đủ sống. Không còn phần cho con thứ sáu. |
+| Cùng lúc đó | Máy | M7. Số cá thể: 5 trên 5. |
+| Đủ 5 con mà ăn thêm lần nữa | Người dẫn đường | Ăn thêm cũng không tách nữa, chỉ làm máu loang. Cùng một thân thì tranh cùng một thứ mồi. Muốn đông hơn, thân phải đổi khác. |
+
+- Mỗi câu nói một lần trong một ván, tắt game mở lại cũng không lặp.
+- Câu chỉ thay câu dẫn của đúng mùa đó. Việc cần làm và mũi tên giữ nguyên.
+- Mùa đó vừa bị cắn thì câu báo bị cắn được nói trước.
+
 ## Chỉnh cho rõ ở bản 5.2
 
 Claude chơi lại chặng này như người mới. Đi tới đích được sau khoảng 100 giây, nhưng vướng sáu chỗ:

@@ -14,7 +14,11 @@ var eaten: int = 0
 ## Đã mấy mùa không tới được chỗ nào mới. Càng lâu thì lời dẫn càng rõ.
 var stalled: int = 0
 var been: Dictionary[String, bool] = {}
+## Câu nào về chuyện đủ con đã nói rồi, mỗi câu chỉ nói một lần trong một ván (D-095).
+var told: Array[String] = []
 var _bitten: String = ""
+var _fed: bool = false
+var _full: String = ""
 
 
 ## Gọi sau mỗi mùa, với đúng những gì luật vừa báo về.
@@ -23,11 +27,14 @@ func note(state: RunState, report: Array[Dictionary]) -> void:
 	stalled = stalled + 1 if been.has(here) else 0
 	been[here] = true
 	_bitten = ""
+	_fed = false
+	_full = ""
 	var moods: Dictionary[String, String] = {}
 	for one in report:
 		match one.type:
 			"eat":
 				eaten += 1
+				_fed = true
 			"hunter":
 				moods[one.id] = one.mood
 			"attack":
@@ -44,7 +51,20 @@ func advise(turn: Turn, state: RunState) -> Dictionary:
 	now.see = GAP if now.task == "lure" and state.group_at == DOOR else now.at
 	if _bitten != "":
 		now.line = _bitten
+	elif _why_full(turn, state) != "":
+		now.line = _full
 	return now
+
+
+## Đàn đủ con mà mồi vẫn còn: vừa ăn xong thì nói vì sao không thêm con nữa. Câu giữ nguyên tới hết mùa đó.
+func _why_full(turn: Turn, state: RunState) -> String:
+	if _full == "" and _fed and state.group_size >= int(turn.hunters.kinds.first_cell.max):
+		for key: String in ["full", "full_eat"]:
+			if key not in told:
+				told.append(key)
+				_full = key
+				break
+	return _full
 
 
 func _beat(turn: Turn, state: RunState) -> Dictionary:

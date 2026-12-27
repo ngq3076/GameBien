@@ -136,3 +136,52 @@ func test_guide_never_points_at_danger() -> bool:
 			choices.append(state.group_at)
 			guide.note(state, turn.play(state, choices[rng.randi() % choices.size()]))
 	return true
+
+
+## Một mùa có đúng những việc này, rồi hỏi lời dẫn. Bầy săn vắng mặt để chỉ còn chuyện ăn.
+func _after(guide: Guide, turn: Turn, size: int, report: Array[Dictionary]) -> Dictionary:
+	var state := turn.start()
+	state.groups[0].size = size
+	state.hunters.clear()
+	guide.eaten = 9
+	guide.note(state, report)
+	return guide.advise(turn, state)
+
+
+## Đủ 5 con mà mồi vẫn còn: phải nói vì sao, mỗi câu một lần, việc cần làm thì không đổi (D-095).
+func test_guide_says_why_the_flock_stops_at_five() -> bool:
+	var turn := Turn.new()
+	var most := int(turn.hunters.kinds.first_cell.max)
+	var guide := Guide.new()
+	var ate: Array[Dictionary] = [{"type": "eat"}]
+	var grew: Array[Dictionary] = [{"type": "eat"}, {"type": "split", "size": most}]
+	var still: Array[Dictionary] = []
+	ok(not guide.told.has("full"), "chưa đủ con thì chưa nói")
+	ok(_after(guide, turn, most - 1, ate).line not in ["full", "full_eat"], "chưa đủ con mà đã nói đủ")
+	var plain := _after(Guide.new(), turn, most, still)
+	var first := _after(guide, turn, most, grew)
+	ok(first.line == "full", "con thứ năm ra đời phải nói vì sao dừng, đang nói %s" % first.line)
+	ok(first.task == plain.task and first.at == plain.at, "lời dẫn đổi thì việc cần làm và mũi tên phải giữ nguyên")
+	ok(_after(guide, turn, most, still).line == plain.line, "mùa sau phải trở lại câu dẫn thường")
+	ok(_after(guide, turn, most, ate).line == "full_eat", "ăn thêm lúc đủ con phải nói vì sao không tách")
+	ok(_after(guide, turn, most, ate).line == plain.line, "câu đó chỉ được nói một lần")
+	return true
+
+
+func test_a_bite_speaks_before_the_full_line() -> bool:
+	var turn := Turn.new()
+	var most := int(turn.hunters.kinds.first_cell.max)
+	var guide := Guide.new()
+	var hurt: Array[Dictionary] = [{"type": "eat"}, {"type": "attack", "id": "x"}]
+	ok(_after(guide, turn, most, hurt).line == "bitten", "vừa bị cắn thì phải nói chuyện bị cắn trước")
+	var ate: Array[Dictionary] = [{"type": "eat"}]
+	ok(_after(guide, turn, most, ate).line == "full", "câu bị nhường thì mùa sau vẫn còn để nói")
+	return true
+
+
+func test_full_lines_name_the_real_number() -> bool:
+	for key: String in ["full", "full_eat"]:
+		ok(not Words.of("guide", key).begins_with("["), "thiếu chữ cho %s" % key)
+	ok("{size}" in Words.of("guide", "full"), "số con phải lấy từ luật, không viết cứng")
+	ok(Words.of("machine", "full").count("%d") == 2, "dòng máy phải ghi số con trên mức")
+	return true

@@ -540,6 +540,9 @@ func _show_split(one: Dictionary) -> void:
 		hud.say(Words.of("voice", "split"))
 		hud.machine(Words.of("machine", "split") % int(one.size))
 		await _wait(0.9)
+	elif int(one.size) == int(turn.hunters.kinds.first_cell.max) and once("full"):
+		hud.machine(Words.of("machine", "full") % [one.size, one.size])
+		await _wait(0.9)
 
 
 func _show_fish(one: Dictionary) -> void:

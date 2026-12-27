@@ -32,6 +32,7 @@
  "machine": {
   "first_eat": "M7. Hấp thụ lần đầu. Trong khoảng dự kiến.",
   "split": "M7. Số cá thể: %d. Tiếp tục.",
+  "full": "M7. Số cá thể: %d trên %d.",
   "reborn": "M7. Suýt kết thúc sớm. Không can thiệp.",
   "abyss": "M7. Có vết ở Cửa Vực. Nguồn: đối tượng."
  },
@@ -151,6 +152,8 @@
   "next": "Bấm để tiếp",
   "next_touch": "Chạm để tiếp",
   "intro_3": "Khe Đá nằm tận cùng bên phải. Mũi tên vàng ở mép màn hình luôn chỉ về đó.",
+  "full": "Đã {size} con. Mồi vẫn trôi tới, nhưng chia ra thì con nào cũng chỉ vừa đủ sống. Không còn phần cho con thứ sáu.",
+  "full_eat": "Ăn thêm cũng không tách nữa, chỉ làm máu loang. Cùng một thân thì tranh cùng một thứ mồi. Muốn đông hơn, thân phải đổi khác.",
   "too_few": "Đàn còn quá ít, chưa vào Khe Đá được. Cần ít nhất 3 con. Hai con mồi thì thêm một con."
  },
  "task": {

@@ -70,7 +70,7 @@ Tính với loài bậc 2, Sinh sản 10, nếp cân bằng.
 
 ## Hồi 1: phân đôi
 
-Vi khuẩn không ấp và không già. Ăn đủ 2 Dưỡng thì một con tách làm hai, tối đa 12 con trước khi có nơi cư trú. Tuổi già bắt đầu cùng lúc với cơ thể đa bào: đó là cái giá đầu tiên của tiến hóa.
+Vi khuẩn không ấp và không già. Ăn đủ 2 Dưỡng thì một con tách làm hai, tối đa 5 con một nhóm ở Vùng 1, vì mồi chia ra chỉ vừa đủ sống (D-095). Tuổi già bắt đầu cùng lúc với cơ thể đa bào: đó là cái giá đầu tiên của tiến hóa.
 
 Ở Hồi 1, con cuối cùng chết thì chưa phải thua. Mùa sau, đúng một con mới nở ra từ chỗ nước đó và nhớ mọi điều đàn đã học. Game không giải thích, chỉ có máy ghi: “Suýt kết thúc sớm. Không can thiệp.” Đây là lần đầu tiên biển nhớ lại một thứ đã chết.
 
