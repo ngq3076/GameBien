@@ -4,6 +4,8 @@
 
 **Cập nhật ngày 27/12/2026, ở bản 5.2.13.** Chỉ cần kho GitHub này là làm tiếp được, không cần máy nào khác.
 
+Vừa đổi sang tài khoản Claude khác thì đọc [Tài khoản mới](tai-khoan-moi.md) trước, trong đó có câu mở đầu, kết nối cần nối lại và toàn bộ file. Trước khi đề xuất gì thì đọc [Người thiết kế](nguoi-thiet-ke.md).
+
 ## Tình trạng trong một phút
 
 | | |
@@ -38,14 +40,14 @@ Thiếu những thứ này vẫn chơi, sửa và đóng gói được game.
 | Thứ | Đang ở đâu | Lấy lại bằng cách nào |
 |---|---|---|
 | File chơi `build/NamPhutDau.html` | Bản mới nhất ở nhánh `web`, tên `index.html` | Chạy `tools/dong_goi.py`. Bản cũ thì chuyển tới mã trong [bảng dấu mốc](lo-trinh.md#mỗi-khi-xong-một-mốc) rồi đóng lại |
-| Nhãn git (`ban-1` tới `ban-5.2.12`) | Chỉ trong `GameBien.zip` ở kho file dự án | Dùng bảng dấu mốc, mốc nào cũng có mã |
+| Nhãn git (`ban-1` tới `ban-5.2.12`) | Chỉ trong `GameBien.zip` và gói `1-ma-nguon-du-nhan.zip` ở kho file dự án | Dùng bảng dấu mốc, mốc nào cũng có mã |
 | 46 gói tài nguyên mở, chừng 500 MB | Kho file dự án trên Claude, `kho-tai-nguyen/goi/` | [Tài nguyên](tai-nguyen.md) ghi nguồn, giấy phép và mã của từng gói |
 | Tiếng tải từ Freesound, chừng 435 MB | Chỉ trên laptop của người thiết kế, thư mục `source` | Game chưa dùng tới. Đừng đưa vào git |
 | Ảnh render trung gian của Vùng 1 | Không giữ | Chạy lại các script trong `art/zone_1/`, cần Blender. Hình đã xong thì có đủ trong `game/art/zone_1/` |
 | Ảnh vẽ thử lúc duyệt | Kho file dự án trên Claude, các thư mục `ban-*-nhap/` | Không cần để làm tiếp. Bản được duyệt đã vào game hoặc vào `docs/` |
 | Bản thảo thiết kế đầu tiên (Word) | Kho file dự án trên Claude | Không cần, đã tách vào `docs/features/` và [Kho](kho.md) |
 
-`GameBien.zip` trong kho file dự án còn dừng ở 5.2.12. **Khác nhau thì theo GitHub.**
+Gói mang theo đã đóng sẵn, xem [Toàn bộ file](tai-khoan-moi.md#toàn-bộ-file). `GameBien.zip` cũ trong kho file dự án còn dừng ở 5.2.12. **Khác nhau thì theo GitHub.**
 
 ## Quy trình duyệt mới, từ 27/12/2026
 
@@ -60,6 +62,8 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Mô hình ở `tools/mo_hinh_map/`: `dan.js` là luật, `dan_toan.js` tính đường, `dan_kiem.js` soát, phiếu ở `map-2-dan/`. Chạy ba tầng cùng lúc cho nhanh.
 - Ba chỗ [còn hở](features/ca-dan/design.md#còn-hở-phải-giải-trước-khi-vào-game): lối quay về của đội trinh sát hơi yếu, mô hình chưa có trận trùm, chưa có bước lên bậc 4. Thêm một chỗ của truyện: Lưỡi Hái nằm sẵn ở I1 chứ không lần tới cửa tổ nữa.
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
+- Đã từng phác bố cục tự nhiên từ phiếu để nói luật D-087, xem [hai ảnh phác](features/ban-do/vung-2.md#ảnh-phác-bố-cục). Script ở `tools/mo_hinh_map/bo_cuc/`. Đó là phác bố cục, **không phải hình đã duyệt**, và dùng phiếu cũ 22, 30, 34 ô.
+- Khi ô đã có vị trí thật thì thêm dòng `gấp A B C` vào phiếu (D-098) rồi chạy lại `dan_kiem.js`.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
 
 ## 5.2.13, The Abyss, hai thứ tiếng

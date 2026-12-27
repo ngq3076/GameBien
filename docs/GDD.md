@@ -293,7 +293,10 @@ Những phần Claude tự thêm cho bản đầu, người thiết kế chưa c
 | 5 | Hai phái còn lại, và tám cơ quan lắp cho đầu đàn thay vì cho cả loài | [co-quan](features/co-quan/design.md) |
 | 6 | Trước đàn này có sáu mẻ thử, mỗi kỷ là một thảm họa từng xóa một mẻ. Hệ Thống ngừng phát xung sau mẻ 6 vì mẻ đó biết buồn | [the-gioi-quan](features/the-gioi-quan/design.md) |
 | 6 | Không ai trong đàn dùng chữ "buồn" cho tới khi tìm ra chữ đó | [giong-ke](features/giong-ke/design.md) |
-| 7 | Tên game, tên loài, tên vùng và tên trùm đều là tạm. Gợi ý tên game: Biển Nhớ | [tu-dien](tu-dien.md) |
+| 5.2.13 | Nút Khởi động tiếng Anh là "Descend". Lần đầu mở thì theo tiếng của máy. Chỉ đổi tiếng ở màn vừa tải xong. Tên riêng tiếng Anh: the Swallower, Leech Pack, Bone Root và các tên khác | [giong-ke](features/giong-ke/design.md) |
+| 2 | Ba thuộc tính của điểm tự do là Giáp, Sinh sản, Lý trí, và 5 điểm tính cho cả đàn (D-043) | [diem-thuoc-tinh](features/diem-thuoc-tinh/design.md) |
+| 5 | Điều kiện lên Hàm Cát và Hoa Nọc, chiêu Giăng bẫy và Gieo nọc, số của chúng trong trận trùm (D-055). Nhạc cụ: Hàm Cát là piano trầm, Hoa Nọc là chuông tay | [phai-he](features/phai-he/design.md), [am-thanh](features/am-thanh/design.md) |
+| 7 | Tên loài, tên vùng và tên trùm đều là tạm. Tên game đã chốt là The Abyss (D-102) | [tu-dien](tu-dien.md) |
 
 ## Tham khảo
 

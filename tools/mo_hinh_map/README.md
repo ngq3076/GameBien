@@ -53,6 +53,7 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 | `khung.html`, `dong.py` | Trang bấm được. `python dong.py ra.html` gộp thành một file |
 | `mau.py`, `mau.json`, `ten.json` | Phiếu mẫu xuất từ dữ liệu game |
 | `map-2/`, `kiem.js` | Chín phiếu của Vùng 2, ba tầng nhân ba thân, và phép soát cả bộ: dạng nào cũng qua được, không dùng chiêu thì không qua, nhiều cách giải, không ô thừa. `node kiem.js map-2` |
+| `bo_cuc/` | Từ phiếu phác ra bố cục tự nhiên, xem [Ảnh phác bố cục](../../docs/features/ban-do/vung-2.md#ảnh-phác-bố-cục) |
 | `so.js`, `so.gd`, `chay.sh` | Cho mô hình và game đi cùng đường rồi so từng mùa |
 
 Đổi luật map trong `game/systems/` thì sửa `luat.js` và chạy lại phép so, phải ra lệch 0:
