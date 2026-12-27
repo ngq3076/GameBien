@@ -30,7 +30,7 @@ Nguyên văn: "tiến hóa mai đá lên 6 con nhưng khi ra trận chỉ còn 5
 - Xếp quân: `systems/line_up.gd` giữ hết luật bấm, màn hình chỉ vẽ lại. Bài học chỉ gợi ý, đừng khóa cú bấm nào nữa.
 - Tốc độ: `ui/tempo.gd`. Chỉ nó và `passage.gd` được đổi `Engine.time_scale`, `kiem_tra.py` canh chỗ này.
 - Kẻ Nuốt mắc kẹt: `ui/stuck_boss_view.gd` là thân, `ui/rim_view.gd` là miệng hố và đá vỡ. Rung khung hình đi qua `camera.offset`.
-- Mô hình Vùng 2 vẫn để mỗi nhóm tới 12 con, xem lại khi mở 5.3.1 vì Vùng 1 đã xuống 5.
+- Mức 5 con và biển ngừng sinh mồi **chỉ áp cho Vùng 1** (D-094). Mô hình Vùng 2 giữ như phiếu đã duyệt. `food.gd` đang chạy cho mọi chuyến nuôi, nên khi đưa Vùng 2 vào game thì đừng dùng lại nó.
 
 ## 5.2.9, năm mức đồ họa
 

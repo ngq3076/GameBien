@@ -28,6 +28,7 @@ Cả đàn đi chung qua ba tầng nối nhau, rồi đánh Lưỡi Hái. Tầng
 Số mùa là đường không bị cắn, máy tính cho đàn ba tới năm dạng, vào đường sớm hay muộn. Chưa kể mùa trinh sát: đội Mai Đá và hai Mũi Lao mở nhanh nhất, 17, 31 và 54 mùa.
 
 - **Qua một tầng khi** nhóm nào cũng đã ăn ở đủ hai vùng sống của mình, đủ con, và cả đàn đã ở cửa xuống. Mang theo đúng số con còn lại, không phải số cửa đòi.
+- **Không có mức 5 con** như Vùng 1, và biển không ngừng sinh mồi khi đủ con (D-094). Mồi mọc lại theo số "mọc" trong phiếu của tầng.
 - **Cả đàn chết hết** thì đi lại tầng đó với số con và số mẫu gen lúc vào. Mất một dạng thì nuôi lại theo [ba đường](../ca-dan/design.md#nuôi-lại-một-dạng-đã-mất).
 - **Thua trận** thì lùi về chỗ nấp, mỗi nhóm giữ ít nhất một con (D-052).
 
