@@ -34,12 +34,17 @@ vec3 back(float u, float across, vec2 size) {
 	// Sống lưng sẫm, hai bên hắt sáng
 	col *= 1.0 - 0.55 * exp(-p.y * p.y / 5.0) * smoothstep(0.16, 0.30, u);
 	col += vec3(0.20, 0.34, 0.34) * exp(-pow(side - 0.30, 2.0) * 34.0) * 0.55;
-	// Đầu: tấm sọ trơn, khớp sọ chữ V, hai lỗ mũi, mép nắp mang
-	float face = smoothstep(0.285, 0.245, u + 0.05 * side);
-	col = mix(col, mix(vec3(0.085, 0.150, 0.150), vec3(0.36, 0.40, 0.33), 0.25 + 0.75 * grain) * (0.75 + 0.45 * smoothstep(0.0, 0.7, side)), face);
-	col *= 1.0 - 0.60 * smoothstep(1.7, 0.4, abs(p.x - 47.0 + abs(p.y) * 0.62)) * smoothstep(0.98, 0.7, side);
-	col *= 1.0 - 0.40 * face * smoothstep(1.3, 0.3, abs(abs(p.y) - 3.6 - 0.10 * p.x)) * smoothstep(8.0, 14.0, p.x) * smoothstep(40.0, 30.0, p.x);
-	col *= 1.0 - 0.85 * smoothstep(1.7, 0.9, length(vec2(p.x - 9.5, abs(p.y) - 4.4)));
+	// Đầu: tấm sọ trơn loang lổ, hai nắp mang cong ra hai bên, hai lỗ mũi
+	float face = smoothstep(0.255, 0.215, u - 0.035 * side * side);
+	vec3 plate = mix(vec3(0.050, 0.100, 0.105), vec3(0.27, 0.33, 0.29), smoothstep(0.25, 0.80, grain * 0.7 + 0.35 * side));
+	plate = mix(plate, vec3(0.40, 0.24, 0.12), smoothstep(0.50, 0.68, mottle + 0.08 * side) * 0.55);
+	plate += vec3(0.16, 0.26, 0.26) * exp(-pow(side - 0.42, 2.0) * 26.0) * 0.5;
+	col = mix(col, plate, face);
+	float lid = p.x - 45.0 - 7.0 * side * side;
+	col *= 1.0 - 0.70 * smoothstep(2.6, 0.0, abs(lid)) * smoothstep(0.10, 0.45, side);
+	col += vec3(0.42, 0.05, 0.04) * smoothstep(3.0, 0.5, abs(lid - 2.4)) * smoothstep(0.45, 0.9, side) * 0.55;
+	col *= 1.0 - 0.45 * face * exp(-p.y * p.y / 9.0) * smoothstep(14.0, 34.0, p.x);
+	col *= 1.0 - 0.80 * smoothstep(1.6, 0.8, length(vec2(p.x - 8.0, abs(p.y) - 5.0)));
 	return col;
 }
 
@@ -133,16 +138,16 @@ void fragment() {
 		float gash = length(cut * vec2(0.62, 1.0)) + rag;
 		float raw = smoothstep(14.5, 12.0, gash) * alert;
 		float rib = smoothstep(2.0, 0.9, abs(mod(p.x + v * 5.0, 8.0) - 4.0));
-		vec3 meat = mix(vec3(0.62, 0.050, 0.050), vec3(0.13, 0.004, 0.012), smoothstep(10.0, 3.0, gash));
+		vec3 meat = mix(vec3(0.46, 0.036, 0.040), vec3(0.10, 0.004, 0.010), smoothstep(10.0, 3.0, gash));
 		meat = mix(meat, vec3(0.88, 0.74, 0.62), rib * smoothstep(10.0, 6.0, gash) * 0.85);
-		col = mix(mix(col, vec3(0.50, 0.03, 0.04), smoothstep(26.0, 13.0, gash) * 0.65 * alert), meat, raw);
+		col = mix(mix(col, vec3(0.30, 0.020, 0.028), smoothstep(26.0, 13.0, gash) * 0.65 * alert), meat, raw);
 		// Còn chưa lật thì thấy lưng
 		float seen = (1.0 - smoothstep(0.35, 0.95, roll)) * smoothstep(1.50, 1.25, abs(turn));
 		vec3 top = back(u, sin(turn), body) * (0.45 + 0.75 * round_) + vec3(0.42, 0.66, 0.68) * pow(1.0 - round_, 2.4) * (0.35 + 0.40 * sun);
 		vec2 bite = vec2((u - 0.55) * body.x, (sin(turn) - 0.66) * body.y * 0.72);
 		float torn = length(bite * vec2(0.50, 1.0)) + rag * 0.55;
-		top = mix(top, vec3(0.42, 0.03, 0.04), smoothstep(17.0, 8.0, torn) * 0.75 * alert);
-		top = mix(top, mix(vec3(0.70, 0.07, 0.06), vec3(0.16, 0.006, 0.012), smoothstep(7.0, 2.0, torn)), smoothstep(9.0, 7.4, torn) * alert);
+		top = mix(top, vec3(0.26, 0.020, 0.028), smoothstep(17.0, 8.0, torn) * 0.72 * alert);
+		top = mix(top, mix(vec3(0.50, 0.050, 0.045), vec3(0.10, 0.004, 0.010), smoothstep(7.5, 3.0, torn)), smoothstep(9.0, 7.4, torn) * alert);
 		col = mix(col, top, seen);
 		a = 1.0;
 		// Bị xé: thịt mất dần từ vết cắn ra hai đầu, còn lại bộ xương

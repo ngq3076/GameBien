@@ -167,7 +167,7 @@ func _swim(delta: float) -> void:
 
 func _draw() -> void:
 	for eel in eels:
-		eel.draw_on(get_canvas_item(), 22, _profile)
+		eel.draw_on(get_canvas_item(), 30, _profile)
 
 
 static func _profile(u: float) -> float:

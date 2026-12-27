@@ -187,9 +187,11 @@ func play_all(state: RunState, orders: Dictionary) -> Array[Dictionary]:
 	for move in traces.drift(state, board):
 		move.type = "drift"
 		report.append(move)
-	for move in traces.drift_venom(state, board):
+	var venoms := traces.drift_venom(state, board)
+	for move in venoms:
 		move.type = "venom_drift"
 		report.append(move)
+	for move in venoms:
 		for hunter in state.hunters:
 			if move.left > 0 and hunter.at == move.to and Hunters.poisoned(state, hunter):
 				_scare(state, hunter, move.from, report)

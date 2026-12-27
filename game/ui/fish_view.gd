@@ -9,7 +9,7 @@ const SIZE := Vector2(178.0, 37.0)
 var body: Swimmer
 ## Thịt đã bị xé mất bao nhiêu, 1 là trơ xương.
 var eaten: float = 0.0
-## 0 là đang bơi, nhìn từ trên xuống thấy lưng và hai mắt. 1 là đã bị cắn lật ngang, lộ cả sườn (D-097).
+## 0 là đang bơi, nhìn từ trên xuống thấy lưng và hai mắt. 1 là đã bị cắn lật ngang, lộ cả sườn (D-100).
 var roll: float = 0.0
 var _scraps: Array[Dictionary] = []
 var _bits := Node2D.new()
@@ -48,8 +48,10 @@ func bite(to: float) -> void:
 		# Miếng đầu giật mạnh tới mức cả thân lật ngang ra
 		create_tween().tween_property(self, "roll", 1.0, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	create_tween().tween_property(self, "eaten", to, 0.22).set_ease(Tween.EASE_OUT).set_delay(0.20 if first else 0.0)
-	var away := Vector2.from_angle(randf() * TAU)
-	body.lead(body.head + away * 14.0, 0.05)
+	# Cả con bị giật sang một bên rồi dội về
+	var jolt := create_tween()
+	jolt.tween_property(self, "position", Vector2.from_angle(randf() * TAU) * 20.0, 0.07).set_ease(Tween.EASE_OUT)
+	jolt.tween_property(self, "position", Vector2.ZERO, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	for i in 13:
 		var from := body.spot(randf_range(0.3, 0.8), randf_range(-18.0, 18.0))
 		_scraps.append({"at": from, "go": Vector2.from_angle(randf() * TAU) * randf_range(40.0, 210.0), "turn": randf() * TAU,
@@ -95,18 +97,16 @@ func _draw() -> void:
 	if over < 0.6:
 		_wing(0.27, 1.0, 46.0, beat, over)
 	_tail(beat, over)
+	for side: float in [-1.0, 1.0]:
+		_eye(side, over)
 	body.draw_on(get_canvas_item(), 44, _shape)
-	if over < 1.0:
-		_ridge(beat, over)
-		for side: float in [-1.0, 1.0]:
-			_eye(side, over)
 	if over >= 0.6:
 		_wing(0.27, 1.0, 34.0, beat, over)
 
 
 ## Chỗ trên thân: u dọc thân, turn là góc tính từ sống lưng. Trả về cách trục giữa bao nhiêu.
 func _across(u: float, turn: float) -> float:
-	return sin(turn - roll * PI * 0.5) * _shape(u) * body.width
+	return -sin(turn - roll * PI * 0.5) * _shape(u) * body.width
 
 
 ## Vây mọc trên lưng (turn 0) hay dưới bụng (turn PI): nhìn từ trên thì nó đứng, phải lật ngang mới xòe ra.
@@ -143,7 +143,7 @@ func _tail(beat: float, over: float) -> void:
 func _wing(at: float, side: float, long: float, beat: float, over: float) -> void:
 	var root := body.spot(at, _across(at, side * PI * 0.55) * 0.86)
 	var back := (body.spot(at + 0.12, 0.0) - body.spot(at - 0.04, 0.0)).normalized()
-	var hand := side * signf(body.width)
+	var hand := -side * signf(body.width)
 	var roots := PackedVector2Array()
 	var tips := PackedVector2Array()
 	for i in 7:
@@ -151,30 +151,18 @@ func _wing(at: float, side: float, long: float, beat: float, over: float) -> voi
 		var open_ := lerpf(0.98 - 0.80 * k + beat * 0.035, 0.35 - 0.62 * k + beat * 0.02, over)
 		var far := long * (1.0 - 0.42 * k * k) * (0.80 + 0.20 * sin(k * PI))
 		roots.append(root + back * (k * long * 0.24))
-		tips.append(root + back * (k * long * 0.24) + back.rotated(-open_ * hand) * far)
+		tips.append(root + back * (k * long * 0.24) + back.rotated(open_ * hand) * far)
 	_sheet(roots, tips)
 
 
-## Vây lưng nhìn từ trên: một sống mỏng uốn theo nhịp bơi.
-func _ridge(beat: float, over: float) -> void:
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for i in 9:
-		var u := lerpf(0.32, 0.70, i / 8.0)
-		var thick := 3.4 * sin(PI * (0.12 + 0.88 * i / 8.0)) * (1.0 - over)
-		var lean := _across(u, 0.0) + beat * 0.7 * sin(i * 0.7) * (1.0 - over)
-		left.append(body.spot(u, lean - thick))
-		right.append(body.spot(u, lean + thick))
-	_sheet(left, right)
-
-
+## Hai mắt nằm ở mép đầu, nên nhìn từ trên chỉ thấy nửa ngoài lồi ra.
 func _eye(side: float, over: float) -> void:
-	var middle := body.spot(0.118, _across(0.118, side * PI * 0.40))
+	var middle := body.spot(0.118, _across(0.118, side * PI * 0.5) * 0.88)
 	var way := (body.spot(0.04, 0.0) - body.spot(0.18, 0.0)).normalized()
-	var big := 6.4 * (1.0 - smoothstep(0.75, 1.0, over)) * (1.0 if side > 0.0 or over < 0.25 else 0.0)
+	var big := 5.6 * (1.0 - smoothstep(0.10, 0.45, over))
 	var points := PackedVector2Array()
 	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
-		points.append(middle + (way * corner.x * 1.12 + way.orthogonal() * corner.y * 0.92) * big)
+		points.append(middle + (way * corner.x * 1.25 + way.orthogonal() * corner.y * 0.95) * big)
 	var tint := Color(body.alert, 0.3, 0.5, body.opacity)
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), [0, 1, 2, 0, 2, 3], points, [tint, tint, tint, tint],
 		PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]))
@@ -204,7 +192,7 @@ func _draw_bits() -> void:
 		for k in 9:
 			var a := k * TAU / 9.0
 			shape.append(one.at + (Vector2.from_angle(a) * big * (0.8 + 0.28 * sin(a * 2.0 + one.spin * 3.0) + 0.16 * sin(a * 3.0 + one.spin * 7.0)) * Vector2(1.25, 0.62)).rotated(one.turn))
-		_bits.draw_colored_polygon(shape, Color(0.72, 0.88, 0.90, 0.85 * fade) if one.scale else Color(0.40 + 0.03 * big, 0.045, 0.055, 0.9 * fade))
+		_bits.draw_colored_polygon(shape, Color(0.72, 0.88, 0.90, 0.85 * fade) if one.scale else Color(0.26 + 0.02 * big, 0.022, 0.030, 0.9 * fade))
 
 
 ## Bề ngang của thân lúc này: lưng thì hẹp mà đầu bè, sườn thì cao.
@@ -214,7 +202,8 @@ func _shape(u: float) -> float:
 
 static func _above(u: float) -> float:
 	# Mõm tròn, đầu bè, vai rộng nhất ở một phần ba, đuôi thon hẳn
-	return 0.72 * pow(clampf(u / 0.26, 0.0, 1.0), 0.50) * (1.0 - 0.90 * smoothstep(0.30, 0.98, u))
+	var nose := 1.0 - clampf(u / 0.20, 0.0, 1.0)
+	return 0.70 * sqrt(1.0 - nose * nose) * (0.84 + 0.16 * smoothstep(0.12, 0.34, u)) * (1.0 - 0.90 * smoothstep(0.34, 0.97, u))
 
 
 static func _profile(u: float) -> float:

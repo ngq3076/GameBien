@@ -3,7 +3,9 @@ extends Node2D
 ## Nước bị hút vào miệng: vệt mảnh cuốn từ xa về, càng gần miệng càng nhanh, kèm cặn trôi theo.
 
 const FAR := 1250.0
+## Bao nhiêu vệt nước. Mức Rất nhẹ thì thưa hơn, nhưng vẫn phải nhìn ra là nước đang bị hút (D-079).
 const LINES := 90
+const FEW := 36
 var pull: float = 0.0
 var way: Vector2 = Vector2.LEFT
 var _clock: float = 0.0
@@ -25,7 +27,7 @@ func _spot(own: float, k: float) -> Vector2:
 
 
 func _draw() -> void:
-	for i in LINES:
+	for i in LINES if Lens.pace.look().water > 0 else FEW:
 		var own := i * 0.61803
 		var t := fposmod(_clock * (0.45 + 0.25 * fposmod(own * 5.1, 1.0)) + own, 1.0)
 		var bold := fposmod(own * 2.3, 1.0)

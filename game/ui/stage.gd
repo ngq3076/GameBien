@@ -228,7 +228,8 @@ func rest(choices: Array[String]) -> void:
 	if not many():
 		_kept = {}
 	elif _opened:
-		_give_back()
+		if boss == null or not boss.scaring:
+			_give_back()
 	else:
 		var home := home_frame()
 		_glide(home.look, home.zoom, SeaView.SLOW_GLIDE)
@@ -487,6 +488,28 @@ func _show_swim(one: Dictionary) -> void:
 		sound.music.call_kin(Kins.LANCE)
 	flocks[one.group].travel(way, SWIM_SECONDS)
 	await _wait(SWIM_SECONDS + 0.05)
+	# Tới sát Cửa Vực thì Kẻ Nuốt hù dọa. Không đợi nó diễn xong, người chơi đi tiếp lúc nào cũng được
+	if near_boss(one.to):
+		_show_menace()
+
+
+## Ô này có sát chỗ Kẻ Nuốt đang mắc kẹt không.
+func near_boss(area: String) -> bool:
+	return boss != null and turn.board.links("abyss_door").has(area)
+
+
+## Kẻ Nuốt hù dọa: máy nhích xuống vừa đủ thấy cả nhóm lẫn cái miệng, nó diễn xong mới trả máy về.
+func _show_menace() -> void:
+	if not steered:
+		if _kept.is_empty():
+			_kept = _frame()
+		var box := Rect2(turn.board.position("blind_hollow"), Vector2.ZERO).expand(boss.mouth()).grow(120.0)
+		_glide(_nudge(sea.look, sea.zoom, box, Vector4(60.0, 90.0, 60.0, 120.0)), sea.zoom, 0.6)
+	await boss.menace(func(hard: float) -> void:
+		if motion:
+			sea.knock(hard))
+	if not playing:
+		_give_back()
 
 
 func _show_move(one: Dictionary) -> void:
@@ -1034,6 +1057,8 @@ func _name_the_door() -> void:
 func pack_state(pack: LeechPackView) -> String:
 	var hunter: Dictionary = state.hunters.filter(func(one: Dictionary) -> bool: return one.id == pack.id)[0]
 	var known: bool = hunter.mood == pack.mood and not playing
+	if pack.fear > 0.0:
+		return Words.of("pack", "scared")
 	var trip := turn.board.is_trip()
 	match pack.mood:
 		"fed":

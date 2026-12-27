@@ -21,7 +21,8 @@ var twist: float = 0.0
 var wriggle: float = 0.0
 var rim := RimView.new()
 var suck := SuckView.new()
-var _scaring: bool = false
+## Đang diễn cảnh hù dọa.
+var scaring: bool = false
 
 
 func place(middle: Vector2, noise: Texture2D) -> void:
@@ -122,11 +123,11 @@ func rise(knock: Callable) -> void:
 	rim.dust(_spot(out - 200.0), 5, 0.5)
 
 
-## Hù dọa (D-097): có nhóm tới ô sát cửa thì há miệng hút nước, giãy một chặp rồi nằm im chờ. Chỉ là cảnh, không đổi luật.
+## Hù dọa (D-099): có nhóm tới ô sát cửa thì há miệng hút nước, giãy một chặp rồi nằm im chờ. Chỉ là cảnh, không đổi luật.
 func menace(knock: Callable) -> void:
-	if _scaring:
+	if scaring:
 		return
-	_scaring = true
+	scaring = true
 	create_tween().tween_property(suck, "pull", 1.0, 0.5)
 	await _to({"gape": 1.0, "out": STUCK.out + 40.0, "twist": 0.0}, 0.55, Tween.TRANS_BACK, Tween.EASE_OUT)
 	await _to({"twist": -0.06}, 0.6)
@@ -140,4 +141,4 @@ func menace(knock: Callable) -> void:
 	await _to({"gape": 0.2, "out": STUCK.out - 25.0, "twist": 0.08}, 0.42)
 	create_tween().tween_property(self, "wriggle", 0.0, 0.6)
 	await _to({"gape": 0.0, "out": STUCK.out, "twist": STUCK.twist}, 1.0)
-	_scaring = false
+	scaring = false
