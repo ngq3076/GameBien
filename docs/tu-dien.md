@@ -290,6 +290,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Những việc đã làm đủ | `done` |
 | Lột xác | `shed` |
 | Ngủ, đánh thức, choáng | `nap, rouse, daze` |
+| Bầy dính nọc bỏ chạy, co rúm vì hết đường | `scared, cowed` |
+| Góc cua giữa ba ô, mức cua gấp | `bend, SHARP` |
 | Đi nuôi lại sau khi thua | `regrow` |
 | Buổi tập ngắn sau một chuyến | `lesson` |
 | Thẻ mừng | `cheer` |
@@ -300,6 +302,8 @@ Tên code của 16 ô Vùng 1 nằm ở [Bản đồ](features/ban-do/design.md)
 | Trong game | Trong code |
 |---|---|
 | Tấm kính trước mặt biển | `lens` |
+| Trùm hù dọa, nước bị hút về miệng | `menace, suck` |
+| Con cá lật ngang, một miếng cắn | `roll, bite` |
 | Canh độ mượt, tự đổi mức | `pace` |
 | Mức đồ họa đang chọn | `clarity` |
 | Bảng các mức đồ họa | `looks` |

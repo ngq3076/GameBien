@@ -26,6 +26,7 @@ quái C3 3/3
 | `C5/kẽ` trong phần lối | Cửa riêng sang C5. `kẽ` của Trườn, `gai` của Vòm, `xiết` của Lướt. Qua cửa là tốn chiêu, thân khác và quái không qua được |
 | `xa4` `rậm4` `vỏ3` sau tên đất | Từ map thứ hai: Tốc độ, Lý trí, Công của nhóm đọ với số đó. Xem [Vùng 2](../../docs/features/ban-do/vung-2.md) |
 | `quái C3 dây` | Dây Thắt nấp ở C3 |
+| `gấp D1 C2 D2` | Từ D1 qua C2 tới D2 là khúc cua gấp, Mũi Lao không lao được (D-098). Đi chiều nào cũng vậy. Không ghi thì khúc nào cũng lao được |
 | `cá`, `giáp` | Cá bị thương trôi qua, và điểm Giáp mang theo |
 
 Gõ không dấu vẫn đọc được. Người thiết kế dán phiếu vào chat thì đó là map muốn dựng.
@@ -58,7 +59,7 @@ Map cần địa hình, quái hay luật mới thì thêm vào `luat.js` trướ
 
 `GODOT_BIN=<file godot> GAME=<thư mục game> sh chay.sh <hạt> <lượt mỗi phiếu> <số map ngẫu nhiên>`
 
-Luật và phiếu mẫu của Vùng 1 ở đây theo bản 5.2.6. Ba kiểu dời, tầng, lớn và cửa riêng chưa có trong game nên chưa so được, vào game rồi thì thêm vào `so.js`. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch.
+Luật và phiếu mẫu của Vùng 1 ở đây theo bản 5.2.12. Ba kiểu dời, tầng, lớn và cửa riêng chưa có trong game nên chưa so được, vào game rồi thì thêm vào `so.js`. Lần so lớn nhất: 5.430 lượt, 111.821 thế, 1.150 map ngẫu nhiên, không lệch. Lần so sau khi đổi luật nọc và cua gấp: 3.060 lượt, 70.220 thế, 750 map ngẫu nhiên, không lệch.
 
 ## Cả đàn qua tầng (bản bốn)
 

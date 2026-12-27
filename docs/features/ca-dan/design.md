@@ -42,7 +42,7 @@ Giúp là một nhóm dùng chiêu của mình cho cả đoàn. Luôn tính là 
 | --- | --- | --- |
 | Vòm | Giữ cửa gai | Cùng ô với đoàn |
 | Mai Đá | Khép tổ, cả đoàn trong ô an toàn một mùa | Cùng ô |
-| Hoa Nọc | Gieo nọc, đuổi quái khỏi ô dưới dòng | Đứng trên dòng nước |
+| Hoa Nọc | Gieo nọc, quái ở ô dưới dòng bỏ chạy hai ô, đang ngủ cũng vậy | Đứng trên dòng nước |
 | Lướt | Giữ cửa xiết. Vọt ra cách hai ô thả mùi máu nhử Bầy Mút rồi quay về | Đường vọt còn trống |
 | Trườn | Giữ cửa kẽ | Cùng ô |
 | Rễ Xương | Rút xương, xóa mùi máu ở ô cả đoàn đang đứng | Cùng ô |

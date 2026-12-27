@@ -39,12 +39,36 @@ Nhóm phải mọc [thân](../nuoi-dan/design.md) trước. Vừa có thân thì
 
 Năm chiêu:
 
-- **Đột kích:** bấm thẳng vào ô cách hai ô. Từ 5.2 vọt qua được cả đầu bầy săn còn đói, bản 5.1 thì không. Có lối vắng thì tự đi lối vắng.
+- **Đột kích:** bấm thẳng vào ô cách hai ô. Từ 5.2 vọt qua được cả đầu bầy săn còn đói, bản 5.1 thì không. Có lối vắng thì tự đi lối vắng. Từ 5.2.12 không lao qua [khúc cua gấp](#khúc-cua-của-mũi-lao).
 - **Rút xương:** nút riêng hoặc phím Q. Nhóm ở lại, ăn xong thì rút sạch, nên bầy săn không ngửi thấy gì trong mùa đó.
 - **Khép tổ:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Mùa đó máu không trôi ra khỏi ô, máu ngoài không trôi vào, Bầy Mút không vào được mà cũng không đi ngang qua được. Từ 5.2, bầy nào đâm vào thì choáng 2 mùa, không cắn ai và bơi ngang qua nó được.
 - **Giăng bẫy:** nút riêng hoặc phím Q. Nhóm ở lại, ăn được nếu có mồi. Bầy đói bơi vào thì không cắn được ai mà mắc kẹt tại chỗ. Trong 2 mùa sau, ô nó bỏ trống và cả ô có bẫy đều đi qua được. Hết 2 mùa thì nó vùng ra, ai còn đứng chung ô là bị cắn.
-- **Gieo nọc:** nút riêng hoặc phím Q. Nhóm ở lại, ăn trước rồi thả nọc. Cuối mùa nọc trôi xuôi một ô và nhạt 1, nên nó chắn ba ô liền nhau trong ba mùa. Nọc trôi trúng chỗ một bầy đang nằm thì bầy đó phải bơi sang ô kề. Đổi lại, ô có nọc thì không ai ăn được, kể cả đàn mình.
+- **Gieo nọc:** nút riêng hoặc phím Q. Nhóm ở lại, ăn trước rồi thả nọc. Cuối mùa nọc trôi xuôi một ô và nhạt 1, nên nó chắn ba ô liền nhau trong ba mùa. Nọc trôi trúng ô của bầy nào thì bầy đó [chạy hai ô](#nọc-gặp-bầy-mút) ngay trong mùa (5.2.12). Đổi lại, ô có nọc thì không ai ăn được, kể cả đàn mình.
 - Phải còn đầu đàn mới dùng được chiêu. Số ở `game/data/kins.json`, luật ở `game/systems/kins.gd`.
+
+### Nọc gặp Bầy Mút
+
+Luật từ 5.2.12 (D-097). Nọc đứng trên cả giấc ngủ lẫn mùi máu.
+
+| Bầy đang | Nọc ở ô bên | Nọc vào đúng ô của nó |
+| --- | --- | --- |
+| Ngủ | Không biết gì | Bật dậy, run lên, chạy hai ô |
+| Lần theo máu | Không bơi vào ô có nọc | Bỏ mùi máu, chạy hai ô |
+| Canh, tìm, hay đang về | Không bơi vào ô có nọc | Chạy hai ô |
+| Choáng hay mắc bẫy | Nằm yên | Không cựa được, nằm lại tới hết hạn |
+
+- **Chạy đi đâu:** không về phía nọc vừa tới. Ưu tiên đủ hai ô, rồi chỗ nọc sắp tới không trôi vào, rồi chỗ xa nguồn nọc hơn. Chỉ có một ô trống thì chạy một ô.
+- **Không vào được:** tổ, ô khóa, ô có nọc, ô đang khép, ô có bầy khác, ô có nhóm mình.
+- **Hết đường:** co rúm tại chỗ, không cắn ai, tới hết mùa sau mới duỗi ra.
+- **Chạy xong** thì vẫn thức, lùng quanh hai mùa rồi bơi về chỗ cũ.
+
+### Khúc cua của Mũi Lao
+
+Luật từ 5.2.12 (D-098). Góc cua tính từ vị trí thật của ba ô: ô đang đứng, ô vọt qua, ô tới. **Từ 85 độ trở lên là gấp**, không lao được. Con số ở `SHARP` trong `game/systems/turn.gd`.
+
+Vùng 1 có 17 cặp ô lao được. Bốn cặp không lao được: Sườn Nghiêng với Bậc Nắng, với Khe Hẹp, với Máng Sâu, và Máng Sâu với Khe Thứ Hai. Cua gấp nhất mà vẫn lao được là 77 độ, nên không cặp nào nằm sát mức.
+
+Mỗi ô cách hai chặng ghi rõ một trong ba câu: "lao tới được", "cua gấp, không lao được", "2 mùa nữa mới lao được". Map mới thì nên tránh góc từ 77 tới 89 độ, để mắt nhìn cũng đoán được.
 
 ### Tờ mô tả chiêu
 
@@ -64,7 +88,7 @@ Bốn chiêu tại chỗ trả lời cùng một câu hỏi, "bầy săn đang �
 | Rút xương | Mất hẳn | Không biết mình ở đâu | Muốn ăn mà không ai hay |
 | Khép tổ | Dồn lại trong ô | Dừng ở ngoài cửa, đâm vào thì choáng 2 mùa (5.2) | Nó sắp tới mà mình chưa đi được |
 | Giăng bẫy | Trôi như thường, để làm mồi nhử | Bị ghìm lại 2 mùa | Muốn nó bỏ khe và đừng về vội |
-| Gieo nọc | Trôi như thường | Bị đẩy khỏi chỗ nằm, ở dưới dòng | Nó nằm lì trong khe, không có máu để dụ |
+| Gieo nọc | Trôi như thường | Đang ngủ cũng bật dậy, chạy hai ô, ở dưới dòng (5.2.12) | Nó nằm lì trong khe, không có máu để dụ |
 
 ### Hai chiêu mới: tình huống xấu
 
@@ -75,7 +99,9 @@ Câu hỏi chung ở [Kiểm thử](../../kiem-thu.md).
 | Giăng bẫy mà không bầy nào tới | Mất một mùa và vẫn phải nghỉ 2 mùa. Xem trước đã cho thấy không ai tới |
 | Để nhóm nằm chung ô với bầy mắc bẫy tới lúc nó vùng ra | Bị cắn như thường, và xem trước báo trước một mùa |
 | Bầy vừa mắc bẫy thì nọc trôi tới | Nó đang kẹt nên không chạy được, nằm lại tới hết hạn |
-| Nọc trôi tới mà quanh đó không còn ô trống | Bầy săn nằm im tại chỗ, không đuổi theo máu được |
+| Nọc trôi tới mà quanh đó không còn ô trống | Bầy săn co rúm tại chỗ, tới hết mùa sau không cắn được ai |
+| Hai bầy cùng dính nọc, chỉ còn một đường | Bầy ghi trước chạy trước, bầy kia co rúm |
+| Mũi Lao bấm vào ô sau khúc cua gấp | Bị từ chối, lời dẫn nói vì sao. Ô đó ghi sẵn từ trước |
 | Nọc trôi vào ô nhóm khác đang ăn | Nhóm đó không ăn được mùa sau, và xem trước cho thấy vết nọc |
 | Gieo nọc ở nước đứng | Nọc tan cuối mùa, chỉ che được đúng mùa đó |
 | Gieo nọc sát ô có nhóm Mai Đá đang khép | Ô khép chặn cả nọc lẫn máu, nọc dồn lại chỗ cũ |
@@ -364,6 +390,7 @@ Hệ Thống nạp sẵn chín **khuôn** vào mẻ 7, lấy từ những gì s�
 
 ## History
 
+- 2026-12-27: nọc chạm tới là bầy chạy hai ô ngay, Mũi Lao không lao qua cua gấp (D-097, D-098). Bản 5.2.12.
 - 2026-12-26: cảnh mẫu từ một cảnh diễn đi diễn lại thành ba khung đứng yên. Bản 5.2.5.
 - 2026-12-26: mỗi chiêu một tờ mô tả có cảnh mẫu, dùng chung ở mọi chỗ. Bản 5.2.4.
 - 2026-12-25: chọn ngả bằng hai thẻ rồi mới làm việc, lên phái là lột xác, bớt điều kiện để khỏi kẹt. Bản 5.2.

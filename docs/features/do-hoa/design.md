@@ -26,6 +26,8 @@ Người thiết kế dặn: máy đời cũ cũng phải chơi được mà kh�
 
 Chữ, nút và mọi thứ ghi trên màn hình lúc nào cũng nét như nhau.
 
+Cảnh hù dọa của Kẻ Nuốt có ở mọi mức: 90 vệt nước, mức Rất nhẹ còn 36. Con cá, cú đâm vào vách đá và cảnh bầy chạy nọc thì mức nào cũng như nhau, vì là chuyện của luật chơi.
+
 Đo ngày 2026-12-26 trên máy không có card, 1280 × 720, tính bằng phần nghìn giây mỗi hình. Card thật nhanh hơn nhiều, chỉ dùng để so các mức với nhau:
 
 | Chỗ | Rất cao | Cao | Vừa | Nhẹ | Rất nhẹ |
@@ -60,5 +62,6 @@ Tạm dừng, chọn **Đồ họa**. Chỉnh được độ nét, đáy biển,
 
 ## History
 
+- 2026-12-27: khai mức cho cảnh hù dọa. Bản 5.2.12.
 - 2026-12-26: người thiết kế duyệt hình, mức Rất cao làm lại cho đẹp hơn hẳn. Bản 5.2.9.
 - 2026-12-26: viết trang này, vẽ thử năm mức.

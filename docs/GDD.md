@@ -267,6 +267,10 @@ Cột Bản cho biết tính năng vào game từ bản nào. **Kho** là để 
 | D-094 | 2026-12-27 | D-090 **chỉ áp cho Vùng 1**, map tân thủ, trước khi hạ Kẻ Nuốt. Từ Vùng 2 không có mức 5 con và biển không ngừng sinh mồi, mồi theo số "mọc" trong phiếu của tầng | Áp cho mọi map | Người thiết kế xác nhận chỉ cần như thế | [nuoi-dan](features/nuoi-dan/design.md#ăn-và-về-tổ) |
 | D-095 | 2026-12-27 | Đàn dừng ở 5 con vì **mồi chia ra chỉ vừa đủ sống**, không vì hết mồi. Năm phút đầu nói lý do đó đúng hai lần, mỗi lần một câu, và máy ghi một dòng. Thuật toán mồi giữ nguyên | Để im, hoặc nói nước đặc mùi nên không tách nữa | Đủ 5 con mà mồi vẫn mọc, người thiết kế không hiểu vì sao ăn mãi không thêm con. Mùi thì bơi sang chỗ khác phải tan, lý do không đứng vững | [nam-phut-dau](features/nam-phut-dau/design.md#đủ-5-con-mà-mồi-vẫn-còn) |
 | D-096 | 2026-12-27 | Mỗi việc chỉ **duyệt một lần**, ở lúc nêu đề xuất, rồi làm thẳng tới lúc giao. Xin duyệt bằng câu chữ, con số và ảnh tĩnh, không quay phim. Chỉ hỏi lại khi phải làm khác hẳn điều đã duyệt. Map mới thì phiếu và hình mỗi thứ duyệt một lần. Thay phần hai lần duyệt của D-081 | Giữ hai lần duyệt, hoặc bỏ duyệt hẳn | Người thiết kế: quay phim mỗi lần duyệt tốn token quá, duyệt rồi còn duyệt lại thì quá tốn thời gian | [CLAUDE.md](../CLAUDE.md#bậc-1-tự-tìm-cách-nêu-duyệt-một-lần-rồi-làm-tới-lúc-giao) |
+| D-097 | 2026-12-27 | **Nọc đứng trên hết.** Nọc trôi tới đúng ô bầy săn thì ngay trong mùa đó bầy run lên rồi chạy hai ô, tránh phía nọc tới. Đang ngủ cũng bật dậy, đang lần theo máu cũng bỏ. Nọc mới ở ô bên thì bầy ngủ không biết. Hết đường thì co rúm, không cắn ai | Bầy dạt một ô ở mùa sau (luật cũ), hoặc nọc chỉ đuổi được bầy đang thức | Người thiết kế thấy nọc trôi tới mà bầy vẫn nằm yên, không hiểu nọc để làm gì | [phai-he](features/phai-he/design.md#nọc-gặp-bầy-mút) |
+| D-098 | 2026-12-27 | Mũi Lao **không lao qua khúc cua gấp**, từ 85 độ trở lên. Ô cách hai chặng luôn ghi lao tới được, cua gấp, hay còn mấy mùa nữa | Lao được mọi ô cách hai chặng (luật cũ), hoặc chỉ lao thẳng | Người thiết kế: đang lao thì không bẻ kịp khúc cua khúc khuỷu, còn cua nhẹ thì vẫn qua. Trước đó lúc được lúc không mà game không nói vì sao | [phai-he](features/phai-he/design.md#khúc-cua-của-mũi-lao) |
+| D-099 | 2026-12-27 | **Trùm nào cũng đủ sáu cảnh:** xuất hiện, nằm chờ, hù dọa, ra đòn, trúng đòn, chết. Mỗi con một kiểu hù dọa riêng. Hù dọa chỉ là cảnh, chỉ diễn khi có nhóm tới gần, không chặn người chơi. Kẻ Nuốt há miệng hút nước rồi vùng vẫy mà không thoát | Trùm nằm im tới lúc vào trận, hoặc hù dọa có gây hại | Người thiết kế muốn thấy con quái chực chờ mồi mà với không tới, và áp cho mọi tầng sau | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#sáu-cảnh-của-một-trùm) |
+| D-100 | 2026-12-27 | Con cá bị thương **nhìn từ trên xuống** như mọi con vật khác, bị cắn miếng đầu thì mới lật ngang lộ sườn, xé ba miếng rồi còn bộ xương | Vẽ nghiêng từ đầu | Game nhìn từ trên. Người thiết kế duyệt đúng cách này | [quai-va-doi-thu](features/quai-va-doi-thu/design.md#con-cá-bị-thương) |
 
 ## Chờ duyệt
 
@@ -307,6 +311,8 @@ Học ý tưởng, không chép tên, hình hay lời của game nào.
 | Age of Empires, Northgard | Mỗi phe mạnh vào một thời, mỗi ô xây được ít nên phải chọn | Phái hệ, Ngăn tổ |
 
 ## Nhật ký (Change log)
+
+**0.16 (2026-12-27):** nọc đứng trên hết, Mũi Lao không lao qua cua gấp, trùm nào cũng đủ sáu cảnh, con cá nhìn từ trên. D-097 tới D-100. Vào game ở 5.2.12.
 
 **0.15 (2026-12-27):** mỗi việc duyệt một lần, bằng chữ và ảnh tĩnh. D-096. Game không đổi.
 

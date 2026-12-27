@@ -1,6 +1,6 @@
 # Quái và quần xã đối thủ
 
-**Status:** in progress · **Updated:** 2026-12-25 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-27 · [GDD](../../GDD.md)
 
 Quái dạy người chơi cách đánh, còn các quần xã khác buộc người chơi chọn mình là kẻ nào.
 
@@ -18,6 +18,15 @@ Quái dạy người chơi cách đánh, còn các quần xã khác buộc ngư�
 - **Hạt Trôi** trong chuyến nuôi mọc theo số nhóm còn thiếu, ở ô ngẫu nhiên (D-090, [Nuôi đàn](../nuoi-dan/design.md#ăn-và-về-tổ)).
 - **Bầy Mút** trong chuyến nuôi thì ngủ say từ đầu và chỉ tỉnh khi có con lột xác. Tỉnh rồi mà 3 mùa không ngửi thấy gì thì ngủ lại 3 mùa. Đâm vào chỗ Khép tổ thì choáng 2 mùa.
 - **Kẻ Nuốt** không lướt qua nữa. Nó nằm chắn Cửa Vực từ cuối chặng một, to quá nên không chui lên được, và ở đó cho tới lúc bị hạ.
+
+**Bản 5.2.12 thêm:**
+
+- **Bầy Mút** dính nọc thì run lên rồi chạy hai ô, đang ngủ cũng vậy ([luật](../phai-he/design.md#nọc-gặp-bầy-mút)). Gặp Mai Đá khép tổ thì lấy đà, đâm sầm vào vách, đá nứt và lún, bầy văng ra rồi mới choáng.
+- **Kẻ Nuốt** hù dọa khi có nhóm bơi tới Hốc Cụt, ô duy nhất sát Cửa Vực. Nó há miệng hút nước, sóng cuốn về miệng, vùng vẫy rồi nằm im, chừng bốn giây.
+
+### Con cá bị thương
+
+Trôi vào thì nhìn từ trên xuống: lưng, hai mắt, vây xòe hai bên (D-100). Bầy cắn miếng đầu nó mới lật ngang, lộ sườn và vết thương. Ba miếng là hết thịt, máu và vụn thịt văng ra, bộ xương chìm rồi tan.
 
 Bầy Mút chạm vào đàn thì đàn mất một nửa, làm tròn lên. Khi có [trận đánh](../chien-dau/design.md) thì luật này được thay bằng trận thật.
 
@@ -94,6 +103,33 @@ Kẻ Nuốt khó hơn màu của nó, vì cứ 2 nhịp nó nuốt mất 2 con. 
 | Linh Canh | 90 con bậc 4 | Không có Khí thế, không tháo chạy. Lặp một lệnh 2 nhịp liền là bị phản đòn | Đổi lệnh liên tục | 4 | 5 |
 | Mẹ Vực | 100 con bậc 4 | Cứ 2 nhịp đẻ thêm 10 con bậc 2, ánh sáng kéo loài Quang lên hàng trước | Mọi thứ đã học | 8 | 8 |
 
+### Sáu cảnh của một trùm
+
+Áp cho mọi trùm, mọi tầng (D-099). Thiếu một cảnh là trùm chưa xong.
+
+| Cảnh | Phải thấy gì |
+| --- | --- |
+| Xuất hiện | Nó từ đâu ra, to cỡ nào, vì sao chưa đánh được ngay |
+| Nằm chờ | Còn sống: thở, đảo mắt, cựa mình |
+| Hù dọa | Kiểu của riêng nó, xem dưới |
+| Ra đòn | Dấu hiệu trước mỗi đòn, đủ rõ để chọn chiêu |
+| Trúng đòn | Biết đã trúng và trúng nặng hay nhẹ |
+| Chết | Một cảnh riêng, và cửa nó chắn mở ra |
+
+Luật của cảnh hù dọa:
+
+1. **Mỗi con một kiểu**, lấy từ đòn riêng và chỗ nó nằm. Không dùng lại kiểu của con khác.
+2. **Chỉ là cảnh.** Không mất con, không mất lượt, không đẩy ai, không đổi vết trong nước.
+3. **Chỉ khi có nhóm vừa tới gần:** ô sát chỗ nó nằm. Đứng yên ở đó thì không diễn lại.
+4. **Không chặn người chơi.** Bấm đi tiếp được ngay. Máy quay nhích vừa đủ thấy cả nhóm lẫn con trùm, người chơi đang tự lia thì để yên.
+5. **Phải thấy vì sao nó chưa ăn được mình.** Kẻ Nuốt thì mắc bụng ở miệng hố, vùng vẫy mà không thoát.
+6. Đủ mọi [mức đồ họa](../do-hoa/design.md), mức thấp chỉ bớt số vệt nước.
+
+| Trùm | Kiểu hù dọa |
+| --- | --- |
+| Kẻ Nuốt | Há miệng hút nước, sóng cuốn về miệng, vùng vẫy rồi nằm im. Đã có trong game |
+| Lưỡi Hái, Bão Mù Rạn, Linh Canh, Mẹ Vực | Nghĩ lúc thiết kế từng con, đưa duyệt cùng hình của nó |
+
 Mẹ Vực là cá thể cuối cùng còn sống của mẻ thử số 5. Nó giữ cửa Phòng Điều Khiển vì không muốn mẻ nào sau nó biết sự thật rồi chết theo.
 
 ## Các quần xã
@@ -129,6 +165,7 @@ Cứu một lần được +30, trao đổi +10, đi vào đất họ −15, đ�
 
 ## History
 
+- 2026-12-27: sáu cảnh của một trùm, Kẻ Nuốt hù dọa, Bầy Mút sợ nọc và đâm vào vách đá, con cá nhìn từ trên (D-097, D-099, D-100). Bản 5.2.12.
 - 2026-12-25: Kẻ Nuốt nằm chắn cửa, Bầy Mút ngủ và choáng, Hạt Trôi mọc chậm hơn trong chuyến nuôi. Bản 5.2.
 - 2026-12-24: Hạt Trôi và Bầy Mút chạy trong game.
 - 2026-12-24: thêm loài nào theo vết gì, con số của quái hai vùng đầu, nối với phái, lưới thức ăn và cơ quan.

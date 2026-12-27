@@ -144,12 +144,14 @@ Máy đã thử hết mọi nước đi với luật hiện giờ: cả năm d�
 | Thế | Rễ Xương | Hàm Cát | Mai Đá | Hoa Nọc | Mũi Lao | Hạn |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 5 | 5 | 5 | 5 | 5 | 5 |
-| 2 | 10 | 10 | 10 | 10 | 9 | 10 |
-| 3 | 9 | 9 | 9 | 11 | 11 | 11 |
+| 2 | 10 | 10 | 10 | 9 | 9 | 10 |
+| 3 | 9 | 9 | 9 | 9 | 11 | 11 |
 
 Số trong bảng là số mùa ít nhất. Đáp án của Mũi Lao và Rễ Xương khác nhau ít nhất một nửa số nước. Ở thế 1 thì bốn chiêu tại chỗ đi cùng một đường, chỉ khác lúc nhìn Bầy Mút bị xử lý ra sao. Độ khó thật với người chơi thì chưa đo.
 
 **Từ 5.2** thế cờ cũng bấm là đi, như chặng một. Máy thử lại với luật mới (Mũi Lao vọt qua đầu bầy đói, Khép tổ làm bầy choáng): đáp án cũ vẫn đúng, và không dùng chiêu thì vẫn không giải được thế nào.
+
+**Từ 5.2.12** nọc đuổi bầy đi hai ô ngay trong mùa, nên Hoa Nọc có đáp án mới ở thế 2 và thế 3, ngắn hơn. Lời mách nước viết lại theo đường mới. Mũi Lao không lao qua cua gấp, đáp án cũ vẫn đúng.
 
 ## Làm lúc nào
 
@@ -177,6 +179,7 @@ Màn `puzzles.tscn`, thế cờ mở trong `trip.tscn`.
 
 ## History
 
+- 2026-12-27: đáp án mới cho Hoa Nọc ở thế 2 và 3. Bản 5.2.12.
 - 2026-12-26: thế cờ có đủ năm dạng, chỉ mở dạng đã nuôi ra. Thế 3 bắt đầu ở Bậc Nắng thay vì Trước Khe, vì chỗ cũ thì ba phái mới không giải nổi. Bản 5.2.4.
 - 2026-12-25: thế cờ bấm là đi, thử lại với luật của ba chuyến nuôi. Bản 5.2.
 - 2026-12-24: thêm ba thế cờ của Bản 2, đã có code.

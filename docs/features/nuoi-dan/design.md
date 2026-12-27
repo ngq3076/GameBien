@@ -148,10 +148,10 @@ Thứ tự cố định là **Vòm, Lướt, Trườn** (D-074), từ gần tớ
 | Để đỡ | Cú quét | Cú lao | Cú nuốt |
 | Phải tới | Bậc Nắng, Thềm Rêu | Khoảng Trời, Hố Xoáy | Vũng Ấm, Hốc Cụt |
 | Điều mới | Mọc thân, chọn dạng, dùng chiêu. Đi một khe | Đi cả hai khe, bơi liền, lao được qua đầu Bầy Mút | Chuyến xa nhất, tới tận chỗ đã nở ra rồi về, chiêu phải để dành cho đường về |
-| Đường ngắn nhất, đi 1 con | Mai Đá 14 mùa, Hoa Nọc 14 mùa | Mũi Lao 14 mùa | Rễ Xương 20 tới 21 mùa, Hàm Cát 21 mùa |
-| Đi 2 con | Mai Đá 13, Hoa Nọc 13 tới 14 mùa | 13 tới 14 mùa | 20 tới 21 mùa |
+| Đường ngắn nhất, đi 1 con | Mai Đá 14 tới 15 mùa, Hoa Nọc 13 tới 14 mùa | Mũi Lao 14 mùa | Rễ Xương 20 tới 21 mùa, Hàm Cát 21 mùa |
+| Đi 2 con | Mai Đá 13 tới 14, Hoa Nọc 12 tới 13 mùa | 13 tới 14 mùa | 20 tới 21 mùa |
 
-Số đo ở 5.2.10, mỗi dạng thử tám cách rải mồi khác nhau. Những đường mẫu dưới đây đi trên một cách rải cố định của phần thử.
+Số đo ở 5.2.12, mỗi dạng thử năm cách rải mồi khác nhau. Những đường mẫu dưới đây đi trên một cách rải cố định của phần thử.
 
 Vì sao Vòm đi trước dù Kẻ Nuốt hay nuốt nhất: hai vùng sống của Vòm gần tổ nhất và chỉ phải qua một khe. Trườn thành chuyến khó nhất nên để sau cùng.
 
@@ -166,7 +166,7 @@ Vì sao Vòm đi trước dù Kẻ Nuốt hay nuốt nhất: hai vùng sống c�
 Năm đường dưới đây nằm trong `ROADS` của `game/tests/test_trip.gd`, đi từ một con, không lần nào bị cắn. Máy thử đi lại mỗi lần kiểm.
 
 - **Mai Đá, 15 mùa.** Qua Khe Thứ Hai đang ngủ, lên Bậc Nắng ăn, sang Khoảng Trời ăn thêm, xuống Thềm Rêu mọc thân. Nằm yên ở đó tới lúc lột xác, **Khép tổ**, rồi về khi hai bầy còn choáng hoặc chưa tới.
-- **Hoa Nọc, 16 mùa.** Mọc thân y như trên, rồi về nằm sát bầy ở Khe Thứ Hai cho tới lúc lột xác. **Gieo nọc** ở Hốc Cụt, bầy phải dạt đi, khe trống.
+- **Hoa Nọc, 16 mùa.** Mọc thân y như trên, rồi về nằm sát bầy ở Khe Thứ Hai cho tới lúc lột xác. **Gieo nọc** ở Hốc Cụt, nọc trôi tới thì bầy bỏ chạy, khe trống.
 - **Mũi Lao, 14 mùa.** Ăn ở Bậc Nắng và Khoảng Trời, xuống Khe Hẹp, tới Hố Xoáy mọc thân, rồi bơi liền không dừng về lại. Bầy tỉnh thì **Đột kích** từ Cửa Đá vào thẳng tổ.
 - **Rễ Xương, 20 mùa.** Xuống Hốc Cụt trước, rồi đi suốt biển tới Vũng Ấm mọc thân và ăn cho đủ. Lột xác xong thì **Rút xương** ở Khoảng Trời, về mà không để lại mùi.
 - **Hàm Cát, 23 mùa.** Đường như Rễ Xương, nằm yên ở Vũng Ấm tới lúc lột xác, rồi **Giăng bẫy** hai lần trên đường về.

@@ -26,6 +26,16 @@ Người thiết kế duyệt lần hai ngày 26/12/2026 và dặn: **chưa sử
 - Chín phiếu bản ba ở `map-2/` chỉ còn để thử phép tính, `kiem_tra.py` vẫn chạy chúng.
 - Mồi có vỏ làm Rễ Xương và Hàm Cát đi khác nhau. Bỏ vỏ thì hai dạng đi y hệt.
 
+## 5.2.12, nọc, lao, hù dọa
+
+Nguyên văn: "t cần độ ưu tiên của nọc lên trên", "chỗ góc cua khúc khuỷu không thể lướt liên tiếp 2 ô", "mỗi con boss có mỗi kiểu hù dọa khác nhau", "bản con cá ban đầu ở góc từ trên xuống và khi bị cắn lật ngang". Duyệt một lần ngày 27/12/2026. D-097 tới D-100, L-033, L-034.
+
+- Nọc: luật ở `systems/hunters.gd` (`poisoned`, `scare`), gọi từ hai chỗ trong `systems/turn.gd`: ngay sau khi nọc trôi, và đầu lượt của bầy khi nọc được thả ngay trên đầu nó. `luat.js` làm y như vậy, sửa một bên thì sửa cả hai.
+- Lao: `SHARP` trong `turn.gd`, góc ở `board.bend`. Phiếu map ghi khúc gấp bằng dòng `gấp A B C`, không ghi thì coi như không khúc nào gấp. Phiếu Vùng 2 chưa có dòng này vì chưa có vị trí thật của ô: dựng map thật xong thì xuất ra rồi chạy lại `dan_kiem.js`.
+- Con cá: `ui/fish_view.gd`, biến `roll` từ 0 (nhìn từ trên) tới 1 (nằm nghiêng). Kênh lam của màu đỉnh là số hiệu để `strand.gdshader` biết đang vẽ vây hay mắt, nên **đừng nhân màu** cho nó, chỉ đổi độ trong.
+- Kẻ Nuốt hù dọa: `menace` ở `ui/stuck_boss_view.gd`, máy quay ở `_show_menace` trong `ui/stage.gd`. Cảnh chạy lúc người chơi đã bấm được, nên chỗ nào trả máy quay về phải xem `boss.scaring`.
+- Hoa Nọc đổi đáp án ở thế cờ 2 và 3, đáp án nằm trong `tests/test_puzzles.gd`.
+
 ## 5.2.11, vì sao đàn dừng ở 5 con
 
 Nguyên văn: "thuật toán sinh chỗ này k cần sửa mà cần 1 lời dẫn tại sao vùng nước này chỉ sinh ra tối đa 5 con". Duyệt cả hai lần ngày 27/12/2026. D-095.
